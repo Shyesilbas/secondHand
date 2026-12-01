@@ -55,6 +55,10 @@ public class Coupon {
     @Builder.Default
     private CouponAudience audience = CouponAudience.ALL_USERS;
 
+    /** Day threshold for {@code NO_ORDER_IN_LAST_DAYS} and {@code RETURNING_DORMANT_BUYERS} audiences. */
+    @Column(name = "inactivity_days")
+    private Integer inactivityDays;
+
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "coupon_eligible_users", joinColumns = @JoinColumn(name = "coupon_id"))
     @Column(name = "user_id", nullable = false)

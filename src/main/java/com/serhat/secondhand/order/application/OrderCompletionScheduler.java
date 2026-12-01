@@ -10,6 +10,8 @@ import com.serhat.secondhand.order.repository.OrderRepository;
 import com.serhat.secondhand.order.util.OrderBusinessConstants;
 import com.serhat.secondhand.shipping.entity.Shipping;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionSource;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionStatus;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.context.ApplicationEventPublisher;
@@ -88,6 +90,8 @@ public class OrderCompletionScheduler {
                         List.of(OrderStatus.CONFIRMED, OrderStatus.PROCESSING),
                         DeliveryMethod.CARGO,
                         AccountStatus.BLOCKED,
+                        SanctionStatus.ACTIVE,
+                        SanctionSource.CANCELS_OPEN_SALES,
                         now,
                         FIRST_BATCH),
                 null, this::cancelRestrictedSellerOrder, now);

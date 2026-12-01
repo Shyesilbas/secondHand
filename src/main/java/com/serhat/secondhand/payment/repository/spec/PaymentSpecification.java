@@ -3,7 +3,10 @@ package com.serhat.secondhand.payment.repository.spec;
 import com.serhat.secondhand.payment.entity.Payment;
 import com.serhat.secondhand.payment.entity.PaymentDirection;
 import com.serhat.secondhand.payment.entity.PaymentTransactionType;
+import com.serhat.secondhand.core.util.SearchText;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
+import org.hibernate.query.criteria.JpaExpression;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
@@ -80,15 +83,22 @@ public class PaymentSpecification {
                 predicates.add(cb.lessThanOrEqualTo(root.get("amount"), amountMax));
             }
 
-            if (searchTerm != null && !searchTerm.trim().isEmpty()) {
-                String pattern = "%" + searchTerm.trim().toLowerCase() + "%";
-                Predicate tuName = cb.like(cb.lower(root.join("toUser", jakarta.persistence.criteria.JoinType.LEFT).get("name")), pattern);
-                Predicate tuSurname = cb.like(cb.lower(root.join("toUser", jakarta.persistence.criteria.JoinType.LEFT).get("surname")), pattern);
-                Predicate fuName = cb.like(cb.lower(root.join("fromUser", jakarta.persistence.criteria.JoinType.LEFT).get("name")), pattern);
-                Predicate fuSurname = cb.like(cb.lower(root.join("fromUser", jakarta.persistence.criteria.JoinType.LEFT).get("surname")), pattern);
-                Predicate title = cb.like(cb.lower(root.get("listingTitle")), pattern);
-                Predicate listingNo = cb.like(cb.lower(root.get("listingNo")), pattern);
-                predicates.add(cb.or(tuName, tuSurname, fuName, fuSurname, title, listingNo));
+            String term = SearchText.fold(searchTerm);
+            if (term != null) {
+                // Transaction reference (the receipt and the list show its first characters), provider
+                // reference, listing title or no, and the other party's "first last" name with Turkish
+                // letters folded. One LEFT JOIN per party, reused by every predicate.
+                String pattern = SearchText.containsPattern(term);
+                char escape = SearchText.ESCAPE_CHAR;
+                var toUser = root.join("toUser", jakarta.persistence.criteria.JoinType.LEFT);
+                var fromUser = root.join("fromUser", jakarta.persistence.criteria.JoinType.LEFT);
+                predicates.add(cb.or(
+                        cb.like(((JpaExpression<?>) root.get("id")).cast(String.class), pattern, escape),
+                        cb.like(cb.lower(root.get("providerTransactionId")), pattern, escape),
+                        cb.like(fold(cb, root.get("listingTitle")), pattern, escape),
+                        cb.like(cb.lower(root.get("listingNo")), pattern, escape),
+                        cb.like(fold(cb, fullName(cb, toUser)), pattern, escape),
+                        cb.like(fold(cb, fullName(cb, fromUser)), pattern, escape)));
             }
 
             // Optimize N+1 issues by adding fetch in count queries avoiding errors
@@ -99,5 +109,17 @@ public class PaymentSpecification {
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
+    }
+
+    private static jakarta.persistence.criteria.Expression<String> fullName(
+            CriteriaBuilder cb, jakarta.persistence.criteria.From<?, ?> user) {
+        return cb.concat(cb.concat(cb.coalesce(user.get("name"), ""), " "), cb.coalesce(user.get("surname"), ""));
+    }
+
+    /** Same fold as {@link SearchText#foldSql}: {@code translate(lower(x), from, to)}. */
+    private static jakarta.persistence.criteria.Expression<String> fold(
+            CriteriaBuilder cb, jakarta.persistence.criteria.Expression<String> value) {
+        return cb.function("translate", String.class, cb.lower(value),
+                cb.literal(SearchText.FOLD_FROM_SQL), cb.literal(SearchText.FOLD_TO_SQL));
     }
 }

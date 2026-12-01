@@ -22,8 +22,12 @@ public class CookieUtils {
 
     public static final String ACCESS_TOKEN_COOKIE = "sh_at";
     public static final String REFRESH_TOKEN_COOKIE = "sh_rt";
+    public static final String ADMIN_ACCESS_TOKEN_COOKIE = "sh_admin_at";
+    public static final String ADMIN_REFRESH_TOKEN_COOKIE = "sh_admin_rt";
     /** Only AuthController's refresh and logout read the refresh token, so it is not sent with other requests. */
     public static final String REFRESH_TOKEN_COOKIE_PATH = "/api/v1/auth";
+    public static final String ADMIN_ACCESS_TOKEN_COOKIE_PATH = "/api/v1/admin";
+    public static final String ADMIN_REFRESH_TOKEN_COOKIE_PATH = "/api/v1/admin/auth";
     /** Path used before REFRESH_TOKEN_COOKIE_PATH; still expired so old browser sessions do not keep a stale copy. */
     static final String LEGACY_REFRESH_TOKEN_COOKIE_PATH = "/";
 
@@ -62,6 +66,34 @@ public class CookieUtils {
         clearCookie(response, REFRESH_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE_PATH);
         clearCookie(response, REFRESH_TOKEN_COOKIE, LEGACY_REFRESH_TOKEN_COOKIE_PATH);
         log.debug("Authentication cookies cleared");
+    }
+
+    public void setAdminAccessTokenCookie(HttpServletResponse response, String token) {
+        int maxAge = (int) (jwtConfig.getAccessToken().getExpiration() / 1000);
+        Cookie cookie = createSecureCookie(ADMIN_ACCESS_TOKEN_COOKIE, token, maxAge, ADMIN_ACCESS_TOKEN_COOKIE_PATH);
+        response.addCookie(cookie);
+        addSameSiteAttribute(response, ADMIN_ACCESS_TOKEN_COOKIE, cookieConfig.getSameSite());
+    }
+
+    public void setAdminRefreshTokenCookie(HttpServletResponse response, String token) {
+        int maxAge = (int) (jwtConfig.getRefreshToken().getExpiration() / 1000);
+        Cookie cookie = createSecureCookie(ADMIN_REFRESH_TOKEN_COOKIE, token, maxAge, ADMIN_REFRESH_TOKEN_COOKIE_PATH);
+        response.addCookie(cookie);
+        addSameSiteAttribute(response, ADMIN_REFRESH_TOKEN_COOKIE, cookieConfig.getSameSite());
+    }
+
+    public Optional<String> getAdminAccessTokenFromCookies(HttpServletRequest request) {
+        return getCookieValue(request, ADMIN_ACCESS_TOKEN_COOKIE);
+    }
+
+    public Optional<String> getAdminRefreshTokenFromCookies(HttpServletRequest request) {
+        return getCookieValue(request, ADMIN_REFRESH_TOKEN_COOKIE);
+    }
+
+    public void clearAdminAuthCookies(HttpServletResponse response) {
+        clearCookie(response, ADMIN_ACCESS_TOKEN_COOKIE, ADMIN_ACCESS_TOKEN_COOKIE_PATH);
+        clearCookie(response, ADMIN_REFRESH_TOKEN_COOKIE, ADMIN_REFRESH_TOKEN_COOKIE_PATH);
+        log.debug("Admin authentication cookies cleared");
     }
 
         private Cookie createSecureCookie(String name, String value, int maxAge, String path) {

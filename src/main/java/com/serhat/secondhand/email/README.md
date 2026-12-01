@@ -16,6 +16,7 @@ Renders localized Thymeleaf emails (`EmailTemplateService`) and delivers them to
 ## Redis, Caching & Kafka
 - Kafka topic: `mail.dispatch.v1` (`MailDispatchKafkaEvent`), consumer group `mail-dispatch-consumers`.
 - `EmailType.PLATFORM_ANNOUNCEMENT` (`PlatformAnnouncementEmailEvent`, template `notifications/platform-announcement.html`) is the one-time commission/shipping announcement queued by the core admin endpoint; it links to `EmailLinks.FEES`. The sale notification (`OrderEmailListener`) shows listed price, coupon share, commission and net payout.
+- `EmailType.SANCTION_APPLIED` / `SANCTION_UPDATED` / `SANCTION_LIFTED` / `SANCTION_EXPIRED` (`UserSanctionEmailEvent`, templates `moderation/sanction-*.html`) are sent by `UserSanctionNotificationListener` after an admin sanction change commits; they carry the sanction number, scope, end and the admin's user message, never the internal note, and link to `EmailLinks.MY_RESTRICTIONS`. Complaint sanctions keep their own moderation emails.
 - Unread counts feed `UserBadgeService`, which is not cached, so read and delete changes show up on the next badge fetch.
 
 ## API (`EmailController`, `/api/v1/emails`)

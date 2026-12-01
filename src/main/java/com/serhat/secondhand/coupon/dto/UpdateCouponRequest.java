@@ -20,6 +20,8 @@ public class UpdateCouponRequest {
     private String title;
     private String description;
     private CouponAudience audience;
+    /** Day threshold for dormant/inactivity audiences (1..3650). */
+    private Integer inactivityDays;
     /** When set, restricts or opens audience; pair with eligibleUserIds for targeted coupons */
     private Boolean forAllUsers;
     private Set<Long> eligibleUserIds;

@@ -16,7 +16,7 @@ Tüm kullanıcılara giden bir duyuruyu her kullanıcı için ayrı satır olara
 | `notification_events` | `NotificationEvent` | Herkese açık broadcast; kullanıcı id'si taşımaz, **tek satır**. |
 | `notification_event_reads` | `NotificationEventRead` | Bir kullanıcının bir broadcast'i okuduğunu gösteren `(eventId, userId, readAt)` satırı. |
 
-Bildirim tipleri `NotificationType` enum'undadır: `OFFER_*`, `ORDER_*`, `CHAT_MESSAGE_RECEIVED`, `LISTING_PRICE_DROPPED`, `LISTING_NEW_FROM_FOLLOWED`, `LISTING_SOLD`, `LISTING_FAVORITED`, `REVIEW_RECEIVED`, `PAYMENT_SUCCESS`, `PAYMENT_FAILED`, `AGREEMENT_UPDATED`, `GREAT_SELLER_ACHIEVED`.
+Bildirim tipleri `NotificationType` enum'undadır: `OFFER_*`, `ORDER_*`, `CHAT_MESSAGE_RECEIVED`, `LISTING_PRICE_DROPPED`, `LISTING_NEW_FROM_FOLLOWED`, `LISTING_SOLD`, `LISTING_FAVORITED`, `REVIEW_RECEIVED`, `PAYMENT_SUCCESS`, `PAYMENT_FAILED`, `AGREEMENT_UPDATED`, `GREAT_SELLER_ACHIEVED`, `COMPLAINT_REVIEWED`, `MODERATION_SANCTION`, `MODERATION_APPEAL_DECIDED`, `ACCOUNT_SANCTION` (admin kısıtlaması uygulandığında, değiştiğinde, kaldırıldığında veya süresi dolduğunda, `/restrictions`), `SUPPORT_REQUEST_RESOLVED` (admin yardım talebini yanıtladığında, `/support-requests`).
 
 ---
 

@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FRONTEND_DIR="$ROOT_DIR/secondhand-frontend"
 SEED_ARG=""
+AUTOPILOT=false
 
 for arg in "$@"; do
     case "$arg" in
@@ -13,8 +14,11 @@ for arg in "$@"; do
         --seed=*)
             SEED_ARG="${arg#*=}"
             ;;
+        --seller-autopilot)
+            AUTOPILOT=true
+            ;;
         *)
-            echo "Usage: ./scripts/start_all.sh [--seed | --seed=<key[,key]|listing|all>]"
+            echo "Usage: ./scripts/start_all.sh [--seed | --seed=<key[,key]|listing|all>] [--seller-autopilot]"
             exit 1
             ;;
     esac
@@ -28,6 +32,7 @@ NC='\033[0m'
 
 BACKEND_PID=""
 FRONTEND_PID=""
+AUTOPILOT_PID=""
 COMPOSE_CMD=()
 DOCKER_STARTED=false
 CLEANED_UP=false
@@ -40,6 +45,10 @@ cleanup() {
 
     echo ""
     echo -e "${YELLOW}Shutting down services...${NC}"
+
+    if [[ -n "$AUTOPILOT_PID" ]] && kill -0 "$AUTOPILOT_PID" 2>/dev/null; then
+        kill "$AUTOPILOT_PID" 2>/dev/null || true
+    fi
 
     if [[ -n "$FRONTEND_PID" ]] && kill -0 "$FRONTEND_PID" 2>/dev/null; then
         pkill -P "$FRONTEND_PID" 2>/dev/null || true
@@ -143,6 +152,13 @@ BACKEND_PID=$!
 echo -e "${GREEN}[START]${NC} Starting Frontend on http://localhost:5173 ..."
 (cd "$FRONTEND_DIR" && npm run dev) > >(sed "s/^/$(printf "${GREEN}[FRONTEND]${NC} ")/") 2>&1 &
 FRONTEND_PID=$!
+
+# 6. Optional: ship the Claude test account's cargo orders every 5 minutes
+if [[ "$AUTOPILOT" == "true" ]]; then
+    echo -e "${GREEN}[START]${NC} Seller autopilot for the Claude test account (every 300s) ..."
+    python3 "$ROOT_DIR/scripts/dev_seller_autopilot.py" --watch 300 > >(sed "s/^/$(printf "${YELLOW}[AUTOPILOT]${NC} ")/") 2>&1 &
+    AUTOPILOT_PID=$!
+fi
 
 echo -e "${BLUE}[INFO]${NC} Docker, Backend, and Frontend launched. Press Ctrl+C to stop all."
 

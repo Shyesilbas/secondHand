@@ -77,6 +77,9 @@ public class ComplaintModerationProperties {
 
         /** A penalized user may appeal once within this period after the decision. */
         private Duration appealWindow = Duration.ofDays(7);
+
+        /** Time window for human admins to review an appeal before Aura AI picks it up from Redis. */
+        private Duration appealAdminReviewWindow = Duration.ofHours(2);
     }
 
     @Getter

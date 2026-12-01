@@ -66,6 +66,7 @@ public class UserController {
     private final IOfferService offerService;
     private final GreatSellerService greatSellerService;
     private final com.serhat.secondhand.user.application.UserRestrictionService userRestrictionService;
+    private final com.serhat.secondhand.user.application.UserSanctionService userSanctionService;
     private final com.serhat.secondhand.user.application.UserBlockService userBlockService;
     private final com.serhat.secondhand.user.application.UserSettingsService userSettingsService;
 
@@ -115,6 +116,14 @@ public class UserController {
     public ResponseEntity<RestrictionStatusDto> getMyRestriction(
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(userRestrictionService.status(currentUser.getId()));
+    }
+
+    @GetMapping("/me/sanctions")
+    public ResponseEntity<List<com.serhat.secondhand.user.dto.UserSanctionDto>> getMySanctions(
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(userSanctionService.userHistory(currentUser.getId()).stream()
+                .map(com.serhat.secondhand.user.application.UserSanctionService::toUserDto)
+                .toList());
     }
 
     @GetMapping("/me/settings")

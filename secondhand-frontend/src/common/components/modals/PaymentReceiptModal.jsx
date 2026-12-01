@@ -5,6 +5,7 @@ import { PAYMENT_DIRECTIONS, PAYMENT_STATUSES, transactionTypeLabel } from '../.
 import Badge from '../ui/Badge.jsx';
 import Button from '../ui/Button.jsx';
 import Modal from '../ui/Modal.jsx';
+import SupportRequestButton from '../../../support/components/SupportRequestButton.jsx';
 
 const StatusText = ({
   status,
@@ -29,7 +30,7 @@ const InfoRow = ({
 }) => <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
     <dt className="shrink-0 text-text-secondary">{label}</dt>
     <dd className="flex min-w-0 items-center gap-2 text-right text-text-primary">
-      <span className="break-words">{value || '-'}</span>
+      <span className="break-all tabular-nums">{value || '-'}</span>
       {isCopyable && value && <button type="button" onClick={() => navigator.clipboard.writeText(value)} aria-label={`Copy ${label}`} className="rounded p-1 text-text-tertiary transition-colors hover:text-text-primary print:hidden">
         <Copy className="h-4 w-4" strokeWidth={1.5} />
       </button>}
@@ -47,9 +48,20 @@ const PaymentReceiptModal = ({
   if (!payment) return null;
   const isIncoming = payment.paymentDirection === PAYMENT_DIRECTIONS.INCOMING;
   const breakdown = payment.sellerBreakdown || null;
-  const transactionId = String(payment.paymentId || payment.id || 'N/A').slice(0, 12);
+  // Full reference: what the user copies or reads out to support must match the record exactly.
+  const transactionId = payment.paymentId || payment.id ? String(payment.paymentId || payment.id) : null;
+
+  const supportSubject = payment.paymentId ? {
+    type: 'PAYMENT',
+    paymentId: payment.paymentId,
+    label: payment.listingTitle || payment.description || transactionTypeLabel(t, payment.transactionType),
+    currency: payment.currency,
+    items: [],
+    defaultCategory: 'PAYMENT_ISSUE',
+  } : null;
 
   return <Modal isOpen={isOpen} onClose={onClose} title={t("digital_invoice")} size="sm" footer={<>
+    {supportSubject && <span className="mr-auto print:hidden"><SupportRequestButton subject={supportSubject} /></span>}
     <Button variant="secondary" onClick={onClose}>{t("back", "Geri")}</Button>
     <Button onClick={() => window.print()}>{t("download_pdf", "Yazdır / PDF")}</Button>
   </>}>

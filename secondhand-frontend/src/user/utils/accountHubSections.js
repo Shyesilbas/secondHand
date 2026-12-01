@@ -4,6 +4,7 @@ import {
  CreditCard,
  FileText,
  HandCoins,
+ LifeBuoy,
  Heart,
  LayoutDashboard,
  Package,
@@ -11,6 +12,7 @@ import {
  List,
  Mail,
  Banknote,
+ ShieldCheck,
  Megaphone,
  Receipt,
  Settings,
@@ -19,7 +21,6 @@ import {
  ShoppingCart,
  Sparkles,
  Star,
- Tag,
  Ticket,
  TrendingUp,
  User,
@@ -28,7 +29,7 @@ import {
 import { ROUTES } from '../../common/constants/routes.js';
 
 /** Sidebar groups — condensed; selling uses Campaigns, buying uses Coupons. */
-export const getAccountHubNavGroups = (userId, { isAdmin = false } = {}) => {
+export const getAccountHubNavGroups = (userId) => {
  const buyingItems = [
  { name: 'Orders', nameKey: 'my_orders', route: ROUTES.MY_ORDERS, icon: ShoppingBag },
  { name: 'Cart', nameKey: 'shopping_cart', route: ROUTES.SHOPPING_CART, icon: ShoppingCart },
@@ -106,6 +107,8 @@ export const getAccountHubNavGroups = (userId, { isAdmin = false } = {}) => {
  { name: 'Inbox', nameKey: 'inbox', route: ROUTES.INBOX, icon: Mail },
  { name: 'Aura', nameKey: 'aura_assistant', route: ROUTES.AURA_CHAT, icon: Sparkles },
  { name: 'Complaints', nameKey: 'complaints', route: ROUTES.COMPLAINTS, icon: AlertTriangle },
+ { name: 'Help requests', nameKey: 'support_my_title', route: ROUTES.SUPPORT_REQUESTS, icon: LifeBuoy },
+ { name: 'Restrictions', nameKey: 'restrictions_title', route: ROUTES.MY_RESTRICTIONS, icon: ShieldCheck },
  { name: 'Agreements', nameKey: 'agreements', route: ROUTES.AGREEMENTS, icon: FileText },
  ],
  },
@@ -120,16 +123,6 @@ export const getAccountHubNavGroups = (userId, { isAdmin = false } = {}) => {
  ],
  },
  ];
-
- if (isAdmin) {
- groups.push({
- id: 'admin',
- label: 'Admin',
- labelKey: 'nav_admin',
- icon: Shield,
- items: [{ name: 'Coupons (admin)', nameKey: 'coupons_admin', route: ROUTES.ADMIN_COUPONS, icon: Tag }],
- });
- }
 
  return groups;
 };

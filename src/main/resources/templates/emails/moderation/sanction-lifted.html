@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{emails/layout.html :: page(title='Hesap Kısıtlamanız Kaldırıldı', body=~{::section}, actionUrl='/restrictions', actionText='Kısıtlamalarımı Gör')}">
+<body>
+<section>
+    <p>Hesabınızdaki kısıtlama yönetim ekibimiz tarafından kaldırıldı.</p>
+    <table class="details" role="presentation">
+        <tr th:if="${sanctionNo != null}"><td class="label">Kısıtlama No</td><td class="value" th:text="${sanctionNo}">-</td></tr>
+        <tr th:if="${accountBlock != true and blockedActions != null and !#lists.isEmpty(blockedActions)}"><td class="label">Açılan işlemler</td><td class="value" th:text="${#strings.listJoin(blockedActions, ', ')}">-</td></tr>
+    </table>
+    <div class="note" th:if="${liftMessage != null}"><div class="note-title">Yönetim notu</div><span th:text="${liftMessage}">-</span></div>
+    <p>Kısıtlama süresince yayından kaldırılan ilanlarınızı kontrol ederek kendiniz yeniden yayına alabilirsiniz. Başka bir kısıtlamanız devam ediyorsa Kısıtlamalarım sayfasında görebilirsiniz.</p>
+</section>
+</body>
+</html>

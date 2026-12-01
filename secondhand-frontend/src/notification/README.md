@@ -40,4 +40,7 @@ Generated from code; the hook files are the source of truth.
 - `ORDER_CREATED`, `ORDER_STATUS_CHANGED`, `ORDER_COMPLETED`, `ORDER_REFUNDED` -> `/profile/orders` (with `orderId`).
 - `ORDER_RECEIVED`, `LISTING_SOLD` -> `/profile/i-sold`.
 - `PAYMENT_SUCCESS` -> listing detail, profile or `/ewallet` depending on metadata; `PAYMENT_FAILED` -> `/ewallet`.
+- `COMPLAINT_REVIEWED`, `MODERATION_SANCTION`, `MODERATION_APPEAL_DECIDED` -> `/complaints`.
+- `ACCOUNT_SANCTION` (admin sanction applied, changed, lifted or expired) -> `/restrictions`.
+- `SUPPORT_REQUEST_RESOLVED` -> `/support-requests` (metadata `supportRequestNo` fills the message).
 - `AGREEMENT_UPDATED` -> `/agreements`; other types fall back to `actionUrl`.

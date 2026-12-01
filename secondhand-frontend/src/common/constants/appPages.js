@@ -9,6 +9,8 @@ export const APP_PAGES = Object.freeze([
   { key: 'campaigns', labelKey: 'campaigns', to: ROUTES.SELLER_CAMPAIGNS, keywords: ['kampanya', 'indirim', 'campaign', 'discount'] },
   { key: 'coupons', labelKey: 'platform_coupons', to: ROUTES.PLATFORM_COUPONS, keywords: ['kupon', 'coupon', 'promosyon', 'indirim kodu'] },
   { key: 'complaints', labelKey: 'complaints', to: ROUTES.COMPLAINTS, keywords: ['şikayet', 'complaint', 'bildirim', 'destek', 'support', 'report'] },
+  { key: 'support_requests', labelKey: 'support_my_title', to: ROUTES.SUPPORT_REQUESTS, keywords: ['yardım talebi', 'yardım taleplerim', 'destek talebi', 'talep', 'support', 'help request'] },
+  { key: 'restrictions', labelKey: 'restrictions_title', to: ROUTES.MY_RESTRICTIONS, keywords: ['kısıtlama', 'yasak', 'ceza', 'restriction', 'ban'] },
   { key: 'account_hub', labelKey: 'account_hub', to: ROUTES.DASHBOARD, keywords: ['hesap', 'panel', 'dashboard', 'hub', 'yönetim'] },
   { key: 'orders', labelKey: 'my_orders', to: ROUTES.MY_ORDERS, keywords: ['sipariş', 'order', 'kargo', 'teslimat'] },
   { key: 'sold', labelKey: 'i_sold', to: ROUTES.I_SOLD, keywords: ['satış', 'sold', 'sattıklarım'] },

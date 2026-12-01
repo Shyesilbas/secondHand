@@ -3,7 +3,7 @@
 C2C second-hand marketplace: Spring Boot 3.5 / Java 17 backend (PostgreSQL 15, Redis 7, Kafka 3.7) and React 19 frontend (`secondhand-frontend/`). Single source of truth for all AI agents (`CLAUDE.md`, `GEMINI.md`, `CODEX.md` and `.github/copilot-instructions.md` point here).
 
 ## Commands
-- **Start all:** `./scripts/start_all.sh [--seed | --seed=<key[,key]|listing|all>]` (Docker: Postgres 5433, Redis 6379, Kafka 9092; then backend and frontend).
+- **Start all:** `./scripts/start_all.sh [--seed | --seed=<key[,key]|listing|all>] [--seller-autopilot]` (Docker: Postgres 5433, Redis 6379, Kafka 9092; then backend and frontend; `--seller-autopilot` ships the Claude test account's cargo orders every 5 minutes via `scripts/dev_seller_autopilot.py`).
 - **Backend:** `mvn spring-boot:run` | unit tests: `mvn test [-Dtest=<Class>]` (plain Mockito `*Test`, default) | JaCoCo + tests: `mvn -B verify` | integration tests (needs Docker): `mvn test -Pintegration-tests -Dtest=ConcurrentStockAndPaymentIntegrationTest`.
 - **Frontend:** `cd secondhand-frontend && npm run dev | build | lint`.
 - **Verify:** `./scripts/verify.sh [--no-lint]` runs the zero-emoji scan, `python3 scripts/check_docs.py` (0 issues), `python3 scripts/check_api_endpoints.py` (0 warnings) and frontend lint.
@@ -36,7 +36,7 @@ Load the matching skill before modifying code.
 | Identity | `auth`, `user`, `core/jwt`, `core/security` | High |
 | Stock | `inventory`, `cart` | High |
 | Product | `listing`, `showcase`, `favorite`, `favoritelist`, `review`, `follow`, `forum`, `complaint` | Medium |
-| Comms | `chat`, `notification`, `email` | Medium |
+| Comms | `chat`, `notification`, `email`, `support` | Medium |
 | AI / external | `ai`, `cloudinary`, `exchange`, `shipping` | Medium |
 | Other | `agreements`, `dashboard`, `core` (config, outbox, idempotency, audit, result, seed, verification) | Low |
 

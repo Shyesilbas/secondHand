@@ -63,7 +63,8 @@ public class AuditLog {
         LOGIN_FAILURE("Failed Login"),
         LOGOUT("Logout"),
         PASSWORD_CHANGE_SUCCESS("Successful Password Change"),
-        PASSWORD_CHANGE_FAILURE("Failed Password Change");
+        PASSWORD_CHANGE_FAILURE("Failed Password Change"),
+        ADMIN_ACTION("Admin Action");
 
         private final String displayName;
 

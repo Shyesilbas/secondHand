@@ -253,6 +253,24 @@ public class AuditLogService {
         return auditLogRepository.countFailedAttemptsByIpAndTypeSince(ipAddress, AuditLog.AuditEventType.LOGIN_FAILURE, since);
     }
 
+    @Transactional
+    public void logAdminAction(Long adminUserId, String adminEmail, String action, String target, String reason) {
+        AuditLog auditLog = AuditLog.builder()
+                .userId(adminUserId)
+                .userEmail(adminEmail)
+                .eventType(AuditLog.AuditEventType.ADMIN_ACTION)
+                .eventStatus(AuditLog.AuditEventStatus.SUCCESS)
+                .details(action + " | target=" + target + " | reason=" + reason)
+                .build();
+        auditLogRepository.save(auditLog);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<AuditLogDto> getRecentAuditLogs(Pageable pageable) {
+        return auditLogRepository.findAllByOrderByCreatedAtDesc(pageable)
+                .map(auditLogMapper::toDto);
+    }
+
     @Transactional(readOnly = true)
     public Page<AuditLogDto> getUserAuditLogs(String userEmail, Pageable pageable) {
         return auditLogRepository.findByUserEmailOrderByCreatedAtDesc(userEmail, pageable)

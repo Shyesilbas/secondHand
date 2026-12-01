@@ -117,6 +117,7 @@ export const API_ENDPOINTS = {
         RECEIVED: '/v1/users/me/complaints/received',
         APPEAL: (complaintId) => `/v1/complaints/${complaintId}/appeal`,
         MY_RESTRICTION: '/v1/users/me/restriction',
+        MY_SANCTIONS: '/v1/users/me/sanctions',
     },
     EMAILS: {
         MY_EMAILS: '/v1/emails/my-emails',
@@ -208,10 +209,88 @@ export const API_ENDPOINTS = {
         ACTIVE: '/v1/coupons/active',
         REDEMPTIONS: '/v1/coupons/redemptions',
     },
+    ADMIN_AUTH: {
+        LOGIN: '/v1/admin/auth/login',
+        REFRESH: '/v1/admin/auth/refresh',
+        LOGOUT: '/v1/admin/auth/logout',
+        ME: '/v1/admin/auth/me',
+    },
+    ADMIN_ACCOUNTS: {
+        LIST: '/v1/admin/accounts',
+        CREATE: '/v1/admin/accounts',
+        STATUS: (id) => `/v1/admin/accounts/${id}/status`,
+        MONTHLY_STATS: (id) => `/v1/admin/accounts/${id}/monthly-stats`,
+        MY_AVAILABILITY: '/v1/admin/accounts/me/availability',
+    },
+    ADMIN_NAV_COUNTS: '/v1/admin/nav-counts',
+    ADMIN_TASKS: {
+        LIST: '/v1/admin/tasks',
+        CREATE: '/v1/admin/tasks',
+        DETAIL: (id) => `/v1/admin/tasks/${id}`,
+        CLAIM: (id) => `/v1/admin/tasks/${id}/claim`,
+        ASSIGN: (id) => `/v1/admin/tasks/${id}/assign`,
+        CLOSE: (id) => `/v1/admin/tasks/${id}/close`,
+    },
     ADMIN_COUPONS: {
         BASE: '/v1/admin/coupons',
         BY_ID: (id) => `/v1/admin/coupons/${id}`,
-        AUDIENCE_STATS: (audience) => `/v1/admin/coupons/audience-stats?audience=${encodeURIComponent(audience)}`,
+        AUDIENCE_STATS: (audience, inactivityDays) => {
+            const base = `/v1/admin/coupons/audience-stats?audience=${encodeURIComponent(audience)}`;
+            return inactivityDays ? `${base}&inactivityDays=${encodeURIComponent(inactivityDays)}` : base;
+        },
+    },
+    ADMIN_OUTBOX: {
+        LIST: '/v1/admin/outbox',
+        SUMMARY: '/v1/admin/outbox/summary',
+        REQUEUE: (type, eventId) => `/v1/admin/outbox/${type}/${eventId}/requeue`,
+    },
+    ADMIN_AUDIT: {
+        RECENT: '/v1/admin/audit-logs',
+        BY_USER_EMAIL: (email) => `/v1/admin/audit-logs/user/${encodeURIComponent(email)}`,
+        BY_EVENT_TYPE: (eventType) => `/v1/admin/audit-logs/event-type/${encodeURIComponent(eventType)}`,
+    },
+    ADMIN_USERS: {
+        LIST: '/v1/admin/users',
+        DETAIL: (id) => `/v1/admin/users/${id}`,
+        SANCTIONS: (id) => `/v1/admin/users/${id}/sanctions`,
+        SANCTION_RECOMMENDATION: (id) => `/v1/admin/users/${id}/sanctions/recommendation`,
+        REVOKE_SESSIONS: (id) => `/v1/admin/users/${id}/revoke-sessions`,
+    },
+    ADMIN_SANCTIONS: {
+        LIST: '/v1/admin/sanctions',
+        STATS: '/v1/admin/sanctions/stats',
+        APPROVE: (id) => `/v1/admin/sanctions/${id}/approve`,
+        REJECT: (id) => `/v1/admin/sanctions/${id}/reject`,
+        UPDATE: (id) => `/v1/admin/sanctions/${id}`,
+        LIFT: (id) => `/v1/admin/sanctions/${id}/lift`,
+    },
+    ADMIN_LISTINGS: {
+        LIST: '/v1/admin/listings',
+        DEACTIVATE: (id) => `/v1/admin/listings/${id}/deactivate`,
+    },
+    ADMIN_MODERATION: {
+        COMPLAINTS: '/v1/admin/moderation/complaints',
+        COMPLAINT_CASE: (complaintId) => `/v1/admin/moderation/complaints/${complaintId}`,
+        COMPLAINT_APPLY_NEXT_STEP: (complaintId) => `/v1/admin/moderation/complaints/${complaintId}/apply-next-step`,
+        APPEALS: '/v1/admin/moderation/appeals',
+        APPEAL_DECISION: (complaintId) => `/v1/admin/moderation/appeals/${complaintId}/decision`,
+    },
+    ADMIN_ORDERS: {
+        LIST: '/v1/admin/orders',
+        DETAIL: (orderNumber) => `/v1/admin/orders/${encodeURIComponent(orderNumber)}`,
+    },
+    ADMIN_SUPPORT: {
+        LIST: '/v1/admin/support-requests',
+        DETAIL: (id) => `/v1/admin/support-requests/${id}`,
+        RESOLVE: (id) => `/v1/admin/support-requests/${id}/resolve`,
+    },
+    SUPPORT_REQUESTS: {
+        CREATE: '/v1/support-requests',
+        MINE: '/v1/support-requests/me',
+    },
+    ADMIN_ANNOUNCEMENTS: {
+        COMMISSION: '/v1/admin/announcements/commission',
+        BROADCAST: '/v1/admin/broadcasts',
     },
     CAMPAIGNS: {
         SELLER: '/v1/seller/campaigns',

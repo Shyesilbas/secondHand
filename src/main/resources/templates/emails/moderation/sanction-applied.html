@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{emails/layout.html :: page(title=${accountBlock} ? 'Hesabınız Kapatıldı' : 'Hesabınıza Kısıtlama Uygulandı', body=~{::section}, actionUrl='/restrictions', actionText='Kısıtlamalarımı Gör')}">
+<body>
+<section>
+    <p th:if="${accountBlock}">Hesabınız yönetim ekibimiz tarafından kapatıldı. Bu süre boyunca hesabınızla işlem yapamazsınız.</p>
+    <p th:unless="${accountBlock}">Hesabınızda bazı işlemler yönetim ekibimiz tarafından geçici olarak kısıtlandı.</p>
+    <table class="details" role="presentation">
+        <tr th:if="${sanctionNo != null}"><td class="label">Kısıtlama No</td><td class="value" th:text="${sanctionNo}">-</td></tr>
+        <tr th:if="${reasonLabel != null}"><td class="label">Gerekçe</td><td class="value" th:text="${reasonLabel}">-</td></tr>
+        <tr th:if="${accountBlock != true and blockedActions != null and !#lists.isEmpty(blockedActions)}"><td class="label">Kısıtlanan işlemler</td><td class="value" th:text="${#strings.listJoin(blockedActions, ', ')}">-</td></tr>
+        <tr th:if="${startsAt != null}"><td class="label">Başlangıç</td><td class="value" th:text="${startsAt}">-</td></tr>
+        <tr><td class="label">Bitiş</td><td class="value" th:text="${endsAt != null} ? ${endsAt} : 'Süresiz'">-</td></tr>
+    </table>
+    <div class="note" th:if="${userMessage != null}"><div class="note-title">Yönetim notu</div><span th:text="${userMessage}">-</span></div>
+    <p>Önceden verilmiş siparişleriniz, teslimat onaylarınız, iade haklarınız ve cüzdan bakiyeniz bu kısıtlamadan etkilenmez.</p>
+    <p th:if="${appealViaSupport}">Bu karara katılmıyorsanız Kısıtlamalarım sayfasından yardım talebi açarak itiraz edebilirsiniz.</p>
+    <p th:unless="${appealViaSupport}">Bu karara ilgili şikayet üzerinden Şikayetlerim sayfasından itiraz edebilirsiniz.</p>
+</section>
+</body>
+</html>

@@ -68,6 +68,27 @@ export const ROUTES = {
  ABOUT: '/about',
  /** Public commission and fee schedule */
  FEES: '/fees',
- /** Platform coupon management (ADMIN only; route also guarded in UI) */
+ /** Help requests the user raised from orders and payment records */
+ SUPPORT_REQUESTS: '/support-requests',
+ MY_RESTRICTIONS: '/restrictions',
+ /** Admin panel (isolated AdminAccount session; guarded by AdminRoute) */
+ ADMIN_LOGIN: '/admin/login',
+ ADMIN: '/admin',
+ ADMIN_TASKS: '/admin/tasks',
+ ADMIN_CLOSED_TASKS: '/admin/closed-tasks',
+ ADMIN_ACCOUNTS: '/admin/accounts',
+ ADMIN_USERS: '/admin/users',
+ ADMIN_USER_DETAIL: (userId) => `/admin/users/${userId}`,
+ ADMIN_LISTINGS: '/admin/listings',
+ ADMIN_MODERATION: '/admin/moderation',
+ ADMIN_COMPLAINT_CASE: (complaintId) => `/admin/moderation/complaints/${encodeURIComponent(complaintId)}`,
+ ADMIN_SUPPORT: '/admin/support',
+ ADMIN_SANCTIONS: '/admin/sanctions',
+ ADMIN_SUPPORT_DETAIL: (requestId) => `/admin/support/${requestId}`,
+ ADMIN_ORDERS: '/admin/orders',
+ ADMIN_ORDER_DETAIL: (orderNumber) => `/admin/orders/${encodeURIComponent(orderNumber)}`,
+ ADMIN_ANNOUNCEMENTS: '/admin/announcements',
  ADMIN_COUPONS: '/admin/coupons',
+ ADMIN_OUTBOX: '/admin/outbox',
+ ADMIN_AUDIT_LOGS: '/admin/audit-logs',
 };

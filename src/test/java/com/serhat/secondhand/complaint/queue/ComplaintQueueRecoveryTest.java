@@ -72,16 +72,17 @@ class ComplaintQueueRecoveryTest {
     }
 
     @Test
-    void pendingAppealsAreRequeuedToo() {
+    void pendingAppealsAreRequeuedWithAdminReviewWindowDelay() {
         LocalDateTime t = LocalDateTime.of(2026, 11, 14, 9, 0);
+        LocalDateTime expectedAiFallback = t.plusHours(2);
         when(repository.findPendingForQueue(any()))
                 .thenReturn(new SliceImpl<>(List.of(), PageRequest.of(0, 500), false));
         when(repository.findPendingAppealsForQueue(any()))
                 .thenReturn(new SliceImpl<>(List.of(row("p", t)), PageRequest.of(0, 500), false));
-        when(queue.scheduleAppealIfAbsent("p", t)).thenReturn(true);
+        when(queue.scheduleAppealIfAbsent("p", expectedAiFallback)).thenReturn(true);
 
         org.assertj.core.api.Assertions.assertThat(recovery.recover()).isEqualTo(1);
-        verify(queue).scheduleAppealIfAbsent("p", t);
+        verify(queue).scheduleAppealIfAbsent("p", expectedAiFallback);
     }
 
     @Test

@@ -6,7 +6,8 @@ const appendDeliveryMethod = (params, deliveryMethod) => {
  if (deliveryMethod && deliveryMethod !== 'ALL') params.set('deliveryMethod', deliveryMethod);
 };
 
-// `filters.statuses` (array) and `filters.orderNumber` (exact match) are optional list filters.
+// `filters.statuses` (array) and `filters.orderNumber` (partial search text: order no, item title or the
+// other party's name) are optional list filters.
 const buildPagedOrdersUrl = (endpoint, page, size, sort, direction, deliveryMethod, filters = {}) => {
  const params = new URLSearchParams({ page: String(page), size: String(size) });
  if (sort) params.set('sort', `${sort},${direction}`);
@@ -45,8 +46,9 @@ export const orderService = {
  },
  /** Buyer's own order by exact order number; rejects when it does not exist. */
  getByOrderNumber: async (orderNumber) => {
- const page = await get(buildPagedOrdersUrl(API_ENDPOINTS.ORDERS.LIST_MY_ORDERS, 0, 1, null, null, 'ALL', { orderNumber }));
- const order = page?.content?.[0];
+ // The list filter is a partial search, so keep only the exact number among its hits.
+ const page = await get(buildPagedOrdersUrl(API_ENDPOINTS.ORDERS.LIST_MY_ORDERS, 0, 5, null, null, 'ALL', { orderNumber }));
+ const order = page?.content?.find((o) => o.orderNumber === orderNumber);
  if (!order) throw new Error('ORDER_NOT_FOUND');
  return order;
  },

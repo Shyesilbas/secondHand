@@ -31,7 +31,7 @@ class EmailTemplatesRenderTest {
     /** Frontend routes an email may link to (see secondhand-frontend/src/common/constants/routes.js). */
     private static final List<String> KNOWN_ROUTES = List.of(
             "/listings", "/security", "/agreements", "/profile", "/profile/orders", "/profile/i-sold",
-            "/offers", "/complaints", "/my-listings", "/my-showcases", "/payments", "/payment-methods", "/fees");
+            "/offers", "/complaints", "/my-listings", "/my-showcases", "/payments", "/payment-methods", "/fees", "/restrictions");
 
     private static final Pattern HREF = Pattern.compile("href=\"([^\"]*)\"");
     private static final Pattern EMPTY_VALUE_CELL = Pattern.compile("<td class=\"value\">\\s*</td>");
@@ -116,6 +116,15 @@ class EmailTemplatesRenderTest {
         vars.put("adminNotes", "Aura note");
         vars.put("violationLabel", "Taciz");
         vars.put("appealDeadline", "20.11.2026 18:30");
+        vars.put("sanctionNo", "SNC-2026-0001");
+        vars.put("accountBlock", false);
+        vars.put("blockedActions", List.of("Mesaj gönderme", "İlan verme"));
+        vars.put("reasonLabel", "Spam");
+        vars.put("userMessage", "Toplu mesaj gönderdiniz.");
+        vars.put("startsAt", "27.11.2026 10:00");
+        vars.put("endsAt", "30.11.2026 10:00");
+        vars.put("liftMessage", "Kısıtlama kaldırıldı.");
+        vars.put("appealViaSupport", true);
         return vars;
     }
 

@@ -23,6 +23,7 @@ public class CouponDto {
     private String title;
     private String description;
     private CouponAudience audience;
+    private Integer inactivityDays;
     private boolean forAllUsers;
     private Set<Long> eligibleUserIds;
     private boolean active;

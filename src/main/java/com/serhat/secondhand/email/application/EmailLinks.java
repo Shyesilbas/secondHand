@@ -17,6 +17,7 @@ public final class EmailLinks {
     public static final String PROFILE = "/profile";
     public static final String AGREEMENTS = "/agreements";
     public static final String FEES = "/fees";
+    public static final String MY_RESTRICTIONS = "/restrictions";
 
     private EmailLinks() {
     }

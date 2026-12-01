@@ -53,19 +53,6 @@ services:
       - kafkadata_dev:/var/lib/kafka/data
     restart: unless-stopped
 
-  kafka-ui:
-    image: ghcr.io/kafbat/kafka-ui:v1.1.0
-    container_name: secondhand_kafka_ui_dev
-    ports:
-      - "8085:8080"
-    environment:
-      KAFKA_CLUSTERS_0_NAME: secondHand-local
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
-      DYNAMIC_CONFIG_ENABLED: "true"
-    depends_on:
-      - kafka
-    restart: unless-stopped
-
   prometheus:
     image: prom/prometheus:v2.55.1
     container_name: secondhand_prometheus_dev

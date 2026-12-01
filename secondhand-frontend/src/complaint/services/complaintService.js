@@ -22,6 +22,9 @@ export const submitAppeal = async ({ complaintId, reason }) =>
 
 export const getMyRestriction = () => get(API_ENDPOINTS.COMPLAINTS.MY_RESTRICTION);
 
+/** Every sanction the signed-in user has had, newest first. */
+export const getMySanctions = () => get(API_ENDPOINTS.COMPLAINTS.MY_SANCTIONS);
+
 /** Uploads one evidence image through the platform image service and returns its URL. */
 export const uploadEvidenceImage = async (file) => {
   const compressed = await compressImage(file, { maxWidth: 1600, maxHeight: 1600, quality: 0.85 });

@@ -5,6 +5,7 @@ import {
   CreditCard,
   FileText,
   Heart,
+  LifeBuoy,
   MessageSquare,
   Package,
   RefreshCw,
@@ -51,7 +52,9 @@ const ICONS = {
   GREAT_SELLER_ACHIEVED: Award,
   COMPLAINT_REVIEWED: ShieldCheck,
   MODERATION_SANCTION: ShieldAlert,
-  MODERATION_APPEAL_DECIDED: Scale
+  MODERATION_APPEAL_DECIDED: Scale,
+  SUPPORT_REQUEST_RESOLVED: LifeBuoy,
+  ACCOUNT_SANCTION: ShieldAlert
 };
 
 const PENALTY_LABELS = {
@@ -463,6 +466,24 @@ export const describeNotification = (notification, t) => {
           ? tr('notif_moderation_appeal_approved_body', 'İtirazın kabul edildi.')
           : tr('notif_moderation_appeal_rejected_body', 'İtirazın incelendi; karar geçerliliğini koruyor.')
       };
+    case 'ACCOUNT_SANCTION': {
+      const no = meta.sanctionNo || '';
+      const copy = {
+        APPLIED: ['notif_sanction_applied', 'Hesabına {{no}} numaralı kısıtlama uygulandı.'],
+        UPDATED: ['notif_sanction_updated', '{{no}} numaralı kısıtlamanın süresi güncellendi.'],
+        LIFTED: ['notif_sanction_lifted', '{{no}} numaralı kısıtlama kaldırıldı.'],
+        EXPIRED: ['notif_sanction_expired', '{{no}} numaralı kısıtlamanın süresi doldu.'],
+      }[meta.sanctionChange] || ['notif_sanction_generic', '{{no}} numaralı kısıtlaman güncellendi.'];
+      return {
+        title: tr('notif_sanction_title', 'Hesap kısıtlaması'),
+        message: tr(copy[0], copy[1], { no })
+      };
+    }
+    case 'SUPPORT_REQUEST_RESOLVED':
+      return {
+        title: tr('notif_support_resolved_title', 'Yardım talebin yanıtlandı'),
+        message: tr('notif_support_resolved_body', '{{no}} numaralı talebine destek ekibi yanıt verdi.', { no: meta.supportRequestNo || '' })
+      };
     default:
       return { title: notification?.title || tr('notification', 'Bildirim'), message: fallbackMessage };
   }
@@ -493,6 +514,10 @@ export const getNotificationTargetRoute = (notification) => {
     case 'MODERATION_SANCTION':
     case 'MODERATION_APPEAL_DECIDED':
       return ROUTES.COMPLAINTS;
+    case 'SUPPORT_REQUEST_RESOLVED':
+      return ROUTES.SUPPORT_REQUESTS;
+    case 'ACCOUNT_SANCTION':
+      return ROUTES.MY_RESTRICTIONS;
     case 'PAYMENT_SUCCESS': {
       const txCode = meta.transactionTypeCode || '';
       const txLabel = meta.transactionType || '';

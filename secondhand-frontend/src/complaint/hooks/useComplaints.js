@@ -4,6 +4,7 @@ import {
   createComplaint,
   getMyComplaints,
   getMyRestriction,
+  getMySanctions,
   getReceivedComplaints,
   submitAppeal,
 } from '../services/complaintService.js';
@@ -27,6 +28,14 @@ export const useMyRestriction = ({ enabled = true } = {}) =>
   useQuery({
     queryKey: COMPLAINT_KEYS.restriction(),
     queryFn: getMyRestriction,
+    enabled,
+    staleTime: COMPLAINT_DEFAULTS.RESTRICTION_STALE_TIME_MS,
+  });
+
+export const useMySanctions = ({ enabled = true } = {}) =>
+  useQuery({
+    queryKey: COMPLAINT_KEYS.sanctions(),
+    queryFn: getMySanctions,
     enabled,
     staleTime: COMPLAINT_DEFAULTS.RESTRICTION_STALE_TIME_MS,
   });

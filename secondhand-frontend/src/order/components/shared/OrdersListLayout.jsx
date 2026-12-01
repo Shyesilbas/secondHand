@@ -52,7 +52,7 @@ const useOrdersCopy = () => {
         locale: i18n.language?.startsWith('tr') ? 'tr-TR' : 'en-US',
         bought: t('orders_ui_bought', 'Aldıklarım'),
         sold: t('orders_ui_sold', 'Sattıklarım'),
-        searchPlaceholder: t('orders_ui_search_placeholder', 'Sipariş no ile ara'),
+        searchPlaceholder: t('orders_ui_search_placeholder', 'Sipariş no, ürün veya kişi'),
         searchSubmit: t('orders_ui_search_submit', 'Ara'),
         clear: t('orders_ui_clear', 'Temizle'),
         tabs: {
@@ -89,7 +89,7 @@ const useOrdersCopy = () => {
         startShopping: t('orders_ui_start_shopping', 'Alışverişe başla'),
         filteredEmptyTitle: t('orders_ui_filtered_empty_title', 'Bu filtreyle eşleşen sipariş yok'),
         filteredEmptyBody: t('orders_ui_filtered_empty_body', 'Başka bir sekme ya da teslimat yöntemi deneyin.'),
-        searchEmptyTitle: q => t('orders_ui_search_empty_title', { defaultValue: '{{q}} numaralı sipariş bulunamadı', q }),
+        searchEmptyTitle: q => t('orders_ui_search_empty_title', { defaultValue: '"{{q}}" ile eşleşen sipariş bulunamadı', q }),
         searchEmptyBody: t('orders_ui_search_empty_body', 'Sipariş numarasını kontrol edip tekrar deneyin.'),
         clearSearch: t('orders_ui_clear_search', 'Aramayı temizle'),
         clearFilters: t('orders_ui_clear_filters', 'Filtreleri temizle'),

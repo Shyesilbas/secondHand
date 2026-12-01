@@ -2,10 +2,14 @@ package com.serhat.secondhand.user.application;
 
 import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
+import com.serhat.secondhand.user.domain.entity.UserSanction;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
 import com.serhat.secondhand.user.domain.entity.enums.RestrictedAction;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionStatus;
 import com.serhat.secondhand.user.domain.repository.UserRepository;
 import com.serhat.secondhand.user.domain.repository.UserRepository.RestrictionState;
+import com.serhat.secondhand.user.domain.repository.UserSanctionRepository;
+import com.serhat.secondhand.user.dto.RestrictionStatusDto;
 import com.serhat.secondhand.user.util.RestrictionErrorCodes;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,17 +18,24 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
- * Moderation restrictions on the hot path (proposal section 8.1). PostgreSQL ({@code users}) is the source
- * of truth; {@link #KEY_PREFIX} caches each user's state: a restricted entry lives until the ban ends,
- * an unrestricted one for {@link #UNRESTRICTED_TTL}. Sanctions call {@link #invalidate} after commit.
+ * Moderation restrictions on the hot path. PostgreSQL is the source of truth: the ACTIVE rows of
+ * {@code user_sanctions} plus a {@code BLOCKED} account status. {@link #KEY_PREFIX} caches each user's
+ * state: a restricted entry lives until its earliest end, an unrestricted one (or a block) for
+ * {@link #UNRESTRICTED_TTL}. {@code UserSanctionService} calls {@link #invalidate} after every change.
  * A cache miss or a Redis outage reads PostgreSQL, so a lost key never lifts a ban.
  *
- * <p>A ban is active while the account is {@code BLOCKED} or {@code bannedUntil} is in the future;
- * leftover flags after a temporary ban ends have no effect, so nothing has to clear them.
+ * <p>Each action has its own end, so a three-day chat restriction never blocks checkout and a
+ * shorter sanction never cuts a longer one short.
  */
 @Service
 @RequiredArgsConstructor
@@ -34,27 +45,41 @@ public class UserRestrictionService {
     public static final String KEY_PREFIX = "v4:user:restriction:";
     static final Duration UNRESTRICTED_TTL = Duration.ofMinutes(10);
     static final String UNRESTRICTED = "none";
+    private static final RestrictedAction[] ACTIONS = RestrictedAction.values();
 
     private final StringRedisTemplate redisTemplate;
     private final UserRepository userRepository;
+    private final UserSanctionRepository sanctionRepository;
 
-    /** Current restriction snapshot; {@code bannedUntil} is null for a permanent ban. */
-    public record Restriction(boolean blocked, LocalDateTime bannedUntil, boolean chat, boolean listing) {
-        static final Restriction NONE = new Restriction(false, null, false, false);
+    /** Current restriction snapshot: an account block, or the end of each blocked action (null = free). */
+    public record Restriction(boolean blocked, Map<RestrictedAction, LocalDateTime> until) {
+        static final Restriction NONE = new Restriction(false, Map.of());
+
+        LocalDateTime endOf(RestrictedAction action) {
+            return until.get(action);
+        }
 
         boolean active(LocalDateTime now) {
-            return blocked || (bannedUntil != null && bannedUntil.isAfter(now));
+            return blocked || until.values().stream().anyMatch(end -> end != null && end.isAfter(now));
         }
 
         boolean blocks(RestrictedAction action, LocalDateTime now) {
-            if (!active(now)) {
-                return false;
+            if (blocked) {
+                return true;
             }
-            return switch (action) {
-                case SEND_MESSAGE -> blocked || chat;
-                case CREATE_LISTING -> blocked || listing;
-                case MAKE_OFFER, CHECKOUT -> true;
-            };
+            LocalDateTime end = until.get(action);
+            return end != null && end.isAfter(now);
+        }
+
+        /** Last end among the running action restrictions. */
+        LocalDateTime lastEnd(LocalDateTime now) {
+            return until.values().stream().filter(e -> e != null && e.isAfter(now))
+                    .max(Comparator.naturalOrder()).orElse(null);
+        }
+
+        LocalDateTime firstEnd(LocalDateTime now) {
+            return until.values().stream().filter(e -> e != null && e.isAfter(now))
+                    .min(Comparator.naturalOrder()).orElse(null);
         }
     }
 
@@ -67,18 +92,26 @@ public class UserRestrictionService {
         return Result.success();
     }
 
-    public com.serhat.secondhand.user.dto.RestrictionStatusDto status(Long userId) {
+    public RestrictionStatusDto status(Long userId) {
         Restriction r = current(userId);
         LocalDateTime now = LocalDateTime.now();
         boolean active = r.active(now);
-        return new com.serhat.secondhand.user.dto.RestrictionStatusDto(
+        List<com.serhat.secondhand.user.dto.UserSanctionDto> sanctions = active
+                ? sanctionRepository.findByUser_IdAndStatus(userId, SanctionStatus.ACTIVE).stream()
+                        .filter(s -> s.isEffective(now))
+                        .sorted(Comparator.comparing(UserSanction::getStartsAt).reversed())
+                        .map(UserSanctionService::toUserDto)
+                        .toList()
+                : List.of();
+        return new RestrictionStatusDto(
                 active,
                 r.blocked(),
-                active && !r.blocked() ? r.bannedUntil() : null,
+                active && !r.blocked() ? r.lastEnd(now) : null,
                 !r.blocks(RestrictedAction.SEND_MESSAGE, now),
                 !r.blocks(RestrictedAction.CREATE_LISTING, now),
                 !r.blocks(RestrictedAction.MAKE_OFFER, now),
-                !r.blocks(RestrictedAction.CHECKOUT, now));
+                !r.blocks(RestrictedAction.CHECKOUT, now),
+                sanctions);
     }
 
     /** Throwing variant for services that signal errors with exceptions. */
@@ -118,14 +151,24 @@ public class UserRestrictionService {
     }
 
     private Restriction load(Long userId) {
-        return userRepository.findRestrictionStateById(userId)
-                .map(UserRestrictionService::fromState)
-                .orElse(Restriction.NONE);
-    }
-
-    private static Restriction fromState(RestrictionState s) {
-        return new Restriction(s.getAccountStatus() == AccountStatus.BLOCKED, s.getBannedUntil(),
-                s.isChatRestricted(), s.isListingRestricted());
+        LocalDateTime now = LocalDateTime.now();
+        boolean statusBlocked = userRepository.findRestrictionStateById(userId)
+                .map(RestrictionState::getAccountStatus)
+                .map(status -> status == AccountStatus.BLOCKED)
+                .orElse(false);
+        List<UserSanction> effective = sanctionRepository.findByUser_IdAndStatus(userId, SanctionStatus.ACTIVE)
+                .stream().filter(s -> s.isEffective(now)).toList();
+        boolean blocked = statusBlocked || effective.stream().anyMatch(UserSanction::isAccountBlock);
+        Map<RestrictedAction, LocalDateTime> until = new EnumMap<>(RestrictedAction.class);
+        for (RestrictedAction action : ACTIONS) {
+            effective.stream()
+                    .filter(s -> !s.isAccountBlock() && s.blocks(action))
+                    .map(UserSanction::getEndsAt)
+                    .filter(Objects::nonNull)
+                    .max(Comparator.naturalOrder())
+                    .ifPresent(end -> until.put(action, end));
+        }
+        return new Restriction(blocked, until);
     }
 
     private void store(String key, Restriction restriction) {
@@ -136,7 +179,7 @@ public class UserRestrictionService {
             ttl = UNRESTRICTED_TTL;
             value = UNRESTRICTED;
         } else {
-            ttl = restriction.blocked() ? UNRESTRICTED_TTL : Duration.between(now, restriction.bannedUntil());
+            ttl = restriction.blocked() ? UNRESTRICTED_TTL : Duration.between(now, restriction.firstEnd(now));
             value = encode(restriction);
         }
         try {
@@ -146,9 +189,14 @@ public class UserRestrictionService {
         }
     }
 
+    /** {@code blocked|chatEnd|listingEnd|offerEnd|checkoutEnd}, ends as epoch millis, 0 = not blocked. */
     static String encode(Restriction r) {
-        long until = r.bannedUntil() == null ? 0 : r.bannedUntil().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
-        return (r.blocked() ? "1" : "0") + "|" + until + "|" + (r.chat() ? "1" : "0") + "|" + (r.listing() ? "1" : "0");
+        StringBuilder sb = new StringBuilder(r.blocked() ? "1" : "0");
+        for (RestrictedAction action : ACTIONS) {
+            LocalDateTime end = r.endOf(action);
+            sb.append('|').append(end == null ? 0 : end.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        }
+        return sb.toString();
     }
 
     static Restriction decode(String value) {
@@ -156,13 +204,17 @@ public class UserRestrictionService {
             return Restriction.NONE;
         }
         String[] parts = value.split("\\|");
-        if (parts.length != 4) {
+        if (parts.length != ACTIONS.length + 1) {
             throw new IllegalArgumentException("bad restriction entry");
         }
-        long until = Long.parseLong(parts[1]);
-        LocalDateTime bannedUntil = until == 0 ? null
-                : LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(until), ZoneId.systemDefault());
-        return new Restriction("1".equals(parts[0]), bannedUntil, "1".equals(parts[2]), "1".equals(parts[3]));
+        Map<RestrictedAction, LocalDateTime> until = new EnumMap<>(RestrictedAction.class);
+        for (int i = 0; i < ACTIONS.length; i++) {
+            long millis = Long.parseLong(parts[i + 1]);
+            if (millis != 0) {
+                until.put(ACTIONS[i], LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneId.systemDefault()));
+            }
+        }
+        return new Restriction("1".equals(parts[0]), until);
     }
 
     private static RestrictionErrorCodes errorFor(RestrictedAction action) {

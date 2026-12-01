@@ -33,6 +33,7 @@ public class CouponMapper {
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .audience(audience)
+                .inactivityDays(request.getInactivityDays())
                 .forAllUsers(forAllUsersFlag)
                 .eligibleUserIds(eligible)
                 .active(request.isActive())
@@ -87,6 +88,9 @@ public class CouponMapper {
         if (request.getForAllUsers() != null) {
             coupon.setForAllUsers(request.getForAllUsers());
         }
+        if (request.getInactivityDays() != null) {
+            coupon.setInactivityDays(request.getInactivityDays());
+        }
         if (request.getEligibleUserIds() != null) {
             coupon.setEligibleUserIds(new LinkedHashSet<>(request.getEligibleUserIds()));
         }
@@ -137,6 +141,7 @@ public class CouponMapper {
                 .title(coupon.getTitle())
                 .description(coupon.getDescription())
                 .audience(coupon.getAudience() != null ? coupon.getAudience() : CouponAudience.ALL_USERS)
+                .inactivityDays(coupon.getInactivityDays())
                 .forAllUsers(coupon.isForAllUsers())
                 .eligibleUserIds(coupon.getEligibleUserIds() == null ? Collections.emptySet() : new LinkedHashSet<>(coupon.getEligibleUserIds()))
                 .active(coupon.isActive())
@@ -168,6 +173,7 @@ public class CouponMapper {
                 .title(coupon.getTitle())
                 .description(coupon.getDescription())
                 .audience(coupon.getAudience() != null ? coupon.getAudience() : CouponAudience.ALL_USERS)
+                .inactivityDays(coupon.getInactivityDays())
                 .forAllUsers(coupon.isForAllUsers())
                 .active(coupon.isActive())
                 .startsAt(coupon.getStartsAt())

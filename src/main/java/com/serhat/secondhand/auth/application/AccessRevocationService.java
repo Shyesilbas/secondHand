@@ -26,6 +26,7 @@ import java.util.List;
 public class AccessRevocationService {
 
     static final String KEY_PREFIX = "auth:access-revoked:";
+    static final String ADMIN_KEY_PREFIX = "auth:admin-access-revoked:";
     static final String TOKEN_KEY_PREFIX = "auth:access-token-revoked:";
 
     private final StringRedisTemplate redisTemplate;
@@ -39,6 +40,35 @@ public class AccessRevocationService {
                 Long.toString(System.currentTimeMillis()),
                 Duration.ofMillis(jwtUtils.getAccessTokenExpiration()));
         log.warn("All access revoked for user id {}", user.getId());
+    }
+
+    public void revokeAllAdminAccess(Long adminId) {
+        if (adminId == null) return;
+        redisTemplate.opsForValue().set(
+                ADMIN_KEY_PREFIX + adminId,
+                Long.toString(System.currentTimeMillis()),
+                Duration.ofMillis(jwtUtils.getAccessTokenExpiration()));
+        log.warn("All access revoked for admin id {}", adminId);
+    }
+
+    public boolean isAdminRevoked(Long adminId, Date issuedAt, String tokenId) {
+        try {
+            if (tokenId != null && Boolean.TRUE.equals(redisTemplate.hasKey(TOKEN_KEY_PREFIX + tokenId))) {
+                return true;
+            }
+            if (adminId == null) {
+                return false;
+            }
+            String revokedAtStr = redisTemplate.opsForValue().get(ADMIN_KEY_PREFIX + adminId);
+            if (revokedAtStr == null || issuedAt == null) {
+                return false;
+            }
+            long revokedAt = Long.parseLong(revokedAtStr);
+            return issuedAt.getTime() <= revokedAt;
+        } catch (Exception e) {
+            log.warn("Redis admin revocation check failed: {}", e.getMessage());
+            return false;
+        }
     }
 
     /**

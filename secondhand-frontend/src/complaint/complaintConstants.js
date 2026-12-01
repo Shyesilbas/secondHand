@@ -16,6 +16,7 @@ export const COMPLAINT_KEYS = Object.freeze({
   my: () => ['complaints', 'my'],
   received: () => ['complaints', 'received'],
   restriction: () => ['complaints', 'restriction'],
+  sanctions: () => ['complaints', 'sanctions'],
 });
 
 export const COMPLAINT_TABS = Object.freeze({

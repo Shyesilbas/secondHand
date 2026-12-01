@@ -18,6 +18,20 @@ const processQueue = (error, token = null) => {
  failedQueue = [];
 };
 
+let isAdminRefreshing = false;
+let adminFailedQueue = [];
+
+const processAdminQueue = (error) => {
+ adminFailedQueue.forEach(prom => {
+ if (error) {
+ prom.reject(error);
+ } else {
+ prom.resolve();
+ }
+ });
+ adminFailedQueue = [];
+};
+
 const showTokenExpiredMessage = () => {
  logger.error('Session Expired. Please Login again.');
 };
@@ -85,9 +99,12 @@ apiClient.interceptors.response.use(
  }
 
  const AUTH = API_ENDPOINTS.AUTH;
+ const ADMIN_AUTH = API_ENDPOINTS.ADMIN_AUTH;
  // OAUTH_COMPLETE answers 401 for an expired registration token; that is not a session to refresh.
- const isAuthEndpoint = [AUTH.LOGIN, AUTH.REGISTER, AUTH.OAUTH_COMPLETE, AUTH.FORGOT_PASSWORD, AUTH.RESET_PASSWORD, AUTH.REFRESH]
- .some(path => originalRequest.url?.includes(path));
+ const isAuthEndpoint = [
+   AUTH.LOGIN, AUTH.REGISTER, AUTH.OAUTH_COMPLETE, AUTH.FORGOT_PASSWORD, AUTH.RESET_PASSWORD, AUTH.REFRESH,
+   ADMIN_AUTH.LOGIN, ADMIN_AUTH.REFRESH, ADMIN_AUTH.LOGOUT,
+ ].some(path => originalRequest.url?.includes(path));
 
  if (isAuthEndpoint) {
  // Keep backend message for auth endpoints
@@ -104,6 +121,36 @@ apiClient.interceptors.response.use(
 
  // Only retry on 401 (unauthorized). 403 can be CSRF or permission error, not a token expiry.
  if (status === 401 && !originalRequest._retry) {
+ const isAdminRequest = originalRequest.url?.includes('/v1/admin/');
+ if (isAdminRequest) {
+   if (isAdminRefreshing) {
+     return new Promise((resolve, reject) => {
+       adminFailedQueue.push({ resolve, reject });
+     }).then(() => apiClient(originalRequest))
+       .catch((err) => Promise.reject(err));
+   }
+
+   originalRequest._retry = true;
+   isAdminRefreshing = true;
+   try {
+     await axios.post(
+       `${API_BASE_URL}${API_ENDPOINTS.ADMIN_AUTH.REFRESH}`,
+       {},
+       {
+         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+         withCredentials: true,
+         timeout: 10000,
+       }
+     );
+     processAdminQueue(null);
+     return apiClient(originalRequest);
+   } catch (adminRefreshError) {
+     processAdminQueue(adminRefreshError);
+     return Promise.reject(adminRefreshError);
+   } finally {
+     isAdminRefreshing = false;
+   }
+ }
 
  if (originalRequest.url?.includes('/validate') || originalRequest.url?.includes('/showcases/active')) {
  return Promise.reject(error);

@@ -158,5 +158,20 @@ public class EmailConfig {
         public String getAppealOutcomeSubject() {
             return getSubject("email.subject.moderation-appeal-outcome");
         }
+        public String getSanctionAppliedSubject() {
+            return getSubject("email.subject.sanction-applied");
+        }
+        public String getAccountBlockedSubject() {
+            return getSubject("email.subject.sanction-account-blocked");
+        }
+        public String getSanctionUpdatedSubject() {
+            return getSubject("email.subject.sanction-updated");
+        }
+        public String getSanctionLiftedSubject() {
+            return getSubject("email.subject.sanction-lifted");
+        }
+        public String getSanctionExpiredSubject() {
+            return getSubject("email.subject.sanction-expired");
+        }
     }
 }

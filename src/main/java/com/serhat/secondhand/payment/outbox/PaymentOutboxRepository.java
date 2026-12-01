@@ -30,6 +30,14 @@ public interface PaymentOutboxRepository extends JpaRepository<PaymentOutboxEven
 
     long countByStatus(OutboxStatus status);
 
+    org.springframework.data.domain.Page<PaymentOutboxEvent> findByStatusOrderByCreatedAtDesc(OutboxStatus status, Pageable pageable);
+
+    org.springframework.data.domain.Page<PaymentOutboxEvent> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    org.springframework.data.domain.Page<PaymentOutboxEvent> findByAggregateIdOrderByCreatedAtDesc(String aggregateId, Pageable pageable);
+
+    org.springframework.data.domain.Page<PaymentOutboxEvent> findByStatusAndAggregateIdOrderByCreatedAtDesc(OutboxStatus status, String aggregateId, Pageable pageable);
+
     /** Atomically moves one event from {@code from} back to {@code to} for a fresh retry cycle; returns the updated row count (0 or 1). */
     @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true)
     @org.springframework.data.jpa.repository.Query("UPDATE PaymentOutboxEvent e SET e.status = :to, e.attemptCount = 0, e.nextAttemptAt = :now, e.lastError = null, e.updatedAt = :now WHERE e.id = :id AND e.status = :from")

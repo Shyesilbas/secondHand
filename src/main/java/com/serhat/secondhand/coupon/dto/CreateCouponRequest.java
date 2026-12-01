@@ -23,6 +23,8 @@ public class CreateCouponRequest {
     private String description;
     /** Overrides legacy {@link #forAllUsers} when set. */
     private CouponAudience audience;
+    /** Day threshold for dormant/inactivity audiences (1..3650). */
+    private Integer inactivityDays;
     /** null / true = all users; false = {@link #eligibleUserIds} only */
     private Boolean forAllUsers;
     private Set<Long> eligibleUserIds;

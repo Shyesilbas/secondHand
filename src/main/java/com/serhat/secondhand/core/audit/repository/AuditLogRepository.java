@@ -14,6 +14,8 @@ import java.util.List;
 @Repository
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
+    Page<AuditLog> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
     List<AuditLog> findByUserEmailOrderByCreatedAtDesc(String userEmail);
 
     List<AuditLog> findByUserIdOrderByCreatedAtDesc(Long userId);
@@ -43,4 +45,9 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     Long countFailedAttemptsByIpAndTypeSince(@Param("ipAddress") String ipAddress, 
                                              @Param("eventType") AuditLog.AuditEventType eventType, 
                                              @Param("since") LocalDateTime since);
+
+    /** Admin actions whose details carry {@code target=<pattern>}; callers pass the escaped LIKE pattern. */
+    @Query("SELECT a FROM AuditLog a WHERE a.eventType = com.serhat.secondhand.core.audit.entity.AuditLog.AuditEventType.ADMIN_ACTION "
+            + "AND a.details LIKE :pattern ORDER BY a.createdAt DESC")
+    Page<AuditLog> findAdminActionsByDetailsLike(@Param("pattern") String pattern, Pageable pageable);
 }

@@ -52,4 +52,10 @@ public final class NotificationMetadataKeys {
     public static final String BANNED_UNTIL = "bannedUntil";
     public static final String APPEAL_STATUS = "appealStatus";
     public static final String PENALTY_REVERSED = "penaltyReversed";
+    public static final String SUPPORT_REQUEST_ID = "supportRequestId";
+    public static final String SUPPORT_REQUEST_NO = "supportRequestNo";
+    public static final String SANCTION_ID = "sanctionId";
+    public static final String SANCTION_NO = "sanctionNo";
+    public static final String SANCTION_CHANGE = "sanctionChange";
+    public static final String SANCTION_ENDS_AT = "sanctionEndsAt";
 }

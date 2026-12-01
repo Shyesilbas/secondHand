@@ -36,6 +36,7 @@ Bu dizin, modül README'lerinin ötesine geçen, birden fazla modülü kesen mim
 | Doküman | Kapsam |
 | :--- | :--- |
 | **[auth-jwt-and-security-architecture.md](auth-jwt-and-security-architecture.md)** | Stateless JWT ve refresh token rotation, Google OAuth2 SSO, OWASP security header'ları, Prod Security Guard, RBAC, IDOR ve kriptografi. |
+| **[admin-panel-identity-and-task-management.md](admin-panel-identity-and-task-management.md)** | İzole yönetici kimliği (`admins`, `ADM-YYYY-NNNN`), ayrı HttpOnly çerez oturumu (`sh_admin_at`/`sh_admin_rt`), 2 saatlik insan-öncelikli itiraz SLA'sı, müsaitlik durumuna göre otomatik görev ataması, sipariş ve ödeme kayıtlarından açılan yardım talepleri ve aylık performans takibi. |
 | **[websocket-stomp-and-chat-architecture.md](websocket-stomp-and-chat-architecture.md)** | Spring WebSocket + STOMP, HttpOnly cookie handshake, channel seviyesinde JWT, IDOR korumalı room subscription ve sohbet içi teklif. |
 | **[chat-moderation-user-blocking-and-messaging-settings.md](chat-moderation-user-blocking-and-messaging-settings.md)** | Sohbet moderasyonu mesaj gizleme (tombstone), kısıtlama UI kilidi, karşılıklı kullanıcı engelleme, engellenen kullanıcılar listesi ve global/ilan bazlı `canSendMessage` ayarı. |
 | **[notification-feed-and-broadcast-architecture.md](notification-feed-and-broadcast-architecture.md)** | Kişisel bildirimler, sistem broadcast'leri, unified feed projection (`NotificationFeedRepository`), WebSocket live push ve badge cache eviction. |

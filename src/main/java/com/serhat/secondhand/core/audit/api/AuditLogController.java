@@ -29,6 +29,13 @@ public class AuditLogController {
 
     private final AuditLogService auditLogService;
 
+    @GetMapping
+    @Operation(summary = "Get recent audit logs", description = "Retrieve most recent paginated audit logs across all users")
+    public ResponseEntity<Page<AuditLogDto>> getRecentAuditLogs(
+            @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(auditLogService.getRecentAuditLogs(pageable));
+    }
+
     @GetMapping("/user/{user-email}")
     @Operation(summary = "Get audit logs by user email", description = "Retrieve paginated audit logs for a specific user")
     public ResponseEntity<Page<AuditLogDto>> getAuditLogsByUserEmail(

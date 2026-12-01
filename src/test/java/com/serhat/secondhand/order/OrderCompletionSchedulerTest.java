@@ -11,6 +11,8 @@ import com.serhat.secondhand.order.entity.enums.OrderStatus;
 import com.serhat.secondhand.order.repository.OrderRepository;
 import com.serhat.secondhand.shipping.entity.Shipping;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionSource;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
@@ -173,6 +175,8 @@ class OrderCompletionSchedulerTest {
                 eq(List.of(OrderStatus.CONFIRMED, OrderStatus.PROCESSING)),
                 eq(DeliveryMethod.CARGO),
                 eq(AccountStatus.BLOCKED),
+                eq(SanctionStatus.ACTIVE),
+                eq(java.util.EnumSet.of(SanctionSource.COMPLAINT, SanctionSource.LEGACY)),
                 any(),
                 any()))
                 .thenReturn(List.of(9L));

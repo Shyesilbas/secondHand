@@ -19,7 +19,7 @@ import java.util.Set;
 public class ComplaintReviewQueue {
 
     public static final String QUEUE_KEY = "v4:complaints:delayed_queue";
-    /** Appeals waiting for Aura's second look, scored by submission time (no cooling-off). */
+    /** Appeals scored by admin-review SLA expiry (submittedAt + 2h); due appeals fall back to Aura AI. */
     public static final String APPEAL_QUEUE_KEY = "v4:complaints:appeal_queue";
 
     private final StringRedisTemplate redisTemplate;

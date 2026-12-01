@@ -10,7 +10,19 @@ public enum CouponAudience {
     USER_ID_LIST,
     /**
      * Buyers who have never completed a paid order ({@code payment_status = COMPLETED}).
-     * Typically ORDER_FIXED ₺300, {@code usage_limit_per_user = 1}, no end date.
+     * Typically ORDER_FIXED 300 TL, {@code usage_limit_per_user = 1}, no end date.
      */
-    NEVER_ORDERED_FIRST_ORDER
+    NEVER_ORDERED_FIRST_ORDER,
+    /**
+     * Users who have not completed a paid order within the last {@code inactivity_days} days
+     * (includes both users who never ordered and dormant buyers).
+     */
+    NO_ORDER_IN_LAST_DAYS,
+    /**
+     * Win-back segment: users who completed at least one paid order historically,
+     * but have not completed any paid order within the last {@code inactivity_days} days.
+     */
+    RETURNING_DORMANT_BUYERS,
+    /** Only users with {@code accountVerified = true}. */
+    VERIFIED_USERS_ONLY
 }

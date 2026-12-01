@@ -23,6 +23,7 @@ public class ActiveCouponDto {
     private String title;
     private String description;
     private CouponAudience audience;
+    private Integer inactivityDays;
     /** false = user-specific pool (user is in that pool if this row is returned) */
     private boolean forAllUsers;
     private boolean active;

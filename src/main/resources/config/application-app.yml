@@ -90,6 +90,20 @@ app:
     outbox:
       fixed-delay-ms: ${PAYMENT_OUTBOX_FIXED_DELAY_MS:5000}
       initial-delay-ms: ${PAYMENT_OUTBOX_INITIAL_DELAY_MS:5000}
+  admin:
+    assignment:
+      # Unclosed tasks (routed + claimed) an AVAILABLE admin may hold before auto-routing skips them.
+      max-active-tasks-per-admin: ${ADMIN_MAX_ACTIVE_TASKS:5}
+      support-response-window: ${ADMIN_SUPPORT_RESPONSE_WINDOW:24h}
+      pool-sweep-interval: ${ADMIN_POOL_SWEEP_INTERVAL:PT1M}
+      support-reconcile-interval: ${ADMIN_SUPPORT_RECONCILE_INTERVAL:PT5M}
+      support-escalation-interval: ${ADMIN_SUPPORT_ESCALATION_INTERVAL:PT5M}
+    sanction:
+      # An admin account block waits for a second admin (approval task) before it takes effect.
+      second-approval: ${ADMIN_SANCTION_SECOND_APPROVAL:true}
+      approval-window: ${ADMIN_SANCTION_APPROVAL_WINDOW:4h}
+      # Earlier sanctions inside this window raise the policy's escalation level.
+      repeat-window: ${ADMIN_SANCTION_REPEAT_WINDOW:180d}
   moderation:
     worker:
       enabled: ${MODERATION_WORKER_ENABLED:true}

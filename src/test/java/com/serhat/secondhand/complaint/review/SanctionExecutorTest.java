@@ -6,8 +6,16 @@ import com.serhat.secondhand.complaint.PenaltyAction;
 import com.serhat.secondhand.complaint.config.ComplaintModerationProperties;
 import com.serhat.secondhand.listing.application.common.ListingModerationService;
 import com.serhat.secondhand.listing.domain.entity.Listing;
+import com.serhat.secondhand.user.InMemorySanctionRepository;
 import com.serhat.secondhand.user.application.UserRestrictionService;
+import com.serhat.secondhand.user.application.UserSanctionService;
+import com.serhat.secondhand.user.domain.entity.UserSanction;
+import com.serhat.secondhand.user.domain.entity.enums.RestrictedAction;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionReasonCategory;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionSource;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionStatus;
 import com.serhat.secondhand.user.application.event.UserBannedEvent;
+import com.serhat.secondhand.user.application.event.UserSanctionChangedEvent;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
 import org.junit.jupiter.api.AfterEach;
@@ -38,9 +46,12 @@ class SanctionExecutorTest {
             mock(com.serhat.secondhand.chat.repository.MessageRepository.class);
     private final com.serhat.secondhand.chat.application.ChatRoomUpdater roomUpdater =
             mock(com.serhat.secondhand.chat.application.ChatRoomUpdater.class);
+    private final java.util.List<UserSanction> store = new java.util.ArrayList<>();
+    private final UserSanctionService sanctions =
+            new UserSanctionService(InMemorySanctionRepository.create(store), restrictions, events);
     private final SanctionExecutor executor = new SanctionExecutor(listings, revocation,
-            new ComplaintModerationProperties(), mock(PlatformTransactionManager.class), restrictions, events,
-            messages, roomUpdater);
+            new ComplaintModerationProperties(), mock(PlatformTransactionManager.class), events,
+            messages, roomUpdater, sanctions);
 
     @BeforeEach
     void startSynchronization() {
@@ -113,6 +124,12 @@ class SanctionExecutorTest {
         assertThat(u.isChatRestricted()).isTrue();
         assertThat(u.isListingRestricted()).isTrue();
         assertThat(u.getAccountStatus()).isEqualTo(AccountStatus.ACTIVE);
+        assertThat(store).singleElement().satisfies(s -> {
+            assertThat(s.getSource()).isEqualTo(SanctionSource.COMPLAINT);
+            assertThat(s.getComplaintId()).isEqualTo("c-1");
+            assertThat(s.blockedActions()).containsExactlyInAnyOrder(RestrictedAction.values());
+            assertThat(s.getEndsAt()).isEqualTo(NOW.plusDays(7));
+        });
         verify(listings).suspendAllActive(2L);
         verifyNoInteractions(restrictions);
         commit();
@@ -129,7 +146,7 @@ class SanctionExecutorTest {
     @Test
     void tempBanNeverShortensALongerRunningBan() {
         User u = user(0);
-        u.setBannedUntil(NOW.plusDays(10));
+        store.add(running(u, "other", NOW.plusDays(10)));
 
         executor.apply(complaintAgainst(u, null), PenaltyAction.TEMP_BAN_7_DAYS, 0, "HARASSMENT", NOW);
 
@@ -143,6 +160,10 @@ class SanctionExecutorTest {
         executor.apply(complaintAgainst(u, null), PenaltyAction.PERM_BAN, 0, "SCAM_FRAUD", NOW);
 
         assertThat(u.getAccountStatus()).isEqualTo(AccountStatus.BLOCKED);
+        assertThat(store).singleElement().satisfies(s -> {
+            assertThat(s.isAccountBlock()).isTrue();
+            assertThat(s.getEndsAt()).isNull();
+        });
         verify(listings).suspendAllActive(2L);
         verifyNoInteractions(revocation, restrictions);
 
@@ -168,6 +189,7 @@ class SanctionExecutorTest {
         executor.apply(complaintAgainst(u, null), PenaltyAction.TEMP_BAN_7_DAYS, 0, "SCAM", NOW);
 
         verify(events).publishEvent(new UserBannedEvent(2L, false));
+        verify(events).publishEvent((Object) argThat((Object e) -> e instanceof UserSanctionChangedEvent c && !c.notifyUser()));
     }
 
     @Test
@@ -199,7 +221,7 @@ class SanctionExecutorTest {
 
         assertThat(until).isEqualTo(NOW.plusDays(7));
         assertThat(complainer.getBannedUntil()).isEqualTo(NOW.plusDays(7));
-        assertThat(complainer.getRestrictionReason()).isEqualTo("MALICIOUS_REPORT");
+        assertThat(store).singleElement().satisfies(s -> assertThat(s.getInternalNote()).isEqualTo("MALICIOUS_REPORT"));
         assertThat(reported.getBannedUntil()).isNull();
         verify(listings).suspendAllActive(1L);
         verify(events).publishEvent(new UserBannedEvent(1L, false));
@@ -231,10 +253,8 @@ class SanctionExecutorTest {
     @Test
     void approvedTempBanAppealLiftsTheBanAndRestrictions() {
         User u = user(0);
-        u.setBannedUntil(NOW.plusDays(7));
-        u.setChatRestricted(true);
-        u.setListingRestricted(true);
-        u.setRestrictionReason("HARASSMENT");
+        executor.apply(complaintAgainst(u, null), PenaltyAction.TEMP_BAN_7_DAYS, 0, "HARASSMENT", NOW);
+        reset(listings, restrictions);
 
         assertThat(executor.reverse(decided(u, PenaltyAction.TEMP_BAN_7_DAYS), NOW.plusDays(1))).isTrue();
         commit();
@@ -243,20 +263,39 @@ class SanctionExecutorTest {
         assertThat(u.isChatRestricted()).isFalse();
         assertThat(u.isListingRestricted()).isFalse();
         assertThat(u.getRestrictionReason()).isNull();
-        verify(restrictions).invalidate(2L);
+        assertThat(store.get(0).getStatus()).isEqualTo(SanctionStatus.LIFTED);
+        verify(restrictions, atLeastOnce()).invalidate(2L);
         verify(listings, never()).suspendAllActive(any());
     }
 
     @Test
-    void laterLongerBanIsNotLiftedByAnOlderAppeal() {
+    void appealLiftsOnlyItsOwnBanAndALaterLongerBanKeepsRunning() {
         User u = user(0);
-        u.setBannedUntil(NOW.plusDays(12));
-        u.setChatRestricted(true);
+        executor.apply(complaintAgainst(u, null), PenaltyAction.TEMP_BAN_7_DAYS, 0, "HARASSMENT", NOW);
+        UserSanction later = running(u, "c-2", NOW.plusDays(12));
+        store.add(later);
 
-        assertThat(executor.reverse(decided(u, PenaltyAction.TEMP_BAN_7_DAYS), NOW.plusDays(1))).isFalse();
+        assertThat(executor.reverse(decided(u, PenaltyAction.TEMP_BAN_7_DAYS), NOW.plusDays(1))).isTrue();
 
+        assertThat(later.getStatus()).isEqualTo(SanctionStatus.ACTIVE);
         assertThat(u.getBannedUntil()).isEqualTo(NOW.plusDays(12));
         assertThat(u.isChatRestricted()).isTrue();
+    }
+
+    @Test
+    void appealOfABanThatAlreadyEndedLiftsNothing() {
+        User u = user(0);
+
+        assertThat(executor.reverse(decided(u, PenaltyAction.TEMP_BAN_7_DAYS), NOW.plusDays(9))).isFalse();
+    }
+
+    private static UserSanction running(User u, String complaintId, LocalDateTime end) {
+        UserSanction s = UserSanction.builder().id(UUID.randomUUID()).sanctionNo("SNC-X-" + complaintId).user(u)
+                .source(SanctionSource.COMPLAINT).complaintId(complaintId)
+                .reasonCategory(SanctionReasonCategory.COMPLAINT_DECISION).userMessage("x")
+                .status(SanctionStatus.ACTIVE).startsAt(NOW.minusDays(1)).endsAt(end).build();
+        s.setBlockedActions(java.util.EnumSet.allOf(RestrictedAction.class));
+        return s;
     }
 
     @Test

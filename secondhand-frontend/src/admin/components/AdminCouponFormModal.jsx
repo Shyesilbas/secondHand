@@ -1,7 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Clock, Gauge, Layers, Percent, Tag, Users } from 'lucide-react';
 import { Button, Card, Modal } from '../../common/components/ui/index.js';
-import { AUDIENCES, DISCOUNT_KINDS } from '../utils/couponFormUtils.js';
+import {
+  AUDIENCES,
+  DISCOUNT_KINDS,
+  hasLiveAudienceStats,
+  INACTIVITY_DAY_PRESETS,
+  isDormantAudience
+} from '../utils/couponFormUtils.js';
+import { enumLabel } from '../constants/adminLabels.js';
 
 const inputCn =
   'mt-1.5 w-full rounded border border-border-light bg-background-primary px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-border-focus disabled:cursor-not-allowed disabled:bg-background-tertiary disabled:text-text-tertiary';
@@ -19,10 +26,14 @@ const FormSection = ({ Icon, title, subtitle, children, className = '' }) => (
   </Card>
 );
 
+const FieldError = ({ message }) =>
+  message ? <p className="mt-1 text-xs text-status-error-text">{message}</p> : null;
+
 const AdminCouponFormModal = ({
   modal,
   form,
   setForm,
+  errors,
   submitting,
   firstOrderAudience,
   audienceStats,
@@ -68,6 +79,7 @@ const AdminCouponFormModal = ({
                 placeholder={t('ilk300')}
                 required
               />
+              <FieldError message={errors?.code} />
             </label>
           )}
           <label className="block">
@@ -82,6 +94,7 @@ const AdminCouponFormModal = ({
               placeholder={t('liste_ve_deme_ad_mlar_nda_g_r_n_r')}
               required
             />
+            <FieldError message={errors?.title} />
           </label>
           <label className="block">
             <span className="text-xs font-semibold text-text-secondary">{t('a_klama')}</span>
@@ -117,9 +130,11 @@ const AdminCouponFormModal = ({
                       onChange={() => onAudienceSelect(opt.value)}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-text-primary">{t(opt.labelKey)}</span>
+                      <span className="block text-sm font-semibold text-text-primary">
+                        {t(opt.labelKey, opt.labelDefault)}
+                      </span>
                       <span className="mt-0.5 block text-sm leading-relaxed text-text-secondary">
-                        {t(opt.hintKey)}
+                        {t(opt.hintKey, opt.hintDefault)}
                       </span>
                     </span>
                   </label>
@@ -133,22 +148,80 @@ const AdminCouponFormModal = ({
             </p>
           )}
 
-          {form.audience === 'NEVER_ORDERED_FIRST_ORDER' && (
+          {isDormantAudience(form.audience) && (
+            <div className="space-y-3 rounded border border-border-light bg-background-secondary p-4">
+              <div>
+                <p className="text-xs font-semibold text-text-primary">
+                  {t('admin_coupon_inactivity_label', 'Siparişsiz Süre Eşiği (Gün)')}
+                </p>
+                <p className="mt-0.5 text-xs text-text-muted">
+                  {t(
+                    'admin_coupon_inactivity_hint',
+                    'Hazır sürelerden seçin veya özel gün sayısı girin. Uygun kullanıcı sayısı anlık hesaplanır.'
+                  )}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {INACTIVITY_DAY_PRESETS.map((days) => {
+                  const activePreset = String(form.inactivityDays) === String(days);
+                  return (
+                    <button
+                      key={days}
+                      type="button"
+                      disabled={modal?.mode === 'edit'}
+                      onClick={() => setForm((p) => ({ ...p, inactivityDays: String(days) }))}
+                      className={`rounded border px-3 py-1.5 text-xs font-medium tabular-nums transition ${
+                        activePreset
+                          ? 'border-accent-teal bg-background-primary text-primary ring-1 ring-accent-teal'
+                          : 'border-border-light bg-background-primary text-text-secondary hover:border-border-dark'
+                      } disabled:opacity-60`}
+                    >
+                      {days} {t('days_short', 'gün')}
+                    </button>
+                  );
+                })}
+                <input
+                  type="number"
+                  min={1}
+                  max={3650}
+                  step={1}
+                  disabled={modal?.mode === 'edit'}
+                  value={form.inactivityDays}
+                  onChange={(e) => setForm((p) => ({ ...p, inactivityDays: e.target.value }))}
+                  className="w-24 rounded border border-border-light bg-background-primary px-2.5 py-1.5 text-xs text-text-primary tabular-nums"
+                  aria-label={t('admin_coupon_inactivity_custom', 'Özel gün sayısı')}
+                />
+                <FieldError message={errors?.inactivityDays} />
+              </div>
+            </div>
+          )}
+
+          {hasLiveAudienceStats(form.audience) && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-border-light bg-background-secondary px-4 py-3.5">
               <div className="flex items-center gap-2.5 text-sm text-text-primary">
                 <div className="flex h-10 w-10 items-center justify-center rounded border border-border-light bg-background-primary">
                   <Users className="h-5 w-5 text-primary" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <p className="font-semibold">{t('anl_k_uygun_kullan_c')}</p>
-                  <p className="text-sm text-text-muted">{t('tamamlanm_demeli_sipari_i_olmayan_kay_tl')}</p>
+                  <p className="font-semibold">{t('anl_k_uygun_kullan_c', 'Anlık Uygun Kullanıcı')}</p>
+                  <p className="text-sm text-text-muted">
+                    {isDormantAudience(form.audience)
+                      ? t('admin_audience_dormant_stats_desc', 'Son {{days}} günde tamamlanmış siparişi olmayan hedef kitle.', {
+                          days: form.inactivityDays || 30
+                        })
+                      : form.audience === 'VERIFIED_USERS_ONLY'
+                        ? t('admin_audience_verified_stats_desc', 'Hesabı doğrulanmış aktif kullanıcılar.')
+                        : form.audience === 'ALL_USERS'
+                          ? t('admin_audience_all_stats_desc', 'Platformdaki toplam kayıtlı kullanıcı sayısı.')
+                          : t('tamamlanm_demeli_sipari_i_olmayan_kay_tl')}
+                  </p>
                 </div>
               </div>
               <div className="rounded border border-border-light bg-background-primary px-4 py-2 text-center">
                 <span className="block text-2xl font-semibold tabular-nums tracking-tight text-primary">
                   {audienceStatsLoading ? '…' : audienceStats?.eligibleUserCount ?? '—'}
                 </span>
-                <span className="text-xs font-medium text-text-muted">{t('ki_i')}</span>
+                <span className="text-xs font-medium text-text-muted">{t('ki_i', 'kişi')}</span>
               </div>
             </div>
           )}
@@ -165,6 +238,7 @@ const AdminCouponFormModal = ({
                 onChange={(e) => setForm((p) => ({ ...p, eligibleUserIdsText: e.target.value }))}
                 placeholder={t('rn_12_48_102')}
               />
+              <FieldError message={errors?.eligibleUserIdsText} />
             </label>
           )}
         </FormSection>
@@ -189,6 +263,7 @@ const AdminCouponFormModal = ({
                 onChange={(e) => setForm((p) => ({ ...p, startsAt: e.target.value }))}
                 disabled={firstOrderAudience}
               />
+              <FieldError message={errors?.startsAt} />
             </label>
             <label className="block">
               <span className="text-xs font-semibold text-text-secondary">{t('biti')}</span>
@@ -217,7 +292,7 @@ const AdminCouponFormModal = ({
             >
               {DISCOUNT_KINDS.map((k) => (
                 <option key={k} value={k}>
-                  {k.replace(/_/g, ' ')}
+                  {enumLabel(t, 'discountKind', k)}
                 </option>
               ))}
             </select>
@@ -233,6 +308,7 @@ const AdminCouponFormModal = ({
                 onChange={(e) => setForm((p) => ({ ...p, value: e.target.value }))}
                 disabled={firstOrderAudience}
               />
+              <FieldError message={errors?.value} />
             </label>
             <label className="block">
               <span className="text-xs font-semibold text-text-secondary">{t('min_sepet')}</span>
@@ -244,6 +320,7 @@ const AdminCouponFormModal = ({
                 onChange={(e) => setForm((p) => ({ ...p, minSubtotal: e.target.value }))}
                 disabled={firstOrderAudience}
               />
+              <FieldError message={errors?.minSubtotal} />
             </label>
           </div>
           <label className="block">
@@ -295,6 +372,7 @@ const AdminCouponFormModal = ({
                 onChange={(e) => setForm((p) => ({ ...p, usageLimitGlobal: e.target.value }))}
                 disabled={firstOrderAudience}
               />
+              <FieldError message={errors?.usageLimitGlobal} />
             </label>
             <label className="block">
               <span className="text-xs font-semibold text-text-secondary">{t('ki_i_ba_limit')}</span>
@@ -308,6 +386,7 @@ const AdminCouponFormModal = ({
                 onChange={(e) => setForm((p) => ({ ...p, usageLimitPerUser: e.target.value }))}
                 disabled={firstOrderAudience}
               />
+              <FieldError message={errors?.usageLimitPerUser} />
             </label>
           </div>
         </FormSection>

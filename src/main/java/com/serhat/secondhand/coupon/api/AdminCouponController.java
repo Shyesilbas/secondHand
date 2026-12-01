@@ -49,7 +49,9 @@ public class AdminCouponController {
 
     @GetMapping("/audience-stats")
     @Operation(summary = "Eligible user count for a rule-based audience")
-    public ResponseEntity<CouponAudienceStatsDto> audienceStats(@RequestParam CouponAudience audience) {
-        return ResultResponses.ok(couponService.audienceStats(audience));
+    public ResponseEntity<CouponAudienceStatsDto> audienceStats(
+            @RequestParam CouponAudience audience,
+            @RequestParam(required = false) Integer inactivityDays) {
+        return ResultResponses.ok(couponService.audienceStats(audience, inactivityDays));
     }
 }

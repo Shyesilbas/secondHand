@@ -1,14 +1,17 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Plus, RefreshCw } from 'lucide-react';
+import { Plus, Tag } from 'lucide-react';
 import { useEnums } from '../../common/hooks/useEnums.js';
-import { ROUTES } from '../../common/constants/routes.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { selectCompact } from '../../common/components/forms/inputStyles.js';
 import { adminCouponApi } from '../services/adminCouponApi.js';
 import { Button, PageHeader } from '../../common/components/ui/index.js';
+import { useAdminCoupons, useAdminMutation, useCouponAudienceStats } from '../hooks/useAdminQueries.js';
+import { useAdminUrlFilters } from '../hooks/useAdminUrlFilters.js';
+import { enumOptions } from '../constants/adminLabels.js';
+import AdminQueryState from '../components/AdminQueryState.jsx';
+import AdminSearchField from '../components/AdminSearchField.jsx';
 import AdminCouponsTable from '../components/AdminCouponsTable.jsx';
 import AdminCouponFormModal from '../components/AdminCouponFormModal.jsx';
 import {
@@ -16,45 +19,53 @@ import {
   buildUpdateCouponBody,
   couponRowToForm,
   emptyCouponForm,
-  FIRST_ORDER_PRESET
+  FIRST_ORDER_PRESET,
+  hasLiveAudienceStats,
+  CouponFieldError,
+  isDormantAudience,
+  numOrUndef
 } from '../utils/couponFormUtils.js';
 
+const DEFAULTS = { code: '', active: '', page: 0 };
+const PAGE_SIZE = 20;
+
+/** Platform coupons. The list is small and unpaged on the backend, so filtering and paging run here. */
 const AdminCouponsPage = () => {
   const { t } = useTranslation();
   const { discountableListingTypes } = useEnums();
   const { showError, showSuccess } = useNotification();
-  const qc = useQueryClient();
+  const [filters, setFilter] = useAdminUrlFilters(DEFAULTS);
 
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState(() => emptyCouponForm());
-  const [codeFilter, setCodeFilter] = useState('');
+  const [formErrors, setFormErrors] = useState({});
 
-  const {
-    data: coupons = [],
-    isLoading,
-    refetch,
-    isFetching
-  } = useQuery({
-    queryKey: ['admin', 'coupons'],
-    queryFn: () => adminCouponApi.list(),
-    select: (d) => (Array.isArray(d) ? d : []),
-    staleTime: 30_000
-  });
+  // A field edit clears the messages from the last submit, so a fixed field stops showing its error.
+  const editForm = useCallback((update) => {
+    setFormErrors({});
+    setForm(update);
+  }, []);
 
-  const {
-    data: audienceStats,
-    isFetching: audienceStatsLoading
-  } = useQuery({
-    queryKey: ['admin', 'coupons', 'audience-stats', form.audience],
-    queryFn: () => adminCouponApi.audienceStats(form.audience),
-    enabled: !!modal && form.audience === 'NEVER_ORDERED_FIRST_ORDER',
-    staleTime: 15_000
-  });
+  const showSaveError = (title, e, fallback) => {
+    const fieldErrors = e?.validationErrors;
+    if (fieldErrors && typeof fieldErrors === 'object' && !Array.isArray(fieldErrors) && Object.keys(fieldErrors).length) {
+      setFormErrors(fieldErrors);
+    }
+    showError(title, getErrorMessage(e, fallback));
+  };
 
-  const invalidate = useCallback(() => {
-    qc.invalidateQueries({ queryKey: ['admin', 'coupons'] });
-    qc.invalidateQueries({ queryKey: ['admin', 'coupons', 'audience-stats'] });
-  }, [qc]);
+  const couponsQuery = useAdminCoupons();
+  const coupons = useMemo(() => couponsQuery.data ?? [], [couponsQuery.data]);
+
+  const effectiveDays = isDormantAudience(form.audience)
+    ? Math.max(1, numOrUndef(form.inactivityDays) || 30)
+    : undefined;
+
+  const { data: audienceStats, isFetching: audienceStatsLoading } = useCouponAudienceStats(
+    form.audience,
+    effectiveDays,
+    Boolean(modal) && hasLiveAudienceStats(form.audience)
+  );
 
   const setAudienceSelection = useCallback(
     (value) => {
@@ -73,6 +84,15 @@ const AdminCouponsPage = () => {
         if (value === 'ALL_USERS') {
           return { ...p, audience: value, forAllUsers: true, eligibleUserIdsText: '' };
         }
+        if (isDormantAudience(value)) {
+          return {
+            ...p,
+            audience: value,
+            forAllUsers: false,
+            eligibleUserIdsText: '',
+            inactivityDays: p.inactivityDays || '30'
+          };
+        }
         return { ...p, audience: value, forAllUsers: false };
       });
     },
@@ -81,27 +101,26 @@ const AdminCouponsPage = () => {
 
   const closeCouponModal = useCallback(() => {
     setModal(null);
+    setFormErrors({});
     setForm(emptyCouponForm());
   }, []);
 
-  const createMut = useMutation({
-    mutationFn: (body) => adminCouponApi.create(body),
+  const createMut = useAdminMutation((body) => adminCouponApi.create(body), {
     onSuccess: () => {
-      showSuccess('Saved', 'Coupon created.');
-      invalidate();
+      showSuccess(t('admin_coupon_saved', 'Kaydedildi'), t('admin_coupon_created', 'Kupon oluşturuldu.'));
       closeCouponModal();
     },
-    onError: (e) => showError('Create failed', getErrorMessage(e, 'Coupon could not be created.'))
+    onError: (e) =>
+      showSaveError(t('admin_coupon_create_failed', 'Kupon oluşturulamadı'), e, t('admin_coupon_create_failed_desc', 'Kupon oluşturulurken bir hata oluştu.'))
   });
 
-  const updateMut = useMutation({
-    mutationFn: ({ id, body }) => adminCouponApi.update(id, body),
+  const updateMut = useAdminMutation(({ id, body }) => adminCouponApi.update(id, body), {
     onSuccess: () => {
-      showSuccess('Saved', 'Coupon updated.');
-      invalidate();
+      showSuccess(t('admin_coupon_saved', 'Kaydedildi'), t('admin_coupon_updated', 'Kupon güncellendi.'));
       closeCouponModal();
     },
-    onError: (e) => showError('Update failed', getErrorMessage(e, 'Coupon could not be updated.'))
+    onError: (e) =>
+      showSaveError(t('admin_coupon_update_failed', 'Kupon güncellenemedi'), e, t('admin_coupon_update_failed_desc', 'Kupon güncellenirken bir hata oluştu.'))
   });
 
   const openCreate = () => {
@@ -118,6 +137,7 @@ const AdminCouponsPage = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setFormErrors({});
     try {
       if (modal === 'create') {
         createMut.mutate(buildCreateCouponBody(form, t));
@@ -125,7 +145,11 @@ const AdminCouponsPage = () => {
         updateMut.mutate({ id: modal.id, body: buildUpdateCouponBody(form, t) });
       }
     } catch (err) {
-      showError('Validation', err.message);
+      if (err instanceof CouponFieldError) {
+        setFormErrors({ [err.field]: err.message });
+      } else {
+        showError(t('admin_coupon_invalid', 'Form eksik veya hatalı'), err.message);
+      }
     }
   };
 
@@ -139,64 +163,68 @@ const AdminCouponsPage = () => {
   };
 
   const submitting = createMut.isPending || updateMut.isPending;
-  const sorted = useMemo(
-    () => [...coupons].sort((a, b) => String(b.code || '').localeCompare(String(a.code || ''))),
-    [coupons]
-  );
-  const normalizedCodeQuery = codeFilter.trim().toLowerCase();
-  const filteredSorted = useMemo(() => {
-    if (!normalizedCodeQuery) return sorted;
-    return sorted.filter((c) => String(c.code || '').toLowerCase().includes(normalizedCodeQuery));
-  }, [sorted, normalizedCodeQuery]);
+  const filtered = useMemo(() => {
+    const code = filters.code.trim().toLowerCase();
+    return [...coupons]
+      .sort((a, b) => String(b.code || '').localeCompare(String(a.code || '')))
+      .filter((c) => !code || String(c.code || '').toLowerCase().includes(code))
+      .filter((c) => filters.active === '' || String(Boolean(c.active)) === filters.active);
+  }, [coupons, filters.code, filters.active]);
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const pageRows = filtered.slice(filters.page * PAGE_SIZE, (filters.page + 1) * PAGE_SIZE);
 
   return (
-    <div className="min-h-screen bg-background-page">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6">
-          <PageHeader
-            back={
-              <Link
-                to={ROUTES.DASHBOARD}
-                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-primary"
-              >
-                <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
-                {t('account')}
-              </Link>
-            }
-            title={t('coupon_management')}
-            subtitle={t('admin_only_platform_coupons')}
-            actions={
-              <div className="flex items-center gap-2">
-                <Button variant="secondary" size="sm" onClick={() => refetch()} disabled={isFetching}>
-                  <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} strokeWidth={1.5} />
-                  {t('refresh')}
-                </Button>
-                <Button size="sm" onClick={openCreate}>
-                  <Plus className="h-4 w-4" strokeWidth={1.5} />
-                  {t('new_coupon')}
-                </Button>
-              </div>
-            }
-          />
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        title={t('coupon_management')}
+        subtitle={t('admin_only_platform_coupons')}
+        actions={
+          <Button size="sm" onClick={openCreate}>
+            <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+            {t('new_coupon')}
+          </Button>
+        }
+      />
 
+      <div className="flex flex-wrap items-center gap-2">
+        <AdminSearchField
+          value={filters.code}
+          onSearch={(v) => setFilter('code', v)}
+          placeholder={t('filter_by_code')}
+        />
+        <select
+          value={filters.active}
+          onChange={(e) => setFilter('active', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_filter_status', 'Durum')}
+        >
+          {enumOptions(t, 'couponActive', t('admin_all_statuses', 'Tüm durumlar')).map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </select>
+      </div>
+
+      <AdminQueryState
+        query={couponsQuery}
+        isEmpty={pageRows.length === 0}
+        emptyIcon={Tag}
+        emptyTitle={coupons.length ? t('no_coupon_code_matches') : t('no_coupons_yet_create_one_with_new_coupo')}
+        emptyDescription={coupons.length ? t('admin_coupon_empty_filtered', 'Seçili filtrelere uyan kupon yok.') : undefined}
+      >
         <AdminCouponsTable
-          isLoading={isLoading}
-          sorted={sorted}
-          filteredSorted={filteredSorted}
-          codeFilter={codeFilter}
-          normalizedCodeQuery={normalizedCodeQuery}
-          onCodeFilterChange={setCodeFilter}
-          onClearFilter={() => setCodeFilter('')}
-          onOpenCreate={openCreate}
+          rows={pageRows}
+          page={filters.page}
+          totalPages={totalPages}
+          onPageChange={(p) => setFilter('page', p)}
           onOpenEdit={openEdit}
         />
-      </div>
+      </AdminQueryState>
 
       <AdminCouponFormModal
         modal={modal}
         form={form}
-        setForm={setForm}
+        setForm={editForm}
+        errors={formErrors}
         submitting={submitting}
         firstOrderAudience={firstOrderAudience}
         audienceStats={audienceStats}

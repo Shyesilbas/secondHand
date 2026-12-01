@@ -61,6 +61,8 @@ ALTER TABLE users
 CREATE INDEX IF NOT EXISTS idx_users_banned_until ON users (banned_until) WHERE banned_until IS NOT NULL;
 ```
 
+> **V69 sonrası (`V69__user_sanctions.sql`):** Her kısıtlama artık kendi `user_sanctions` kaydıdır (`UserSanction`: kapsam bayrakları `block_chat`, `block_listing`, `block_offer`, `block_checkout`, `account_block`; `source` = `ADMIN` / `COMPLAINT` / `LEGACY`; `status` = `ACTIVE` / `EXPIRED` / `LIFTED`; kullanıcıya giden `user_message` ile iç not `internal_note` ayrı). Yukarıdaki `users` kolonları yalnızca etkin kayıtlardan yeniden hesaplanan bir snapshot'tır (`UserSanctionService.refresh`); `restriction_reason` 1000 karaktere genişletildi. Enforcement kayıtları okur (`UserRestrictionService`). Kurallar: [`user/README.md`](../src/main/java/com/serhat/secondhand/user/README.md).
+
 ### 2.2. `complaints` Tablosuna Eklenen Alanlar
 
 | Kolon | Tip | Varsayılan | Açıklama |
@@ -246,8 +248,8 @@ Sistem keyfi veya orantısız cezaların önüne geçmek için 4 kademeli bir ya
          │                                          ListingStatus = INACTIVE
          │
          ├── 3. Kademe: Hakaret, Tehdit, Tekrar ──> [TEMP_BAN_7_DAYS (1 Hafta İşlem Engeli)]
-         │                                          banned_until = NOW() + 7 Days
-         │                                          Chat & Yeni İlan Kısıtlaması
+         │                                          COMPLAINT kaynaklı UserSanction (7 gün)
+         │                                          Chat, ilan, teklif ve checkout engeli
          │
          └── 4. Kademe: Dolandırıcılık, 3+ İhtar ─> [PERM_BAN (Hesap Kalıcı Olarak Kapatılır)]
                                                     AccountStatus = BLOCKED
@@ -267,9 +269,7 @@ Sistem keyfi veya orantısız cezaların önüne geçmek için 4 kademeli bir ya
 #### 3. Kademe — 7 Günlük Kısıtlama / Engel (`TEMP_BAN_7_DAYS`)
 * **Ne Zaman?** Sohbette doğrudan kişiye yönelik hakaret, küfür, tehdit, taciz veya platform dışı işlem teklifi (IBAN'a para isteme).
 * **Yaptırım:**
-  - `banned_until = NOW() + 7 DAYS`
-  - `is_chat_restricted = TRUE`
-  - `is_listing_restricted = TRUE`
+  - `SanctionExecutor`, şikayete bağlı (`complaint_id`) ve `source = COMPLAINT` olan 7 günlük bir `UserSanction` kaydı açar; dört eylemin hepsi (`SEND_MESSAGE`, `CREATE_LISTING`, `MAKE_OFFER`, `CHECKOUT`) engellenir. `users.banned_until` ve kısıtlama bayrakları bu kayıttan türetilir.
   - **İlanların Otomatik Kaldırılması:** Kullanıcının yayındaki tüm aktif ilanları derhal `ListingStatus.INACTIVE` durumuna getirilerek yayından kaldırılır.
   - **Ücret İadesi Yapılmaması Politikası (No Refund Policy):** Kural ihlali sebebiyle kaldırılan ilanlar için satıcının önceden ödemiş olduğu ilan yayınlama ücreti ve vitrin/öne çıkarma ücreti **kesinlikle iade edilmez**. Kullanıcı sözleşmesi ihlali nedeniyle ücretler platformda irat kaydedilir.
 * **Kısıtlanan Yetkiler:**
@@ -283,7 +283,7 @@ Sistem keyfi veya orantısız cezaların önüne geçmek için 4 kademeli bir ya
 #### 4. Kademe — Kalıcı Engelleme (`PERM_BAN`)
 * **Ne Zaman?** Sahte dekontla dolandırıcılık, phishing linki paylaşımı, 3 defadan fazla 7 günlük ceza almış olmak.
 * **Yaptırım:**
-  - `AccountStatus = BLOCKED`. Kullanıcının tüm oturumları (JWT refresh token'ları) anında sonlandırılır.
+  - Süresiz `account_block` kaydı açılır ve snapshot `AccountStatus = BLOCKED` olur. Kullanıcının tüm oturumları (JWT refresh token'ları) anında sonlandırılır.
   - Yayındaki tüm ilanları kalıcı olarak yayından kaldırılır (`ListingStatus.INACTIVE`).
   - **Ücret İadesi Yapılmaz:** Hiçbir ilan veya vitrin ücreti iade edilmez.
 
@@ -313,7 +313,7 @@ C2C pazaryerlerinde sistemin kötüye kullanılmasını (örneğin rakip bir sat
 2. **Kasıtlı İftira Yaptırımları (Doğrudan Ağır Ceza):**
    - Kasıtlı şikayet yalnızca şikayet etme hakkının dondurulmasıyla geçiştirilmez; doğrudan ağır yaptırımlar uygulanır:
    - **İlk Kasıtlı İftira / Kötü Niyetli Şikayet:**
-     - Kullanıcı doğrudan **7 Günlük Geçici Hesap Banı (`TEMP_BAN_7_DAYS`)** alır (`banned_until = NOW() + 7 DAYS`).
+     - Kullanıcı doğrudan **7 Günlük Geçici Hesap Banı (`TEMP_BAN_7_DAYS`)** alır (7 günlük `COMPLAINT` kaynaklı `UserSanction`).
      - Yayındaki **tüm aktif ilanları derhal `ListingStatus.INACTIVE` yapılarak yayından kaldırılır**.
      - İlan listeleme ücreti ve vitrin ücreti **kesinlikle iade edilmez**.
      - 7 gün boyunca mesaj gönderemez, yeni ilan açamaz, teklif veremez.
@@ -330,7 +330,7 @@ C2C pazaryerlerinde sistemin kötüye kullanılmasını (örneğin rakip bir sat
 * **Kural:** Kullanıcının son ihlal/ihtar tarihinden (`last_penalized_at`) itibaren kesintisiz **180 gün (6 ay)** boyunca yeni bir ihlal kaydı oluşmazsa, `warning_count` sayacı otomatik olarak `0` değerine sıfırlanır (temiz sicil teşviki).
 
 ### 5.5. Ban Bitişinde İlanların Yaşam Döngüsü (Post-Ban Lifecycle)
-* **Kural:** 7 günlük geçici ban (`TEMP_BAN_7_DAYS`) süresi dolduğunda (`banned_until <= NOW()`), kullanıcının mesajlaşma ve yeni ilan açma engeli kalkar; ancak pasife alınan (`INACTIVE`) ilanlar **asla sistemsel olarak otomatik yayına alınmaz**.
+* **Kural:** 7 günlük geçici ban (`TEMP_BAN_7_DAYS`) süresi dolduğunda (`UserSanctionExpiryScheduler` kaydı `EXPIRED` yapar), kullanıcının mesajlaşma ve yeni ilan açma engeli kalkar; ancak pasife alınan (`INACTIVE`) ilanlar **asla sistemsel olarak otomatik yayına alınmaz**.
 * **Gerekçe:** 7 günlük sürede satıcının elindeki stok tükenmiş veya fiyatlar değişmiş olabilir. Otomatik yayınlama yanıltıcı satışlara yol açar.
 * **Akış:** Ban kalkan satıcının İlanlarım paneline *"İlanı Güncelle ve Yayına Al"* butonu gelir. Satıcı fiyat ve stok kontrolü yaparak ilanlarını manuel olarak yeniden aktif eder.
 
@@ -338,7 +338,7 @@ C2C pazaryerlerinde sistemin kötüye kullanılmasını (örneğin rakip bir sat
 * **Hak:** Ceza alan kullanıcı (`WARNING`, `LISTING_SUSPENDED`, `TEMP_BAN_7_DAYS`), kararın tebliğinden itibaren 7 gün içinde Şikayet Takip ekranından karara **yalnızca 1 kez** itiraz edebilir (`appeal_status = 'PENDING'`).
 * **İkinci Göz Analizi (Re-evaluation):** İtiraz doğrudan Aura AI'ın daha derin bir prompt moduna aktarılır. Kullanıcının sunduğu itiraz gerekçesi ile orijinal kanıtlar karşılaştırılır.
 * **Sonuçlandırma:**
-  - **İtiraz Kabul Edilirse (`appeal_status = 'APPROVED'`):** Ceza derhal iptal edilir (`banned_until = NULL`, `warning_count` eski haline düşürülür). Kullanıcıya resmi düzeltme e-postası ve sistem bildirimi gönderilir.
+  - **İtiraz Kabul Edilirse (`appeal_status = 'APPROVED'`):** Ceza derhal iptal edilir: yalnızca o şikayete bağlı kayıt `LIFTED` olur (`UserSanctionService.liftForComplaint`), başka kısıtlamalar ve admin hesap kapatması yerinde kalır; `warning_count` eski haline düşürülür. Kullanıcıya resmi düzeltme e-postası ve sistem bildirimi gönderilir.
   - **İtiraz Reddedilirse (`appeal_status = 'REJECTED'`):** Aura AI'ın kararı kesinleşir, kullanıcı yeni bir itiraz açamaz.
 
 ---
@@ -440,16 +440,17 @@ src/main/
 Canlı ortamda (production) yüksek kullanıcı trafiği altında veritabanının kilitlenmesini önlemek ve yapay zeka çağrılarının sistemi yavaşlatmasını engellemek için 5 katmanlı bir performans mimarisi uygulanır:
 
 ### 8.1. Kullanıcı Kısıtlama Kontrolü (Hot Path Cache)
-* **Sorun:** Kullanıcı her mesaj gönderdiğinde, yeni ilan açtığında veya sipariş verdiğinde veritabanına `SELECT banned_until, is_chat_restricted FROM users WHERE id = ?` sorgusu atılırsa PostgreSQL connection pool anında tükenir.
-* **Mimari Çözüm (In-Memory Key):**
+* **Sorun:** Kullanıcı her mesaj gönderdiğinde, yeni ilan açtığında veya sipariş verdiğinde veritabanına etkin `user_sanctions` kayıtları için sorgu atılırsa PostgreSQL connection pool anında tükenir.
+* **Mimari Çözüm (In-Memory Key, `UserRestrictionService`):**
   - Kısıtlı kullanıcılar Redis üzerinde TTL korumalı hafif bir anahtarla tutulur:
     ```
     Key: v4:user:restriction:{userId}
-    Value: {"bannedUntil": 1731500000, "chatRestricted": true}
+    Value: 0|1731500000000|0|1731500000000|1731500000000
     ```
+    Değer `blocked|chatEnd|listingEnd|offerEnd|checkoutEnd` biçimindedir (bitişler epoch millis, `0` = engel yok); kısıtsız kullanıcılar için ayrı bir işaret kısa süreyle tutulur. Eski biçimdeki bir değer çözülemez ve PostgreSQL'den yeniden yüklenir.
   - **Sorgu Süresi:** $\approx 0.2\text{ ms}$ (Veritabanına hiç gitmeden bellekten doğrulanır).
-  - **Dinamik TTL Yönetimi:** Key'in Redis TTL süresi, cezanın bitiş anına (`banned_until - NOW()`) eşitlenir. Süre dolduğunda Redis anahtarı kendiliğinden siler (otomatik temizlik, sıfır arka plan iş yükü).
-  - Ceza almamış standart kullanıcılar için Redis sorgusu bile atılmaz; JWT claims üzerinden hızlı geçiş sağlanır.
+  - **Dinamik TTL Yönetimi:** Key'in Redis TTL süresi, en yakın eylem bitişine eşitlenir; her kayıt değişikliğinden sonra commit sonrası anahtar silinir. Süre dolduğunda Redis anahtarı kendiliğinden siler (otomatik temizlik, sıfır arka plan iş yükü).
+  - Ceza almamış kullanıcılar için de anahtar kısa TTL'li bir kısıtsız işaretiyle tutulur; böylece her kontrol tek bir Redis okumasıdır.
 
 ### 8.2. Sıfır DB Polling — Redis ZSET Tabanlı Kuyruk Taraması
 * **Sorun:** "2 saati dolan şikayet var mı?" kontrolü için periyodik aralıklarla PostgreSQL'e `SELECT * FROM complaints WHERE eligible_for_review_at <= NOW()` sorgusu atmak gereksiz disk I/O ve tablo kilitlemesi yaratır.

@@ -72,7 +72,7 @@ public class OrderQueryService {
     public Result<Page<OrderDto>> getUserOrders(Long userId, OrderListFilter filter, Pageable pageable) {
         Pageable finalPageable = ensureSort(pageable);
         Page<Order> orders = orderRepository.findByUserIdAndDeliveryMethod(
-                userId, filter.deliveryMethod(), filter.statusesOrAll(), filter.orderNumber(), finalPageable);
+                userId, filter.deliveryMethod(), filter.statusesOrAll(), filter.searchPattern(), finalPageable);
         
         List<Order> orderList = orders.getContent();
         if (orderList.isEmpty()) {
@@ -145,7 +145,7 @@ public class OrderQueryService {
 
         Pageable finalPageable = ensureSort(pageable);
         Page<Order> orders = orderRepository.findOrdersBySellerIdAndDeliveryMethod(
-                sellerId, filter.deliveryMethod(), filter.statusesOrAll(), filter.orderNumber(), finalPageable);
+                sellerId, filter.deliveryMethod(), filter.statusesOrAll(), filter.searchPattern(), finalPageable);
         
         List<Order> orderList = orders.getContent();
         if (orderList.isEmpty()) {

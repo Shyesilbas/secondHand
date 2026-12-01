@@ -5,7 +5,10 @@ import com.serhat.secondhand.order.entity.Order;
 import com.serhat.secondhand.order.entity.enums.DeliveryMethod;
 import com.serhat.secondhand.order.entity.enums.OrderStatus;
 import com.serhat.secondhand.payment.entity.PaymentStatus;
+import com.serhat.secondhand.core.util.SearchText;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionSource;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -28,7 +31,16 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("SELECT DISTINCT o FROM Order o LEFT JOIN FETCH o.orderItems oi LEFT JOIN FETCH oi.seller LEFT JOIN FETCH o.user WHERE o.orderNumber = :orderNumber")
     Optional<Order> findByOrderNumberWithItemsAndSellers(@Param("orderNumber") String orderNumber);
 
+    /** Payment records reference orders by {@code externalId}; used to link a payment to its order lines. */
+    @Query("SELECT DISTINCT o FROM Order o JOIN FETCH o.user LEFT JOIN FETCH o.orderItems oi LEFT JOIN FETCH oi.listing LEFT JOIN FETCH oi.seller WHERE o.externalId = :externalId")
+    Optional<Order> findByExternalIdWithOrderItemsAndSellers(@Param("externalId") java.util.UUID externalId);
+
     long countByUser_IdAndPaymentStatus(Long userId, PaymentStatus paymentStatus);
+
+    long countByUser_IdAndPaymentStatusAndCreatedAtGreaterThanEqual(
+            Long userId,
+            PaymentStatus paymentStatus,
+            java.time.LocalDateTime cutoff);
     // Order.shipping is the inverse side of a one-to-one and is always loaded; fetch it in the page query
     // instead of one extra select per order. To-one fetch joins are safe with pagination.
     // `statuses` must never be empty: callers pass every status when no filter is requested (OrderListFilter.statusesOrAll).
@@ -37,17 +49,19 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
            "WHERE o.user.id = :userId " +
            "AND (:deliveryMethod IS NULL OR o.deliveryMethod = :deliveryMethod) " +
            "AND o.status IN :statuses " +
-           "AND (:orderNumber IS NULL OR o.orderNumber = :orderNumber)",
+           "AND (:search IS NULL OR LOWER(o.orderNumber) LIKE :search ESCAPE '!' OR EXISTS (SELECT 1 FROM OrderItem si WHERE si.order = o AND (" +
+           "cast(function('translate', lower(si.listing.title), '" + SearchText.FOLD_FROM_SQL + "', '" + SearchText.FOLD_TO_SQL + "') as String) LIKE :search ESCAPE '!' OR cast(function('translate', lower(concat(concat(coalesce(si.seller.name, ''), ' '), coalesce(si.seller.surname, ''))), '" + SearchText.FOLD_FROM_SQL + "', '" + SearchText.FOLD_TO_SQL + "') as String) LIKE :search ESCAPE '!')))",
            countQuery = "SELECT COUNT(o) FROM Order o " +
            "WHERE o.user.id = :userId " +
            "AND (:deliveryMethod IS NULL OR o.deliveryMethod = :deliveryMethod) " +
            "AND o.status IN :statuses " +
-           "AND (:orderNumber IS NULL OR o.orderNumber = :orderNumber)")
+           "AND (:search IS NULL OR LOWER(o.orderNumber) LIKE :search ESCAPE '!' OR EXISTS (SELECT 1 FROM OrderItem si WHERE si.order = o AND (" +
+           "cast(function('translate', lower(si.listing.title), '" + SearchText.FOLD_FROM_SQL + "', '" + SearchText.FOLD_TO_SQL + "') as String) LIKE :search ESCAPE '!' OR cast(function('translate', lower(concat(concat(coalesce(si.seller.name, ''), ' '), coalesce(si.seller.surname, ''))), '" + SearchText.FOLD_FROM_SQL + "', '" + SearchText.FOLD_TO_SQL + "') as String) LIKE :search ESCAPE '!')))")
     Page<Order> findByUserIdAndDeliveryMethod(
             @Param("userId") Long userId,
             @Param("deliveryMethod") DeliveryMethod deliveryMethod,
             @Param("statuses") Collection<OrderStatus> statuses,
-            @Param("orderNumber") String orderNumber,
+            @Param("search") String searchPattern,
             Pageable pageable);
 
     @Query("SELECT new com.serhat.secondhand.order.dto.OrderStatusCountDto(o.status, COUNT(o)) FROM Order o " +
@@ -121,18 +135,25 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     /**
      * Fallback reconciliation query for unshipped single-seller cargo orders whose seller is currently banned,
-     * covering crashes or transient failures during {@code BannedSellerOrderCancellationListener}.
+     * covering crashes or transient failures during {@code BannedSellerOrderCancellationListener}. Banned means
+     * a blocked account or a running sanction from one of {@code salesSources}; a chat-only admin restriction
+     * never cancels sales.
      */
     @Query("SELECT o.id FROM Order o WHERE o.status IN :statuses AND o.deliveryMethod = :method " +
             "AND EXISTS (SELECT 1 FROM OrderItem oi WHERE oi.order = o " +
-            "AND (oi.seller.accountStatus = :blockedStatus OR oi.seller.bannedUntil > :now)) " +
+            "AND (oi.seller.accountStatus = :blockedStatus OR EXISTS (SELECT 1 FROM UserSanction s " +
+            "WHERE s.user = oi.seller AND s.status = :activeStatus AND s.source IN :salesSources " +
+            "AND s.startsAt <= :now AND (s.endsAt IS NULL OR s.endsAt > :now)))) " +
             "AND NOT EXISTS (SELECT 1 FROM OrderItem oi2 WHERE oi2.order = o " +
-            "AND oi2.seller.accountStatus <> :blockedStatus " +
-            "AND (oi2.seller.bannedUntil IS NULL OR oi2.seller.bannedUntil <= :now)) " +
+            "AND oi2.seller.accountStatus <> :blockedStatus AND NOT EXISTS (SELECT 1 FROM UserSanction s2 " +
+            "WHERE s2.user = oi2.seller AND s2.status = :activeStatus AND s2.source IN :salesSources " +
+            "AND s2.startsAt <= :now AND (s2.endsAt IS NULL OR s2.endsAt > :now))) " +
             "ORDER BY o.id")
     List<Long> findIdsOfRestrictedSellerOrders(@Param("statuses") Collection<OrderStatus> statuses,
                                                @Param("method") DeliveryMethod method,
                                                @Param("blockedStatus") AccountStatus blockedStatus,
+                                               @Param("activeStatus") SanctionStatus activeStatus,
+                                               @Param("salesSources") Collection<SanctionSource> salesSources,
                                                @Param("now") LocalDateTime now,
                                                Pageable pageable);
 
@@ -157,19 +178,21 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
            "WHERE oi.listing.seller.id = :sellerId " +
            "AND (:deliveryMethod IS NULL OR o.deliveryMethod = :deliveryMethod) " +
            "AND o.status IN :statuses " +
-           "AND (:orderNumber IS NULL OR o.orderNumber = :orderNumber) " +
+           "AND (:search IS NULL OR LOWER(o.orderNumber) LIKE :search ESCAPE '!' OR cast(function('translate', lower(concat(concat(coalesce(o.user.name, ''), ' '), coalesce(o.user.surname, ''))), '" + SearchText.FOLD_FROM_SQL + "', '" + SearchText.FOLD_TO_SQL + "') as String) LIKE :search ESCAPE '!' " +
+           "OR EXISTS (SELECT 1 FROM OrderItem si WHERE si.order = o AND si.listing.seller.id = :sellerId AND cast(function('translate', lower(si.listing.title), '" + SearchText.FOLD_FROM_SQL + "', '" + SearchText.FOLD_TO_SQL + "') as String) LIKE :search ESCAPE '!')) " +
            "ORDER BY o.createdAt DESC",
            countQuery = "SELECT COUNT(DISTINCT o) FROM Order o " +
            "JOIN o.orderItems oi " +
            "WHERE oi.listing.seller.id = :sellerId " +
            "AND (:deliveryMethod IS NULL OR o.deliveryMethod = :deliveryMethod) " +
            "AND o.status IN :statuses " +
-           "AND (:orderNumber IS NULL OR o.orderNumber = :orderNumber)")
+           "AND (:search IS NULL OR LOWER(o.orderNumber) LIKE :search ESCAPE '!' OR cast(function('translate', lower(concat(concat(coalesce(o.user.name, ''), ' '), coalesce(o.user.surname, ''))), '" + SearchText.FOLD_FROM_SQL + "', '" + SearchText.FOLD_TO_SQL + "') as String) LIKE :search ESCAPE '!' " +
+           "OR EXISTS (SELECT 1 FROM OrderItem si WHERE si.order = o AND si.listing.seller.id = :sellerId AND cast(function('translate', lower(si.listing.title), '" + SearchText.FOLD_FROM_SQL + "', '" + SearchText.FOLD_TO_SQL + "') as String) LIKE :search ESCAPE '!'))")
     Page<Order> findOrdersBySellerIdAndDeliveryMethod(
             @Param("sellerId") Long sellerId,
             @Param("deliveryMethod") DeliveryMethod deliveryMethod,
             @Param("statuses") Collection<OrderStatus> statuses,
-            @Param("orderNumber") String orderNumber,
+            @Param("search") String searchPattern,
             Pageable pageable);
 
     @Query("SELECT new com.serhat.secondhand.order.dto.OrderStatusCountDto(o.status, COUNT(DISTINCT o)) FROM Order o " +

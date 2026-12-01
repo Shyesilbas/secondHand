@@ -566,6 +566,33 @@ public class NotificationTemplateCatalog {
                 "/complaints", toJson(payload));
     }
 
+    /** An admin answered the user's help request {@code requestNo}. */
+    public NotificationRequest supportRequestResolved(Long userId, Long requestId, String requestNo) {
+        Map<String, String> payload = new LinkedHashMap<>();
+        payload.put(NotificationMetadataKeys.SUPPORT_REQUEST_ID, String.valueOf(requestId));
+        payload.put(NotificationMetadataKeys.SUPPORT_REQUEST_NO, safe(requestNo));
+        return NotificationRequest.of(userId, NotificationType.SUPPORT_REQUEST_RESOLVED, "Help request answered",
+                "Your help request " + safe(requestNo) + " was answered.", "/support-requests", toJson(payload));
+    }
+
+    /** {@code change} is a {@code UserSanctionChangedEvent.Change} name: APPLIED, UPDATED, LIFTED or EXPIRED. */
+    public NotificationRequest accountSanction(Long userId, UUID sanctionId, String sanctionNo, String change,
+                                               java.time.LocalDateTime endsAt) {
+        Map<String, String> payload = new LinkedHashMap<>();
+        payload.put(NotificationMetadataKeys.SANCTION_ID, safeUuid(sanctionId));
+        payload.put(NotificationMetadataKeys.SANCTION_NO, safe(sanctionNo));
+        payload.put(NotificationMetadataKeys.SANCTION_CHANGE, safe(change));
+        payload.put(NotificationMetadataKeys.SANCTION_ENDS_AT, endsAt == null ? "" : endsAt.toString());
+        String message = switch (change) {
+            case "APPLIED" -> "A restriction (" + safe(sanctionNo) + ") was applied to your account.";
+            case "UPDATED" -> "Your restriction " + safe(sanctionNo) + " was updated.";
+            case "LIFTED" -> "Your restriction " + safe(sanctionNo) + " was lifted.";
+            default -> "Your restriction " + safe(sanctionNo) + " has ended.";
+        };
+        return NotificationRequest.of(userId, NotificationType.ACCOUNT_SANCTION, "Account restriction", message,
+                "/restrictions", toJson(payload));
+    }
+
     private String toJson(Map<String, String> payload) {
         try {
             return objectMapper.writeValueAsString(payload);

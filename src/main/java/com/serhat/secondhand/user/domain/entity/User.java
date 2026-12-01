@@ -173,7 +173,7 @@ public class User implements UserDetails {
     @Column(name = "banned_until")
     private LocalDateTime bannedUntil;
 
-    @Column(name = "restriction_reason")
+    @Column(name = "restriction_reason", length = 1000)
     private String restrictionReason;
 
     @Column(name = "last_penalized_at")

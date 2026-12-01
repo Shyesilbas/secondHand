@@ -1,4 +1,4 @@
-import { CreditCard, HandCoins, LayoutDashboard, LifeBuoy, Megaphone, Package, Receipt, Sparkles, Ticket, TrendingUp } from 'lucide-react';
+import { CreditCard, Flag, HandCoins, LayoutDashboard, LifeBuoy, Megaphone, Package, Receipt, ShieldCheck, Sparkles, Ticket, TrendingUp } from 'lucide-react';
 import { ROUTES } from '../../../constants/routes.js';
 
 export const getPaymentsMenuItems = () => [
@@ -19,6 +19,8 @@ export const getProfileMenuItems = () => [
   { to: ROUTES.OFFERS, icon: HandCoins, labelKey: 'offers', key: 'offers' },
   { to: ROUTES.SELLER_CAMPAIGNS, icon: Megaphone, labelKey: 'campaigns', key: 'campaigns' },
   { to: ROUTES.PLATFORM_COUPONS, icon: Ticket, labelKey: 'platform_coupons', key: 'coupons' },
-  { to: ROUTES.COMPLAINTS, icon: LifeBuoy, labelKey: 'complaints', key: 'complaints' },
+  { to: ROUTES.SUPPORT_REQUESTS, icon: LifeBuoy, labelKey: 'support_my_title', key: 'supportRequests' },
+  { to: ROUTES.COMPLAINTS, icon: Flag, labelKey: 'complaints', key: 'complaints' },
+  { to: ROUTES.MY_RESTRICTIONS, icon: ShieldCheck, labelKey: 'restrictions_title', key: 'restrictions' },
   { to: ROUTES.AURA_CHAT, icon: Sparkles, labelKey: 'aura_assistant', key: 'aura' },
 ];

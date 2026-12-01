@@ -309,16 +309,26 @@ public class CouponService {
 
     @Transactional(readOnly = true)
     public Result<CouponAudienceStatsDto> audienceStats(CouponAudience audience) {
+        return audienceStats(audience, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Result<CouponAudienceStatsDto> audienceStats(CouponAudience audience, Integer inactivityDays) {
         if (audience == null) {
             return Result.error(CouponErrorCodes.COUPON_NOT_APPLICABLE);
         }
-        if (audience != CouponAudience.NEVER_ORDERED_FIRST_ORDER) {
-            return Result.success(CouponAudienceStatsDto.builder()
-                    .audience(audience)
-                    .eligibleUserCount(0L)
-                    .build());
-        }
-        long count = userRepository.countUsersNeverCompletedPaidOrder(PaymentStatus.COMPLETED);
+        int effectiveDays = (inactivityDays != null && inactivityDays >= 1 && inactivityDays <= 3650)
+                ? inactivityDays
+                : 30;
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(effectiveDays);
+        long count = switch (audience) {
+            case ALL_USERS -> userRepository.count();
+            case USER_ID_LIST -> 0L;
+            case NEVER_ORDERED_FIRST_ORDER -> userRepository.countUsersNeverCompletedPaidOrder(PaymentStatus.COMPLETED);
+            case NO_ORDER_IN_LAST_DAYS -> userRepository.countUsersWithNoCompletedPaidOrderSince(PaymentStatus.COMPLETED, cutoff);
+            case RETURNING_DORMANT_BUYERS -> userRepository.countReturningDormantBuyersSince(PaymentStatus.COMPLETED, cutoff);
+            case VERIFIED_USERS_ONLY -> userRepository.countByAccountVerifiedTrue();
+        };
         return Result.success(CouponAudienceStatsDto.builder()
                 .audience(audience)
                 .eligibleUserCount(count)
@@ -340,9 +350,18 @@ public class CouponService {
             case ALL_USERS -> {
                 coupon.setForAllUsers(true);
                 coupon.getEligibleUserIds().clear();
+                coupon.setInactivityDays(null);
             }
-            case USER_ID_LIST -> coupon.setForAllUsers(false);
-            case NEVER_ORDERED_FIRST_ORDER -> {
+            case USER_ID_LIST -> {
+                coupon.setForAllUsers(false);
+                coupon.setInactivityDays(null);
+            }
+            case NEVER_ORDERED_FIRST_ORDER, VERIFIED_USERS_ONLY -> {
+                coupon.setForAllUsers(false);
+                coupon.getEligibleUserIds().clear();
+                coupon.setInactivityDays(null);
+            }
+            case NO_ORDER_IN_LAST_DAYS, RETURNING_DORMANT_BUYERS -> {
                 coupon.setForAllUsers(false);
                 coupon.getEligibleUserIds().clear();
             }

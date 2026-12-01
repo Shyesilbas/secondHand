@@ -2,6 +2,7 @@ package com.serhat.secondhand.complaint.queue;
 
 import com.serhat.secondhand.complaint.application.event.AppealSubmittedEvent;
 import com.serhat.secondhand.complaint.application.event.ComplaintSubmittedEvent;
+import com.serhat.secondhand.complaint.config.ComplaintModerationProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 public class ComplaintQueueListener {
 
     private final ComplaintReviewQueue queue;
+    private final ComplaintModerationProperties properties;
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onComplaintSubmitted(ComplaintSubmittedEvent event) {
@@ -30,7 +32,10 @@ public class ComplaintQueueListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onAppealSubmitted(AppealSubmittedEvent event) {
         try {
-            queue.scheduleAppeal(event.complaintId(), event.submittedAt());
+            // Hold in Redis for the admin review SLA window (default 2h); if unreviewed, Aura AI takes over.
+            queue.scheduleAppeal(
+                    event.complaintId(),
+                    event.submittedAt().plus(properties.getReview().getAppealAdminReviewWindow()));
         } catch (Exception e) {
             log.error("Failed to queue appeal of complaint {}; it will be re-queued on restart",
                     event.complaintId(), e);

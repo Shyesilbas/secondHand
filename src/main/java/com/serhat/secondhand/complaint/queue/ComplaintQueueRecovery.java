@@ -85,7 +85,9 @@ public class ComplaintQueueRecovery {
         do {
             slice = complaintRepository.findPendingAppealsForQueue(page);
             for (QueuedComplaint appeal : slice) {
-                if (queue.scheduleAppealIfAbsent(appeal.getId(), appeal.getEligibleForReviewAt())) {
+                LocalDateTime aiFallbackAt = appeal.getEligibleForReviewAt()
+                        .plus(properties.getReview().getAppealAdminReviewWindow());
+                if (queue.scheduleAppealIfAbsent(appeal.getId(), aiFallbackAt)) {
                     added++;
                 }
             }

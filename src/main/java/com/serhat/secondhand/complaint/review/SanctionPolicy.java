@@ -2,11 +2,13 @@ package com.serhat.secondhand.complaint.review;
 
 import com.serhat.secondhand.complaint.ComplaintStatus;
 import com.serhat.secondhand.complaint.PenaltyAction;
+import com.serhat.secondhand.complaint.ViolationCategory;
 import com.serhat.secondhand.complaint.config.ComplaintModerationProperties;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -55,6 +57,26 @@ public class SanctionPolicy {
                     + ", capped at WARNING";
         }
         return new SanctionDecision(ComplaintStatus.RESOLVED, penalty, adjustment);
+    }
+
+    /**
+     * Computes the deterministic next sanction ladder step for a human admin reviewing a complaint.
+     * Reuses {@link #decide} with full confidence so escalation rules stay in one place.
+     */
+    public SanctionDecision recommendNextStep(int effectiveWarnings, long priorTempBans, boolean listingComplaint) {
+        PenaltyAction baseline = listingComplaint ? PenaltyAction.LISTING_SUSPENDED : PenaltyAction.WARNING;
+        AuraVerdict synthetic = new AuraVerdict(
+                ComplaintStatus.RESOLVED,
+                ViolationCategory.NONE,
+                BigDecimal.ONE,
+                Severity.MEDIUM,
+                baseline,
+                "Admin ladder recommendation",
+                null,
+                false,
+                false
+        );
+        return decide(synthetic, effectiveWarnings, priorTempBans, listingComplaint);
     }
 
     /**

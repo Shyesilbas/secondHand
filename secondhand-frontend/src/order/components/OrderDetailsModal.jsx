@@ -26,6 +26,7 @@ import { inputNormal } from '../../common/components/forms/inputStyles.js';
 import MeetupHandoverSection from './orderDetails/MeetupHandoverSection.jsx';
 import OrderStepper from './orderDetails/OrderStepper.jsx';
 import CancelRefundModal from './CancelRefundModal.jsx';
+import SupportRequestButton from '../../support/components/SupportRequestButton.jsx';
 import { useOrderDetails } from '../hooks/useOrderDetails.js';
 import { orderItemIds, useOrderItemReviews } from '../hooks/useOrderItemReviews.js';
 import { OrderDetailsSkeleton } from './orderDetails/OrderDetailsSkeleton.jsx';
@@ -245,9 +246,22 @@ const OrderDetailsModal = React.memo(({
   // Safe Meetup completion runs through MeetupHandoverSection (CONFIRM_HANDOVER), not this footer.
   const showComplete = showBuyerActions && selectedOrder.deliveryMethod !== 'SAFE_MEETUP' && hasOrderAction(selectedOrder, ORDER_ACTIONS.COMPLETE);
   const trackingUrl = !isLoading ? selectedOrder?.shipping?.trackingUrl : null;
-  const footer = showInvoice || showCancel || showRefund || showComplete || trackingUrl ? (
+  const supportSubject = !isLoading && selectedOrder?.id ? {
+    type: 'ORDER',
+    orderId: selectedOrder.id,
+    label: selectedOrder.orderNumber,
+    currency: selectedOrder.currency,
+    items: orderItems.map((item) => ({
+      id: item.id,
+      title: item.listing?.title || item.listing?.listingNo || item.listingTitle,
+      quantity: item.quantity,
+      totalPrice: item.totalPrice,
+    })),
+  } : null;
+  const footer = supportSubject || showInvoice || showCancel || showRefund || showComplete || trackingUrl ? (
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
-      <div>
+      <div className="flex flex-wrap items-center gap-1">
+        {supportSubject && <SupportRequestButton subject={supportSubject} />}
         {showInvoice && (
           <Button variant="ghost" size="sm" onClick={() => onOpenReceipt(selectedOrder.paymentReference)}>
             <FileText className="h-4 w-4" strokeWidth={1.5} aria-hidden />

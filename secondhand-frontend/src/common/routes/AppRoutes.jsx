@@ -1,7 +1,8 @@
 import {useTranslation} from "react-i18next";
 import {lazy, Suspense} from 'react';
-import {Navigate, Route, Routes, useSearchParams} from 'react-router-dom';
+import {Navigate, Outlet, Route, Routes, useSearchParams} from 'react-router-dom';
 import {useAuth} from '../../auth/AuthContext.jsx';
+import {AdminAuthProvider} from '../../admin/context/AdminAuthContext.jsx';
 import {ROUTES} from '../constants/routes.js';
 import LoadingIndicator from '../components/ui/LoadingIndicator.jsx';
 
@@ -85,11 +86,31 @@ const UserReviewsPage = lazy(() => import('../../reviews/pages/UserReviewsPage.j
 
 // Other Features - Lazy loaded
 const ComplaintsPage = lazy(() => import('../../complaint/pages/ComplaintsPage.jsx'));
+const MySupportRequestsPage = lazy(() => import('../../support/pages/MySupportRequestsPage.jsx'));
+const MyRestrictionsPage = lazy(() => import('../../complaint/pages/MyRestrictionsPage.jsx'));
 const AgreementsPage = lazy(() => import('../../agreements/pages/AgreementsPage.jsx'));
 const SecurityPage = lazy(() => import('../../audit/pages/SecurityPage.jsx'));
 const SellerCampaignsPage = lazy(() => import('../../campaign/pages/MyCouponsPage.jsx'));
 const PlatformCouponsPage = lazy(() => import('../../coupon/pages/PlatformCouponsPage.jsx'));
+const AdminShell = lazy(() => import('../../admin/components/AdminShell.jsx'));
+const AdminLoginPage = lazy(() => import('../../admin/pages/AdminLoginPage.jsx'));
+const AdminClosedTasksPage = lazy(() => import('../../admin/pages/AdminClosedTasksPage.jsx'));
+const AdminTasksPage = lazy(() => import('../../admin/pages/AdminTasksPage.jsx'));
+const AdminAccountsPage = lazy(() => import('../../admin/pages/AdminAccountsPage.jsx'));
+const AdminUsersPage = lazy(() => import('../../admin/pages/AdminUsersPage.jsx'));
+const AdminListingsPage = lazy(() => import('../../admin/pages/AdminListingsPage.jsx'));
+const AdminModerationPage = lazy(() => import('../../admin/pages/AdminModerationPage.jsx'));
+const AdminOrdersPage = lazy(() => import('../../admin/pages/AdminOrdersPage.jsx'));
+const AdminAnnouncementsPage = lazy(() => import('../../admin/pages/AdminAnnouncementsPage.jsx'));
 const AdminCouponsPage = lazy(() => import('../../admin/pages/AdminCouponsPage.jsx'));
+const AdminOutboxPage = lazy(() => import('../../admin/pages/AdminOutboxPage.jsx'));
+const AdminAuditLogsPage = lazy(() => import('../../admin/pages/AdminAuditLogsPage.jsx'));
+const AdminUserDetailPage = lazy(() => import('../../admin/pages/AdminUserDetailPage.jsx'));
+const AdminComplaintCasePage = lazy(() => import('../../admin/pages/AdminComplaintCasePage.jsx'));
+const AdminSupportPage = lazy(() => import('../../admin/pages/AdminSupportPage.jsx'));
+const AdminSanctionsPage = lazy(() => import('../../admin/pages/AdminSanctionsPage.jsx'));
+const AdminSupportDetailPage = lazy(() => import('../../admin/pages/AdminSupportDetailPage.jsx'));
+const AdminOrderDetailPage = lazy(() => import('../../admin/pages/AdminOrderDetailPage.jsx'));
 const OffersPage = lazy(() => import('../../offer/pages/OffersPage.jsx'));
 
 // Suspense Fallback Component
@@ -196,6 +217,12 @@ const AppRoutes = () => {
  <Route path={ROUTES.COMPLAINTS} element={<Suspense fallback={<PageLoader />}>
  <ComplaintsPage />
  </Suspense>} />
+ <Route path={ROUTES.SUPPORT_REQUESTS} element={<Suspense fallback={<PageLoader />}>
+ <MySupportRequestsPage />
+ </Suspense>} />
+ <Route path={ROUTES.MY_RESTRICTIONS} element={<Suspense fallback={<PageLoader />}>
+ <MyRestrictionsPage />
+ </Suspense>} />
  <Route path={ROUTES.FAVORITES} element={<Suspense fallback={<PageLoader />}>
  <FavoritesPage />
  </Suspense>} />
@@ -273,14 +300,169 @@ const AppRoutes = () => {
  <SellerCampaignsPage />
  </Suspense>} />
  <Route path={ROUTES.MY_COUPONS} element={<Navigate to={ROUTES.SELLER_CAMPAIGNS} replace />} />
- <Route path={ROUTES.ADMIN_COUPONS} element={<AdminRoute>
- <Suspense fallback={<PageLoader />}>
- <AdminCouponsPage />
- </Suspense>
- </AdminRoute>} />
  <Route path={ROUTES.OFFERS} element={<Suspense fallback={<PageLoader />}>
  <OffersPage />
  </Suspense>} />
+ </Route>
+
+ {/* Dedicated Isolated Admin Portal (AdminAccount session via sh_admin_at) */}
+ <Route element={<AdminAuthProvider><Outlet /></AdminAuthProvider>}>
+   <Route
+     path={ROUTES.ADMIN_LOGIN}
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminLoginPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path={ROUTES.ADMIN}
+     element={
+       <AdminRoute>
+         <Suspense fallback={<PageLoader />}>
+           <AdminShell />
+         </Suspense>
+       </AdminRoute>
+     }
+   >
+     <Route index element={<Navigate to={ROUTES.ADMIN_TASKS} replace />} />
+     <Route
+       path="closed-tasks"
+       element={
+         <Suspense fallback={<PageLoader />}>
+           <AdminClosedTasksPage />
+         </Suspense>
+       }
+     />
+     <Route
+       path="tasks"
+       element={
+         <Suspense fallback={<PageLoader />}>
+           <AdminTasksPage />
+         </Suspense>
+       }
+     />
+     <Route
+       path="accounts"
+       element={
+         <Suspense fallback={<PageLoader />}>
+           <AdminAccountsPage />
+         </Suspense>
+       }
+     />
+     <Route
+       path="users"
+       element={
+         <Suspense fallback={<PageLoader />}>
+           <AdminUsersPage />
+         </Suspense>
+       }
+     />
+   <Route
+     path="listings"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminListingsPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="moderation"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminModerationPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="orders"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminOrdersPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="announcements"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminAnnouncementsPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="coupons"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminCouponsPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="outbox"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminOutboxPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="users/:userId"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminUserDetailPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="moderation/complaints/:complaintId"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminComplaintCasePage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="sanctions"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminSanctionsPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="support"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminSupportPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="support/:requestId"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminSupportDetailPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="orders/:orderNumber"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminOrderDetailPage />
+       </Suspense>
+     }
+   />
+   <Route
+     path="audit-logs"
+     element={
+       <Suspense fallback={<PageLoader />}>
+         <AdminAuditLogsPage />
+       </Suspense>
+     }
+   />
+   </Route>
  </Route>
 
 

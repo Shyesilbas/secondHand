@@ -47,7 +47,7 @@ ALTER TABLE messages
 
 ## 2. Kısıtlanan Özelliklerin Frontend'de Tıklanamaz (`disabled`) Olması
 
-Backend'deki `GET /api/v1/users/me/restriction` ucu ([`UserController`](../src/main/java/com/serhat/secondhand/user/api/UserController.java)) [`RestrictionStatusDto`](../src/main/java/com/serhat/secondhand/user/dto/RestrictionStatusDto.java) üzerinden `restricted`, `permanent`, `bannedUntil`, `canSendMessages`, `canCreateListings`, `canMakeOffers` ve `canCheckout` alanlarını döndürür. [`useComplaints`](../secondhand-frontend/src/complaint/hooks/useComplaints.js) içindeki `useMyRestriction()` query'si ve onu saran `useRestrictionFlags()` hook'u (yüklenene kadar her şeye izin verir) şu yüzeylere bağlanır:
+Backend'deki `GET /api/v1/users/me/restriction` ucu ([`UserController`](../src/main/java/com/serhat/secondhand/user/api/UserController.java)) [`RestrictionStatusDto`](../src/main/java/com/serhat/secondhand/user/dto/RestrictionStatusDto.java) üzerinden `restricted`, `permanent`, `bannedUntil`, `canSendMessages`, `canCreateListings`, `canMakeOffers`, `canCheckout` ve etkin kısıtlama kayıtlarını (`sanctions`: numara, kapsam, bitiş, kullanıcıya yazılan mesaj) döndürür. Her `can*` alanı yalnızca o eylemi kapsayan etkin `UserSanction` kaydına bakar; `bannedUntil` etkin kayıtlar arasındaki en geç bitiştir. [`useComplaints`](../secondhand-frontend/src/complaint/hooks/useComplaints.js) içindeki `useMyRestriction()` query'si ve onu saran `useRestrictionFlags()` hook'u (yüklenene kadar her şeye izin verir) şu yüzeylere bağlanır:
 
 | Kısıtlama Alanı | Etkilenen Frontend Bileşenleri | Davranış |
 | :--- | :--- | :--- |

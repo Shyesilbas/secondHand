@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{emails/layout.html :: page(title='Hesap Kısıtlamanız Güncellendi', body=~{::section}, actionUrl='/restrictions', actionText='Kısıtlamalarımı Gör')}">
+<body>
+<section>
+    <p>Hesabınızdaki kısıtlamanın süresi yönetim ekibimiz tarafından güncellendi.</p>
+    <table class="details" role="presentation">
+        <tr th:if="${sanctionNo != null}"><td class="label">Kısıtlama No</td><td class="value" th:text="${sanctionNo}">-</td></tr>
+        <tr th:if="${accountBlock != true and blockedActions != null and !#lists.isEmpty(blockedActions)}"><td class="label">Kısıtlanan işlemler</td><td class="value" th:text="${#strings.listJoin(blockedActions, ', ')}">-</td></tr>
+        <tr th:if="${accountBlock}"><td class="label">Kapsam</td><td class="value">Hesabın tamamı</td></tr>
+        <tr><td class="label">Yeni bitiş</td><td class="value" th:text="${endsAt != null} ? ${endsAt} : 'Süresiz'">-</td></tr>
+    </table>
+    <div class="note" th:if="${userMessage != null}"><div class="note-title">Yönetim notu</div><span th:text="${userMessage}">-</span></div>
+</section>
+</body>
+</html>

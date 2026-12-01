@@ -116,7 +116,7 @@ Kargo ücreti (`Order.shippingFee`, `SHIPPING_FEE` ödemesi) kalem iptalinde iad
 | `CONFIRMED` → `PROCESSING` | `updatedAt` üzerinden 5 dk (premium kullanıcıda `5/2` = 2 dk) | `markAsProcessing` |
 | `SHIPPED` → `DELIVERED` | `shipping.inTransitAt` (yoksa `updatedAt`) üzerinden aynı süre | `markAsDelivered` |
 | `CONFIRMED`/`PROCESSING` (`CARGO`) → `CANCELLED` | `createdAt` + 72 saat (`SHIP_DEADLINE_HOURS`) | `cancelUnshippedOrder`: stok + escrow refund |
-| `CONFIRMED`/`PROCESSING` (`CARGO`) → `CANCELLED` | Tüm kalemlerin satıcısı banlı (`AccountStatus.BLOCKED` veya `bannedUntil` gelecekte; `OrderRepository.findIdsOfRestrictedSellerOrders`) | `cancelForRestrictedSeller`; ban listener'ı yarıda kaldıysa compensation taraması |
+| `CONFIRMED`/`PROCESSING` (`CARGO`) → `CANCELLED` | Tüm kalemlerin satıcısı banlı (`AccountStatus.BLOCKED` veya kaynağı `SanctionSource.CANCELS_OPEN_SALES` içinde olan, yani `COMPLAINT` ya da `LEGACY` olan etkin bir `UserSanction`; `OrderRepository.findIdsOfRestrictedSellerOrders`). Yalnızca eylem kısıtlayan bir admin kısıtlaması (ör. sadece sohbet) satışları iptal etmez; admin hesap kapatması `UserBannedEvent` yayınlar ve `BLOCKED` ile yakalanır | `cancelForRestrictedSeller`; ban listener'ı yarıda kaldıysa compensation taraması |
 | `DELIVERED` → `COMPLETED` | `deliveredAt` + 72 saat (`AUTO_COMPLETION_HOURS`) | `escrowService.release`, sonra `applyCompletion` |
 | `HANDOVER_CONFIRMED` → `COMPLETED` | `meetupVerifiedAt` + 24 saat (`MEETUP_AUTO_COMPLETION_HOURS`) | `escrowService.release`, `completedByUser=null` |
 | `MEETUP_PENDING`/`VERIFICATION_LOCKED` (`SAFE_MEETUP`) → `CANCELLED` | `createdAt` + 7 gün (`MEETUP_STALE_DAYS`) | `cancelStaleMeetupOrder`: stok + escrow refund, cause `MEETUP_EXPIRED` |

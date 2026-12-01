@@ -39,6 +39,8 @@ public class JwtUtils {
     static final String ISSUER = "secondhand";
     static final String AUDIENCE = "secondhand-web";
     static final String CLAIM_TYPE = "typ";
+    public static final String CLAIM_PRINCIPAL_TYPE = "principalType";
+    public static final String PRINCIPAL_ADMIN = "ADMIN";
     static final String TYPE_ACCESS = "access";
     static final String TYPE_REFRESH = "refresh";
     static final String TYPE_OAUTH_REGISTRATION = "oauth_registration";
@@ -131,6 +133,36 @@ public class JwtUtils {
         if (userId instanceof Number n) return n.longValue();
         if (userId instanceof String s) return Long.parseLong(s);
         return null;
+    }
+
+    public String generateAdminAccessToken(com.serhat.secondhand.admin.entity.AdminAccount admin) {
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put(CLAIM_PRINCIPAL_TYPE, PRINCIPAL_ADMIN);
+        extraClaims.put("adminId", admin.getId());
+        extraClaims.put("adminNo", admin.getAdminNo());
+        extraClaims.put("fullName", admin.getFullName());
+        extraClaims.put("roles", List.of("ROLE_ADMIN"));
+        return buildToken(extraClaims, admin, getAccessTokenExpiration(), TYPE_ACCESS);
+    }
+
+    public String generateAdminRefreshToken(com.serhat.secondhand.admin.entity.AdminAccount admin) {
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put(CLAIM_PRINCIPAL_TYPE, PRINCIPAL_ADMIN);
+        extraClaims.put("adminId", admin.getId());
+        extraClaims.put("adminNo", admin.getAdminNo());
+        return buildToken(extraClaims, admin, getRefreshTokenExpiration(), TYPE_REFRESH);
+    }
+
+    public static Long adminIdFrom(Claims claims) {
+        Object adminId = claims.get("adminId");
+        if (adminId == null) return null;
+        if (adminId instanceof Number n) return n.longValue();
+        if (adminId instanceof String s) return Long.parseLong(s);
+        return null;
+    }
+
+    public static boolean isAdminPrincipal(Claims claims) {
+        return claims != null && PRINCIPAL_ADMIN.equals(claims.get(CLAIM_PRINCIPAL_TYPE, String.class));
     }
 
     public List<String> extractRoles(String token) {

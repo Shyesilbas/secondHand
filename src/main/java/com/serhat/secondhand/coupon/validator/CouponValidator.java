@@ -69,6 +69,12 @@ public class CouponValidator {
             if (coupon.getEligibleUserIds() == null || coupon.getEligibleUserIds().isEmpty()) {
                 return Result.error(CouponErrorCodes.COUPON_NOT_APPLICABLE);
             }
+        } else if (audience == CouponAudience.NO_ORDER_IN_LAST_DAYS
+                || audience == CouponAudience.RETURNING_DORMANT_BUYERS) {
+            Integer days = coupon.getInactivityDays();
+            if (days == null || days < 1 || days > 3650) {
+                return Result.error(CouponErrorCodes.COUPON_NOT_APPLICABLE);
+            }
         }
 
         return Result.success();
@@ -95,6 +101,15 @@ public class CouponValidator {
             case NEVER_ORDERED_FIRST_ORDER -> neverCompletedPaidOrder(user.getId())
                     ? Result.success()
                     : Result.error(CouponErrorCodes.COUPON_NOT_APPLICABLE);
+            case NO_ORDER_IN_LAST_DAYS -> noCompletedPaidOrderInLastDays(user.getId(), coupon.getInactivityDays())
+                    ? Result.success()
+                    : Result.error(CouponErrorCodes.COUPON_NOT_APPLICABLE);
+            case RETURNING_DORMANT_BUYERS -> returningDormantBuyer(user.getId(), coupon.getInactivityDays())
+                    ? Result.success()
+                    : Result.error(CouponErrorCodes.COUPON_NOT_APPLICABLE);
+            case VERIFIED_USERS_ONLY -> user.isAccountVerified()
+                    ? Result.success()
+                    : Result.error(CouponErrorCodes.COUPON_NOT_APPLICABLE);
         };
     }
 
@@ -108,6 +123,25 @@ public class CouponValidator {
 
     private boolean neverCompletedPaidOrder(Long userId) {
         return orderRepository.countByUser_IdAndPaymentStatus(userId, PaymentStatus.COMPLETED) == 0;
+    }
+
+    private boolean noCompletedPaidOrderInLastDays(Long userId, Integer inactivityDays) {
+        if (inactivityDays == null || inactivityDays < 1) {
+            return false;
+        }
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(inactivityDays);
+        return orderRepository.countByUser_IdAndPaymentStatusAndCreatedAtGreaterThanEqual(
+                userId, PaymentStatus.COMPLETED, cutoff) == 0;
+    }
+
+    private boolean returningDormantBuyer(Long userId, Integer inactivityDays) {
+        if (inactivityDays == null || inactivityDays < 1) {
+            return false;
+        }
+        if (neverCompletedPaidOrder(userId)) {
+            return false;
+        }
+        return noCompletedPaidOrderInLastDays(userId, inactivityDays);
     }
 
     public Result<Void> validateUsable(Coupon coupon, User user) {

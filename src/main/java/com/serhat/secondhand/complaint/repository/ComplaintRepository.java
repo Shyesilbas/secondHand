@@ -13,6 +13,8 @@ import java.util.List;
 @Repository
 public interface ComplaintRepository extends JpaRepository<Complaint, String> {
 
+    long countByAppealStatus(com.serhat.secondhand.complaint.AppealStatus appealStatus);
+
 
     List<Complaint> findByComplainer(User complainer);
 
@@ -29,6 +31,9 @@ public interface ComplaintRepository extends JpaRepository<Complaint, String> {
            "JOIN FETCH c.complainedUser " +
            "WHERE c.complainedUser = :user")
     List<Complaint> findByComplainedUserWithDetails(@Param("user") User user);
+
+    @Query("SELECT c FROM Complaint c WHERE c.complainedUser.id = :userId ORDER BY c.createdAt DESC")
+    List<Complaint> findHistoryByComplainedUserId(@Param("userId") Long userId, org.springframework.data.domain.Pageable pageable);
 
 
     List<Complaint> findByStatus(ComplaintStatus status);
@@ -142,4 +147,12 @@ public interface ComplaintRepository extends JpaRepository<Complaint, String> {
            "WHERE c.id = :id AND c.appealStatus = com.serhat.secondhand.complaint.AppealStatus.NONE")
     int markAppealPending(@Param("id") String id, @Param("reason") String reason,
                           @Param("now") java.time.LocalDateTime now);
+
+    /** Batch load with both parties, for admin task reference summaries. */
+    @Query("SELECT c FROM Complaint c LEFT JOIN FETCH c.complainer LEFT JOIN FETCH c.complainedUser WHERE c.id IN :ids")
+    List<Complaint> findAllWithParties(@Param("ids") java.util.Collection<String> ids);
+
+    /** [listingId, complaintCount] rows for the admin listing table. */
+    @Query("SELECT c.listing.id, COUNT(c) FROM Complaint c WHERE c.listing.id IN :ids GROUP BY c.listing.id")
+    List<Object[]> countByListingIds(@Param("ids") java.util.Collection<java.util.UUID> ids);
 }

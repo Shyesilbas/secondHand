@@ -38,6 +38,22 @@ public interface UserRepository extends JpaRepository<User, Long> {
             + "(SELECT 1 FROM Order o WHERE o.user = u AND o.paymentStatus = :completed)")
     long countUsersNeverCompletedPaidOrder(@Param("completed") PaymentStatus completed);
 
+    @Query("SELECT COUNT(u) FROM User u WHERE NOT EXISTS "
+            + "(SELECT 1 FROM Order o WHERE o.user = u AND o.paymentStatus = :completed AND o.createdAt >= :cutoff)")
+    long countUsersWithNoCompletedPaidOrderSince(
+            @Param("completed") PaymentStatus completed,
+            @Param("cutoff") java.time.LocalDateTime cutoff);
+
+    @Query("SELECT COUNT(u) FROM User u WHERE EXISTS "
+            + "(SELECT 1 FROM Order o1 WHERE o1.user = u AND o1.paymentStatus = :completed) "
+            + "AND NOT EXISTS "
+            + "(SELECT 1 FROM Order o2 WHERE o2.user = u AND o2.paymentStatus = :completed AND o2.createdAt >= :cutoff)")
+    long countReturningDormantBuyersSince(
+            @Param("completed") PaymentStatus completed,
+            @Param("cutoff") java.time.LocalDateTime cutoff);
+
+    long countByAccountVerifiedTrue();
+
     @Query("SELECT u FROM User u WHERE u.plan = 'PREMIUM' AND u.expirationDate < :now")
     List<User> findExpiredPremiumUsers(@Param("now") java.time.LocalDateTime now);
 

@@ -49,7 +49,11 @@ public enum EmailType {
     MODERATION_LISTING_SUSPENDED("Listing Suspended"),
     MODERATION_TEMP_BAN("Account Temporarily Restricted"),
     MODERATION_PERM_BAN("Account Closed"),
-    MODERATION_APPEAL_OUTCOME("Appeal Outcome");
+    MODERATION_APPEAL_OUTCOME("Appeal Outcome"),
+    SANCTION_APPLIED("Account Restriction Applied"),
+    SANCTION_UPDATED("Account Restriction Updated"),
+    SANCTION_LIFTED("Account Restriction Lifted"),
+    SANCTION_EXPIRED("Account Restriction Ended");
 
     private final String label;
 

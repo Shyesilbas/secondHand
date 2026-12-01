@@ -8,7 +8,10 @@ import com.serhat.secondhand.complaint.Complaint;
 import com.serhat.secondhand.complaint.PenaltyAction;
 import com.serhat.secondhand.complaint.config.ComplaintModerationProperties;
 import com.serhat.secondhand.listing.application.common.ListingModerationService;
-import com.serhat.secondhand.user.application.UserRestrictionService;
+import com.serhat.secondhand.user.application.UserSanctionService;
+import com.serhat.secondhand.user.domain.entity.enums.RestrictedAction;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionReasonCategory;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionSource;
 import com.serhat.secondhand.user.application.event.UserBannedEvent;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
@@ -32,28 +35,26 @@ import java.time.LocalDateTime;
 @Slf4j
 public class SanctionExecutor {
 
-    static final int RESTRICTION_REASON_MAX = 255;
-
     private final ListingModerationService listingModerationService;
     private final AccessRevocationService accessRevocationService;
     private final ComplaintModerationProperties properties;
     private final TransactionTemplate requiresNew;
-    private final UserRestrictionService userRestrictionService;
     private final ApplicationEventPublisher eventPublisher;
     private final MessageRepository messageRepository;
     private final ChatRoomUpdater chatRoomUpdater;
+    private final UserSanctionService userSanctionService;
 
     public SanctionExecutor(ListingModerationService listingModerationService,
                             AccessRevocationService accessRevocationService,
                             ComplaintModerationProperties properties,
                             PlatformTransactionManager transactionManager,
-                            UserRestrictionService userRestrictionService,
                             ApplicationEventPublisher eventPublisher,
                             MessageRepository messageRepository,
-                            ChatRoomUpdater chatRoomUpdater) {
+                            ChatRoomUpdater chatRoomUpdater,
+                            UserSanctionService userSanctionService) {
+        this.userSanctionService = userSanctionService;
         this.messageRepository = messageRepository;
         this.chatRoomUpdater = chatRoomUpdater;
-        this.userRestrictionService = userRestrictionService;
         this.eventPublisher = eventPublisher;
         this.listingModerationService = listingModerationService;
         this.accessRevocationService = accessRevocationService;
@@ -122,26 +123,18 @@ public class SanctionExecutor {
             }
             case TEMP_BAN_7_DAYS -> {
                 LocalDateTime until = now.plus(properties.getReview().getTempBanDuration());
-                if (user.getBannedUntil() == null || user.getBannedUntil().isBefore(until)) {
-                    user.setBannedUntil(until);
-                }
-                user.setChatRestricted(true);
-                user.setListingRestricted(true);
-                user.setRestrictionReason(truncate(reason));
+                // Its own sanction record: a longer running sanction keeps its end, nothing is overwritten.
+                userSanctionService.apply(complaintSanction(user, complaint, false, until, reason), now);
                 listingModerationService.suspendAllActive(user.getId());
             }
             case PERM_BAN -> {
-                user.setAccountStatus(AccountStatus.BLOCKED);
-                user.setChatRestricted(true);
-                user.setListingRestricted(true);
-                user.setRestrictionReason(truncate(reason));
+                userSanctionService.apply(complaintSanction(user, complaint, true, null, reason), now);
                 listingModerationService.suspendAllActive(user.getId());
                 revokeAccessAfterCommit(user);
             }
         }
         user.setLastPenalizedAt(now);
         if (penalty == PenaltyAction.TEMP_BAN_7_DAYS || penalty == PenaltyAction.PERM_BAN) {
-            invalidateRestrictionAfterCommit(user.getId());
             eventPublisher.publishEvent(new UserBannedEvent(user.getId(), penalty == PenaltyAction.PERM_BAN));
         }
         log.warn("Moderation penalty {} applied to user {} for complaint {}", penalty, user.getId(), complaint.getId());
@@ -166,7 +159,7 @@ public class SanctionExecutor {
                 yield true;
             }
             case LISTING_SUSPENDED -> true;
-            case TEMP_BAN_7_DAYS -> liftTempBan(user, complaint);
+            case TEMP_BAN_7_DAYS -> liftTempBan(user, complaint, now);
             default -> throw new IllegalStateException("unreachable");
         };
         setMessageRemoved(complaint, false, now);
@@ -175,33 +168,38 @@ public class SanctionExecutor {
         return reversed;
     }
 
-    private boolean liftTempBan(User user, Complaint complaint) {
+    private boolean liftTempBan(User user, Complaint complaint, LocalDateTime now) {
         if (user.getAccountStatus() == AccountStatus.BLOCKED) {
             log.warn("User {} is permanently banned; the appealed temporary ban of complaint {} is not lifted",
                     user.getId(), complaint.getId());
             return false;
         }
-        LocalDateTime thisBanEnd = complaint.getResolvedAt().plus(properties.getReview().getTempBanDuration());
-        if (user.getBannedUntil() != null && user.getBannedUntil().isAfter(thisBanEnd)) {
-            log.warn("A later ban of user {} runs past the appealed one of complaint {}; it is kept",
-                    user.getId(), complaint.getId());
-            return false;
-        }
-        user.setBannedUntil(null);
-        user.setChatRestricted(false);
-        user.setListingRestricted(false);
-        user.setRestrictionReason(null);
-        invalidateRestrictionAfterCommit(user.getId());
-        return true;
+        // Only this complaint's sanction is lifted; any other running sanction keeps its own end.
+        return userSanctionService.liftForComplaint(complaint.getId(), "appeal approved", now);
     }
 
-    private void invalidateRestrictionAfterCommit(Long userId) {
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                userRestrictionService.invalidate(userId);
-            }
-        });
+    /** The sanction a temporary or permanent complaint ban creates; the complaint emails cover it. */
+    private static UserSanctionService.SanctionCommand complaintSanction(User user, Complaint complaint,
+                                                                          boolean accountBlock,
+                                                                          LocalDateTime endsAt, String reason) {
+        String message = complaint.getAdminNotes() != null && !complaint.getAdminNotes().isBlank()
+                ? complaint.getAdminNotes()
+                : "Şikayet incelemesi sonucunda topluluk kurallarına aykırı davranış tespit edildi.";
+        return new UserSanctionService.SanctionCommand(
+                user,
+                java.util.EnumSet.allOf(RestrictedAction.class),
+                accountBlock,
+                endsAt,
+                SanctionSource.COMPLAINT,
+                SanctionReasonCategory.COMPLAINT_DECISION,
+                message,
+                reason,
+                complaint.getId(),
+                null,
+                null,
+                null,
+                "complaint:" + complaint.getId(),
+                false);
     }
 
     private void revokeAccessAfterCommit(User user) {
@@ -216,12 +214,5 @@ public class SanctionExecutor {
                 }
             }
         });
-    }
-
-    private static String truncate(String value) {
-        if (value == null) {
-            return null;
-        }
-        return value.length() <= RESTRICTION_REASON_MAX ? value : value.substring(0, RESTRICTION_REASON_MAX);
     }
 }
