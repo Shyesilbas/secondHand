@@ -129,9 +129,12 @@ const OrderSummary = ({
                   : t('free', 'Ücretsiz')}
             </dd>
           </div>
-          {pricing && Number(feeSchedule?.freeShippingThreshold) > 0 ? (
+          {pricing && feeSchedule ? (
             <p className="text-sm text-text-tertiary">
-              {t('cart_free_shipping_note', '{{amount}} ve üzeri alışverişte kargo ücretsiz.', { amount: formatCurrency(feeSchedule.freeShippingThreshold, currency) })}
+              {t('cart_shipping_note', 'Kargo ile teslimde geçerlidir ve ödeme adımında toplama eklenir; elden teslimde kargo ücreti yoktur.')}
+              {Number(feeSchedule.freeShippingThreshold) > 0
+                ? ` ${t('cart_free_shipping_note', 'Bir satıcıdan {{amount}} ve üzeri alışverişte kargo ücretsizdir.', { amount: formatCurrency(feeSchedule.freeShippingThreshold, currency) })}`
+                : ''}
             </p>
           ) : null}
 

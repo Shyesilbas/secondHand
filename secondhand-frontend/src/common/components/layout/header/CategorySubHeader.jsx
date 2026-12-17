@@ -14,8 +14,8 @@ const isBrowsingPage = (pathname) => {
 };
 
 /**
- * Category tabs under the main header on browsing routes, on the same white surface as the header.
- * Aligns with Header's and PageContainer's max-w-7xl container so edges stay flush across viewports.
+ * Compact category navigation bar anchored beneath the main header on browsing routes.
+ * Aligns with Header's max-w-screen-2xl container so edges stay flush across viewports.
  */
 const CategorySubHeader = () => {
   const { t, i18n } = useTranslation();
@@ -39,18 +39,16 @@ const CategorySubHeader = () => {
   if (!isBrowsingPage(pathname)) return null;
 
   const activeCategory = pathname === ROUTES.LISTINGS ? new URLSearchParams(search).get('category') : null;
-  // Tabs on the header's own white surface; the active one draws a teal underline over the header's bottom line.
   const itemClass = (active) =>
-    `group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 py-2.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus ${
-      active
-        ? 'border-accent-teal font-medium text-text-primary'
-        : 'border-transparent text-text-secondary hover:border-border hover:text-text-primary'
+    `group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded border px-2.5 py-1.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${active
+      ? 'border-border-light bg-background-primary font-medium text-text-primary shadow-sm'
+      : 'border-transparent text-text-secondary hover:bg-background-tertiary hover:text-text-primary'
     }`;
 
   return (
-    <nav className="border-t border-border-light bg-background-primary" aria-label={t('categories', 'Kategoriler')}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <ul className="-mb-px flex items-center gap-5 overflow-x-auto">
+    <nav className="border-t border-border-light bg-background-secondary" aria-label={t('categories', 'Kategoriler')}>
+      <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-10">
+        <ul className="flex items-center gap-1 overflow-x-auto py-1.5">
           <li className="shrink-0">
             <Link
               to={ROUTES.LISTINGS_PREFILTER}
@@ -60,7 +58,7 @@ const CategorySubHeader = () => {
               {t('all_categories', 'Tüm Kategoriler')}
             </Link>
           </li>
-          <li aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
+          <li aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-border" />
           {categories.map(({ value, icon: Icon, label }) => {
             const active = activeCategory === value;
             return (
@@ -72,9 +70,8 @@ const CategorySubHeader = () => {
                 >
                   {Icon && (
                     <Icon
-                      className={`h-4 w-4 shrink-0 transition-colors duration-150 ${
-                        active ? 'text-accent-teal' : 'text-text-tertiary group-hover:text-text-secondary'
-                      }`}
+                      className={`h-4 w-4 shrink-0 transition-colors duration-150 ${active ? 'text-accent-teal' : 'text-text-tertiary group-hover:text-text-secondary'
+                        }`}
                       strokeWidth={1.5}
                       aria-hidden
                     />

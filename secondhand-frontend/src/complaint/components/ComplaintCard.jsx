@@ -39,7 +39,7 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
       : t('complaint_target_user', 'User');
 
   return (
-    <div className="flex h-full flex-col rounded border border-border-light bg-background-primary shadow-sm transition duration-150 hover:border-border hover:shadow-md">
+    <div className="flex h-full flex-col rounded border border-border bg-background-primary transition-colors duration-150 hover:border-border-focus">
       <button
         type="button"
         onClick={() => onOpen?.(complaint)}
