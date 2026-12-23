@@ -97,7 +97,7 @@ const SecurityActivityList = ({
         <EmptyState
           size="compact"
           icon={ShieldCheck}
-          title={t('no_security_events_found', 'Güvenlik olayı bulunamadı')}
+          title={t('no_security_events_found', 'Güvenlik Olayı Bulunamadı')}
           description={t(
             'no_security_events_desc',
             'Seçili filtrelere uygun veya kayıtlı herhangi bir güvenlik hareketi bulunamadı.'

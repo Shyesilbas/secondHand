@@ -1,59 +1,10 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useInAppNotifications } from './hooks/useInAppNotifications.js';
 import { InAppNotificationContext } from './InAppNotificationContext.jsx';
 
 export const InAppNotificationProvider = ({ children }) => {
- const [newNotifications, setNewNotifications] = useState([]);
+  const { unreadCount, markAsRead, markAllAsRead } = useInAppNotifications();
+  const value = useMemo(() => ({ unreadCount, markAsRead, markAllAsRead }), [unreadCount, markAsRead, markAllAsRead]);
 
- const handleNewNotification = useCallback((notification) => {
- setNewNotifications((prev) => [notification, ...prev]);
- }, []);
-
- const {
- notifications,
- totalElements,
- totalPages,
- isLoading,
- unreadCount,
- markAsRead,
- markAllAsRead,
- refetch,
- loadMore,
- } = useInAppNotifications(handleNewNotification);
-
- const clearNewNotifications = useCallback(() => {
- setNewNotifications([]);
- }, []);
-
- const value = useMemo(() => ({
- notifications,
- newNotifications,
- totalElements,
- totalPages,
- isLoading,
- unreadCount,
- markAsRead,
- markAllAsRead,
- refetch,
- loadMore,
- clearNewNotifications,
- }), [
- notifications,
- newNotifications,
- totalElements,
- totalPages,
- isLoading,
- unreadCount,
- markAsRead,
- markAllAsRead,
- refetch,
- loadMore,
- clearNewNotifications,
- ]);
-
- return (
- <InAppNotificationContext.Provider value={value}>
- {children}
- </InAppNotificationContext.Provider>
- );
+  return <InAppNotificationContext.Provider value={value}>{children}</InAppNotificationContext.Provider>;
 };

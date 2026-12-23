@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { GREAT_SELLER_POLICY as P } from './greatSellerPolicyCopy.js';
 import { BadgeCheck, Banknote, Star, UsersRound } from 'lucide-react';
+import { formatNumber } from '../../common/utils/locale.js';
 const getRules = (t) => [{
  icon: Banknote,
  key: 'sales',
@@ -10,7 +11,7 @@ const getRules = (t) => [{
  icon: BadgeCheck,
  key: 'value',
  title: t('great_seller_value_standards_title'),
- body: t('great_seller_value_standards_desc', { price: P.minUnitPriceTry.toLocaleString('tr-TR') })
+ body: t('great_seller_value_standards_desc', { price: formatNumber(P.minUnitPriceTry) })
 }, {
  icon: UsersRound,
  key: 'account',

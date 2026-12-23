@@ -21,8 +21,7 @@ const SIZE_CLASSES = {
   md: 'px-2 py-0.5 text-xs',
 };
 
-// eslint-disable-next-line react-refresh/only-export-components
-export const badgeClasses = ({ variant = 'neutral', size = 'md', className = '' } = {}) =>
+const badgeClasses = ({ variant = 'neutral', size = 'md', className = '' } = {}) =>
   `inline-flex items-center gap-1.5 rounded-sm border font-medium leading-tight tabular-nums ${
     SIZE_CLASSES[size] || SIZE_CLASSES.md
   } ${VARIANT_CLASSES[variant] || VARIANT_CLASSES.neutral} ${className}`.trim();

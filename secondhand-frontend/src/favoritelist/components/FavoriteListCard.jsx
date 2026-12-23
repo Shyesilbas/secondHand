@@ -9,7 +9,6 @@ import { formatCurrency } from '../../common/formatters.js';
 import FavoriteListModal from './FavoriteListModal.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import logger from '../../common/utils/logger.js';
-import { FAVORITE_LIST_MESSAGES } from '../favoriteListConstants.js';
 const FavoriteListCard = ({
  list,
  showOwner = false
@@ -43,7 +42,7 @@ const FavoriteListCard = ({
  }
  };
  const handleDelete = () => {
- notification.showConfirmation(FAVORITE_LIST_MESSAGES.DELETE_LIST_TITLE, FAVORITE_LIST_MESSAGES.DELETE_LIST_CONFIRM, async () => {
+ notification.showConfirmation(t('favorite_list_delete_list_title', 'Listeyi sil'), t('favorite_list_delete_list_confirm', 'Bu listeyi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.'), async () => {
  try {
  await deleteMutation.mutateAsync(list.id);
  } catch (error) {

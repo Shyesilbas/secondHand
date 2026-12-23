@@ -29,6 +29,8 @@ import ListingAttributeSection from './attributes/ListingAttributeSection.jsx';
 import ListingAttributeSummary from './attributes/ListingAttributeSummary.jsx';
 import { inputError, inputNormal } from '../../common/components/forms/inputStyles.js';
 import { formatCurrency, parsePrice } from '../../common/formatters.js';
+import { STORAGE_KEYS } from '../../common/constants/storageKeys.js';
+import { logger } from '../../common/utils/logger.js';
 
 /* ── Small UI Primitives ───────────────────────────────────── */
 
@@ -103,7 +105,8 @@ const GenericListingForm = ({
     };
   }, [formSchema?.initialData, normalizedInitialData]);
   const totalSteps = wizardSteps?.length || 3;
-  const draftKey = `listing_draft_${listingType}`;
+  const draftKey = STORAGE_KEYS.listingDraft(listingType);
+  const draftStepKey = STORAGE_KEYS.listingDraftStep(listingType);
   const restoreDraft = location.state?.restoreDraft === true;
   const initialDataWithDraft = useMemo(() => {
     if (isEdit) return mergedInitialData;
@@ -118,7 +121,7 @@ const GenericListingForm = ({
         };
       }
     } catch (e) {
-      console.error('Failed to parse draft from cache', e);
+      logger.error('Failed to parse draft from cache', e);
     }
     return mergedInitialData;
   }, [mergedInitialData, isEdit, draftKey, restoreDraft]);
@@ -148,7 +151,7 @@ const GenericListingForm = ({
     onSuccess: response => {
       if (!isEdit) {
         cacheService.remove(draftKey);
-        cacheService.remove(`${draftKey}_step`);
+        cacheService.remove(draftStepKey);
       }
       // Publishing a new listing or a draft (e.g. a copy) continues to the listing fee payment.
       const publishing = submitIntentRef.current === 'PUBLISH' && (!isEdit || isDraft);
@@ -190,15 +193,15 @@ const GenericListingForm = ({
 
   useEffect(() => {
     if (!isEdit && currentStep) {
-      cacheService.set(`${draftKey}_step`, String(currentStep));
+      cacheService.set(draftStepKey, String(currentStep));
     }
-  }, [currentStep, isEdit, draftKey]);
+  }, [currentStep, isEdit, draftStepKey]);
 
   // Restore step on mount
   useEffect(() => {
     if (isEdit || !restoreDraft) return;
     try {
-      const savedStep = cacheService.get(`${draftKey}_step`);
+      const savedStep = cacheService.get(draftStepKey);
       if (savedStep) {
         const parsedStep = parseInt(savedStep, 10);
         if (Number.isInteger(parsedStep) && parsedStep > 1 && parsedStep <= totalSteps) {
@@ -206,9 +209,9 @@ const GenericListingForm = ({
         }
       }
     } catch (e) {
-      console.error('Failed to parse saved step from cache', e);
+      logger.error('Failed to parse saved step from cache', e);
     }
-  }, [goToStep, isEdit, totalSteps, draftKey, restoreDraft]);
+  }, [goToStep, isEdit, totalSteps, draftStepKey, restoreDraft]);
   const ctx = useMemo(() => {
     const setValue = (field, value) => handleDropdownChange(field, value);
     const setChecked = (field, checked) => handleInputChange({
@@ -317,8 +320,8 @@ const GenericListingForm = ({
                 handleDropdownChange(field.name, v);
               }
             }}
-            placeholder={field.placeholder || t("select", "Seçiniz...")}
-            searchPlaceholder={field.searchPlaceholder || t("search", "Ara...")}
+            placeholder={field.placeholder || t("select", "Seç")}
+            searchPlaceholder={field.searchPlaceholder || t("search", "Arama")}
             multiple={false}
             usePortal={true}
           />
@@ -446,7 +449,7 @@ const GenericListingForm = ({
   const renderMediaLocationStep = () => {
     return (
       <SectionStack>
-        <SectionCard title={t("photos", "Görseller")} description={t("photos_description", "Net ve iyi ışıklı bir fotoğraf ekle.")}>
+        <SectionCard title={t("photos", "Fotoğraflar")} description={t("photos_description", "Net ve iyi ışıklı bir fotoğraf ekle.")}>
           <ImageUpload onImageUpload={imageUrl => ctx.setValue('imageUrl', imageUrl)} onImageRemove={() => ctx.setValue('imageUrl', '')} imageUrl={formData?.imageUrl} disabled={false} />
         </SectionCard>
         <SectionCard title={t("location", "Konum")} description={t("location_description", "Ürün nerede bulunuyor?")}>
@@ -467,7 +470,7 @@ const GenericListingForm = ({
   };
   const renderSummaryStep = () => {
     const basics = [
-      { label: t("listing_title", "Başlık"), value: String(formData?.title ?? '') },
+      { label: t("listing_title", "İlan Başlığı"), value: String(formData?.title ?? '') },
       {
         label: t("price", "Fiyat"),
         value: formData?.price != null && String(formData.price).trim()
@@ -480,8 +483,8 @@ const GenericListingForm = ({
       }
     ].filter(x => String(x.value || '').trim());
 
-    const location = [
-      { label: t("city_i_l", "Şehir"), value: String(formData?.city ?? '') },
+    const locationRows = [
+      { label: t("city_i_l", "Şehir (İl)"), value: String(formData?.city ?? '') },
       { label: t("district_i_l_e", "İlçe"), value: String(formData?.district ?? '') },
       {
         label: t("neighborhood_mahalle", "Mahalle"),
@@ -522,7 +525,7 @@ const GenericListingForm = ({
               {typeLabel}
             </span>
             <h2 className="mt-2 text-base font-semibold text-text-primary">
-              {formData?.title || t("untitled_listing", "Başlıksız ilan")}
+              {formData?.title || t("untitled_listing", "İsimsiz İlan")}
             </h2>
             {formData?.description && (
               <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-text-secondary">
@@ -537,13 +540,13 @@ const GenericListingForm = ({
           </div>
           {formData?.imageUrl && (
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded border border-border-light bg-background-primary">
-              <img src={formData.imageUrl} alt={t("listing", "Listing")} className="h-full w-full object-cover" />
+              <img src={formData.imageUrl} alt={t("listing", "İlan")} className="h-full w-full object-cover" />
             </div>
           )}
         </div>
 
-        {basics.length > 0 && <SummarySection title={t("basics", "Temel Bilgiler")} icon={Package} rows={basics} />}
-        {location.length > 0 && <SummarySection title={t("location", "Konum")} icon={MapPin} rows={location} />}
+        {basics.length > 0 && <SummarySection title={t("basics", "Temel Özellikler")} icon={Package} rows={basics} />}
+        {locationRows.length > 0 && <SummarySection title={t("location", "Konum")} icon={MapPin} rows={locationRows} />}
         {detailFields.length > 0 && <SummarySection title={t("details", "Detaylar")} icon={FileText} rows={detailFields} />}
         {attributeSections.map(section => (
           <ListingAttributeSummary
@@ -558,7 +561,7 @@ const GenericListingForm = ({
         {/* Ready indicator */}
         <div className="flex items-center gap-2 rounded border border-border-light bg-background-secondary px-3.5 py-2.5">
           <span className="h-1.5 w-1.5 rounded-full bg-status-success shrink-0" />
-          <p className="text-sm font-medium text-text-secondary">{t("your_listing_is_ready_to_publish", "İlanınız yayınlanmaya hazır.")}</p>
+          <p className="text-sm font-medium text-text-secondary">{t("your_listing_is_ready_to_publish", "İlanınız yayınlanmaya hazır!")}</p>
         </div>
         <div className="flex items-start gap-2 rounded bg-background-secondary px-3.5 py-2.5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
@@ -591,7 +594,7 @@ const GenericListingForm = ({
       nextStep();
       return;
     }
-    notification.showError(t('missing_information', 'Eksik bilgi'), t('check_highlighted_fields', 'İşaretli alanları kontrol edip tekrar dene.'));
+    notification.showError(t('missing_information', 'Eksik Bilgi'), t('check_highlighted_fields', 'İşaretli alanları kontrol edip tekrar dene.'));
     const firstErrorKey = Object.keys(errors || {})[0];
     if (firstErrorKey) {
       const el = document.querySelector(`[data-field="${CSS.escape(firstErrorKey)}"]`);
@@ -628,7 +631,7 @@ const GenericListingForm = ({
         submitIntentRef.current = 'DRAFT';
         handleSubmit(e);
       } : undefined}
-      submitLabel={isEdit && !isDraft ? t('save_changes', 'Değişiklikleri kaydet') : t('publish_now', 'Şimdi yayınla')}
+      submitLabel={isEdit && !isDraft ? t('save_changes', 'Değişiklikleri Kaydet') : t('publish_now', 'Şimdi yayınla')}
       isLoading={createMutation.isPending}
       canSubmit={canGoForward}
       renderStep={renderStep}

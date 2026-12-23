@@ -1,5 +1,6 @@
 import Button from '../../../common/components/ui/Button.jsx';
 import { keyOptions, valueOptions } from './attributeValues.js';
+import { CONTENT_LOCALE } from '../../../common/utils/locale.js';
 
 /**
  * ENUM_MAP input (e.g. body parts -> Orijinal / Boyalı / Değişmiş). A part left unmarked is "not answered".
@@ -31,7 +32,7 @@ const DamageMapField = ({ definition, value, onChange, label }) => {
 				<div className="flex items-center gap-1">
 					{firstChoice && (
 						<Button variant="ghost" size="sm" onClick={markAll}>
-							Kalanları {choices[0].label.toLocaleLowerCase('tr-TR')} işaretle
+							Kalanları {choices[0].label.toLocaleLowerCase(CONTENT_LOCALE)} işaretle
 						</Button>
 					)}
 					{Object.keys(current).length > 0 && (

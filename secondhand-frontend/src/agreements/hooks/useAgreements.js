@@ -1,13 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { agreementService } from '../services/agreementService.js';
 import { useAuthState } from '../../auth/AuthContext.jsx';
-
-const AGREEMENT_KEYS = {
- all: ['agreements'],
- allAgreements: () => [...AGREEMENT_KEYS.all, 'all'],
- byType: (type) => [...AGREEMENT_KEYS.all, 'type', type],
- required: (group) => [...AGREEMENT_KEYS.all, 'required', group]
-};
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS, HOUR_MS } from '../../common/constants/time.js';
 
 export const useAgreements = (options = {}) => {
  const {
@@ -16,14 +11,11 @@ export const useAgreements = (options = {}) => {
  error,
  refetch
  } = useQuery({
- queryKey: AGREEMENT_KEYS.allAgreements(),
+ queryKey: QUERY_KEYS.agreements.list,
  queryFn: agreementService.getAllAgreements,
  enabled: options.enabled ?? true,
- staleTime: 60 * 60 * 1000, // 1 hour
- gcTime: 2 * 60 * 60 * 1000, // 2 hours
- refetchOnWindowFocus: false,
- refetchOnMount: false,
- refetchInterval: false,
+ staleTime: HOUR_MS,
+ gcTime: 2 * HOUR_MS,
  retry: 1,
  retryDelay: 1000,
  });
@@ -44,13 +36,11 @@ export const useUserAgreements = () => {
  error,
  refetch
  } = useQuery({
- queryKey: [...AGREEMENT_KEYS.all, 'user', user?.id],
+ queryKey: QUERY_KEYS.agreements.ofUser(user?.id),
  queryFn: agreementService.getUserAgreements,
  enabled: !!(isAuthenticated && user?.id),
- staleTime: 30 * 60 * 1000,
- gcTime: 60 * 60 * 1000,
- refetchOnWindowFocus: false,
- refetchOnMount: false,
+ staleTime: 30 * MINUTE_MS,
+ gcTime: HOUR_MS,
  retry: 1,
  });
 
@@ -70,17 +60,15 @@ export const useRequiredAgreements = (group, options = {}) => {
  error,
  refetch
  } = useQuery({
- queryKey: AGREEMENT_KEYS.required(group),
+ queryKey: QUERY_KEYS.agreements.required(group),
  queryFn: () => {
  if (group === 'REGISTER') return agreementService.getRequiredAgreementsForRegister();
  if (group === 'ONLINE_PAYMENT') return agreementService.getRequiredAgreementsForPayment();
  return [];
  },
  enabled: Boolean(group) && enabled,
- staleTime: 60 * 60 * 1000, // 1 hour
- gcTime: 2 * 60 * 60 * 1000, // 2 hours
- refetchOnWindowFocus: false,
- refetchOnMount: false,
+ staleTime: HOUR_MS,
+ gcTime: 2 * HOUR_MS,
  retry: 1,
  });
 
@@ -91,5 +79,3 @@ export const useRequiredAgreements = (group, options = {}) => {
  refetch
  };
 };
-
-export { AGREEMENT_KEYS };

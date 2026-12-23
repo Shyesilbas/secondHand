@@ -157,7 +157,7 @@ const AddressList = memo(({ isActive }) => {
             className="shrink-0"
           >
             <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            <span>{t('add_address', 'Yeni Adres Ekle')}</span>
+            <span>{t('add_address', 'Adres Ekle')}</span>
           </Button>
         </div>
       )}
@@ -185,7 +185,7 @@ const AddressList = memo(({ isActive }) => {
         <div
           className="grid grid-cols-1 gap-3 md:grid-cols-2"
           aria-busy="true"
-          aria-label={t('loading_addresses', 'Adresler yükleniyor')}
+          aria-label={t('loading_addresses', 'Adresler yükleniyor...')}
         >
           <SkeletonList />
           <SkeletonList />
@@ -201,10 +201,10 @@ const AddressList = memo(({ isActive }) => {
           title={t('no_addresses_found', 'Kayıtlı adres bulunamadı')}
           description={t(
             'no_addresses_found_add_your_first_addres',
-            'Siparişlerinizde kullanmak üzere yeni bir adres ekleyin.'
+            'Adres bulunamadı. İlk adresinizi ekleyin!'
           )}
           primaryAction={{
-            label: t('add_address', 'Yeni Adres Ekle'),
+            label: t('add_address', 'Adres Ekle'),
             onClick: handleAddClick
           }}
         />

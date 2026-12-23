@@ -5,33 +5,33 @@
 > - **Backend Module:** [`showcase`](../../../src/main/java/com/serhat/secondhand/showcase/README.md)
 > - **Architecture Deep Dive:** [`docs/social-proof-and-urgency-metrics-architecture.md`](../../../docs/social-proof-and-urgency-metrics-architecture.md)
 
-## 1. Executive Summary & Architecture
-The `showcase` module governs paid listing promotions ("vitrin"). It enables sellers to boost listing visibility on the homepage and discovery feeds, calculate daily fees with applicable taxes, manage active promotion durations, and purchase extensions using eWallet funds.
+## 1. Route Map & Entry Points
 
-### Key Architectural Responsibilities
-- **Promotional Tier Configuration:** Reads daily costs and `maxDays` from `showcasePricingConfig` in `/api/v1/enums/all`.
-- **Duration Selection Dialog (`ShowcaseModal`):** Captures promotion days, shows backend quotes from `/api/v1/showcases/quotes` (`useShowcaseQuotes`), checks seller plan showcase slot limits, and executes payment.
-- **Active Boost Management (`MyShowcasesPanel`):** Displays active showcase items, expiration dates, extension triggers, and cancellation options.
-- **Dedicated Hooks:** `useShowcase` coordinates pricing and purchases; `useMyShowcases` caches active promotions.
+| Path | Page | Access |
+|---|---|---|
+| `/my-showcases` | `MyShowcasesPage` | Protected |
+
+| Embedded entry | Where |
+|---|---|
+| `ShowcaseModal` | Buys or extends a showcase from the listing pages: days, backend quotes (`useShowcaseQuotes`, `/api/v1/showcases/quotes`), plan slot limit, code, payment. |
+| `MyShowcasesPanel` | Running showcases with end date, extend and cancel; on `MyShowcasesPage` and `AccountHubPage`. |
+
+`maxDays` and daily costs come from `showcasePricingConfig` in `/api/v1/enums/all`.
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `SHOWCASE_QUERY_KEYS.active(page, size)` | `queries.js` |
-| `SHOWCASE_QUERY_KEYS.quotes(daysOptions)` | `queries.js` |
-| `['myShowcases', userId]` | `useMyShowcases.js` |
+| `QUERY_KEYS.showcases.active(page, size)` | `queries.js` |
+| `QUERY_KEYS.showcases.mine(userId)` | `useMyShowcases.js` |
+| `QUERY_KEYS.showcases.quotes(sorted)` | `queries.js` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `SHOWCASE_QUERY_KEYS.active()` | `useShowcase.js` |
-| `SHOWCASE_QUERY_KEYS.all` | `useShowcase.js` |
-| `['listings']` | `ShowcaseModal.jsx` |
-| `['myShowcases', userId]` | `useMyShowcases.js` |
-| `['myShowcases']` | `ShowcaseModal.jsx` |
-| `['showcases']` | `ShowcaseModal.jsx`, `useMyShowcases.js` |
+| `QUERY_KEYS.listings.all` | `ShowcaseModal.jsx` |
+| `QUERY_KEYS.showcases.all` | `ShowcaseModal.jsx`, `useMyShowcases.js`, `useShowcase.js` |
 
 ## 3. Pricing & Invariants
 

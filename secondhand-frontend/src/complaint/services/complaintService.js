@@ -1,6 +1,6 @@
 import { get, post } from '../../common/services/api/request.js';
 import { API_ENDPOINTS } from '../../common/constants/apiEndpoints.js';
-import { compressImage } from '../../common/utils/imageOptimizer.js';
+import { uploadImage } from '../../common/services/imageUploadService.js';
 import { ComplaintDto, createComplaintRequest, isValidComplaintDto } from '../types/complaintTypes.js';
 
 const toDto = (response) => {
@@ -25,15 +25,5 @@ export const getMyRestriction = () => get(API_ENDPOINTS.COMPLAINTS.MY_RESTRICTIO
 /** Every sanction the signed-in user has had, newest first. */
 export const getMySanctions = () => get(API_ENDPOINTS.COMPLAINTS.MY_SANCTIONS);
 
-/** Uploads one evidence image through the platform image service and returns its URL. */
-export const uploadEvidenceImage = async (file) => {
-  const compressed = await compressImage(file, { maxWidth: 1600, maxHeight: 1600, quality: 0.85 });
-  const formData = new FormData();
-  formData.append('image', compressed);
-  const response = await post(API_ENDPOINTS.IMAGES.UPLOAD, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-    timeout: 30000,
-  });
-  if (!response?.imageUrl) throw new Error('Upload returned no image URL');
-  return response.imageUrl;
-};
+/** Evidence keeps more detail than a listing photo, because screenshots have to stay readable. */
+export const uploadEvidenceImage = (file) => uploadImage(file, { maxSide: 1600, quality: 0.85 });

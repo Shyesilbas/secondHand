@@ -13,27 +13,23 @@
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `['campaigns', 'my', page, PAGE_SIZE]` | `MyCouponsPage.jsx` |
-| `['myListingsForCampaign']` | `CreateCampaignModal.jsx` |
-| `['campaignPickedListings', ids]` | `MyCouponsPage.jsx` (titles for picked listings, via `POST /v1/listings/bulks`) |
+| `QUERY_KEYS.campaigns.my(page, PAGE_SIZE)` | `MyCouponsPage.jsx` |
+| `QUERY_KEYS.listings.campaignCandidates` | `CreateCampaignModal.jsx` |
+| `QUERY_KEYS.listings.campaignPicked(pickedIds)` | `MyCouponsPage.jsx` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `SHOWCASE_QUERY_KEYS.all` | `campaignQueries.js` |
-| `['campaigns']` | `campaignQueries.js` |
-| `['listings', 'detail']` | `campaignQueries.js` |
-| `['listings']` | `campaignQueries.js` |
-| `['myListings']` | `campaignQueries.js` |
-| `['similarListings']` | `campaignQueries.js` |
+| `QUERY_KEYS.campaigns.all` | `campaignQueries.js` |
+| `QUERY_KEYS.listings.all` | `campaignQueries.js` |
+| `QUERY_KEYS.listings.details` | `campaignQueries.js` |
+| `QUERY_KEYS.showcases.all` | `campaignQueries.js` |
 
-## 3. Scope & Validation Rules
+## 3. Module Rules
 
-Sellers can target campaigns via `CreateCampaignModal`:
-1. **Store-Wide:** Applies discount to all current (and optionally future) listings.
-2. **Category-Scoped:** Applies discount to listings matching selected listing types.
-3. **Item-Specific:** Multi-select picker binding specific listing UUIDs.
-- **Constraints:** Minimum discount 5%, maximum discount 90%. End date must be strictly after start date.
+- **Scope (`CreateCampaignModal`):** all listings, selected listing types, or selected listings. Only types the backend marks as discountable are offered (`discountableListingTypes` from `useEnums`).
+- **Limits are backend rules:** the value must be above 0, a percentage at most 100, and the end date after the start date (`CampaignValidator`). The form has no limits of its own; errors are shown from the response.
+- **Shared cache:** the modal reads the user's listings under its own key, so it does not mix with the paged `/my-listings` cache.

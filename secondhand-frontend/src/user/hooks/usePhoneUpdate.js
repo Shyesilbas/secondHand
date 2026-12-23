@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { userService } from '../services/userService.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
 export const usePhoneUpdate = () => {
+ const { t } = useTranslation();
  const { updateUser } = useAuth();
  const notification = useNotification();
  const [isUpdating, setIsUpdating] = useState(false);
@@ -13,12 +15,12 @@ export const usePhoneUpdate = () => {
  const cleanPhone = phoneFormData.newPhone.replace(/\D/g, '');
 
  if (!phoneFormData.newPhone.trim()) {
- notification.showError('Error', 'Please enter a phone number');
+ notification.showError(null, t('phone_required', 'Telefon numarası girin.'));
  return false;
  }
 
  if (cleanPhone.length !== 11) {
- notification.showError('Error', 'Phone number must be 11 digits');
+ notification.showError(null, t('phone_eleven_digits', 'Telefon numarası 11 haneli olmalıdır.'));
  return false;
  }
 
@@ -30,10 +32,10 @@ export const usePhoneUpdate = () => {
  });
 
  updateUser({ phoneNumber: cleanPhone });
- notification.showSuccess('Success', 'Phone number updated successfully. Please refresh the page to see the changes.');
+ notification.showSuccess(null, t('phone_updated', 'Telefon numaranız güncellendi.'));
  return true;
  } catch (error) {
- notification.showError('Error', getErrorMessage(error, 'An error occurred while updating phone number. Please try again.'));
+ notification.showError(null, getErrorMessage(error, t('phone_update_failed', 'Telefon numarası güncellenemedi. Lütfen tekrar deneyin.')));
  return false;
  } finally {
  setIsUpdating(false);

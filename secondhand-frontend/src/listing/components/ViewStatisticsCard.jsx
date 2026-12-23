@@ -16,19 +16,19 @@ const ViewStatisticsCard = ({
     const engagementRate = uniqueViews > 0 ? Math.round(totalViews / uniqueViews * 10) / 10 : 0;
     const stats = [{
         icon: Eye,
-        label: 'Total Views',
+        label: t('view_total', 'Toplam görüntülenme'),
         value: totalViews || 0,
         color: 'text-primary',
         bg: 'bg-background-tertiary'
     }, {
         icon: Users,
-        label: 'Unique Visitors',
+        label: t('view_unique', 'Tekil ziyaretçi'),
         value: uniqueViews || 0,
         color: 'text-status-success',
         bg: 'bg-background-secondary'
     }, {
         icon: TrendingUp,
-        label: 'Avg. Views/User',
+        label: t('view_average', 'Kişi başı görüntülenme'),
         value: engagementRate,
         color: 'text-status-warning',
         bg: 'bg-background-secondary'

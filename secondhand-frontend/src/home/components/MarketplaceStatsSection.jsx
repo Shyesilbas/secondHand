@@ -4,6 +4,7 @@ import { useListingStatistics } from '../../listing/hooks/useListingStatistics.j
 import { Layers, Car, Laptop, Building2 } from 'lucide-react';
 import PageContainer from '../../common/components/layout/PageContainer.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
+import { formatNumber } from '../../common/utils/locale.js';
 
 const GRID = 'grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5';
 
@@ -29,25 +30,25 @@ const MarketplaceStatsSection = () => {
  return [
  {
  label: t('active_listings'),
- value: totalActive.toLocaleString('tr-TR'),
+ value: formatNumber(totalActive),
  desc: t('about_stat_active_desc'),
  icon: Layers,
  },
  {
  label: t('vehicles'),
- value: vehicles.toLocaleString('tr-TR'),
+ value: formatNumber(vehicles),
  desc: t('about_stat_vehicles_desc'),
  icon: Car,
  },
  {
  label: t('electronics'),
- value: electronics.toLocaleString('tr-TR'),
+ value: formatNumber(electronics),
  desc: t('about_stat_electronics_desc'),
  icon: Laptop,
  },
  {
  label: t('real_estate'),
- value: realEstate.toLocaleString('tr-TR'),
+ value: formatNumber(realEstate),
  desc: t('about_stat_real_estate_desc'),
  icon: Building2,
  }

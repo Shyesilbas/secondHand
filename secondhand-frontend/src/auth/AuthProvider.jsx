@@ -10,6 +10,7 @@ import { UserDTO } from '../user/users.js';
 import logger from '../common/utils/logger.js';
 import { AuthContext } from './AuthContext.jsx';
 import { setAuthContextRef } from '../common/services/api/interceptors.js';
+import { QUERY_KEYS } from '../common/constants/queryKeys.js';
 
 export const AuthProvider = ({ children }) => {
  const queryClient = useQueryClient();
@@ -152,7 +153,7 @@ export const AuthProvider = ({ children }) => {
  setUser(newUserData);
  return { ...prev, user: newUserData };
  });
- queryClient.invalidateQueries({ queryKey: ['membership'] });
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.membership.all });
  }, [queryClient]);
 
  const value = useMemo(() => ({

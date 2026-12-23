@@ -1,6 +1,6 @@
-/** Merkezi tarih formatı — tr-TR; forum / yorum / sipariş vb. tek kaynak */
+import { activeLocale } from './locale.js';
 
-const DEFAULT_LOCALE = 'tr-TR';
+/** Every date on screen is formatted here, in the language on screen. */
 
 const toDate = (value) => {
     if (value == null || value === '') return null;
@@ -16,13 +16,13 @@ const toDate = (value) => {
     return Number.isNaN(d.getTime()) ? null : d;
 };
 
-export const formatDate = (value, locale = DEFAULT_LOCALE) => {
+export const formatDate = (value, locale = activeLocale()) => {
     const d = toDate(value);
     if (!d) return '';
     return d.toLocaleDateString(locale);
 };
 
-export const formatDateTime = (value, locale = DEFAULT_LOCALE) => {
+export const formatDateTime = (value, locale = activeLocale()) => {
     const d = toDate(value);
     if (!d) return '';
     return d.toLocaleDateString(locale, {
@@ -37,7 +37,7 @@ export const formatDateTime = (value, locale = DEFAULT_LOCALE) => {
 };
 
 /** Örn. 08 May 2025 */
-export const formatShortDate = (value, locale = DEFAULT_LOCALE) => {
+export const formatShortDate = (value, locale = activeLocale()) => {
     const d = toDate(value);
     if (!d) return '';
     return d.toLocaleDateString(locale, {
@@ -48,7 +48,7 @@ export const formatShortDate = (value, locale = DEFAULT_LOCALE) => {
 };
 
 /** Kısa tarih + saat */
-export const formatShortDateTime = (value, locale = DEFAULT_LOCALE) => {
+export const formatShortDateTime = (value, locale = activeLocale()) => {
     const d = toDate(value);
     if (!d) return '';
     return d.toLocaleString(locale, {
@@ -61,7 +61,7 @@ export const formatShortDateTime = (value, locale = DEFAULT_LOCALE) => {
 };
 
 /** Uzun tarih (yorumlar / siparişler) */
-export const formatLongDate = (value, locale = DEFAULT_LOCALE) => {
+export const formatLongDate = (value, locale = activeLocale()) => {
     const d = toDate(value);
     if (!d) return '';
     return d.toLocaleDateString(locale, {
@@ -72,7 +72,7 @@ export const formatLongDate = (value, locale = DEFAULT_LOCALE) => {
 };
 
 /** Ay + Yıl (örn. Mayıs 2025) */
-export const formatMonthYear = (value, locale = DEFAULT_LOCALE) => {
+export const formatMonthYear = (value, locale = activeLocale()) => {
     const d = toDate(value);
     if (!d) return '';
     return d.toLocaleDateString(locale, {
@@ -82,7 +82,7 @@ export const formatMonthYear = (value, locale = DEFAULT_LOCALE) => {
 };
 
 /** Aynı gün ise saat, aynı yıl ise gün+ay, aksi halde gün+ay+yıl */
-export const formatSmartEmailDate = (value, locale = DEFAULT_LOCALE) => {
+export const formatSmartEmailDate = (value, locale = activeLocale()) => {
     const d = toDate(value);
     if (!d) return '';
     const now = new Date();
@@ -112,7 +112,7 @@ export const formatBirthdateInput = (value) => {
     return `${cleaned.slice(0, 2)}/${cleaned.slice(2, 4)}/${cleaned.slice(4, 8)}`;
 };
 
-export const formatRelativeTime = (value, locale = 'en') => {
+export const formatRelativeTime = (value, locale = activeLocale()) => {
     const d = toDate(value);
     if (!d) return '';
     const diffSec = Math.round((d.getTime() - Date.now()) / 1000);

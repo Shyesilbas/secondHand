@@ -16,7 +16,6 @@ import EmptyCartView from '../components/EmptyCartView.jsx';
 import CartBundlesSection from '../components/CartBundlesSection.jsx';
 import { Alert, Button, Card, ErrorState } from '../../common/components/ui/index.js';
 import { ROUTES } from '../../common/constants/routes.js';
-import { CART_MESSAGES } from '../cartConstants.js';
 import { couponService } from '../services/couponService.js';
 import { getCheckoutCurrency, indexPricedLines } from '../utils/pricedLines.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
@@ -24,19 +23,8 @@ import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useFavorites } from '../../favorites/hooks/useFavorites.js';
 import { getListingFavoriteCount } from '../../favorites/favorites.js';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
-
-const checkReservationStatus = (reservedAt) => {
-  if (!reservedAt) return { isExpired: false, timeRemaining: null };
-  const reservedTime = new Date(reservedAt);
-  const expirationTime = new Date(reservedTime.getTime() + 15 * 60 * 1000);
-  const diff = expirationTime - new Date();
-  if (diff <= 0) return { isExpired: true, timeRemaining: null };
-  const minutes = Math.floor(diff / 60000);
-  return {
-    isExpired: false,
-    timeRemaining: { minutes, seconds: Math.floor((diff % 60000) / 1000) }
-  };
-};
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { SECOND_MS, MINUTE_MS } from '../../common/constants/time.js';
 
 const ShoppingCartPage = () => {
   const { t } = useTranslation();
@@ -87,7 +75,7 @@ const ShoppingCartPage = () => {
     isError: pricingFailed,
     refetch: refetchPricing
   } = useQuery({
-    queryKey: ['cartPricing', cartKey, appliedCouponCode],
+    queryKey: QUERY_KEYS.cart.pricing(cartKey, appliedCouponCode),
     queryFn: async () => {
       const requested =
         appliedCouponCode != null && String(appliedCouponCode).trim() !== ''
@@ -116,8 +104,8 @@ const ShoppingCartPage = () => {
       };
     },
     enabled: cartItems.length > 0,
-    staleTime: 10 * 1000,
-    gcTime: 5 * 60 * 1000,
+    staleTime: 10 * SECOND_MS,
+    gcTime: 5 * MINUTE_MS,
     placeholderData: keepPreviousData
   });
 
@@ -141,16 +129,16 @@ const ShoppingCartPage = () => {
           setCouponError(null);
         } else {
           setAppliedCouponCode(null);
-          setCouponError(CART_MESSAGES.COUPON_APPLY_FAILED);
+          setCouponError(t('cart_msg_coupon_apply_failed', 'Kupon uygulanamadı'));
         }
       } else {
         const e = pricingData.couponError;
-        const message = getErrorMessage(e, CART_MESSAGES.COUPON_APPLY_FAILED);
+        const message = getErrorMessage(e, t('cart_msg_coupon_apply_failed', 'Kupon uygulanamadı'));
         setCouponError(message);
         setAppliedCouponCode(null);
       }
     }
-  }, [pricingData, pricing, appliedCouponCode, isRepricing]);
+  }, [pricingData, pricing, appliedCouponCode, isRepricing, t]);
 
   const onApplyCoupon = () => {
     const next = couponInput?.trim() || '';
@@ -167,19 +155,6 @@ const ShoppingCartPage = () => {
     setCouponInput('');
     setCouponError(null);
   };
-
-  const hasExpiredReservations = useMemo(
-    () => cartItems.some((item) => checkReservationStatus(item.reservedAt).isExpired),
-    [cartItems]
-  );
-  const hasExpiringReservations = useMemo(
-    () =>
-      cartItems.some((item) => {
-        const { isExpired, timeRemaining } = checkReservationStatus(item.reservedAt);
-        return !isExpired && timeRemaining && timeRemaining.minutes < 5;
-      }),
-    [cartItems]
-  );
 
   const favoriteListings = useMemo(
     () =>
@@ -275,7 +250,7 @@ const ShoppingCartPage = () => {
                 onClick={() => setShowClearModal(true)}
                 disabled={isClearingCart}
               >
-                {t('clear_all', 'Sepeti temizle')}
+                {t('clear_all', 'Tümünü Temizle')}
               </Button>
             )}
           </div>
@@ -302,23 +277,6 @@ const ShoppingCartPage = () => {
         ) : (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
             <div className="space-y-4 lg:col-span-8">
-              {(hasExpiredReservations || hasExpiringReservations) && (
-                <Alert
-                  type={hasExpiredReservations ? 'error' : 'warning'}
-                  message={
-                    hasExpiredReservations
-                      ? `${t('reservations_expired_title', 'Bazı ürün rezervasyonlarının süresi doldu')}. ${t(
-                          'reservations_expired_desc',
-                          'Stok durumunu güncellemek veya alışverişi tamamlamak için ödeme adımına geçin.'
-                        )}`
-                      : `${t('reservations_expiring_soon_title', 'Rezervasyon süresi yakında doluyor')}. ${t(
-                          'reservations_expiring_soon_desc',
-                          'Ürünlerinizi ayırmak için alışverişinizi birkaç dakika içinde tamamlayın.'
-                        )}`
-                  }
-                />
-              )}
-
               <CartBundlesSection
                 unlockedBundles={unlockedBundles}
                 pendingBundles={pendingBundles}
@@ -348,10 +306,10 @@ const ShoppingCartPage = () => {
               {pricingFailed && (
                 <Alert
                   type="warning"
-                  message={t('checkout_pricing_preview_failed', CART_MESSAGES.PRICING_PREVIEW_FAILED)}
+                  message={t('checkout_pricing_preview_failed', 'Fiyat bilgisi yüklenemedi. Gösterilen toplam yaklaşık bir değerdir.')}
                   action={
                     <Button variant="secondary" size="sm" onClick={() => refetchPricing()}>
-                      {t('try_again', 'Tekrar dene')}
+                      {t('try_again', 'Tekrar Dene')}
                     </Button>
                   }
                 />
@@ -363,7 +321,7 @@ const ShoppingCartPage = () => {
                 onCheckout={() =>
                   navigate(ROUTES.CHECKOUT, { state: { couponCode: appliedCouponCode } })
                 }
-                disabled={cartCount === 0 || hasExpiredReservations || !pricing || isRepricing}
+                disabled={cartCount === 0 || !pricing || isRepricing}
                 couponInput={couponInput}
                 setCouponInput={setCouponInput}
                 appliedCouponCode={appliedCouponCode}

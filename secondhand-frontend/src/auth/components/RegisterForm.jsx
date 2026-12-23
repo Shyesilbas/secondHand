@@ -106,7 +106,7 @@ export const RegisterForm = ({
             error={errors.confirmPassword}
             autoComplete="new-password"
           />
-          <Button type="submit" className="w-full">{t('continue', 'Devam et')}</Button>
+          <Button type="submit" className="w-full">{t('continue', 'Devam Et')}</Button>
         </form>
       ) : (
         <form onSubmit={submit} noValidate className="space-y-4">

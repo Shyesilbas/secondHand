@@ -6,17 +6,17 @@ import {
  createAuraChatId,
  createChatMessage,
  getApiErrorMessage,
- getAuraChatMessagesStorageKey,
- getAuraChatStorageKey,
 } from '../utils/auraChatUtils.js';
 import { cacheService } from '../../common/services/cacheService.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { STORAGE_KEYS } from '../../common/constants/storageKeys.js';
 
 const MAX_PERSISTED_MESSAGES = 80;
 
 function loadPersistedMessages(persistSurface, userId) {
  if (!persistSurface || userId == null) return null;
  try {
- const parsed = cacheService.get(getAuraChatMessagesStorageKey(userId, persistSurface));
+ const parsed = cacheService.get(STORAGE_KEYS.auraMessages(persistSurface, userId));
  if (!Array.isArray(parsed) || parsed.length === 0) return null;
  return parsed.filter((m) => m && !m.typing).slice(-MAX_PERSISTED_MESSAGES);
  } catch {
@@ -49,7 +49,7 @@ export const useAuraChat = ({
  messagesRef.current = messages;
  }, [messages]);
 
- const storageKey = useMemo(() => getAuraChatStorageKey(userId), [userId]);
+ const storageKey = useMemo(() => STORAGE_KEYS.auraStarted(userId), [userId]);
 
  const persistFlushRef = useRef(0);
 
@@ -71,7 +71,7 @@ export const useAuraChat = ({
  const handler = setTimeout(() => {
  try {
  cacheService.set(
- getAuraChatMessagesStorageKey(userId, persistMessagesSurface),
+ STORAGE_KEYS.auraMessages(persistMessagesSurface, userId),
  toSave
  );
  } catch {
@@ -184,7 +184,7 @@ export const useAuraChat = ({
  } finally {
  setIsSending(false);
  // Every sent question may change the daily Aura usage shown from the membership status.
- queryClient.invalidateQueries({ queryKey: ['membership', 'status'] });
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.membership.statuses });
  }
  },
  [

@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import { AnimatePresence, motion } from 'framer-motion';
 import ListingCardActions from '../../listing/components/ListingCardActions.jsx';
 import { formatPaymentAmount } from '../utils/formatPaymentAmount.js';
 
@@ -30,17 +29,12 @@ const DraftListingsList = ({
 
  {/* Draft Item Cards */}
  <div className="space-y-3">
- <AnimatePresence mode="popLayout">
- {listings.map((listing, index) => {
+ {listings.map((listing) => {
  const isSelected = selectedListing?.id === listing.id;
 
  return (
- <motion.div
+ <div
  key={listing.id}
- initial={{ opacity: 0, y: 10 }}
- animate={{ opacity: 1, y: 0 }}
- exit={{ opacity: 0, scale: 0.98 }}
- transition={{ duration: 0.25, delay: index * 0.04 }}
  onClick={() => onSelectListing(listing)}
  className={`group relative rounded p-4 cursor-pointer transition-colors duration-150 border ${
  isSelected
@@ -104,10 +98,9 @@ const DraftListingsList = ({
  <ListingCardActions listing={listing} onChanged={onListingChanged} />
  </div>
  </div>
- </motion.div>
+ </div>
  );
  })}
- </AnimatePresence>
  </div>
  </div>
  );

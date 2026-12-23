@@ -3,9 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import { userBadgesService } from '../../user/services/userBadgesService.js';
 
 import { cacheService } from '../services/cacheService.js';
+import { QUERY_KEYS } from '../constants/queryKeys.js';
+import { MINUTE_MS } from '../constants/time.js';
+import { STORAGE_KEYS } from '../constants/storageKeys.js';
 
 const getStoredCartCount = () => {
- const raw = Number(cacheService.get('cartCount'));
+ const raw = Number(cacheService.get(STORAGE_KEYS.CART_COUNT));
  return Number.isFinite(raw) && raw >= 0 ? raw : 0;
 };
 
@@ -27,7 +30,7 @@ export const useBadgeCounts = ({ enabled = true, userId } = {}) => {
  }, []);
 
  const query = useQuery({
- queryKey: ['badgeCounts', userId],
+ queryKey: QUERY_KEYS.badgeCounts(userId),
  enabled: !!enabled && !!userId,
  queryFn: async () => {
  const badges = await userBadgesService.getBadges();
@@ -39,12 +42,8 @@ export const useBadgeCounts = ({ enabled = true, userId } = {}) => {
 
  return { emailCount, chatCount, orderCount, notificationCount };
  },
- staleTime: 2 * 60 * 1000, // 2 min - reduce refetches
- gcTime: 10 * 60 * 1000,
- refetchInterval: false, // No polling - rely on focus/mount
- refetchIntervalInBackground: false,
- refetchOnWindowFocus: false,
- refetchOnMount: false,
+ staleTime: 2 * MINUTE_MS, // 2 min - reduce refetches
+ gcTime: 10 * MINUTE_MS,
  retry: 1,
  retryDelay: 1000,
  });

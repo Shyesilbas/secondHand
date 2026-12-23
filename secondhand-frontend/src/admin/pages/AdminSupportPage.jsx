@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { LifeBuoy, Search, X } from 'lucide-react';
+import { LifeBuoy, X } from 'lucide-react';
 import { Button, PageHeader } from '../../common/components/ui/index.js';
 import { selectCompact } from '../../common/components/forms/inputStyles.js';
 import { ROUTES } from '../../common/constants/routes.js';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Building2, Home, MapPin, Pencil, Trash2 } from 'lucide-react';
 import { USER_ADDRESS_TYPES } from '../../userConstants.js';
@@ -68,7 +67,7 @@ const AddressCard = ({ address, onEdit, onDelete, onSelectAsMain }) => {
             {address.mainAddress && (
               <span className="inline-flex items-center gap-1.5 text-sm text-text-tertiary">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-status-success" aria-hidden />
-                {t('main', 'Varsayılan')}
+                {t('main', 'Ana')}
               </span>
             )}
           </div>
@@ -78,8 +77,8 @@ const AddressCard = ({ address, onEdit, onDelete, onSelectAsMain }) => {
               type="button"
               onClick={() => onEdit(address)}
               className="flex h-8 w-8 items-center justify-center rounded text-text-muted transition-colors duration-150 hover:bg-background-tertiary hover:text-text-primary"
-              title={t('update_address', 'Adresi düzenle')}
-              aria-label={t('update_address', 'Adresi düzenle')}
+              title={t('update_address', 'Adresi Güncelle')}
+              aria-label={t('update_address', 'Adresi Güncelle')}
             >
               <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -88,8 +87,8 @@ const AddressCard = ({ address, onEdit, onDelete, onSelectAsMain }) => {
               type="button"
               onClick={() => onDelete(address.id, address.addressType)}
               className="flex h-8 w-8 items-center justify-center rounded text-text-muted transition-colors duration-150 hover:bg-status-error-bg hover:text-status-error-text"
-              title={t('delete_address', 'Adresi sil')}
-              aria-label={t('delete_address', 'Adresi sil')}
+              title={t('delete_address', 'Adresi Sil')}
+              aria-label={t('delete_address', 'Adresi Sil')}
             >
               <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -113,9 +112,9 @@ const AddressCard = ({ address, onEdit, onDelete, onSelectAsMain }) => {
             type="button"
             onClick={() => onSelectAsMain(address.id)}
             className="cursor-pointer text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover"
-            title={t('set_as_main_address', 'Varsayılan adres olarak ayarla')}
+            title={t('set_as_main_address', 'Ana Adres Olarak Belirle')}
           >
-            {t('set_main', 'Varsayılan Yap')}
+            {t('set_main', 'Ana Yap')}
           </button>
         </div>
       )}

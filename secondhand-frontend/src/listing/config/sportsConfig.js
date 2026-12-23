@@ -1,4 +1,3 @@
-import { Dumbbell } from 'lucide-react';
 import GenericListingDetails from '../components/details/GenericListingDetails.jsx';
 import { sportsService } from '../../sports/services/sportsService.js';
 import { filterConfigs } from '../filters/filterConfigs.js';
@@ -13,10 +12,6 @@ const getEquipmentOptions = (enums, disciplineId) => {
 };
 
 export const sportsConfig = {
- label: 'Sports',
- icon: Dumbbell,
- description: 'Sports equipment and accessories',
-
  detailsComponent: GenericListingDetails,
  detailsSchema: {
  title: 'Sports Information',

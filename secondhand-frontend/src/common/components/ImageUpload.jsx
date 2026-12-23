@@ -1,13 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Image as ImageIcon, Upload, X, CheckCircle2 } from 'lucide-react';
-import { API_ENDPOINTS } from '../constants/apiEndpoints.js';
+import { Image as ImageIcon, Upload, X } from 'lucide-react';
 import { useAuthState } from '../../auth/AuthContext.jsx';
-import apiClient from '../services/api/interceptors.js';
 import logger from '../utils/logger.js';
 import { getErrorMessage } from '../utils/errorUtils.js';
-import { compressImage } from '../utils/imageOptimizer.js';
+import { MAX_IMAGE_MB, getImageFileProblem, uploadImage } from '../services/imageUploadService.js';
 const ImageUpload = ({
   onImageUpload,
   onImageRemove,
@@ -27,47 +24,25 @@ const ImageUpload = ({
   const handleFileSelect = async file => {
     setError(null);
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setError('Please select an image file (PNG, JPG, GIF).');
-      return;
-    }
-    if (file.size > 10 * 1024 * 1024) {
-      setError('File size must be less than 10MB.');
+    const problem = getImageFileProblem(file);
+    if (problem) {
+      setError(problem === 'type'
+        ? t('image_upload_not_image', 'Lütfen bir görsel dosyası seçin.')
+        : t('image_upload_too_large', { defaultValue: 'Görsel en fazla {{max}} MB olabilir.', max: MAX_IMAGE_MB }));
       return;
     }
     if (!isAuthenticated) {
-      setError('Please login to upload images.');
+      setError(t('image_upload_login', 'Görsel yüklemek için giriş yapın.'));
       return;
     }
     setIsUploading(true);
     try {
-      // Compress the image before uploading
-      const compressedFile = await compressImage(file, {
-        maxWidth: 1200,
-        maxHeight: 1200,
-        quality: 0.8
-      });
-      const formData = new FormData();
-      formData.append('image', compressedFile);
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 30000);
-      const response = await apiClient.post(API_ENDPOINTS.IMAGES.UPLOAD, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        },
-        signal: controller.signal,
-        timeout: 30000
-      });
-      clearTimeout(timeoutId);
-      onImageUpload(response.data.imageUrl);
-    } catch (error) {
-      logger.error('Image upload error:', error);
-      if (error.name === 'AbortError' || error.code === 'ECONNABORTED') {
-        setError('Upload timed out. Please try again.');
-      } else {
-        const errorMessage = getErrorMessage(error, 'Failed to upload image.');
-        setError(errorMessage);
-      }
+      onImageUpload(await uploadImage(file));
+    } catch (uploadError) {
+      logger.error('Image upload error:', uploadError);
+      setError(uploadError.code === 'ECONNABORTED'
+        ? t('image_upload_timeout', 'Yükleme zaman aşımına uğradı. Lütfen tekrar deneyin.')
+        : getErrorMessage(uploadError, t('image_upload_failed', 'Görsel yüklenemedi.')));
     } finally {
       setIsUploading(false);
     }
@@ -113,13 +88,12 @@ const ImageUpload = ({
   };
   return (
     <div className="w-full">
-      <AnimatePresence mode="wait">
         {imageUrl ? (
           <div key="preview" className="relative overflow-hidden rounded border border-border-light bg-background-secondary">
             <div className="flex h-56 w-full items-center justify-center p-3">
               <img
                 src={imageUrl}
-                alt={t("product", "Product")}
+                alt={t("uploaded_image_alt", "Yüklenen görsel")}
                 className="h-full w-full object-contain"
               />
             </div>
@@ -157,8 +131,8 @@ const ImageUpload = ({
             {isUploading ? (
               <div className="flex flex-col items-center text-center">
                 <div className="mb-3 h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
-                <p className="text-sm font-semibold text-text-primary">{t("uploading", "Yükleniyor...")}</p>
-                <p className="mt-0.5 text-xs text-text-tertiary">{t("compressing_and_uploading_your_image", "Görsel işleniyor ve yükleniyor")}</p>
+                <p className="text-sm font-semibold text-text-primary">{t("uploading", "Yükleniyor…")}</p>
+                <p className="mt-0.5 text-xs text-text-tertiary">{t("compressing_and_uploading_your_image", "Resminiz sıkıştırılıyor ve yükleniyor")}</p>
               </div>
             ) : (
               <div className="flex flex-col items-center p-4 text-center">
@@ -168,12 +142,11 @@ const ImageUpload = ({
                 <p className="text-sm font-semibold text-text-primary">
                   {dragActive ? t("drop_to_upload", "Yüklemek için bırakın") : t("drag_drop_click", "Görsel yüklemek için sürükleyin veya seçin")}
                 </p>
-                <p className="mt-0.5 text-xs text-text-tertiary">{t("png_jpg_or_gif_max_10mb", "PNG, JPG veya GIF (maks. 10MB)")}</p>
+                <p className="mt-0.5 text-xs text-text-tertiary">{t("png_jpg_or_gif_max_10mb", "PNG, JPG veya GIF (maks 10MB)")}</p>
               </div>
             )}
           </div>
         )}
-      </AnimatePresence>
 
       {error && (
         <div className="mt-2.5 flex items-start gap-2 rounded border border-border-light bg-background-secondary px-3 py-2 text-sm text-status-error">

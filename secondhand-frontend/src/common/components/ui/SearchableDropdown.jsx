@@ -1,43 +1,15 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
-const dropdownVariants = {
-    hidden: {
-        opacity: 0,
-        y: -6,
-        scale: 0.98
-    },
-    visible: {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        transition: {
-            type: 'spring',
-            stiffness: 500,
-            damping: 30,
-            mass: 0.8
-        }
-    },
-    exit: {
-        opacity: 0,
-        y: -4,
-        scale: 0.98,
-        transition: {
-            duration: 0.15,
-            ease: 'easeIn'
-        }
-    }
-};
 const SearchableDropdown = ({
     options = [],
     selectedValues = [],
     onSelectionChange,
-    placeholder = 'Search and select...',
+    placeholder,
     label,
     multiple = true,
-    searchPlaceholder = 'Type to search...',
+    searchPlaceholder,
     className = '',
     maxDisplayItems = 3,
     disabled = false,
@@ -140,16 +112,16 @@ const SearchableDropdown = ({
     };
     const handleClearAll = () => onSelectionChange([]);
     const getDisplayText = () => {
-        if (!selectedValues.length) return placeholder;
+        if (!selectedValues.length) return placeholder || t('dropdown_select', 'Seçin');
         if (selectedValues.length <= maxDisplayItems) {
             return selectedValues.map(v => options.find(o => getOptionValue(o) === v)).map((o, idx) => o ? getOptionLabel(o) : selectedValues[idx]).join(', ');
         }
         return `${selectedValues.length} selected`;
     };
-    const dropdownContent = <motion.div key="searchable-dropdown" ref={usePortal ? portalRef : undefined} variants={dropdownVariants} initial="hidden" animate="visible" exit="exit" className="bg-background-primary rounded border border-border shadow-md overflow-hidden" style={usePortal ? portalStyle : {}}>
+    const dropdownContent = <div ref={usePortal ? portalRef : undefined} className="bg-background-primary rounded border border-border shadow-md overflow-hidden" style={usePortal ? portalStyle : {}}>
         <div className="p-3 border-b border-border-light relative bg-background-secondary">
             <Search className="absolute left-6 top-1/2 transform -translate-y-1/2 text-text-muted w-4 h-4" strokeWidth={1.5} />
-            <input ref={searchInputRef} type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder={searchPlaceholder} className="w-full pl-10 pr-4 py-2.5 bg-background-primary border border-border rounded focus:outline-none focus:ring-2 focus:ring-border-focus focus:border-secondary-400 text-sm transition tracking-tight hover:border-card-border-hover" />
+            <input ref={searchInputRef} type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder={searchPlaceholder || t('dropdown_search', 'Ara...')} className="w-full pl-10 pr-4 py-2.5 bg-background-primary border border-border rounded focus:outline-none focus:ring-2 focus:ring-border-focus focus:border-secondary-400 text-sm transition tracking-tight hover:border-card-border-hover" />
         </div>
 
         <div className="max-h-60 overflow-y-auto p-1.5 overscroll-contain">
@@ -159,17 +131,7 @@ const SearchableDropdown = ({
                     const isSelected = selectedValues.includes(optionValue);
                     return <button key={optionValue} type="button" onClick={() => handleOptionClick(optionValue)} className={`w-full px-4 py-2.5 text-left text-sm rounded flex items-center justify-between transition-colors duration-150 mb-0.5 tracking-tight ${isSelected ? 'bg-background-tertiary text-text-primary font-medium' : 'text-text-secondary hover:bg-background-secondary'}`}>
                         <span>{getOptionLabel(o)}</span>
-                        {isSelected && <motion.span initial={{
-                            scale: 0
-                        }} animate={{
-                            scale: 1
-                        }} transition={{
-                            type: 'spring',
-                            stiffness: 500,
-                            damping: 25
-                        }}>
-                            <Check className="w-4 h-4 text-text-primary" strokeWidth={1.5} />
-                        </motion.span>}
+                        {isSelected && <Check className="w-4 h-4 text-text-primary" strokeWidth={1.5} />}
                     </button>;
                 })}
         </div>
@@ -178,7 +140,7 @@ const SearchableDropdown = ({
             <span>{selectedValues.length}{t("selected")}</span>
             <button type="button" onClick={handleClearAll} className="text-text-secondary hover:text-text-primary hover:underline transition-colors">{t("clear_all")}</button>
         </div>}
-    </motion.div>;
+    </div>;
     return <div className={`relative ${className}`} ref={dropdownRef}>
         {label && <label className="mb-1.5 block text-sm font-medium text-text-primary">{label}</label>}
 
@@ -197,13 +159,9 @@ const SearchableDropdown = ({
             </div>
         </button>
 
-        {usePortal && typeof document !== 'undefined' ? createPortal(<AnimatePresence>
-            {isOpen && !disabled && portalReady && dropdownContent}
-        </AnimatePresence>, document.body) : <AnimatePresence>
-            {!usePortal && isOpen && !disabled && <div className="absolute top-full left-0 right-0 mt-2 z-50">
-                {dropdownContent}
-            </div>}
-        </AnimatePresence>}
+        {isOpen && !disabled && (usePortal
+            ? portalReady && createPortal(dropdownContent, document.body)
+            : <div className="absolute top-full left-0 right-0 mt-2 z-50">{dropdownContent}</div>)}
     </div>;
 };
 export default SearchableDropdown;

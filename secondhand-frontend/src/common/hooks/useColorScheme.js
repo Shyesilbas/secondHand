@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from 'react';
+import { STORAGE_KEYS } from '../constants/storageKeys.js';
 
-const STORAGE_KEY = 'color-scheme';
 const CHANGE_EVENT = 'secondhand:color-scheme-change';
 
 const readStoredScheme = () => {
   try {
-    const val = window.localStorage.getItem(STORAGE_KEY);
+    const val = window.localStorage.getItem(STORAGE_KEYS.COLOR_SCHEME);
     return val === 'dark' || val === 'light' ? val : null;
   } catch {
     return null;
@@ -53,7 +53,7 @@ const subscribe = (listener) => {
   };
 
   const onStorage = (e) => {
-    if (e.key === null || e.key === STORAGE_KEY) {
+    if (e.key === null || e.key === STORAGE_KEYS.COLOR_SCHEME) {
       applySchemeToDocument(readStoredScheme());
       listener();
     }
@@ -85,9 +85,9 @@ export const toggleColorScheme = () => {
 
   try {
     if (nextStored) {
-      window.localStorage.setItem(STORAGE_KEY, nextStored);
+      window.localStorage.setItem(STORAGE_KEYS.COLOR_SCHEME, nextStored);
     } else {
-      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(STORAGE_KEYS.COLOR_SCHEME);
     }
   } catch {
     // Storage unavailable; still apply to current document session.

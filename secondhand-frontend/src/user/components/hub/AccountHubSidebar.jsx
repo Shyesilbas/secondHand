@@ -4,6 +4,7 @@ import { ChevronDown, Crown, Menu } from 'lucide-react';
 import { Card } from '../../../common/components/ui/index.js';
 import { ROUTES } from '../../../common/constants/routes.js';
 import { USER_DEFAULTS } from '../../userConstants.js';
+import { activeLocale } from '../../../common/utils/locale.js';
 
 const getInitials = (name) => {
   const value = (name || '').trim();
@@ -20,9 +21,9 @@ const NAV_ITEM = 'flex items-center gap-2.5 rounded px-3 py-2 text-sm transition
 const NAV_ITEM_ACTIVE = 'bg-accent-teal-50 font-medium text-accent-teal-800';
 const NAV_ITEM_IDLE = 'text-text-secondary hover:bg-background-secondary hover:text-text-primary';
 
-const formatGroupLabel = (text, isTr) => {
+const formatGroupLabel = (text) => {
   if (!text) return '';
-  const locale = isTr ? 'tr-TR' : 'en-US';
+  const locale = activeLocale();
   const lower = text.toLocaleLowerCase(locale);
   return lower.charAt(0).toLocaleUpperCase(locale) + lower.slice(1);
 };
@@ -32,8 +33,6 @@ const AccountHubSidebar = ({
   fullName,
   isPremium,
   plan,
-  isTr,
-  trEn,
   pathname,
   navGroups,
   openGroups,
@@ -80,7 +79,7 @@ const AccountHubSidebar = ({
                 hasActiveChild ? 'text-text-primary' : 'text-text-tertiary hover:text-text-primary'
               }`}
             >
-              <span className="truncate">{formatGroupLabel(rawGroupLabel, isTr)}</span>
+              <span className="truncate">{formatGroupLabel(rawGroupLabel)}</span>
               <ChevronDown
                 className={`h-4 w-4 shrink-0 text-text-muted transition-transform duration-150 ${
                   isOpen ? '' : '-rotate-90'
@@ -149,7 +148,7 @@ const AccountHubSidebar = ({
             to={ROUTES.PROFILE}
             className="shrink-0 self-start rounded text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            {t('edit', 'Edit')}
+            {t('edit', 'Düzenle')}
           </Link>
         </div>
       </Card>
@@ -163,7 +162,7 @@ const AccountHubSidebar = ({
         >
           <span className="flex items-center gap-2">
             <Menu className="h-4 w-4 text-text-tertiary" strokeWidth={1.5} aria-hidden />
-            <span>{t('account_hub', 'Account Hub')}</span>
+            <span>{t('account_hub', 'Hesap Merkezi')}</span>
           </span>
           <ChevronDown
             className={`h-4 w-4 text-text-muted transition-transform duration-150 ${
@@ -179,7 +178,7 @@ const AccountHubSidebar = ({
             padding="none"
             shadow={false}
             className="mt-2 p-2"
-            aria-label={trEn('Hesap menüsü', 'Account navigation')}
+            aria-label={t('account_navigation', 'Hesap menüsü')}
           >
             {renderNavContent(onCloseMobileMenu)}
           </Card>
@@ -190,7 +189,7 @@ const AccountHubSidebar = ({
         as="nav"
         padding="none"
         className="mt-4 hidden p-2 lg:block"
-        aria-label={trEn('Hesap menüsü', 'Account navigation')}
+        aria-label={t('account_navigation', 'Hesap menüsü')}
       >
         {renderNavContent(undefined)}
       </Card>

@@ -1,13 +1,14 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Heart } from 'lucide-react';
 import { favoriteService } from '../services/favoriteService.js';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { FavoriteStatsDTO } from '../favorites.js';
-import { FAVORITE_MESSAGES } from '../favoriteConstants.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { useLoginPrompt } from '../../auth/hooks/useLoginPrompt.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 const FavoriteButton = ({
  listingId,
@@ -23,17 +24,20 @@ const FavoriteButton = ({
  // Replaces the variant classes entirely (layout, border, colors); the favorited color stays on the icon.
  className = ''
  }) => {
+  const { t } = useTranslation();
 
  const queryClient = useQueryClient();
  const { isAuthenticated, user } = useAuthState();
  const { showSuccess, showError } = useNotification();
  const promptLogin = useLoginPrompt();
- const [isFavorited, setIsFavorited] = useState(
- listing?.favoriteStats?.isFavorited ?? listing?.favoriteStats?.favorited ?? initialIsFavorited
- );
- const [favoriteCount, setFavoriteCount] = useState(
- listing?.favoriteStats?.favoriteCount ?? initialCount
- );
+ const serverFavorited = listing?.favoriteStats?.isFavorited ?? listing?.favoriteStats?.favorited ?? initialIsFavorited;
+ const serverCount = listing?.favoriteStats?.favoriteCount ?? initialCount;
+ // The toggle answer fills in until the refetched listing arrives; from then on the listing decides again.
+ const serverVersion = `${listingId}:${serverFavorited}:${serverCount}`;
+ const [toggled, setToggled] = useState(null);
+ const current = toggled?.serverVersion === serverVersion ? toggled : null;
+ const isFavorited = current?.isFavorited ?? serverFavorited;
+ const favoriteCount = current?.favoriteCount ?? serverCount;
  const [isLoading, setIsLoading] = useState(false);
 
  const sizeConfig = {
@@ -70,24 +74,22 @@ const FavoriteButton = ({
  isFavorited: response.isFavorited ?? response.favorited
  };
 
- setIsFavorited(statsDto.isFavorited);
- setFavoriteCount(statsDto.favoriteCount);
+ setToggled({ serverVersion, isFavorited: statsDto.isFavorited, favoriteCount: statsDto.favoriteCount });
 
  // Invalidate React Query caches so all listing cards and detail pages sync immediately
- queryClient.invalidateQueries({ queryKey: ['favorites'] });
- queryClient.invalidateQueries({ queryKey: ['listings'] });
- queryClient.invalidateQueries({ queryKey: ['listing', listingId] });
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favorites.all });
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.all });
 
  showSuccess(
- FAVORITE_MESSAGES.SUCCESS_TITLE,
- statsDto.isFavorited ? FAVORITE_MESSAGES.BUTTON_ADDED : FAVORITE_MESSAGES.BUTTON_REMOVED
+ null,
+ statsDto.isFavorited ? t('favorite_msg_button_added', 'Favorilere eklendi') : t('favorite_msg_button_removed', 'Favorilerden çıkarıldı')
  );
 
  if (onToggle) onToggle(statsDto);
 
  } catch (error) {
- const message = getErrorMessage(error, FAVORITE_MESSAGES.UPDATE_FAVORITES_FAILED);
- showError(FAVORITE_MESSAGES.ERROR_TITLE, message);
+ const message = getErrorMessage(error, t('favorite_msg_update_favorites_failed', 'Favoriler güncellenemedi'));
+ showError(null, message);
  } finally {
  setIsLoading(false);
  }
@@ -117,8 +119,8 @@ const FavoriteButton = ({
  onClick={handleToggle}
  className={buttonClass}
  disabled={isLoading}
- aria-label={isFavorited ? "Remove from favorites" : "Add to favorites"}
- title={isFavorited ? "Remove from favorites" : "Add to favorites"}
+ aria-label={isFavorited ? t('favorite_remove_label', 'Favorilerden çıkar') : t('favorite_add_label', 'Favorilere ekle')}
+ title={isFavorited ? t('favorite_remove_label', 'Favorilerden çıkar') : t('favorite_add_label', 'Favorilere ekle')}
  >
  <Heart
  className={`${size === 'sm' ? 'w-4 h-4' : config.icon} ${isFavorited ? 'fill-current text-status-error' : ''} ${isLoading ? 'animate-pulse' : ''}`}

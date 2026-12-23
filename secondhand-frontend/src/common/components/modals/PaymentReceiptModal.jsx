@@ -15,7 +15,7 @@ const StatusText = ({
     t
   } = useTranslation();
   const [variant, label] = status === PAYMENT_STATUSES.ESCROW
-    ? ['warning', t("in_escrow", "Güvencede")]
+    ? ['warning', t("in_escrow", "Havuzda")]
     : isSuccess
       ? ['success', t("confirmed", "Onaylandı")]
       : ['error', t("failed", "Başarısız")];
@@ -26,12 +26,13 @@ const StatusText = ({
 const InfoRow = ({
   label,
   value,
-  isCopyable
+  isCopyable,
+  copyLabel
 }) => <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
     <dt className="shrink-0 text-text-secondary">{label}</dt>
     <dd className="flex min-w-0 items-center gap-2 text-right text-text-primary">
       <span className="break-all tabular-nums">{value || '-'}</span>
-      {isCopyable && value && <button type="button" onClick={() => navigator.clipboard.writeText(value)} aria-label={`Copy ${label}`} className="rounded p-1 text-text-tertiary transition-colors hover:text-text-primary print:hidden">
+      {isCopyable && value && <button type="button" onClick={() => navigator.clipboard.writeText(value)} aria-label={copyLabel} className="rounded p-1 text-text-tertiary transition-colors hover:text-text-primary print:hidden">
         <Copy className="h-4 w-4" strokeWidth={1.5} />
       </button>}
     </dd>
@@ -42,9 +43,7 @@ const PaymentReceiptModal = ({
   onClose,
   payment
 }) => {
-  const {
-    t
-  } = useTranslation();
+  const { t } = useTranslation();
   if (!payment) return null;
   const isIncoming = payment.paymentDirection === PAYMENT_DIRECTIONS.INCOMING;
   const breakdown = payment.sellerBreakdown || null;
@@ -63,7 +62,7 @@ const PaymentReceiptModal = ({
   return <Modal isOpen={isOpen} onClose={onClose} title={t("digital_invoice")} size="sm" footer={<>
     {supportSubject && <span className="mr-auto print:hidden"><SupportRequestButton subject={supportSubject} /></span>}
     <Button variant="secondary" onClick={onClose}>{t("back", "Geri")}</Button>
-    <Button onClick={() => window.print()}>{t("download_pdf", "Yazdır / PDF")}</Button>
+    <Button onClick={() => window.print()}>{t("download_pdf", "PDF İndir")}</Button>
   </>}>
     <div className="border-b border-border-light pb-4 text-center">
       <p className="text-sm text-text-secondary">{t("total_amount")}</p>
@@ -80,7 +79,7 @@ const PaymentReceiptModal = ({
       <InfoRow label={t("transaction_category")} value={transactionTypeLabel(t, payment.transactionType)} />
       <InfoRow label={t("date")} value={formatDateTime(payment.processedAt || payment.createdAt)} />
       <InfoRow label={t("payment_method")} value={payment.providerName} />
-      <InfoRow label={t("reference_id")} value={transactionId} isCopyable />
+      <InfoRow label={t("reference_id")} value={transactionId} isCopyable copyLabel={t('copy_reference', 'Referans numarasını kopyala')} />
       {payment.listingTitle && <InfoRow label={t("product_item")} value={payment.listingTitle} />}
       {breakdown && <>
         <InfoRow label={t("receipt_sale_amount", "Satış tutarı")} value={formatCurrency(breakdown.saleAmount)} />

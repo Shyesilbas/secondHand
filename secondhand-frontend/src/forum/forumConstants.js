@@ -63,14 +63,3 @@ export const formatForumAuthor = (t, rawAuthor) => {
   }
   return value;
 };
-
-export const FORUM_MESSAGES = Object.freeze({
-  LOAD_THREADS_FAILED: 'Konular yüklenemedi.',
-  LOAD_THREAD_FAILED: 'Konu yüklenemedi.',
-  LOAD_COMMENTS_FAILED: 'Yorumlar yüklenemedi.',
-  ADD_COMMENT_FAILED: 'Yorum eklenemedi.',
-  PUBLISH_THREAD_FAILED: 'Konu yayınlanamadı.',
-  CHANGE_STATUS_FAILED: 'Konu durumu güncellenemedi.',
-  DELETE_THREAD_FAILED: 'Konu silinemedi.',
-  REACTION_FAILED: 'Tepki kaydedilemedi.',
-});

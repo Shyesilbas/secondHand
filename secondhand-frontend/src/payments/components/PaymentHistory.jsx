@@ -5,13 +5,15 @@ import { formatCurrency, formatLongDate } from '../../common/formatters.js';
 import { PAYMENT_DIRECTIONS, PAYMENT_STATUSES, transactionTypeLabel } from '../paymentSchema.js';
 import { EmptyState, Skeleton } from '../../common/components/ui/index.js';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
+import { DAY_MS } from '../../common/constants/time.js';
+import { activeLocale } from '../../common/utils/locale.js';
 
 const TIME_ZONE = 'Europe/Istanbul';
 
 // Calendar day in the marketplace time zone (YYYY-MM-DD), so grouping does not drift with the browser zone.
 const dayKey = (value) => (value ? new Date(value).toLocaleDateString('en-CA', { timeZone: TIME_ZONE }) : '');
 const timeOf = (value) => (value
-  ? new Date(value).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TIME_ZONE })
+  ? new Date(value).toLocaleTimeString(activeLocale(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TIME_ZONE })
   : '');
 
 // Status matrix: money held or waiting is warning, settled is success, failed is error, refunds are neutral.
@@ -106,7 +108,7 @@ const PaymentHistory = ({ payments, onShowReceipt, hasActiveFilters, onClearFilt
 
   const groups = useMemo(() => {
     const today = dayKey(new Date());
-    const yesterday = dayKey(Date.now() - 24 * 60 * 60 * 1000);
+    const yesterday = dayKey(Date.now() - DAY_MS);
     const out = [];
     for (const payment of payments ?? []) {
       const at = payment.processedAt || payment.createdAt;

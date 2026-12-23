@@ -113,12 +113,12 @@ const FilterSidebar = ({
                 </>}
                 {mineActiveTab === 'status' && <>
                   <OptionRow label={t("all_statuses")} active={selectedStatus === null} onClick={() => handleStatusChange(null)} />
-                  {LISTING_STATUSES.map(s => <OptionRow key={s.value} label={s.label} active={selectedStatus === s.value} onClick={() => handleStatusChange(s.value)} />)}
+                  {LISTING_STATUSES.map(s => <OptionRow key={s.value} label={t(s.labelKey, s.label)} active={selectedStatus === s.value} onClick={() => handleStatusChange(s.value)} />)}
                 </>}
               </div>
             </div>) : <>
             {/* Category — only when no category is pre-selected */}
-            {showCategorySelector && <FilterSection title={t("category")} description={t("filter_category_desc", "Pick a listing type to unlock specific filters")}>
+            {showCategorySelector && <FilterSection title={t("category")} description={t("filter_category_desc", "Filtreleri özelleştirmek için bir ilan türü seçin")}>
               <div className="flex flex-wrap gap-1.5">
                 <CategoryChip label={t("all")} active={!selectedCategory} onClick={() => onCategoryChange(null)} />
                 {(enums?.listingTypes || []).map(item => {
@@ -136,12 +136,12 @@ const FilterSidebar = ({
               <button type="button" onClick={() => onCategoryChange(null)} className="rounded px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-background-tertiary">{t("change")}</button>
             </div>}
 
-            <FilterSection title={t("budget_location")} description={t("filter_budget_desc", "Amounts and Turkish city / district")}>
+            <FilterSection title={t("budget_location")} description={t("filter_budget_desc", "Fiyat aralığı ve il / ilçe")}>
               <PriceLocationFields filters={localFilters} onPriceChange={handleInputChange} onInputChange={handleInputChange} compact={true} />
             </FilterSection>
 
             {/* Category-specific filters */}
-            {selectedCategory && filterConfig && <FilterSection title={getListingTypeLabel(selectedCategory) || t('category')} description={t('filter_category_finetune', 'Fine-tune this listing type')}>
+            {selectedCategory && filterConfig && <FilterSection title={getListingTypeLabel(selectedCategory) || t('category')} description={t('filter_category_finetune', 'Bu kategoriye özel filtreler')}>
               <FilterRenderer config={filterConfig} filters={localFilters} onChange={handleInputChange} enums={enums} title="" />
             </FilterSection>}
 

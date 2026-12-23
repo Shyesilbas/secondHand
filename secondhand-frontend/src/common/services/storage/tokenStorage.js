@@ -1,4 +1,4 @@
-const USER_KEY = 'user';
+import { STORAGE_KEYS } from '../../constants/storageKeys.js';
 
 export const setUser = (userData) => {
  if (userData) {
@@ -24,24 +24,24 @@ export const setUser = (userData) => {
  }
  });
  
- localStorage.setItem(USER_KEY, JSON.stringify(sanitizedUserData));
+ localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(sanitizedUserData));
  } else {
- localStorage.removeItem(USER_KEY);
+ localStorage.removeItem(STORAGE_KEYS.USER);
  }
 };
 
 export const getUser = () => {
  try {
- const userData = localStorage.getItem(USER_KEY);
+ const userData = localStorage.getItem(STORAGE_KEYS.USER);
  if (userData) {
  return JSON.parse(userData);
  }
  } catch {
- localStorage.removeItem(USER_KEY);
+ localStorage.removeItem(STORAGE_KEYS.USER);
  }
  return null;
 };
 
 export const clearUser = () => {
- localStorage.removeItem(USER_KEY);
+ localStorage.removeItem(STORAGE_KEYS.USER);
 };

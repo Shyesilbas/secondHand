@@ -35,7 +35,7 @@ const ErrorState = ({
   const retryButton = retry && (
     <Button variant="secondary" size="sm" onClick={retry} disabled={retrying} className="shrink-0">
       <RotateCw className={`h-4 w-4 ${retrying ? 'animate-spin motion-reduce:animate-none' : ''}`} strokeWidth={1.5} aria-hidden />
-      {t('try_again', 'Tekrar dene')}
+      {t('try_again', 'Tekrar Dene')}
     </Button>
   );
   const surface = bordered ? 'rounded border border-border-light bg-background-primary shadow-sm' : '';

@@ -25,7 +25,7 @@ const RatingSummary = ({ stats, stacked = false }) => {
         <span className="sr-only">{t('listing_rating_aria', { rating: average.toFixed(1), count: total })}</span>
       </div>
 
-      <ul className={`min-w-0 flex-1 space-y-1.5 ${stacked ? '' : 'sm:max-w-sm'}`} aria-label={t('rating_distribution', 'Puan dağılımı')}>
+      <ul className={`min-w-0 flex-1 space-y-1.5 ${stacked ? '' : 'sm:max-w-sm'}`} aria-label={t('rating_distribution', 'Değerlendirme Dağılımı')}>
         {ratingBreakdown(stats).map(({ rating, count, percentage }) => (
           <li key={rating} className="flex items-center gap-2 text-sm tabular-nums">
             <span className="w-3 text-right text-text-secondary">{rating}</span>

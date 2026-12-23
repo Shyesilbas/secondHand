@@ -70,7 +70,7 @@ const FollowStats = memo(({
             {formatCount(stats?.followingCount)}
           </span>
           <span className="text-text-muted hover:text-text-primary">
-            {t("following", "takip")}
+            {t("following", "takip edilen")}
           </span>
         </button>
       </div>

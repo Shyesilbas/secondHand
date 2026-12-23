@@ -1,3 +1,5 @@
+import { DAY_MS } from '../../common/constants/time.js';
+
 // Starting text for the message the user reads in the banner and the email, per reason category.
 // Admins edit it before sending; COMPLAINT_DECISION is set only by the complaint flow.
 export const SANCTION_REASONS = Object.freeze([
@@ -36,5 +38,5 @@ export const toLocalIso = (d) =>
 export const resolveEnd = (duration, customEnd) => {
   if (duration === 'permanent') return null;
   if (duration === 'custom') return customEnd ? new Date(customEnd) : undefined;
-  return new Date(Date.now() + Number(duration) * 24 * 60 * 60 * 1000);
+  return new Date(Date.now() + Number(duration) * DAY_MS);
 };

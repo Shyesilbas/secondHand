@@ -64,14 +64,14 @@ const ListingsContent = React.memo(({
               icon={PackageSearch}
               title={
                 hasSearch
-                  ? t("no_results_found", "Arama sonucu bulunamadı")
+                  ? t("no_results_found", "Sonuç bulunamadı")
                   : isFiltering
                     ? t("no_matching_listings_title", "Eşleşen ilan bulunamadı")
                     : t("nothing_here_yet", "Henüz ilan bulunmuyor")
               }
               description={
                 hasSearch
-                  ? t("try_different_keywords", "Farklı anahtar kelimeler deneyebilir veya filtreleri kaldırabilirsiniz.")
+                  ? t("try_different_keywords", "Farklı anahtar kelimeler deneyebilir veya filtreleri temizleyebilirsiniz.")
                   : isFiltering
                     ? t("try_adjusting_filters", "Seçili filtrelere uygun ilan bulunamadı. Filtreleri temizleyerek veya kriterlerinizi genişleterek tekrar deneyebilirsiniz.")
                     : categoryLabel

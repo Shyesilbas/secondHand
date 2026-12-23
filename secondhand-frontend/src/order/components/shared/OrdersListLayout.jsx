@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { ORDER_QUERY_KEYS, hasOrderAction } from '../../orderConstants.js';
+import { hasOrderAction } from '../../orderConstants.js';
 import { orderService } from '../../services/orderService.js';
 import { formatCurrency, formatLongDate, resolveEnumLabel } from '../../../common/formatters.js';
 import { ROUTES } from '../../../common/constants/routes.js';
@@ -26,7 +26,6 @@ import DataPagination from '../../../common/components/ui/DataPagination.jsx';
 import { Badge, Card, PageHeader, Tabs } from '../../../common/components/ui/index.js';
 import EmptyState from '../../../common/components/ui/EmptyState.jsx';
 import Skeleton from '../../../common/components/ui/Skeleton.jsx';
-import Alert from '../../../common/components/ui/Alert.jsx';
 import ErrorState from '../../../common/components/ui/ErrorState.jsx';
 import {
     BarChart3,
@@ -42,14 +41,17 @@ import {
     Truck,
     X
 } from 'lucide-react';
+import { QUERY_KEYS } from '../../../common/constants/queryKeys.js';
+import { SECOND_MS, HOUR_MS, MINUTE_MS } from '../../../common/constants/time.js';
+import { activeLocale } from '../../../common/utils/locale.js';
 
 // Same 7xl shell as every page: the list takes eight columns, the summary panel four (sticky on lg).
 const PANEL = 'rounded border border-border-light bg-background-primary shadow-sm';
 
 const useOrdersCopy = () => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     return useMemo(() => ({
-        locale: i18n.language?.startsWith('tr') ? 'tr-TR' : 'en-US',
+        locale: activeLocale(),
         bought: t('orders_ui_bought', 'Aldıklarım'),
         sold: t('orders_ui_sold', 'Sattıklarım'),
         searchPlaceholder: t('orders_ui_search_placeholder', 'Sipariş no, ürün veya kişi'),
@@ -68,14 +70,14 @@ const useOrdersCopy = () => {
         deliveryCargo: t('orders_ui_delivery_cargo', 'Kargo'),
         deliveryMeetup: t('orders_ui_delivery_meetup', 'Güvenli buluşma'),
         totalLabel: t('orders_ui_total', 'Toplam tutar'),
-        orderCardTitleFallback: t('orders_ui_title_fallback', 'Sipariş'),
+        orderCardTitleFallback: t('orders_ui_title_fallback', 'Siparişiniz'),
         moreItems: count => t('orders_ui_more_items', { defaultValue: '+{{count}} ürün', count }),
         sellerPrefix: t('orders_ui_seller_prefix', 'Satıcı'),
         buyerPrefix: t('orders_ui_buyer_prefix', 'Alıcı'),
         reviewNow: t('orders_ui_review_now', 'Değerlendir'),
         detail: t('orders_ui_detail', 'Detaylar'),
         trackShipment: t('orders_ui_track_shipment', 'Kargoyu takip et'),
-        confirmReceipt: t('orders_ui_confirm_receipt', 'Teslim aldım'),
+        confirmReceipt: t('orders_ui_confirm_receipt', 'Teslim alındı onayla'),
         meetupCode: t('orders_ui_meetup_code', 'Buluşma kodu'),
         meetupDetail: t('orders_ui_meetup_detail', 'Buluşma detayı'),
         shipOrder: t('orders_ui_ship_order', 'Kargoya ver'),
@@ -83,12 +85,12 @@ const useOrdersCopy = () => {
         summaryEscrow: t('orders_ui_summary_escrow', 'Güvencede bekleyen'),
         summaryCompleted: t('orders_ui_summary_completed', 'Tamamlanan satış'),
         escrowInRow: amount => t('orders_ui_escrow_in_row', { defaultValue: '{{amount}} güvencede', amount }),
-        escrowAwaitingDelivery: t('orders_ui_escrow_awaiting_delivery', 'teslimat onaylandıktan sonra aktarılır'),
-        escrowReleased: t('orders_ui_escrow_released', 'otomatik aktarıldı'),
-        escrowReleasesIn: hours => t('orders_ui_escrow_releases_in', { defaultValue: '~{{hours}} saat içinde aktarılır', hours }),
+        escrowAwaitingDelivery: t('orders_ui_escrow_awaiting_delivery', 'Teslimat onaylandıktan sonra aktarılır.'),
+        escrowReleased: t('orders_ui_escrow_released', 'Otomatik aktarıldı.'),
+        escrowReleasesIn: hours => t('orders_ui_escrow_releases_in', { defaultValue: '~{{hours}} saat içinde aktarılacak.', hours }),
         startShopping: t('orders_ui_start_shopping', 'Alışverişe başla'),
         filteredEmptyTitle: t('orders_ui_filtered_empty_title', 'Bu filtreyle eşleşen sipariş yok'),
-        filteredEmptyBody: t('orders_ui_filtered_empty_body', 'Başka bir sekme ya da teslimat yöntemi deneyin.'),
+        filteredEmptyBody: t('orders_ui_filtered_empty_body', 'Başka bir durum ya da teslimat yöntemi deneyin.'),
         searchEmptyTitle: q => t('orders_ui_search_empty_title', { defaultValue: '"{{q}}" ile eşleşen sipariş bulunamadı', q }),
         searchEmptyBody: t('orders_ui_search_empty_body', 'Sipariş numarasını kontrol edip tekrar deneyin.'),
         clearSearch: t('orders_ui_clear_search', 'Aramayı temizle'),
@@ -101,7 +103,7 @@ const useOrdersCopy = () => {
         summaryTitle: t('orders_ui_summary_title', 'Özet'),
         buyerNoteTitle: t('orders_ui_buyer_note_title', 'Ödemen güvencede'),
         buyerNoteBody: t('orders_ui_buyer_note_body', 'Ürünü teslim aldığını onaylayana kadar ödemen satıcıya aktarılmaz.')
-    }), [t, i18n.language]);
+    }), [t]);
 };
 
 const TAB_ORDER = [
@@ -300,7 +302,7 @@ const escrowReleaseHint = (order, uiCopy) => {
     if (order.status === ORDER_STATUSES.COMPLETED) return uiCopy.escrowReleased;
     if (!order.autoCompleteAt) return uiCopy.escrowAwaitingDelivery;
     const diffMs = new Date(order.autoCompleteAt).getTime() - Date.now();
-    return uiCopy.escrowReleasesIn(Math.max(1, Math.ceil(diffMs / ORDER_TIME.MINUTE_MS / 60)));
+    return uiCopy.escrowReleasesIn(Math.max(1, Math.ceil(diffMs / HOUR_MS)));
 };
 
 /** Re-renders every minute so the remaining ship time stays current. */
@@ -308,7 +310,7 @@ const useMinuteTick = (enabled) => {
     const [now, setNow] = useState(() => Date.now());
     useEffect(() => {
         if (!enabled) return undefined;
-        const id = setInterval(() => setNow(Date.now()), ORDER_TIME.MINUTE_MS);
+        const id = setInterval(() => setNow(Date.now()), MINUTE_MS);
         return () => clearInterval(id);
     }, [enabled]);
     return now;
@@ -326,7 +328,7 @@ const ShipDeadline = ({ deadline, uiCopy }) => {
             </p>
         );
     }
-    const totalMinutes = Math.floor(leftMs / ORDER_TIME.MINUTE_MS);
+    const totalMinutes = Math.floor(leftMs / MINUTE_MS);
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
     const tone = leftMs <= ORDER_TIME.SHIP_DEADLINE_URGENT_MS ? 'text-status-error-text' : leftMs <= ORDER_TIME.SHIP_DEADLINE_WARNING_MS ? 'text-status-warning-text' : 'text-text-secondary';
@@ -390,9 +392,9 @@ const OrderRow = React.memo(({ viewMode, order, enums, uiCopy, isReviewed, highl
 
     const prefetch = () => {
         queryClient.prefetchQuery({
-            queryKey: ORDER_QUERY_KEYS.detail(order.id, !isBuyer),
+            queryKey: QUERY_KEYS.orders.detail(order.id, !isBuyer),
             queryFn: () => (isBuyer ? orderService.getById(order.id) : orderService.getSellerOrderById(order.id)),
-            staleTime: 30000
+            staleTime: 30 * SECOND_MS
         });
     };
 
@@ -553,8 +555,8 @@ const OrdersListLayout = ({
                 icon={Package}
                 title={emptyText}
                 description={isBuyerView
-                    ? t('orders_ui_empty_buyer_body', 'İkinci el ilanları keşfedip ilk siparişini oluşturabilirsin.')
-                    : t('orders_ui_empty_seller_body', 'Satıştaki ürünlerin alıcı bulduğunda burada listelenir.')}
+                    ? t('orders_ui_empty_buyer_body', 'Binlerce avantajlı ikinci el ilanı keşfedin ve ilk siparişinizi oluşturun.')
+                    : t('orders_ui_empty_seller_body', 'Satışa çıkardığınız ürünler alıcı bulduğunda burada listelenecektir.')}
                 primaryAction={isBuyerView && emptyAction ? { label: uiCopy.startShopping, onClick: emptyAction } : undefined}
                 className="py-16"
             />

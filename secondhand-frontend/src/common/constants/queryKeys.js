@@ -1,0 +1,191 @@
+/**
+ * Every React Query key of the user-facing app. The first item is the resource, and `all` (or a shorter prefix)
+ * invalidates everything below it, so a mutation must use a prefix from this file: a hand-written key that
+ * matches no query invalidates nothing, silently. ESLint rejects literal keys outside this file.
+ * Admin panel keys live in admin/constants/adminQueryKeys.js, so they load with that panel.
+ */
+export const QUERY_KEYS = Object.freeze({
+  listings: {
+    all: ['listings'],
+    filtered: (filters) => ['listings', 'filtered', filters],
+    mineAll: ['listings', 'mine'],
+    mine: (userId, filters) => ['listings', 'mine', userId, filters],
+    details: ['listings', 'detail'],
+    detail: (id) => ['listings', 'detail', id],
+    edit: (id) => ['listings', 'edit', id],
+    byNo: (listingNo) => ['listings', 'byNo', listingNo],
+    byUser: (userId, page, size) => ['listings', 'byUser', userId, page, size],
+    drafts: (userId) => ['listings', 'drafts', userId],
+    bestSellers: (size, userId) => ['listings', 'bestSellers', size, userId ?? 'guest'],
+    similar: (listing) => ['listings', 'similar', listing?.id, listing?.type, listing?.city],
+    priceHistory: (id) => ['listings', 'priceHistory', id],
+    socialProof: (id) => ['listings', 'socialProof', id],
+    campaignCandidates: ['listings', 'campaignCandidates'],
+    campaignPicked: (ids) => ['listings', 'campaignPicked', ids],
+  },
+  listingStatistics: ['listingStatistics'],
+  exchangeRate: (currency, selected) => ['exchangeRate', currency, selected],
+  globalSearch: (tab, term) => ['globalSearch', tab, term],
+  enums: ['enums'],
+  locations: {
+    cities: ['locations', 'cities'],
+    districts: (cityKey) => ['locations', 'districts', cityKey],
+    neighborhoods: (districtKey) => ['locations', 'neighborhoods', districtKey],
+  },
+  catalog: {
+    attributes: (vertical, typeId) => ['catalog', vertical, 'attributes', String(typeId ?? '')],
+    bookLookup: (kind, term) => ['catalog', 'books', kind, term],
+  },
+  showcases: {
+    all: ['showcases'],
+    active: (page, size) => ['showcases', 'active', page, size],
+    mine: (userId) => ['showcases', 'mine', userId],
+    quotes: (daysOptions) => ['showcases', 'quotes', daysOptions],
+  },
+  campaigns: {
+    all: ['campaigns'],
+    my: (page, size) => ['campaigns', 'my', page, size],
+  },
+  favorites: {
+    all: ['favorites'],
+    byUser: (userId) => ['favorites', userId],
+    page: (userId, page, size) => ['favorites', userId, page, size],
+  },
+  favoriteLists: {
+    all: ['favoriteLists'],
+    mine: (userId) => ['favoriteLists', 'my', userId],
+    minePage: (userId, page, size) => ['favoriteLists', 'my', userId, page, size],
+    ofUser: (userId) => ['favoriteLists', 'user', userId],
+    ofUserPage: (userId, isOwnProfile, page, size) => ['favoriteLists', 'user', userId, isOwnProfile, page, size],
+    detail: (listId) => ['favoriteLists', 'detail', listId],
+    containing: (listingId) => ['favoriteLists', 'containing', listingId],
+  },
+  cart: {
+    all: ['cart'],
+    itemLists: ['cart', 'items'],
+    items: (userId) => ['cart', 'items', userId],
+    pricing: (cartKey, couponCode) => ['cart', 'pricing', cartKey, couponCode],
+    checkoutPreview: (cartKey, couponCode, offerId) => ['cart', 'checkoutPreview', cartKey, couponCode, offerId],
+  },
+  coupons: {
+    all: ['coupons'],
+    active: ['coupons', 'active'],
+    redemptions: ['coupons', 'redemptions'],
+  },
+  offers: {
+    all: ['offers'],
+    made: (page, size) => ['offers', 'made', page, size],
+    received: (page, size) => ['offers', 'received', page, size],
+    checkoutContext: (offerId) => ['offers', 'checkoutContext', offerId],
+  },
+  orders: {
+    all: ['orders'],
+    my: (userId, params) => ['orders', 'my', userId, params],
+    recent: (userId, size) => ['orders', 'recent', userId, size],
+    myStatusCounts: (userId, deliveryMethod) => ['orders', 'statusCounts', userId, { deliveryMethod }],
+    detail: (orderId, isSellerView) => ['orders', 'detail', { orderId, isSellerView }],
+    byNumber: (orderNumber) => ['orders', 'byNumber', orderNumber],
+    itemReviews: (orderItemIds) => ['orders', 'itemReviews', orderItemIds],
+    shipment: (scope, orderId) => ['orders', 'shipment', scope, orderId],
+    meetupQr: (orderNumber) => ['orders', 'meetupQr', orderNumber],
+  },
+  sellerOrders: {
+    all: ['sellerOrders'],
+    list: (userId, params) => ['sellerOrders', userId, params],
+    statusCounts: (userId, deliveryMethod) => ['sellerOrders', 'statusCounts', userId, { deliveryMethod }],
+  },
+  escrow: {
+    all: ['escrow'],
+    pending: (userId) => ['escrow', 'pending', userId],
+  },
+  payments: {
+    all: ['payments'],
+    list: (userId, page, size, filters) => ['payments', 'list', userId, page, size, filters],
+    statistics: (userId, providerName) => ['payments', 'statistics', userId, providerName],
+    listingFeeQuote: (userId) => ['payments', 'listingFeeQuote', userId],
+  },
+  ewallet: {
+    all: ['ewallet'],
+    byUser: (userId) => ['ewallet', userId],
+  },
+  fees: { schedule: ['fees', 'schedule'] },
+  membership: {
+    all: ['membership'],
+    statuses: ['membership', 'status'],
+    status: (userId) => ['membership', 'status', userId],
+    quote: ['membership', 'quote'],
+  },
+  users: {
+    all: ['users'],
+    profile: (userId) => ['users', 'profile', userId],
+    blocked: ['users', 'blocked'],
+    blockStatus: (userId) => ['users', 'block-status', String(userId)],
+    settings: ['users', 'settings'],
+    greatSellerStatus: (userId) => ['users', 'greatSellerStatus', userId],
+    greatSellers: (limit) => ['users', 'greatSellers', limit],
+  },
+  addresses: {
+    all: ['addresses'],
+    byUser: (userId) => ['addresses', userId],
+  },
+  follow: {
+    all: ['follow'],
+    stats: (userId) => ['follow', 'stats', userId],
+    followers: (userId) => ['follow', 'followers', userId],
+    following: (userId) => ['follow', 'following', userId],
+  },
+  reviews: {
+    all: ['reviews'],
+    received: (userId, size) => ['reviews', 'received', userId, size],
+    receivedPaged: (userId, page, size) => ['reviews', 'receivedPaged', userId, page, size],
+    receivedAll: (userId) => ['reviews', 'receivedAll', userId],
+    written: (userId, size) => ['reviews', 'written', userId, size],
+    stats: (userId) => ['reviews', 'stats', userId],
+  },
+  chat: {
+    all: ['chat'],
+    rooms: (userId) => ['chat', 'rooms', userId],
+    messages: (userId, roomId) => ['chat', 'messages', userId, roomId],
+  },
+  notifications: {
+    all: ['notifications'],
+    feed: (userId, view) => ['notifications', 'feed', userId, view],
+  },
+  badgeCounts: (userId) => ['badgeCounts', userId],
+  emails: {
+    mine: (userId) => ['emails', 'my', userId],
+    minePage: (userId, page, filterType) => ['emails', 'my', userId, page, filterType],
+    otpInbox: (userId) => ['emails', 'otpInbox', userId],
+  },
+  forum: {
+    all: ['forum'],
+    threads: ['forum', 'threads'],
+    threadList: (category, sort, search) => ['forum', 'threads', category, sort, search],
+    thread: (threadId) => ['forum', 'thread', threadId],
+    comments: (threadId) => ['forum', 'comments', threadId],
+  },
+  complaints: {
+    my: ['complaints', 'my'],
+    received: ['complaints', 'received'],
+    restriction: ['complaints', 'restriction'],
+    sanctions: ['complaints', 'sanctions'],
+  },
+  support: {
+    all: ['support'],
+    mine: (filters) => ['support', 'mine', filters],
+  },
+  agreements: {
+    list: ['agreements', 'list'],
+    ofUser: (userId) => ['agreements', 'user', userId],
+    required: (group) => ['agreements', 'required', group],
+  },
+  dashboard: {
+    seller: (userId, startDate, endDate) => ['dashboard', 'seller', userId, startDate, endDate],
+    buyer: (userId, startDate, endDate) => ['dashboard', 'buyer', userId, startDate, endDate],
+  },
+  auditLogs: (userEmail, page, size) => ['auditLogs', userEmail, page, size],
+  ai: {
+    memory: ['ai', 'memory'],
+    summary: (targetType, targetId) => ['ai', 'summary', targetType, targetId],
+  },
+});

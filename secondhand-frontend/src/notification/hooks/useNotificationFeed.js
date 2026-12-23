@@ -3,10 +3,12 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { notificationService } from '../services/notificationService.js';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { NOTIFICATION_PAGE_SIZE, NOTIFICATION_VIEWS } from '../notificationConstants.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
 
 /**
  * Paged inbox feed. Filtering by read state happens on the server so "Okunmamış" covers every
- * notification, not only the pages already loaded. Keys live under ['notifications'] so the
+ * notification, not only the pages already loaded. Keys live under `QUERY_KEYS.notifications.all` so the
  * mark-as-read mutations in useInAppNotifications refresh them too.
  */
 export const useNotificationFeed = (view = NOTIFICATION_VIEWS.ALL) => {
@@ -14,7 +16,7 @@ export const useNotificationFeed = (view = NOTIFICATION_VIEWS.ALL) => {
  const unreadOnly = view === NOTIFICATION_VIEWS.UNREAD;
 
  const query = useInfiniteQuery({
- queryKey: ['notifications', 'feed', user?.id, view],
+ queryKey: QUERY_KEYS.notifications.feed(user?.id, view),
  queryFn: ({ pageParam }) => notificationService.getNotifications(pageParam, NOTIFICATION_PAGE_SIZE, { unreadOnly }),
  initialPageParam: 0,
  getNextPageParam: (lastPage) => {
@@ -23,7 +25,7 @@ export const useNotificationFeed = (view = NOTIFICATION_VIEWS.ALL) => {
  return number + 1 < totalPages ? number + 1 : undefined;
  },
  enabled: Boolean(user?.id),
- staleTime: 60 * 1000,
+ staleTime: MINUTE_MS,
  });
 
  const notifications = useMemo(

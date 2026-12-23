@@ -28,12 +28,12 @@ const ShowcaseSuccessModal = ({
         title={
           isExtension
             ? t('showcase_extended_title', 'Vitrin Süresi Uzatıldı')
-            : t('showcase_success_title', 'İlanınız Vitrine Eklendi')
+            : t('showcase_success_title', 'İlanınız Vitrine Taşındı!')
         }
         size="sm"
         footer={
           <Button className="w-full sm:w-auto" onClick={onClose}>
-            {t('close', 'Tamam')}
+            {t('close', 'Kapat')}
           </Button>
         }
       >
@@ -57,7 +57,7 @@ const ShowcaseSuccessModal = ({
                 )
                 : t(
                   'showcase_success_desc',
-                  'ilanınız başarıyla vitrine taşındı ve öncelikli olarak sergilenmeye başladı.'
+                  'ilanınız öne çıkarıldı.'
                 )}
             </p>
           </div>

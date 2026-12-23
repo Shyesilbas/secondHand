@@ -1,15 +1,18 @@
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useNotification } from '../../../notification/NotificationContext.jsx';
 import { ROUTES } from '../../constants/routes.js';
+import { getErrorMessage } from '../../utils/errorUtils.js';
 
 export const useFormSubmission = (config) => {
+ const { t } = useTranslation();
  const {
  submitFunction,
  validateAll,
  formState,
- successMessage = 'Listing created successfully!',
- errorMessage = 'An error occurred while creating the listing',
+ successMessage,
+ errorMessage,
  redirectRoute = ROUTES.MY_LISTINGS,
  onSuccess,
  onError
@@ -41,7 +44,7 @@ export const useFormSubmission = (config) => {
  }
 
  if (!isValid) {
- notification.showError('Missing Information', 'Please fill in all required fields. Location information is especially required!');
+ notification.showError(t('form_missing_title', 'Eksik bilgi'), t('form_missing_body', 'Zorunlu alanları doldurun; konum bilgisi de gereklidir.'));
 
  const errorFields = Object.keys(newErrors || {});
  if (errorFields.some(field => ['title', 'description', 'price'].includes(field))) {
@@ -56,7 +59,7 @@ export const useFormSubmission = (config) => {
 
  try {
  const response = await submitFunction(formData);
- notification.showSuccess('Success', typeof successMessage === 'function' ? successMessage() : successMessage);
+ notification.showSuccess(null, typeof successMessage === 'function' ? successMessage() : successMessage ?? t('listing_created', 'İlanınız oluşturuldu.'));
  
  if (onSuccess) {
  onSuccess(response, formData);
@@ -64,13 +67,13 @@ export const useFormSubmission = (config) => {
  navigate(redirectRoute);
  }
  } catch (error) {
- notification.showError('Error', errorMessage);
+ notification.showError(null, getErrorMessage(error, errorMessage ?? t('listing_create_failed', 'İlan oluşturulamadı.')));
  
  if (onError) {
  onError(error);
  }
  }
- }, [submitFunction, validateAll, formData, errors, goToStep, notification, successMessage, errorMessage, redirectRoute, navigate, onSuccess, onError, validateAllSteps, setFormErrors, formState]);
+ }, [submitFunction, validateAll, formData, errors, goToStep, notification, successMessage, errorMessage, redirectRoute, navigate, onSuccess, onError, validateAllSteps, setFormErrors, formState, t]);
 
  return {
  handleSubmit

@@ -1,21 +1,13 @@
 # Agreements UI Module
 
-Legal terms, privacy policies, distance sales contracts, registration legal gates, and user acceptance version tracking.
-
 > [!NOTE]
 > **Backend Counterpart & Architecture Deep Dive:**
 > - **Backend Module:** [`agreements`](../../../src/main/java/com/serhat/secondhand/agreements/README.md)
 > - **Architecture Deep Dive:** [`docs/checkout-pipeline-and-distributed-transaction-flow.md`](../../../docs/checkout-pipeline-and-distributed-transaction-flow.md)
 
-## 1. Overview & Purpose
+Legal texts (terms, privacy, KVKK, distance sales) and the user's acceptance per version.
 
-The `agreements` module enforces platform legal compliance and regulatory consent across the marketplace. It manages legal document presentation, user acceptance logging, and version diff audits:
-1. **Public Legal Directory:** Public portal (`AgreementsPage`) where any visitor or user can inspect active terms of service, privacy policies, KVKK notices, and cookies rules.
-2. **Registration & Checkout Legal Gates:** Embedded checkbox widgets (`AgreementsSection`) integrated into the registration wizard and checkout payment step.
-3. **Modal Document Reader:** Full-text viewer (`AgreementModal`) rendering contract clauses with clear typography and scroll-to-accept capabilities.
-4. **Version Tracking & Re-Acceptance:** Monitors backend agreement version changes (`isAcceptedTheLastVersion`); prompts existing users when terms are updated.
-
-## 2. Route Map & Entry Points
+## 1. Route Map & Entry Points
 
 | Path | Page | Access |
 |---|---|---|
@@ -24,28 +16,21 @@ The `agreements` module enforces platform legal compliance and regulatory consen
 
 | Embedded entry | Where |
 |---|---|
-| `AgreementModal` | Triggered by link clicks on terms and conditions across the app. |
-| `AgreementsSection` | Reusable checkbox list embedded in `RegisterPage` and `CheckoutPage`. |
+| `AgreementModal` | Reader opened from every agreement link (footer, register, payment, showcase). |
+| `AgreementsSection` | Checkbox list in `RegisterForm`, `OAuthCompletePage` and `PaymentAgreementsSection` (checkout, listing fee, showcase). |
 
-## 3. Component Rules
+## 2. React Query Keys
 
-- **Mandatory Registration Gate:** The registration form in `auth/` cannot proceed past step 2 until all agreements of group `REGISTER` (`useRegisterAgreements`) are checked.
-- **Checkout Distance Sales Gate:** Checkout requires explicit acceptance of the Distance Sales Contract and Preliminary Information Form prior to payment confirmation.
-- **Version Tracking:** When agreement versions are incremented on the backend, `isAcceptedTheLastVersion` evaluates to false, prompting users to accept the new version.
-
----
-
-## 4. React Query Keys
-
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `AGREEMENT_KEYS.allAgreements()` | `useAgreements.js` |
-| `AGREEMENT_KEYS.required(group)` | `useAgreements.js` |
-| `[...AGREEMENT_KEYS.all, 'user', user?.id]` | `useAgreements.js` |
+| `QUERY_KEYS.agreements.list` | `useAgreements.js` |
+| `QUERY_KEYS.agreements.ofUser(user?.id)` | `useAgreements.js` |
+| `QUERY_KEYS.agreements.required(group)` | `useAgreements.js` |
 
-## 5. Form & Data Validation Rules
-
-- **Checkbox Enforcements:** Mandatory checkboxes require explicit boolean `true` state; partial acceptance is rejected by the form validator.
-- **Acceptance Payload:** Dispatches `POST /v1/agreements/accept` with `{ agreementId, version }`.
+## 3. Module Rules
+- **Registration:** `useRegisterAgreements` loads the agreements of group `REGISTER`; they are shown on step 2 of the form and all must be checked.
+- **Payment:** `PaymentAgreementsSection` reports the required agreements to its parent; the pay button stays disabled until all are accepted.
+- **Versions:** the backend sets `isAcceptedTheLastVersion` to false after a new version; `AgreementsList` shows it as pending and accepts it through `agreementService.acceptAgreement`.
+- **Content:** agreement HTML goes through `common/utils/sanitizeHtml.js` before rendering.

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { reviewService } from '../../reviews/services/reviewService.js';
-import { ORDER_QUERY_KEYS } from '../orderConstants.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 const NO_REVIEWS = Object.freeze({});
 
@@ -20,7 +20,7 @@ const toReviewMap = (res) => {
 /** Reviews for the given order items, keyed by order-item id. */
 export const useOrderItemReviews = (ids, { enabled = true } = {}) => {
  const { data = NO_REVIEWS, isLoading } = useQuery({
- queryKey: ORDER_QUERY_KEYS.itemReviews(ids),
+ queryKey: QUERY_KEYS.orders.itemReviews(ids),
  queryFn: () => reviewService.getReviewsForOrderItems(ids),
  select: toReviewMap,
  enabled: enabled && ids.length > 0,

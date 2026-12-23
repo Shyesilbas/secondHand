@@ -6,7 +6,7 @@ import { inputNormal } from '../../common/components/forms/inputStyles.js';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { getForumVisibilitySettings } from '../utils/forumVisibilitySettings.js';
-import { FORUM_AUTHOR_VISIBILITY, FORUM_CATEGORIES, FORUM_MESSAGES } from '../forumConstants.js';
+import { FORUM_AUTHOR_VISIBILITY, FORUM_CATEGORIES } from '../forumConstants.js';
 
 const COMPOSABLE_CATEGORIES = [
   { id: FORUM_CATEGORIES.SUGGESTIONS, labelKey: 'forum_cat_suggestion_singular', fallback: 'Öneri' },
@@ -74,14 +74,14 @@ export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => 
         description: String(description || '').trim(),
       });
       if (res?.ok === false) {
-        setError(res?.error || FORUM_MESSAGES.PUBLISH_THREAD_FAILED);
+        setError(res?.error || t('forum_msg_publish_thread_failed', 'Konu yayınlanamadı.'));
         setSubmitting(false);
         return;
       }
       reset();
       onClose?.();
     } catch (e) {
-      setError(getErrorMessage(e, FORUM_MESSAGES.PUBLISH_THREAD_FAILED));
+      setError(getErrorMessage(e, t('forum_msg_publish_thread_failed', 'Konu yayınlanamadı.')));
       setSubmitting(false);
     }
   };
@@ -93,7 +93,7 @@ export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => 
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title={t('new_thread', 'Yeni konu')}
+      title={t('new_thread', 'Yeni Konu')}
       size="lg"
       footer={
         <>
@@ -151,7 +151,7 @@ export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => 
             onChange={(e) => setTitle(e.target.value)}
             maxLength={150}
             className={`${inputNormal} h-10`}
-            placeholder={t('write_a_clear_descriptive_title', 'Açık ve anlaşılır bir başlık yazın')}
+            placeholder={t('write_a_clear_descriptive_title', 'Açık ve açıklayıcı bir başlık yazın')}
             disabled={submitting}
           />
         </div>
@@ -172,7 +172,7 @@ export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => 
             onChange={(e) => setDescription(e.target.value)}
             maxLength={5000}
             className={`${inputNormal} resize-none`}
-            placeholder={t('add_details_about_your_thread', 'Konunuz hakkında detayları ekleyin')}
+            placeholder={t('add_details_about_your_thread', 'Konunuz hakkında detaylar ekleyin...')}
             disabled={submitting}
           />
         </div>

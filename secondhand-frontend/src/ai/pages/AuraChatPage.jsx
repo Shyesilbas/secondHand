@@ -72,7 +72,7 @@ const buildListingPrompts = (t, listing) => [
     id: 'price',
     icon: TrendingDown,
     label: t('aura_prompt_price', 'Fiyatı piyasaya göre değerlendir'),
-    message: t('aura_prompt_listing_price_msg', 'Bu ürünün ({{title}}) fiyatı piyasa ortalamasına göre fırsat mı? Fiyat analizi yapabilir misin?', { title: listing?.title || t('listing', 'ilan') }),
+    message: t('aura_prompt_listing_price_msg', 'Bu ürünün ({{title}}) fiyatı piyasa ortalamasına göre fırsat mı? Fiyat analizi yapabilir misin?', { title: listing?.title || t('listing', 'İlan') }),
   },
   {
     id: 'offer',
@@ -453,7 +453,7 @@ export const AuraChatPage = () => {
         isOpen={showMemoryHub}
         onClose={() => setShowMemoryHub(false)}
         title={t('aura_memory_title', 'Aura hafızası')}
-        description={t('aura_memory_description', 'Aura, yanıtlarını kişiselleştirmek için bu tercihleri hatırlar.')}
+        description={t('aura_memory_description', 'Aura sizin hakkınızda bunları hatırlıyor.')}
         size="lg"
         footer={<Button variant="secondary" onClick={() => setShowMemoryHub(false)}>{t('close', 'Kapat')}</Button>}
       >

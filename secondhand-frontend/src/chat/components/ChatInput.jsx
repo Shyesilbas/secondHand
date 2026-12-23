@@ -23,7 +23,7 @@ const ChatInput = ({
           value={messageText}
           onChange={(e) => setMessageText(e.target.value)}
           onKeyDown={handleKeyPress}
-          aria-label={t('type_your_message', 'Mesajınızı yazın')}
+          aria-label={t('type_your_message', 'Mesajınızı yazın...')}
           placeholder={disabledReason || t('type_your_message', 'Mesajınızı yazın...')}
           disabled={isDisabled}
           rows={1}

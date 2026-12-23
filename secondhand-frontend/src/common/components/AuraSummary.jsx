@@ -5,6 +5,8 @@ import { Sparkles, AlertCircle } from 'lucide-react';
 import { get } from '../services/api/request.js';
 import { API_ENDPOINTS } from '../constants/apiEndpoints.js';
 import Skeleton from './ui/Skeleton.jsx';
+import { QUERY_KEYS } from '../constants/queryKeys.js';
+import { MINUTE_MS } from '../constants/time.js';
 
 export const AuraSummary = ({
   type = 'listing',
@@ -45,7 +47,7 @@ export const AuraSummary = ({
   }, [isVisible]);
 
   const { data: summaryData, isLoading, error } = useQuery({
-    queryKey: ['ai', 'summary', targetType, targetId],
+    queryKey: QUERY_KEYS.ai.summary(targetType, targetId),
     queryFn: async () => {
       if (!targetId) return null;
       const url = API_ENDPOINTS.AI.SUMMARY(targetType, targetId);
@@ -56,8 +58,8 @@ export const AuraSummary = ({
       return res;
     },
     enabled: Boolean(targetId) && !hasNoReviews && isVisible,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    staleTime: 5 * MINUTE_MS,
+    gcTime: 10 * MINUTE_MS,
     retry: 1
   });
 
@@ -81,7 +83,7 @@ export const AuraSummary = ({
 
       {hasNoReviews ? (
         <p className="text-sm text-text-muted">
-          {t("no_reviews_for_this_product_yet", "Bu ürün/ilan için henüz değerlendirme yapılmamış.")}
+          {t("no_reviews_for_this_product_yet", "Bu ürün için henüz değerlendirme yok")}
         </p>
       ) : isLoading ? (
         <div className="space-y-2" aria-busy="true">

@@ -1,9 +1,6 @@
 import i18n from '../../i18n.js';
-import { validatePhoneNumber } from '../../common/utils/phoneFormatter.js';
+import { isValidPhoneNumber } from '../../common/utils/phoneFormatter.js';
 import { getPasswordError, isValidEmail } from './passwordRules.js';
-
-/** Fields on the first register step; the form returns there when one of them fails. */
-export const REGISTER_ACCOUNT_FIELDS = ['email', 'password', 'confirmPassword'];
 
 export const validateAccountFields = (formData) => {
   const isEn = i18n?.language?.startsWith('en');
@@ -41,7 +38,7 @@ export const validateBirthdate = (value) => {
 export const validatePhone = (value) => {
   const isEn = i18n?.language?.startsWith('en');
   if (!value?.trim()) return isEn ? 'Enter your phone number.' : 'Telefon numaranı gir.';
-  return validatePhoneNumber(value).valid ? '' : (isEn ? 'Enter a valid phone number.' : 'Geçerli bir telefon numarası gir.');
+  return isValidPhoneNumber(value) ? '' : (isEn ? 'Enter a valid phone number.' : 'Geçerli bir telefon numarası gir.');
 };
 
 export const validateRegisterForm = (formData, acceptedAgreements, agreements) => {

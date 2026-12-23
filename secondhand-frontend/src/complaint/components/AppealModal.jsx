@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Modal } from '../../common/components/ui/index.js';
 import { formatDateTime } from '../../common/formatters.js';
-import { COMPLAINT_DEFAULTS, COMPLAINT_MESSAGES, PENALTY_LABELS, labelOf } from '../complaintConstants.js';
+import { COMPLAINT_DEFAULTS, PENALTY_LABELS, labelOf } from '../complaintConstants.js';
 import { useSubmitAppeal } from '../hooks/useComplaints.js';
 
 const FIELD = 'w-full resize-none rounded border bg-background-primary px-3 py-2 text-sm text-text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus';
@@ -24,7 +24,7 @@ const AppealModal = ({ complaint, isOpen, onClose }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (reason.trim().length < COMPLAINT_DEFAULTS.MIN_APPEAL_LENGTH) {
-      setError(t('complaint_appeal_too_short', COMPLAINT_MESSAGES.APPEAL_TOO_SHORT));
+      setError(t('complaint_appeal_too_short', 'Lütfen itirazınızı en az 10 karakter ile açıklayın.'));
       return;
     }
     try {
@@ -40,29 +40,29 @@ const AppealModal = ({ complaint, isOpen, onClose }) => {
     <Modal
       isOpen={isOpen}
       onClose={appeal.isPending ? () => {} : onClose}
-      title={t('appeal_decision', 'Appeal decision')}
+      title={t('appeal_decision', 'Karara itiraz et')}
       size="sm"
       footer={(
         <>
           <Button variant="secondary" onClick={onClose} disabled={appeal.isPending}>{t('cancel')}</Button>
           <Button type="submit" form="appeal-form" disabled={appeal.isPending || !reason.trim()}>
-            {appeal.isPending ? t('submitting') : t('submit_appeal', 'Submit appeal')}
+            {appeal.isPending ? t('submitting') : t('submit_appeal', 'İtirazı Gönder')}
           </Button>
         </>
       )}
     >
       <p className="mb-4 text-sm text-text-secondary">
-        {t('appeal_intro', 'Decision')}: <span className="font-medium text-text-primary">{labelOf(PENALTY_LABELS, complaint.penaltyAction, t)}</span>
+        {t('appeal_intro', 'Karar')}: <span className="font-medium text-text-primary">{labelOf(PENALTY_LABELS, complaint.penaltyAction, t)}</span>
         {complaint.appealDeadline && (
           <>
-            {' '}&middot; {t('appeal_deadline', 'Appeal until')}{' '}
+            {' '}&middot; {t('appeal_deadline', 'Son itiraz:')}{' '}
             <span className="tabular-nums">{formatDateTime(complaint.appealDeadline)}</span>
           </>
         )}
       </p>
       <form id="appeal-form" onSubmit={handleSubmit} noValidate>
         <label htmlFor="appeal-reason" className="mb-1 block text-sm font-medium text-text-primary">
-          {t('appeal_reason', 'Why should the decision be changed?')}
+          {t('appeal_reason', 'Karar neden değiştirilmeli?')}
         </label>
         <textarea
           id="appeal-reason"
@@ -81,7 +81,7 @@ const AppealModal = ({ complaint, isOpen, onClose }) => {
           {error ? (
             <p className="text-status-error-text">{error}</p>
           ) : (
-            <p className="text-text-tertiary">{t('appeal_once_hint', 'You can appeal a decision only once.')}</p>
+            <p className="text-text-tertiary">{t('appeal_once_hint', 'Bir karara yalnızca bir kez itiraz edebilirsiniz.')}</p>
           )}
           <p className="shrink-0 tabular-nums text-text-tertiary">{reason.length}/{COMPLAINT_DEFAULTS.MAX_APPEAL_LENGTH}</p>
         </div>

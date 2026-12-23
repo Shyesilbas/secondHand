@@ -8,6 +8,8 @@ import GreatSellerRulesCallout from './GreatSellerRulesCallout.jsx';
 import HomeSection from './HomeSection.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import { formatMonthYear } from '../../common/formatters.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
 
 const GRID = 'grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4';
 const CARD = 'rounded border border-border-light bg-background-primary p-5 shadow-sm';
@@ -63,9 +65,9 @@ const SellerCardSkeleton = () => (
 const GreatSellersSection = () => {
   const { t } = useTranslation();
   const { data: sellers = [], isLoading, error } = useQuery({
-    queryKey: ['greatSellersHome', LIMIT],
+    queryKey: QUERY_KEYS.users.greatSellers(LIMIT),
     queryFn: () => userService.listGreatSellers(LIMIT),
-    staleTime: 10 * 60 * 1000
+    staleTime: 10 * MINUTE_MS
   });
 
   let body;

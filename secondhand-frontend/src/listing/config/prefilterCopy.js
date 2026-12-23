@@ -5,7 +5,7 @@ import i18n from '../../i18n.js';
 export const isTurkish = () => !i18n?.language || i18n.language.startsWith('tr');
 
 export const PREFILTER_CATEGORY_COPY_TR = {
-  VEHICLE: { label: 'Vasıta', description: 'Otomobil, motosiklet, bisiklet' },
+  VEHICLE: { label: 'Vasıta', description: 'Otomobil, motosiklet, ticari araç' },
   ELECTRONICS: { label: 'Elektronik', description: 'Telefon, bilgisayar, televizyon' },
   REAL_ESTATE: { label: 'Emlak', description: 'Satılık ve kiralık konut, iş yeri' },
   CLOTHING: { label: 'Giyim', description: 'Kıyafet, ayakkabı, aksesuar' },
@@ -15,7 +15,7 @@ export const PREFILTER_CATEGORY_COPY_TR = {
 };
 
 export const PREFILTER_CATEGORY_COPY_EN = {
-  VEHICLE: { label: 'Vehicles', description: 'Cars, motorcycles, bicycles' },
+  VEHICLE: { label: 'Vehicles', description: 'Cars, motorcycles, commercial vehicles' },
   ELECTRONICS: { label: 'Electronics', description: 'Phones, computers, televisions' },
   REAL_ESTATE: { label: 'Real Estate', description: 'Properties for sale and rent' },
   CLOTHING: { label: 'Clothing', description: 'Clothing, shoes, accessories' },
@@ -40,7 +40,7 @@ export const PREFILTER_STEP_TITLES_TR = {
   bodyType: 'Kasa tipi',
   vehicleModelId: 'Model',
   vehicleGenerationId: 'Kasa / nesil',
-  vehicleEngineId: 'Motor',
+  vehicleVersionId: 'Motor',
   electronicTypeId: 'Ürün tipi',
   electronicBrandId: 'Marka',
   electronicModelId: 'Model',
@@ -69,7 +69,7 @@ export const PREFILTER_STEP_TITLES_EN = {
   bodyType: 'Body type',
   vehicleModelId: 'Model',
   vehicleGenerationId: 'Generation',
-  vehicleEngineId: 'Engine',
+  vehicleVersionId: 'Engine',
   electronicTypeId: 'Device type',
   electronicBrandId: 'Brand',
   electronicModelId: 'Model',

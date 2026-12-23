@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import LazyOutlet from '../../routes/LazyOutlet.jsx';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import { ROUTES } from '../../constants/routes.js';
@@ -29,7 +30,7 @@ const MainLayout = () => {
  >
  <Header />
  <main className="flex flex-1 flex-col min-h-0">
- <Outlet />
+ <LazyOutlet />
  </main>
  {!hideFooter ? <Footer /> : null}
  <Suspense fallback={null}>

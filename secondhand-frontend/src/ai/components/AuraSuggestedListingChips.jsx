@@ -14,7 +14,7 @@ export default function AuraSuggestedListingChips({
   return (
     <div className={`flex flex-col gap-2 ${dense ? 'mt-2' : 'mt-3'}`}>
       <p className="text-xs font-medium text-text-tertiary flex items-center gap-1.5">
-        <span>{t("related_listings_found", "Önerilen İlgili İlanlar")}</span>
+        <span>{t("related_listings_found", "İlgili İlanlar Bulundu")}</span>
         <span className="px-1.5 py-0.5 rounded-sm bg-background-tertiary text-text-secondary text-xs tabular-nums">
           {listings.length}
         </span>

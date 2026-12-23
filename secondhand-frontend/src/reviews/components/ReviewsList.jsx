@@ -60,7 +60,7 @@ const ReviewsList = memo(({
       {hasMore && showLoadMore && (
         <div className="mt-2 border-t border-border-light pt-4 text-center">
           <Button variant="secondary" onClick={onLoadMore} disabled={loading}>
-            {loading ? t('loading', 'Yükleniyor...') : t('load_more', 'Daha fazla yükle')}
+            {loading ? t('loading', 'Yükleniyor') : t('load_more', 'Daha fazla yükle')}
           </Button>
         </div>
       )}

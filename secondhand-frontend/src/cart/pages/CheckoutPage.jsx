@@ -16,7 +16,7 @@ import { couponService } from '../services/couponService.js';
 import { offerService } from '../../offer/services/offerService.js';
 import { listingService } from '../../listing/services/listingService.js';
 import { ROUTES } from '../../common/constants/routes.js';
-import { CART_CHECKOUT_DEFAULTS, CART_CHECKOUT_STEPS, CART_MESSAGES } from '../cartConstants.js';
+import { CART_CHECKOUT_DEFAULTS, CART_CHECKOUT_STEPS } from '../cartConstants.js';
 import { orderService } from '../../order/services/orderService.js';
 import { formatCurrency } from '../../common/formatters.js';
 import { getCheckoutCurrency, getPricedTotal } from '../utils/pricedLines.js';
@@ -25,6 +25,11 @@ import Alert from '../../common/components/ui/Alert.jsx';
 import Button from '../../common/components/ui/Button.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { SECOND_MS, MINUTE_MS } from '../../common/constants/time.js';
+import { STORAGE_KEYS } from '../../common/constants/storageKeys.js';
+
+const TIMER_WARNING_SECONDS = 180;
 
 const CheckoutPage = () => {
   const { t } = useTranslation();
@@ -42,9 +47,10 @@ const CheckoutPage = () => {
   const [appliedCouponCode] = useState(initialCoupon);
   const [isOrderSummaryExpanded, setIsOrderSummaryExpanded] = useState(false);
 
+  // Seconds left on the stock reservation; null until the backend (or this tab's earlier visit) has given an expiry.
   const [timeLeft, setTimeLeft] = useState(() => {
     try {
-      const savedExpiry = sessionStorage.getItem('checkout_reservation_expiry');
+      const savedExpiry = sessionStorage.getItem(STORAGE_KEYS.CHECKOUT_EXPIRY);
       if (savedExpiry) {
         const remaining = Math.max(0, Math.floor((parseInt(savedExpiry, 10) - Date.now()) / 1000));
         if (remaining > 0) return remaining;
@@ -52,7 +58,7 @@ const CheckoutPage = () => {
     } catch (err) {
       logger.debug('SessionStorage read skipped', err);
     }
-    return 900;
+    return null;
   });
 
   // The reservation gates checkout: if the backend refuses it (e.g. stock ran out) the user must not continue.
@@ -64,14 +70,14 @@ const CheckoutPage = () => {
       if (typeof remaining === 'number' && remaining > 0) {
         setTimeLeft(remaining);
         try {
-          sessionStorage.setItem('checkout_reservation_expiry', String(Date.now() + remaining * 1000));
+          sessionStorage.setItem(STORAGE_KEYS.CHECKOUT_EXPIRY, String(Date.now() + remaining * 1000));
         } catch (err) {
           logger.debug('SessionStorage write skipped', err);
         }
       }
     }).catch(err => {
       logger.warn('Could not initiate stock reservation:', err);
-      setReservationError(getErrorMessage(err, t('checkout_reservation_failed', CART_MESSAGES.RESERVATION_FAILED)));
+      setReservationError(getErrorMessage(err, t('checkout_reservation_failed', 'Sepetinizdeki ürünler rezerve edilemedi. Bazı ürünlerin stoğu tükenmiş olabilir.')));
     });
   }, [t]);
 
@@ -82,9 +88,10 @@ const CheckoutPage = () => {
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft(prev => {
+        if (prev === null) return null;
         if (prev <= 1) {
           try {
-            sessionStorage.removeItem('checkout_reservation_expiry');
+            sessionStorage.removeItem(STORAGE_KEYS.CHECKOUT_EXPIRY);
           } catch (err) {
             logger.debug('SessionStorage remove skipped', err);
           }
@@ -109,14 +116,14 @@ const CheckoutPage = () => {
 
   // Fetch offer context using useQuery
   const { data: offerContextQuery } = useQuery({
-    queryKey: ['offerContext', offerId],
+    queryKey: QUERY_KEYS.offers.checkoutContext(offerId),
     queryFn: async () => {
       const offer = await offerService.getById(offerId);
       const listing = offer?.listingId ? await listingService.getListingById(offer.listingId) : null;
       return { offer, listing: listing || null };
     },
     enabled: !!offerId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 5 * MINUTE_MS,
   });
 
   const offerContext = offerContextQuery || null;
@@ -138,7 +145,7 @@ const CheckoutPage = () => {
 
   // Fetch pricing preview using useQuery
   const { data: pricingQueryData, isError: pricingFailed, refetch: refetchPricing } = useQuery({
-    queryKey: ['checkoutPreview', cartKey, appliedCouponCode, offerId],
+    queryKey: QUERY_KEYS.cart.checkoutPreview(cartKey, appliedCouponCode, offerId),
     queryFn: async () => {
       const requested = appliedCouponCode != null && String(appliedCouponCode).trim() !== '' ? String(appliedCouponCode).trim().toUpperCase() : null;
       try {
@@ -153,7 +160,7 @@ const CheckoutPage = () => {
       }
     },
     retry: false,
-    staleTime: 10 * 1000,
+    staleTime: 10 * SECOND_MS,
   });
 
   const pricing = pricingQueryData?.data || null;
@@ -161,8 +168,8 @@ const CheckoutPage = () => {
   const requestedCoupon = appliedCouponCode != null && String(appliedCouponCode).trim() !== '' ? String(appliedCouponCode).trim().toUpperCase() : null;
   const couponDropped = pricingQueryData?.success === true && requestedCoupon != null && !pricing?.couponCode;
   const couponError = pricingQueryData?.success === false
-    ? getErrorMessage(pricingQueryData.error, t('checkout_coupon_not_applied', CART_MESSAGES.COUPON_NOT_APPLIED))
-    : couponDropped ? t('checkout_coupon_no_longer_applies', CART_MESSAGES.COUPON_NO_LONGER_APPLIES) : null;
+    ? getErrorMessage(pricingQueryData.error, t('checkout_coupon_not_applied', 'Kupon uygulanamadı; fiyatlar kuponsuz gösteriliyor.'))
+    : couponDropped ? t('checkout_coupon_no_longer_applies', 'Kuponunuz artık geçerli değil. Devam etmek için sepete dönüp kuponu kaldırın.') : null;
 
   // Payable total from the backend preview only; null until it loads, and payment stays disabled meanwhile.
   const calculateGoodsTotal = useCallback(() => getPricedTotal(pricing), [pricing]);
@@ -212,11 +219,11 @@ const CheckoutPage = () => {
       <div className="flex min-h-dvh items-center justify-center p-4">
         <EmptyState
           icon={ShoppingCart}
-          title={t('empty_cart_title', CART_MESSAGES.EMPTY_CART_TITLE)}
+          title={t('empty_cart_title', 'Sepetiniz boş')}
           titleAs="h1"
-          description={t('empty_cart_description', CART_MESSAGES.EMPTY_CART_DESCRIPTION)}
+          description={t('empty_cart_description', 'Beğendiğiniz ürünleri sepete ekleyerek başlayabilirsiniz.')}
           primaryAction={{
-            label: t('browse_listings', 'İlanları Keşfet'),
+            label: t('browse_listings', 'İlanlara Gözat'),
             onClick: () => navigate(ROUTES.LISTINGS),
           }}
           className="w-full max-w-md shadow-sm"
@@ -227,7 +234,7 @@ const CheckoutPage = () => {
 
   /* ── Main checkout experience ────────────────────────────── */
 
-  const reservationExpired = timeLeft <= 0;
+  const reservationExpired = timeLeft !== null && timeLeft <= 0;
   const summary = (
     <CheckoutOrderSummary cartItems={displayCartItems} pricing={pricing} shippingFee={checkout.shippingFee} deliveryMethod={checkout.deliveryMethod} freeShippingThreshold={feeSchedule?.freeShippingThreshold} />
   );
@@ -256,14 +263,14 @@ const CheckoutPage = () => {
               className={`shrink-0 text-sm tabular-nums font-medium ${
                 reservationExpired
                   ? 'text-status-error-text'
-                  : timeLeft < 180
+                  : timeLeft !== null && timeLeft < TIMER_WARNING_SECONDS
                   ? 'text-status-warning-text'
                   : 'text-text-secondary'
               }`}
               title={t('cart_items_reserved_for_you', 'Sepetindeki ürünler senin için geçici olarak ayrıldı.')}
             >
               <span className="sr-only">{t('checkout_reservation', 'Ürünler ayrıldı, kalan süre')}</span>
-              {formatTimer(timeLeft)}
+              {timeLeft === null ? '--:--' : formatTimer(timeLeft)}
             </p>
           </div>
         </PageContainer>
@@ -278,7 +285,7 @@ const CheckoutPage = () => {
           className="flex w-full items-center justify-between text-sm"
         >
           <span className="flex items-center gap-1.5 text-text-secondary">
-            {isOrderSummaryExpanded ? t('hide_order_summary', 'Özeti gizle') : t('show_order_summary', 'Özeti göster')}
+            {isOrderSummaryExpanded ? t('hide_order_summary', 'Sipariş Özetini Gizle') : t('show_order_summary', 'Sipariş Özetini Göster')}
             <ChevronDown className={`h-4 w-4 text-text-tertiary transition-transform duration-150 ${isOrderSummaryExpanded ? 'rotate-180' : ''}`} strokeWidth={1.5} aria-hidden />
           </span>
           {calculateTotal() != null
@@ -298,14 +305,14 @@ const CheckoutPage = () => {
                 action={
                   <div className="flex gap-2">
                     <Button variant="secondary" size="sm" onClick={() => navigate(ROUTES.SHOPPING_CART)}>{t('back_to_cart', 'Sepete dön')}</Button>
-                    <Button size="sm" onClick={reserveStock}>{t('try_again', 'Tekrar dene')}</Button>
+                    <Button size="sm" onClick={reserveStock}>{t('try_again', 'Tekrar Dene')}</Button>
                   </div>
                 }
               />
             ) : (
               <div className="space-y-4">
                 {pricingFailed && (
-                  <Alert type="warning" message={t('checkout_pricing_preview_failed', CART_MESSAGES.PRICING_PREVIEW_FAILED)} action={<Button variant="secondary" size="sm" onClick={() => refetchPricing()}>{t('try_again', 'Tekrar dene')}</Button>} />
+                  <Alert type="warning" message={t('checkout_pricing_preview_failed', 'Fiyat bilgisi yüklenemedi. Gösterilen toplam yaklaşık bir değerdir.')} action={<Button variant="secondary" size="sm" onClick={() => refetchPricing()}>{t('try_again', 'Tekrar Dene')}</Button>} />
                 )}
                 {couponError && <Alert type="warning" message={couponError} />}
                 <CheckoutStep

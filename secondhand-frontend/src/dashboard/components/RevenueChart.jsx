@@ -6,16 +6,17 @@ import { useColorScheme } from '../../common/hooks/useColorScheme.js';
 import { formatCurrency } from '../../common/formatters.js';
 import { CardEmpty } from './DashboardUi.jsx';
 import { DASHBOARD_CURRENCY } from '../dashboardConstants.js';
+import { activeLocale } from '../../common/utils/locale.js';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler);
 
 const RevenueChart = ({
   data,
-  label = 'Revenue'
+  label
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
-  const numberLocale = i18n.language?.startsWith('en') ? 'en-US' : 'tr-TR';
+  const numberLocale = activeLocale();
 
   if (!data || data.length === 0) {
     return <CardEmpty>{t('dash_no_trend_data', 'Bu dönemde veri yok.')}</CardEmpty>;

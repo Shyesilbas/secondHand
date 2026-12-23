@@ -18,7 +18,6 @@ export const VehicleCreateRequestDTO = Object.freeze({
     brandId: '',
     vehicleModelId: '',
     vehicleGenerationId: '',
-    vehicleEngineId: '',
     vehicleVersionId: '',
     vehicleTrimId: '',
     year: 0,
@@ -54,7 +53,6 @@ export const createVehicleCreateRequest = (data) => ({
     brandId: toUuidOrNull(data.brandId),
     vehicleModelId: toUuidOrNull(data.vehicleModelId),
     vehicleGenerationId: toUuidOrNull(data.vehicleGenerationId),
-    vehicleEngineId: toUuidOrNull(data.vehicleEngineId),
     vehicleVersionId: toUuidOrNull(data.vehicleVersionId),
     vehicleTrimId: toUuidOrNull(data.vehicleTrimId),
     year: parseInt(data.year, 10) || 0,
@@ -92,9 +90,6 @@ export const createVehicleUpdateRequest = (data) => {
     }
     if (data.vehicleGenerationId !== undefined) {
         updateData.vehicleGenerationId = toUuidOrNull(data.vehicleGenerationId);
-    }
-    if (data.vehicleEngineId !== undefined) {
-        updateData.vehicleEngineId = toUuidOrNull(data.vehicleEngineId);
     }
     if (data.vehicleVersionId !== undefined) {
         updateData.vehicleVersionId = toUuidOrNull(data.vehicleVersionId);

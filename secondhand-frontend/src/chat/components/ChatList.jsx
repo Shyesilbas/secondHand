@@ -8,7 +8,7 @@ import { inputNormal } from '../../common/components/forms/inputStyles.js';
 const ChatListSkeleton = () => {
   const { t } = useTranslation();
   return (
-    <div className="divide-y divide-border-light" aria-busy="true" aria-label={t('loading_conversations', 'Sohbetler yükleniyor')}>
+    <div className="divide-y divide-border-light" aria-busy="true" aria-label={t('loading_conversations', 'Sohbetler yükleniyor...')}>
       {[1, 2, 3, 4, 5].map((row) => (
         <div key={row} className="flex items-start gap-3 px-4 py-3.5">
           <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
@@ -85,7 +85,7 @@ const ChatList = ({
             type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            aria-label={t('search_conversations', 'Sohbetlerde ara')}
+            aria-label={t('search_conversations', 'Sohbetlerde ara...')}
             placeholder={t('search_conversations', 'Sohbetlerde ara...')}
             className={`${inputNormal} h-9 bg-background-secondary pl-9 pr-8 focus:bg-background-primary`}
           />
@@ -110,10 +110,10 @@ const ChatList = ({
             icon={MessageCircle}
             size="compact"
             title={t('no_messages_yet', 'Henüz mesaj yok')}
-            description={t('start_a_conversation_with_a_seller_to_se', 'Mesajlarınızı burada görmek için bir satıcıyla sohbet başlatın.')}
+            description={t('start_a_conversation_with_a_seller_to_se', 'Mesajlarınızı burada görmek için bir satıcıyla sohbete başlayın')}
             primaryAction={
               onBrowseListings
-                ? { label: t('browse_listings', 'İlanlara göz at'), onClick: onBrowseListings }
+                ? { label: t('browse_listings', 'İlanlara Gözat'), onClick: onBrowseListings }
                 : undefined
             }
             className="border-0 py-12"
@@ -123,7 +123,7 @@ const ChatList = ({
             icon={Search}
             size="compact"
             title={t('no_conversations_found', 'Sohbet bulunamadı')}
-            description={t('try_adjusting_your_search_terms', 'Farklı bir arama terimi deneyin.')}
+            description={t('try_adjusting_your_search_terms', 'Arama terimlerinizi değiştirmeyi deneyin')}
             primaryAction={{ label: t('clear_search', 'Aramayı temizle'), onClick: () => setSearchTerm('') }}
             className="border-0 py-12"
           />
@@ -151,7 +151,7 @@ const ChatList = ({
               disabled={isFetchingMoreRooms}
             >
               {isFetchingMoreRooms
-                ? t('loading_conversations', 'Yükleniyor...')
+                ? t('loading_conversations', 'Sohbetler yükleniyor...')
                 : t('load_more_conversations', 'Daha fazla sohbet yükle')}
             </Button>
           </div>

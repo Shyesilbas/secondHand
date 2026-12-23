@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { LayoutGrid } from 'lucide-react';
 import { ROUTES } from '../../../constants/routes.js';
-import { getListingTypeOptions } from '../../../../listing/config/listingConfig.js';
+import { getListingTypeOptions } from '../../../../listing/config/listingTypeMeta.js';
 import { PREFILTER_CATEGORY_COPY } from '../../../../listing/config/prefilterCopy.js';
 
 // Browsing pages only; checkout, inbox, profile and the listing form have no use for category links.
 const isBrowsingPage = (pathname) => {
   if (pathname === ROUTES.HOME || pathname === ROUTES.LISTINGS) return true;
-  const detail = matchPath('/listings/:id', pathname);
+  const detail = matchPath(ROUTES.LISTING_DETAIL(':id'), pathname);
   return Boolean(detail && !['prefilter', 'create'].includes(detail.params.id));
 };
 

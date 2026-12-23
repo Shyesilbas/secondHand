@@ -16,16 +16,17 @@ import {
   toLocalIso,
 } from '../constants/sanctionTemplates.js';
 import { AdminComplaintLink, AdminOrderLink, AdminSupportLink } from './AdminEntityLink.jsx';
+import { HOUR_MS, DAY_MS } from '../../common/constants/time.js';
+import { activeLocale } from '../../common/utils/locale.js';
 
 const label = 'mb-1.5 block text-sm font-medium text-text-primary';
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Mirrors SanctionPolicy.followed: at least the suggested actions for at least the suggested days. */
 const isLighterThan = (rec, { accountBlock, actions, end }) => {
   if (!rec || accountBlock) return false;
   if (rec.accountBlock) return true;
   if (!rec.actions.every((a) => actions.includes(a))) return true;
-  return !end || end.getTime() < Date.now() + rec.durationDays * DAY_MS - 60 * 60 * 1000;
+  return !end || end.getTime() < Date.now() + rec.durationDays * DAY_MS - HOUR_MS;
 };
 
 /** Policy suggestion for the chosen reason, escalated by the user's recent sanctions. */
@@ -159,7 +160,7 @@ const AdminSanctionModal = ({ open, user, links = {}, defaultAccountBlock = fals
   const blockedText = accountBlock
     ? t('admin_sanction_preview_account', 'Hesabın tamamı')
     : actions.map((a) => enumLabel(t, 'restrictedAction', a)).join(', ') || '-';
-  const endText = end ? end.toLocaleString('tr-TR') : end === null ? t('admin_sanction_permanent', 'Süresiz') : '-';
+  const endText = end ? end.toLocaleString(activeLocale()) : end === null ? t('admin_sanction_permanent', 'Süresiz') : '-';
   const hasLinks = links.complaintId || links.supportRequestId || links.orderNumber;
 
   return (

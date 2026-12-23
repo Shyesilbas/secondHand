@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import FilterSidebar from './FilterSidebar.jsx';
 import ListingsNavigation from './ListingsNavigation.jsx';
 import ListingsContent from './ListingsContent.jsx';
@@ -15,6 +16,7 @@ const ListingsModuleLayout = ({
  selectedIds = new Set(),
  onToggleSelect = null,
 }) => {
+ const { t } = useTranslation();
  const handleListingChanged = useCallback(() => {
  onListingChanged?.();
  engine?.refresh?.();
@@ -37,7 +39,7 @@ const ListingsModuleLayout = ({
  onStatusChange={engine.mine?.setStatus}
  />
 
- <div className={`flex flex-col min-w-0 transition-all duration-300 ${engine.showFilterSidebar ? 'lg:ml-80' : ''}`}>
+ <div className={`flex flex-col min-w-0 transition-[margin] duration-300 ${engine.showFilterSidebar ? 'lg:ml-80' : ''}`}>
  <ListingsNavigation
  totalElements={engine.totalElements}
  selectedCategory={engine.selectedCategory}
@@ -47,7 +49,7 @@ const ListingsModuleLayout = ({
  onToggleFilterSidebar={engine.toggleFilterSidebar}
  engineSearch={engine.search}
  filteredListings={engine.filteredListings}
- title={title || (mode === 'mine' ? 'My Listings' : 'Browse Listings')}
+ title={title || (mode === 'mine' ? t('my_listings', 'İlanlarım') : t('browse_listings', 'İlanlara Gözat'))}
  extraActions={extraActions}
  topSlot={topSlot}
  >

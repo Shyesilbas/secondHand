@@ -1,9 +1,12 @@
+import i18n from '../../i18n.js';
 import { useState, useMemo } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { auditLogService } from '../services/auditLogService.js';
 import { useEnums } from '../../common/hooks/useEnums.js';
 import logger from '../../common/utils/logger.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
 
 export const useAuditLogsPagination = (userEmail, initialPageSize = 10) => {
  const { enums } = useEnums();
@@ -22,10 +25,8 @@ export const useAuditLogsPagination = (userEmail, initialPageSize = 10) => {
  userAgent: ''
  });
 
- const queryKey = useMemo(() => ['auditLogs', userEmail, currentPage, pageSize], [userEmail, currentPage, pageSize]);
-
  const { data, isLoading, error } = useQuery({
- queryKey,
+ queryKey: QUERY_KEYS.auditLogs(userEmail, currentPage, pageSize),
  queryFn: async () => {
  if (!userEmail) return { content: [], totalElements: 0, totalPages: 0 };
  try {
@@ -37,7 +38,7 @@ export const useAuditLogsPagination = (userEmail, initialPageSize = 10) => {
  },
  enabled: !!userEmail,
  placeholderData: keepPreviousData,
- staleTime: 2 * 60 * 1000,
+ staleTime: 2 * MINUTE_MS,
  });
 
  const auditLogs = useMemo(() => data?.content || [], [data?.content]);
@@ -214,7 +215,7 @@ export const useAuditLogsPagination = (userEmail, initialPageSize = 10) => {
  };
 
  const getLocationFromIP = (ipAddress) => {
- return ipAddress || 'Unknown Location';
+ return ipAddress || i18n.t('unknown', 'Bilinmiyor');
  };
 
  return {

@@ -11,6 +11,7 @@ import { EMAIL_TYPES } from '../../../emails/emails.js';
 import Button from '../../../common/components/ui/Button.jsx';
 import { formatCurrency } from '../../../common/formatters.js';
 import CheckoutStepFooter from './CheckoutStepFooter.jsx';
+import { logger } from '../../../common/utils/logger.js';
 
 const CheckoutVerificationStep = ({
   paymentVerificationCode,
@@ -57,7 +58,7 @@ const CheckoutVerificationStep = ({
         try {
           await fetchEmails();
         } catch (err) {
-          console.debug('Polling emails failed:', err);
+          logger.debug('Polling emails failed:', err);
         }
       }, 2000);
       return () => clearInterval(interval);
@@ -133,13 +134,13 @@ const CheckoutVerificationStep = ({
           {isCheckingOut ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden strokeWidth={1.5} />
-              <span>{t('processing', 'Ödeme alınıyor…')}</span>
+              <span>{t('processing', 'İşleniyor…')}</span>
             </>
           ) : (
             <span>
               {totalAmount != null
                 ? t('checkout_complete_with_amount', { defaultValue: '{{amount}} öde', amount: formatCurrency(totalAmount, currency || 'TRY') })
-                : t('complete_purchase', 'Ödemeyi tamamla')}
+                : t('complete_purchase', 'Alışverişi Tamamla')}
             </span>
           )}
         </Button>

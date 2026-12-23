@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useDebouncedValue } from '../../common/hooks/useDebouncedValue.js';
 import { listingService } from '../services/listingService.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 /**
  * Handles title-based search (client-side) and listingNo search (API call)
  */
 export const useListingSearch = ({ listings, mode, filters, urlSearchQuery = '', updateFilters }) => {
+ const { t } = useTranslation();
  const initialQuery = String(urlSearchQuery || '').trim();
  const [searchTerm, setSearchTerm] = useState(initialQuery);
  const prevUrlSearchRef = useRef(initialQuery);
@@ -42,14 +45,14 @@ export const useListingSearch = ({ listings, mode, filters, urlSearchQuery = '',
  }, [debouncedTitle, updateFilters]);
 
  const { data: listingNoData, isFetching: listingNoLoading, error: listingNoQueryError } = useQuery({
- queryKey: ['listings', 'byNo', searchUpper],
+ queryKey: QUERY_KEYS.listings.byNo(searchUpper),
  queryFn: () => listingService.getListingByNo(searchUpper),
  enabled: searchMode === 'listingNo',
  retry: false,
  });
  const listingNoResult = searchMode === 'listingNo' ? listingNoData || null : null;
  const listingNoError = searchMode !== 'listingNo' || !listingNoQueryError ? ''
- : listingNoQueryError?.response?.status === 404 ? 'No listing found with this number' : 'Search failed. Please try again.';
+ : listingNoQueryError?.response?.status === 404 ? t('listing_no_not_found', 'Bu numarayla ilan bulunamadı.') : t('search_failed', 'Arama tamamlanamadı. Lütfen tekrar deneyin.');
 
  const filteredListings = useMemo(() => {
  if (searchMode === 'listingNo') {

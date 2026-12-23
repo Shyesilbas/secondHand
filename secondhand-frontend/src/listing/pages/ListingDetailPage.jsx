@@ -4,7 +4,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useListingData } from '../hooks/useListingData.js';
-import { getListingTypeOptions, listingTypeRegistry } from '../config/listingConfig.js';
+import { listingTypeRegistry } from '../config/listingConfig.js';
+import { getListingTypeOptions } from '../config/listingTypeMeta.js';
 import { LISTING_STATUS, NON_PURCHASABLE_TYPES } from '../types/index.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { listingStatusLabel } from '../../ai/utils/auraListingContext.js';
@@ -29,6 +30,7 @@ import { useRecentlyViewed } from '../hooks/useRecentlyViewed.js';
 import ListingGallery from '../components/ListingGallery.jsx';
 import ListingBuyBox from '../components/ListingBuyBox.jsx';
 import ListingSellerCard from '../components/ListingSellerCard.jsx';
+import { MINUTE_MS } from '../../common/constants/time.js';
 
 const ListingInfoModal = lazy(() => import('../components/ListingInfoModal.jsx'));
 const MakeOfferModal = lazy(() => import('../../offer/components/MakeOfferModal.jsx'));
@@ -76,13 +78,13 @@ const DetailError = ({ error }) => {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background-page p-4">
       <ErrorState
-        title={t("listing_unavailable", "İlan bulunamadı")}
+        title={t("listing_unavailable", "İlan Kullanılamıyor")}
         description={error || t("listing_unavailable_desc", "Bu ilan yayından kaldırılmış, satılmış veya silinmiş olabilir.")}
         className="w-full max-w-md"
       />
       <Link to={ROUTES.LISTINGS} className={buttonClasses('secondary', 'sm')}>
         <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-        <span>{t("back_to_listings", "İlanlara dön")}</span>
+        <span>{t("back_to_listings", "İlanlara Dön")}</span>
       </Link>
     </div>
   );
@@ -116,7 +118,7 @@ const ListingDetailPage = () => {
 
   const { cartReservations, activeViewers } = useActiveReservationCount(listing?.id, {
     enablePolling: true,
-    pollInterval: 10 * 60 * 1000
+    pollInterval: 10 * MINUTE_MS
   });
 
   const images = useMemo(() => {
@@ -262,9 +264,9 @@ const ListingDetailPage = () => {
 
       <PageContainer className="pt-4">
         <div className="mb-4 flex items-center justify-between gap-4">
-          <nav className="flex min-w-0 items-center gap-1.5 text-sm text-text-tertiary" aria-label="Breadcrumb">
+          <nav className="flex min-w-0 items-center gap-1.5 text-sm text-text-tertiary" aria-label={t('breadcrumb', 'Sayfa yolu')}>
             <Link to={ROUTES.LISTINGS} className="shrink-0 hover:text-text-primary transition-colors">
-              {t("all_listings", "İlanlar")}
+              {t("all_listings", "Tüm ilanlar")}
             </Link>
             <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" strokeWidth={1.5} aria-hidden />
             <Link to={`${ROUTES.LISTINGS}?category=${listing.type}`} className="shrink-0 text-text-secondary transition-colors hover:text-text-primary">{typeLabel}</Link>
@@ -273,7 +275,7 @@ const ListingDetailPage = () => {
           </nav>
           <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setIsInsightsOpen(true)}>
             <BarChart3 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            <span>{t("market_insights", "Piyasa analizi")}</span>
+            <span>{t("market_insights", "Piyasa İçgörüleri")}</span>
           </Button>
         </div>
 
@@ -324,7 +326,7 @@ const ListingDetailPage = () => {
                 </DetailSection>
               )}
 
-              <DetailSection id="description" title={t("about_this_item", "Açıklama")}>
+              <DetailSection id="description" title={t("about_this_item", "Bu ürün hakkında")}>
                 <p
                   className={`max-w-prose whitespace-pre-wrap break-words text-base leading-relaxed text-text-secondary ${shouldClampDescription && !isDescriptionExpanded ? 'line-clamp-6' : ''
                     }`}
@@ -338,7 +340,7 @@ const ListingDetailPage = () => {
                     aria-expanded={isDescriptionExpanded}
                     className="mt-3 text-sm font-medium text-text-primary hover:underline"
                   >
-                    {isDescriptionExpanded ? t("show_less", "Daha az göster") : t("read_more", "Devamını oku")}
+                    {isDescriptionExpanded ? t("show_less", "Daha az göster") : t("read_more", "Daha fazla oku")}
                   </button>
                 )}
               </DetailSection>
@@ -349,7 +351,7 @@ const ListingDetailPage = () => {
                 action={
                   <Button variant="secondary" size="sm" onClick={openAura}>
                     <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                    <span>{t('ask_aura', "Aura'ya sor")}</span>
+                    <span>{t('ask_aura', "Aura'ya Sor")}</span>
                   </Button>
                 }
               >
@@ -388,10 +390,10 @@ const ListingDetailPage = () => {
               <div className="flex shrink-0 items-center gap-2">
                 <ContactSellerButton listing={listing} variant="secondary" iconOnly className="h-11 w-11" />
                 <Button variant="secondary" className="h-11 !px-3" onClick={openOffer}>
-                  {t('make_offer', 'Teklif')}
+                  {t('make_offer', 'Teklif Ver')}
                 </Button>
                 <Button className="h-11 !px-3" onClick={handleCartClick} disabled={isAddingToCart}>
-                  {isAddingToCart ? t("adding_to_cart", "Ekleniyor...") : itemIsInCart ? t("go_to_cart_short", "Sepete git") : t("add_to_cart", "Sepete ekle")}
+                  {isAddingToCart ? t("adding_to_cart", "Ekleniyor...") : itemIsInCart ? t("go_to_cart_short", "Sepete git") : t("add_to_cart", "Sepete Ekle")}
                 </Button>
               </div>
             ) : (

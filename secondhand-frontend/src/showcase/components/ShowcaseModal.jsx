@@ -40,6 +40,7 @@ import {
   RotateCw,
   Wallet
 } from 'lucide-react';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 const PRESET_DURATIONS = [
   { days: 7, badge: null, badgeKey: null },
@@ -246,9 +247,8 @@ const ShowcaseModal = ({
       refreshShowcases();
       refreshWallet();
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['showcases'] }),
-        queryClient.invalidateQueries({ queryKey: ['myShowcases'] }),
-        queryClient.invalidateQueries({ queryKey: ['listings'] })
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.showcases.all }),
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.all })
       ]);
 
       setSuccessSummary({
@@ -443,7 +443,7 @@ const ShowcaseModal = ({
 
         <div className="flex items-center gap-2">
           <Button variant="secondary" onClick={onClose}>
-            {t('cancel', 'Vazgeç')}
+            {t('cancel', 'İptal')}
           </Button>
           <Button onClick={() => setCurrentStep(2)} disabled={!selectedQuote}>
             <span>{t('continue', 'Devam Et')}</span>
@@ -464,7 +464,7 @@ const ShowcaseModal = ({
         <dl className="divide-y divide-border-light rounded border border-border-light px-4 text-sm">
           <div className="flex justify-between gap-4 py-2.5">
             <dt className="text-text-secondary">{t('selected_showcase_duration', 'Seçilen Vitrin Süresi')}</dt>
-            <dd className="font-medium tabular-nums text-text-primary">{days} {t('days_short', 'Gün')}</dd>
+            <dd className="font-medium tabular-nums text-text-primary">{days} {t('days_short', 'gün')}</dd>
           </div>
           {selectedQuote && (
             <>
@@ -475,7 +475,7 @@ const ShowcaseModal = ({
                 </dd>
               </div>
               <div className="flex justify-between gap-4 py-2.5">
-                <dt className="text-text-secondary">{t('subtotal', 'Ara Toplam')}</dt>
+                <dt className="text-text-secondary">{t('subtotal', 'Ara toplam')}</dt>
                 <dd className="tabular-nums text-text-primary">
                   {formatCurrency(selectedQuote.subtotal, 'TRY')}
                 </dd>
@@ -630,7 +630,7 @@ const ShowcaseModal = ({
           onChange={setVerificationCode}
           disabled={loading}
           error={error}
-          label={t('verification_code', 'Doğrulama Kodu')}
+          label={t('verification_code', 'Doğrulama kodu')}
           onComplete={() => { }}
         />
       </div>
@@ -699,7 +699,7 @@ const ShowcaseModal = ({
           footer={
             <>
               <Button variant="secondary" onClick={onClose}>
-                {t('cancel', 'Vazgeç')}
+                {t('cancel', 'İptal')}
               </Button>
               <Button
                 onClick={() => {
@@ -729,7 +729,7 @@ const ShowcaseModal = ({
         <Modal
           isOpen
           onClose={onClose}
-          title={t('something_went_wrong', 'Bir Sorun Oluştu')}
+          title={t('something_went_wrong', 'Bir şeyler ters gitti')}
           size="sm"
           footer={
             <Button variant="secondary" onClick={onClose}>

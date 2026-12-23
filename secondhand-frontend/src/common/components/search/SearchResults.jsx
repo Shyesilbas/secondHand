@@ -60,7 +60,7 @@ const SearchResults = ({
     return (
       <div className="py-1">
         <div className="border-b border-border-light bg-background-secondary px-4 py-2">
-          <span className="text-xs font-medium text-text-tertiary">{t('quick_navigation', 'Hızlı erişim')}</span>
+          <span className="text-xs font-medium text-text-tertiary">{t('quick_navigation', 'Hızlı Gezinme')}</span>
         </div>
         {quickLinks.map((link, index) => {
           const Icon = link.icon;
@@ -92,8 +92,8 @@ const SearchResults = ({
           );
         })}
         <div className="flex items-center justify-between border-t border-border-light bg-background-secondary px-4 py-2 text-xs text-text-tertiary">
-          <span>{t('navigate_enter_open_esc_close', 'Oklar: Gezin · Enter: Aç · Esc: Kapat')}</span>
-          <span className="hidden sm:inline">{t('ctrl_tab_switch_mode', 'Ctrl+Tab: Mod değiştir')}</span>
+          <span>{t('navigate_enter_open_esc_close', '↑↓ Gezin • Enter Aç • Esc Kapat')}</span>
+          <span className="hidden sm:inline">{t('ctrl_tab_switch_mode', 'Ctrl+Tab Mod değiştir')}</span>
         </div>
       </div>
     );
@@ -222,8 +222,8 @@ const SearchResults = ({
         )}
 
         <div className="flex items-center justify-between border-t border-border-light bg-background-secondary px-4 py-2 text-xs text-text-tertiary">
-          <span>{t('navigate_enter_select_esc_close', 'Oklar: Gezin · Enter: Seç · Esc: Kapat')}</span>
-          <span className="hidden sm:inline">{t('ctrl_tab_switch', 'Ctrl+Tab: Değiştir')}</span>
+          <span>{t('navigate_enter_select_esc_close', '↑↓ Gezin • Enter Seç • Esc Kapat')}</span>
+          <span className="hidden sm:inline">{t('ctrl_tab_switch', 'Ctrl+Tab Değiştir')}</span>
         </div>
       </>
     );

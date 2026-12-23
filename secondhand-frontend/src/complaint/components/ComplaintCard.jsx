@@ -33,10 +33,10 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
     && new Date(complaint.appealDeadline) > new Date();
   const ownPenalty = side === 'filed' && complaint.badFaithReport;
   const targetLabel = complaint.reportedMessageId
-    ? t('complaint_target_message', 'Message')
+    ? t('complaint_target_message', 'Mesaj')
     : complaint.listingId
-      ? t('complaint_target_listing', 'Listing')
-      : t('complaint_target_user', 'User');
+      ? t('complaint_target_listing', 'İlan')
+      : t('complaint_target_user', 'Kullanıcı');
 
   return (
     <div className="flex h-full flex-col rounded border border-border bg-background-primary transition-colors duration-150 hover:border-border-focus">
@@ -48,7 +48,7 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-sm font-medium tracking-tight text-text-primary">
-              {side === 'received' ? t('complaint_about_you', 'Complaint about you') : t('complaint')}
+              {side === 'received' ? t('complaint_about_you', 'Hakkınızda şikayet') : t('complaint')}
             </h3>
             <p className="text-xs tabular-nums text-text-tertiary">{formatDate(complaint.createdAt) || '-'}</p>
           </div>
@@ -70,12 +70,12 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
           {side === 'filed' && <Row label={t('complained_user')}>{complaint.complainedUserName}</Row>}
           {complaint.listingTitle && <Row label={t('listing')}>{complaint.listingTitle}</Row>}
           {complaint.status === 'PENDING' && complaint.eligibleForReviewAt && (
-            <Row label={t('review_starts', 'Review starts')}>
+            <Row label={t('review_starts', 'İnceleme başlangıcı')}>
               <span className="tabular-nums">{formatDateTime(complaint.eligibleForReviewAt)}</span>
             </Row>
           )}
           {complaint.evidenceImageUrls.length > 0 && (
-            <Row label={t('complaint_evidence_images_short', 'Evidence images')}>
+            <Row label={t('complaint_evidence_images_short', 'Kanıt görselleri')}>
               <span className="tabular-nums">{complaint.evidenceImageUrls.length}</span>
             </Row>
           )}
@@ -85,14 +85,14 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
           <div className="mt-4 border-t border-border-light pt-4">
             <div className="mb-2 flex items-center gap-2 text-sm font-medium text-text-primary">
               <ShieldCheck className="h-4 w-4 text-text-tertiary" strokeWidth={1.5} aria-hidden />
-              {t('aura_review', 'Aura review')}
+              {t('aura_review', 'Aura incelemesi')}
             </div>
             <div className="grid grid-cols-1 gap-2 text-sm">
               {complaint.violationCategory && (
-                <Row label={t('violation', 'Violation')}>{labelOf(VIOLATION_LABELS, complaint.violationCategory, t)}</Row>
+                <Row label={t('violation', 'İhlal')}>{labelOf(VIOLATION_LABELS, complaint.violationCategory, t)}</Row>
               )}
               {complaint.penaltyAction && complaint.penaltyAction !== 'NONE' && (
-                <Row label={t('penalty', 'Penalty')}>{labelOf(PENALTY_LABELS, complaint.penaltyAction, t)}</Row>
+                <Row label={t('penalty', 'Yaptırım')}>{labelOf(PENALTY_LABELS, complaint.penaltyAction, t)}</Row>
               )}
               {complaint.resolvedAt && (
                 <Row label={t('resolved')}><span className="tabular-nums">{formatDate(complaint.resolvedAt)}</span></Row>
@@ -105,7 +105,7 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
             )}
             {ownPenalty && (
               <p className="mt-3 text-sm text-status-error-text">
-                {t('bad_faith_notice', 'This complaint was found to be made in bad faith. Penalty: {{penalty}}.', {
+                {t('bad_faith_notice', 'Bu şikayetin kötü niyetle yapıldığı tespit edildi. Yaptırım: {{penalty}}.', {
                   penalty: labelOf(PENALTY_LABELS, complaint.complainerPenaltyAction, t),
                 })}
               </p>
@@ -126,10 +126,10 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
       {canAppeal && (
         <div className="flex items-center justify-between gap-3 px-6 pb-5">
           <span className="text-xs tabular-nums text-text-tertiary">
-            {t('appeal_deadline', 'Appeal until')} {formatDateTime(complaint.appealDeadline)}
+            {t('appeal_deadline', 'Son itiraz:')} {formatDateTime(complaint.appealDeadline)}
           </span>
           <Button variant="secondary" size="sm" onClick={() => onAppeal?.(complaint)}>
-            {t('appeal_action', 'Appeal')}
+            {t('appeal_action', 'İtiraz Et')}
           </Button>
         </div>
       )}

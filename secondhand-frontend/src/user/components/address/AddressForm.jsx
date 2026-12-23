@@ -73,12 +73,12 @@ const AddressForm = ({
       onClose={onClose}
       title={
         isEditing
-          ? t('update_address', 'Adresi Düzenle')
+          ? t('update_address', 'Adresi Güncelle')
           : t('add_new_address', 'Yeni Adres Ekle')
       }
       description={t(
         'delivery_and_billing_details',
-        'Teslimat ve fatura adres bilgilerinizi girin'
+        'Teslimat ve fatura detayları'
       )}
       size="md"
       footer={
@@ -104,14 +104,14 @@ const AddressForm = ({
             htmlFor="address-line"
             className="mb-1 block text-sm font-medium text-text-primary"
           >
-            {t('address_line', 'Açık Adres')}
+            {t('address_line', 'Adres satırı')}
           </label>
           <input
             id="address-line"
             className={inputClass}
             placeholder={t(
               'street_building_apartment',
-              'Cadde, sokak, bina ve daire numarası'
+              'Sokak, bina, daire'
             )}
             value={formData.addressLine}
             onChange={(e) => handleInputChange('addressLine', e.target.value)}
@@ -134,12 +134,12 @@ const AddressForm = ({
               htmlFor="address-postal"
               className="mb-1 block text-sm font-medium text-text-primary"
             >
-              {t('postal_code', 'Posta Kodu')}
+              {t('postal_code', 'Posta kodu')}
             </label>
             <input
               id="address-postal"
               className={`${inputClass} tabular-nums`}
-              placeholder={t('postal_code', 'Posta Kodu')}
+              placeholder={t('postal_code', 'Posta kodu')}
               value={formData.postalCode}
               onChange={(e) => handleInputChange('postalCode', e.target.value)}
               required
@@ -168,7 +168,7 @@ const AddressForm = ({
             htmlFor="address-type"
             className="mb-1 block text-sm font-medium text-text-primary"
           >
-            {t('address_type', 'Adres Tipi')}
+            {t('address_type', 'Adres türü')}
           </label>
           <select
             id="address-type"
@@ -191,12 +191,12 @@ const AddressForm = ({
           />
           <span className="text-sm leading-snug text-text-secondary">
             <span className="font-medium text-text-primary">
-              {t('main_address', 'Varsayılan Adres')}
+              {t('main_address', 'Ana adres')}
             </span>
             <span className="mt-0.5 block text-sm text-text-tertiary">
               {t(
                 'use_as_default_for_checkout_and_delivery',
-                'Ödeme ve teslimat adımlarında varsayılan olarak kullan'
+                'Ödeme ve teslimat için varsayılan olarak kullan'
               )}
             </span>
           </span>

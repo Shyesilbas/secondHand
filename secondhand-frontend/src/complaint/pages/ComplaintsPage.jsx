@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileSearch } from 'lucide-react';
 import PageContainer from '@/common/components/layout/PageContainer';
-import { Alert, Button, EmptyState, PageHeader, Skeleton, Tabs } from '../../common/components/ui/index.js';
+import { EmptyState, PageHeader, Skeleton, Tabs } from '../../common/components/ui/index.js';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import { useMyComplaints, useReceivedComplaints } from '../hooks/useComplaints.js';
-import { getComplaintErrorMessage } from '../utils/complaintError.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { COMPLAINT_TABS } from '../complaintConstants.js';
 import ComplaintCard from '../components/ComplaintCard.jsx';
 import ComplaintDetailModal from '../components/ComplaintDetailModal.jsx';
@@ -25,8 +25,8 @@ const ComplaintsPage = () => {
   const opened = complaints.find((c) => c.complaintId === openedId) || null;
 
   const tabs = [
-    { key: COMPLAINT_TABS.FILED, label: t('complaints_filed', 'Filed by me') },
-    { key: COMPLAINT_TABS.RECEIVED, label: t('complaints_received', 'About me') },
+    { key: COMPLAINT_TABS.FILED, label: t('complaints_filed', 'Gönderdiklerim') },
+    { key: COMPLAINT_TABS.RECEIVED, label: t('complaints_received', 'Hakkımda') },
   ];
 
   return (
@@ -43,7 +43,7 @@ const ComplaintsPage = () => {
             items={tabs}
             activeKey={tab}
             onChange={setTab}
-            ariaLabel={t('complaint_views', 'Complaint views')}
+            ariaLabel={t('complaint_views', 'Şikayet görünümleri')}
             borderBottom={false}
           />
         </PageContainer>
@@ -56,14 +56,14 @@ const ComplaintsPage = () => {
             {[0, 1, 2].map((i) => <Skeleton key={i} className="h-56 w-full" />)}
           </div>
         ) : query.isError ? (
-          <ErrorState title={t('unable_to_load_complaints')} description={getComplaintErrorMessage(query.error, t('error_state_desc'))} onRetry={query.refetch} />
+          <ErrorState title={t('unable_to_load_complaints')} description={getErrorMessage(query.error, t('error_state_desc'))} onRetry={query.refetch} />
         ) : complaints.length === 0 ? (
           <EmptyState
             icon={FileSearch}
-            title={tab === COMPLAINT_TABS.FILED ? t('no_complaints_submitted') : t('no_complaints_received', 'No complaints about you')}
+            title={tab === COMPLAINT_TABS.FILED ? t('no_complaints_submitted') : t('no_complaints_received', 'Hakkınızda şikayet yok')}
             description={tab === COMPLAINT_TABS.FILED
               ? t('if_you_encounter_inappropriate_behavior_')
-              : t('no_complaints_received_hint', 'Complaints decided against you would appear here.')}
+              : t('no_complaints_received_hint', 'Aleyhinize sonuçlanan şikayetler burada görünür.')}
           />
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

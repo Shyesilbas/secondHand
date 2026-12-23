@@ -46,7 +46,7 @@ const PaymentAgreementsSection = ({
     return (
       <div className="flex items-center gap-2 py-1 text-sm text-text-tertiary">
         <LoadingIndicator size="h-4 w-4" />
-        <span>{t('loading_payment_agreements', 'Sözleşmeler yükleniyor')}...</span>
+        <span>{t('loading_payment_agreements', 'Ödeme Sözleşmeleri Yükleniyor...')}...</span>
       </div>
     );
   }

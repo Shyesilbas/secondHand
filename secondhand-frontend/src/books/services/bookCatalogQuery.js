@@ -1,5 +1,7 @@
 import { get } from '../../common/services/api/request.js';
 import { API_ENDPOINTS } from '../../common/constants/apiEndpoints.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { CATALOG_QUERY_TIMES, createCatalogAttributeQuery } from '../../listing/services/catalogAttributeQuery.js';
 
 const MIN_QUERY_LENGTH = 2;
 
@@ -16,19 +18,12 @@ export const bookEditionLookupQuery = (term) => {
 	const q = String(term ?? '').trim();
 	const isbn = looksLikeIsbn(q);
 	return {
-		queryKey: ['catalog', 'books', isbn ? 'isbn' : 'search', isbn ? compactIsbn(q) : q.toLocaleLowerCase('tr')],
+		queryKey: QUERY_KEYS.catalog.bookLookup(isbn ? 'isbn' : 'search', isbn ? compactIsbn(q) : q.toLocaleLowerCase('tr')),
 		queryFn: () => get(isbn ? API_ENDPOINTS.CATALOG.BOOKS.EDITIONS_BY_ISBN(compactIsbn(q)) : API_ENDPOINTS.CATALOG.BOOKS.SEARCH(q)),
 		enabled: q.length >= MIN_QUERY_LENGTH,
-		staleTime: 5 * 60 * 1000,
-		gcTime: 30 * 60 * 1000,
+		...CATALOG_QUERY_TIMES,
 	};
 };
 
 /** Attribute definitions of a book type (usage marks; solved pages for test books). */
-export const bookAttributeQuery = (typeId) => ({
-	queryKey: ['catalog', 'books', 'attributes', String(typeId ?? '')],
-	queryFn: () => get(API_ENDPOINTS.CATALOG.BOOKS.ATTRIBUTES(typeId)),
-	enabled: Boolean(typeId),
-	staleTime: 5 * 60 * 1000,
-	gcTime: 30 * 60 * 1000,
-});
+export const bookAttributeQuery = createCatalogAttributeQuery('books', API_ENDPOINTS.CATALOG.BOOKS.ATTRIBUTES);

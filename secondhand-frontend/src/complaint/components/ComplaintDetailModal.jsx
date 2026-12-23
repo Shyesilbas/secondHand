@@ -28,10 +28,10 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
   const hasMessage = Boolean(complaint.reportedMessageId);
   const hasListing = Boolean(complaint.listingId);
   const targetTitle = hasMessage
-    ? t('complaint_target_message', 'Message')
+    ? t('complaint_target_message', 'Mesaj')
     : hasListing
-      ? t('complaint_target_listing', 'Listing')
-      : t('complaint_target_user', 'User');
+      ? t('complaint_target_listing', 'İlan')
+      : t('complaint_target_user', 'Kullanıcı');
   const decided = complaint.status === 'RESOLVED' || complaint.status === 'DISMISSED';
 
   return (
@@ -47,14 +47,14 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
 
         {hasMessage && (
           <section>
-            <SectionTitle>{t('complaint_reported_message', 'Reported message')}</SectionTitle>
+            <SectionTitle>{t('complaint_reported_message', 'Şikayet edilen mesaj')}</SectionTitle>
             {complaint.reportedMessageContent ? (
               <blockquote className="whitespace-pre-wrap break-words rounded border border-border-light bg-background-secondary px-4 py-3 text-base leading-relaxed text-text-primary">
                 {complaint.reportedMessageContent}
               </blockquote>
             ) : (
               <p className="text-text-tertiary">
-                {t('complaint_message_unavailable', 'This message was deleted and is no longer available.')}
+                {t('complaint_message_unavailable', 'Bu mesaj silindiği için artık görüntülenemiyor.')}
               </p>
             )}
           </section>
@@ -62,7 +62,7 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
 
         {hasListing && (
           <section>
-            <SectionTitle>{t('complaint_reported_listing', 'Reported listing')}</SectionTitle>
+            <SectionTitle>{t('complaint_reported_listing', 'Şikayet edilen ilan')}</SectionTitle>
             {complaint.listingTitle ? (
               <Link
                 to={ROUTES.LISTING_DETAIL(complaint.listingId)}
@@ -72,21 +72,21 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
                 {complaint.listingTitle}
               </Link>
             ) : (
-              <p className="text-text-tertiary">{t('complaint_listing_unavailable', 'This listing is no longer available.')}</p>
+              <p className="text-text-tertiary">{t('complaint_listing_unavailable', 'Bu ilan artık mevcut değil.')}</p>
             )}
           </section>
         )}
 
         {side === 'filed' && complaint.description && (
           <section>
-            <SectionTitle>{t('description', 'Description')}</SectionTitle>
+            <SectionTitle>{t('description', 'Açıklama')}</SectionTitle>
             <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-text-primary">{complaint.description}</p>
           </section>
         )}
 
         {complaint.evidenceImageUrls.length > 0 && (
           <section>
-            <SectionTitle>{t('complaint_evidence_images_short', 'Evidence images')}</SectionTitle>
+            <SectionTitle>{t('complaint_evidence_images_short', 'Kanıt görselleri')}</SectionTitle>
             <div className="grid grid-cols-3 gap-2">
               {complaint.evidenceImageUrls.map((url) => (
                 <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded border border-border-light">
@@ -99,7 +99,7 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
 
         {side === 'received' && complaint.appealStatus !== 'NONE' && (
           <section>
-            <SectionTitle>{t('appeal', 'Appeal')}</SectionTitle>
+            <SectionTitle>{t('appeal', 'İtiraz')}</SectionTitle>
             <p className="font-medium text-text-primary">{labelOf(APPEAL_STATUS_LABELS, complaint.appealStatus, t)}</p>
             {complaint.appealDecisionNotes && (
               <p className="mt-2 leading-relaxed text-text-secondary">{complaint.appealDecisionNotes}</p>
@@ -109,13 +109,13 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
 
         {decided && (
           <section>
-            <SectionTitle>{t('aura_review', 'Aura review')}</SectionTitle>
+            <SectionTitle>{t('aura_review', 'Aura incelemesi')}</SectionTitle>
             <div className="grid grid-cols-1 gap-2">
               {complaint.violationCategory && (
-                <p><span className="text-text-tertiary">{t('violation', 'Violation')}: </span>{labelOf(VIOLATION_LABELS, complaint.violationCategory, t)}</p>
+                <p><span className="text-text-tertiary">{t('violation', 'İhlal')}: </span>{labelOf(VIOLATION_LABELS, complaint.violationCategory, t)}</p>
               )}
               {complaint.penaltyAction && complaint.penaltyAction !== 'NONE' && (
-                <p><span className="text-text-tertiary">{t('penalty', 'Penalty')}: </span>{labelOf(PENALTY_LABELS, complaint.penaltyAction, t)}</p>
+                <p><span className="text-text-tertiary">{t('penalty', 'Yaptırım')}: </span>{labelOf(PENALTY_LABELS, complaint.penaltyAction, t)}</p>
               )}
               {complaint.resolvedAt && (
                 <p><span className="text-text-tertiary">{t('resolved')}: </span><span className="tabular-nums">{formatDate(complaint.resolvedAt)}</span></p>
@@ -129,7 +129,7 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
 
         {complaint.eligibleForReviewAt && complaint.status === 'PENDING' && (
           <p className="text-xs tabular-nums text-text-tertiary">
-            {t('review_starts', 'Review starts')}: {formatDateTime(complaint.eligibleForReviewAt)}
+            {t('review_starts', 'İnceleme başlangıcı')}: {formatDateTime(complaint.eligibleForReviewAt)}
           </p>
         )}
       </div>

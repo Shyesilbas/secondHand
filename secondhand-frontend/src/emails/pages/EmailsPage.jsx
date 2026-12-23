@@ -16,9 +16,10 @@ import { EmailListSkeleton, EmailsPageFeedback } from '../components/EmailListFe
 import EmailReadingPane from '../components/EmailReadingPane.jsx';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { extractEmailPreview } from '../emails.js';
-import { EMAIL_DEFAULTS, EMAIL_FILTERS, EMAIL_MESSAGES, EMAIL_QUERY_STALE_MS, getEmailFolderLabel } from '../emailConstants.js';
+import { EMAIL_DEFAULTS, EMAIL_FILTERS, EMAIL_QUERY_STALE_MS, getEmailFolderLabel } from '../emailConstants.js';
 import { EMAIL_FILTER_TYPE_MAP } from '../emailFilterMap.js';
 import { useBadgeCounts } from '../../common/hooks/useBadgeCounts.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 const EmailsPage = ({ embedded = false }) => {
   const { t } = useTranslation();
@@ -53,13 +54,12 @@ const EmailsPage = ({ embedded = false }) => {
     error,
     refetch
   } = useQuery({
-    queryKey: ['emails', 'my', user?.id, page, filterType],
+    queryKey: QUERY_KEYS.emails.minePage(user?.id, page, filterType),
     queryFn: async () => emailService.getMyEmails(page, pageSize, activeTypes),
     enabled: !!(isAuthenticated && user?.id),
     placeholderData: (previousData) => previousData,
     staleTime: EMAIL_QUERY_STALE_MS,
     refetchOnMount: 'always',
-    refetchOnWindowFocus: false
   });
 
   const emails = useMemo(() => emailPage?.content ?? [], [emailPage?.content]);
@@ -117,8 +117,8 @@ const EmailsPage = ({ embedded = false }) => {
         deleteFunc: () => emailService.deleteEmail(emailId),
         onSuccess: () => {
           setSelectedEmail((prev) => (prev?.id === emailId ? null : prev));
-          queryClient.invalidateQueries({ queryKey: ['emails', 'my', user?.id] });
-          queryClient.invalidateQueries({ queryKey: ['badgeCounts', user?.id] });
+          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.emails.mine(user?.id) });
+          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.badgeCounts(user?.id) });
         }
       });
     },
@@ -131,8 +131,8 @@ const EmailsPage = ({ embedded = false }) => {
       deleteFunc: () => emailService.deleteAll(),
       onSuccess: () => {
         setSelectedEmail(null);
-        queryClient.invalidateQueries({ queryKey: ['emails', 'my', user?.id] });
-        queryClient.invalidateQueries({ queryKey: ['badgeCounts', user?.id] });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.emails.mine(user?.id) });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.badgeCounts(user?.id) });
       }
     });
 
@@ -142,7 +142,7 @@ const EmailsPage = ({ embedded = false }) => {
 
     try {
       setIsMarkingAllRead(true);
-      queryClient.setQueryData(['emails', 'my', user?.id, page, filterType], (oldData) => {
+      queryClient.setQueryData(QUERY_KEYS.emails.minePage(user?.id, page, filterType), (oldData) => {
         if (!oldData || !oldData.content) return oldData;
         return {
           ...oldData,
@@ -150,14 +150,14 @@ const EmailsPage = ({ embedded = false }) => {
         };
       });
       setSelectedEmail((prev) => (prev ? { ...prev, isRead: true, read: true } : prev));
-      queryClient.setQueryData(['badgeCounts', user?.id], (old) =>
+      queryClient.setQueryData(QUERY_KEYS.badgeCounts(user?.id), (old) =>
         old ? { ...old, emailCount: 0 } : old
       );
       await emailService.markAllAsRead();
     } catch (err) {
       handleError(err, notification.showError);
-      queryClient.invalidateQueries({ queryKey: ['emails', 'my', user?.id] });
-      queryClient.invalidateQueries({ queryKey: ['badgeCounts', user?.id] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.emails.mine(user?.id) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.badgeCounts(user?.id) });
     } finally {
       setIsMarkingAllRead(false);
     }
@@ -177,7 +177,7 @@ const EmailsPage = ({ embedded = false }) => {
       setSelectedEmail(email);
 
       if (!email.read && !email.isRead) {
-        queryClient.setQueryData(['emails', 'my', user?.id, page, filterType], (oldData) => {
+        queryClient.setQueryData(QUERY_KEYS.emails.minePage(user?.id, page, filterType), (oldData) => {
           if (!oldData || !oldData.content) return oldData;
           return {
             ...oldData,
@@ -189,7 +189,7 @@ const EmailsPage = ({ embedded = false }) => {
 
         try {
           await emailService.markAsRead(email.id);
-          queryClient.setQueryData(['badgeCounts', user?.id], (old) =>
+          queryClient.setQueryData(QUERY_KEYS.badgeCounts(user?.id), (old) =>
             old ? { ...old, emailCount: Math.max(0, (old.emailCount || 1) - 1) } : old
           );
         } catch (err) {
@@ -251,7 +251,7 @@ const EmailsPage = ({ embedded = false }) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedIndex, filteredEmails.length, handleSelectNext, handleSelectPrev]);
 
-  const loadErrorMessage = error ? getErrorMessage(error, EMAIL_MESSAGES.LOAD_ERROR_TITLE) : null;
+  const loadErrorMessage = error ? getErrorMessage(error, t('email_msg_load_error_title', 'E-postalar yüklenemedi')) : null;
 
   return (
     <div
@@ -329,7 +329,7 @@ const EmailsPage = ({ embedded = false }) => {
                   size="icon"
                   onClick={() => setPage((p) => p - 1)}
                   disabled={pageInfo.page === 0}
-                  aria-label={t('previous_page', 'Önceki sayfa')}
+                  aria-label={t('previous_page', 'Önceki Sayfa')}
                 >
                   <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                 </Button>

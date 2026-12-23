@@ -20,7 +20,7 @@ export const APP_PAGES = Object.freeze([
   { key: 'offers', labelKey: 'offers', to: ROUTES.OFFERS, keywords: ['teklif', 'offer', 'pazarlık'] },
   { key: 'cart', labelKey: 'shopping_cart', to: ROUTES.SHOPPING_CART, keywords: ['sepet', 'cart'] },
   { key: 'favorites', labelKey: 'favorites', to: ROUTES.FAVORITES, keywords: ['favori', 'beğeni'] },
-  { key: 'lists', labelKey: 'my_lists', to: ROUTES.MY_LISTS, keywords: ['liste', 'list'] },
+  { key: 'lists', labelKey: 'my_lists', to: ROUTES.FAVORITES_LISTS, keywords: ['liste', 'list'] },
   { key: 'payments', labelKey: 'payment_history', to: ROUTES.PAYMENTS, keywords: ['ödeme', 'payment', 'fatura'] },
   { key: 'payment_methods', labelKey: 'payment_methods', to: ROUTES.PAYMENT_METHODS, keywords: ['kart', 'card'] },
   { key: 'ewallet', labelKey: 'ewallet', to: ROUTES.EWALLET, keywords: ['cüzdan', 'wallet', 'bakiye'] },

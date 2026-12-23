@@ -6,8 +6,8 @@ import { inputError, inputNormal } from '../../common/components/forms/inputStyl
 import { offerService } from '../services/offerService.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { formatCurrency } from '../../common/formatters.js';
-import { OFFER_DEFAULTS, OFFER_MESSAGES } from '../offerConstants.js';
-import { getOfferErrorMessage } from '../utils/offerError.js';
+import { OFFER_DEFAULTS } from '../offerConstants.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
 const CounterOfferModal = ({
  isOpen,
@@ -45,18 +45,18 @@ const CounterOfferModal = ({
  e.stopPropagation();
  setError(null);
  const q = Number(quantity);
- const t = Number(totalPrice);
+ const total = Number(totalPrice);
 
  if (!offer?.id) {
- setError(OFFER_MESSAGES.OFFER_NOT_FOUND);
+ setError(t('offer_msg_offer_not_found', 'Teklif bulunamadı.'));
  return;
  }
  if (!Number.isFinite(q) || q < OFFER_DEFAULTS.MIN_QUANTITY) {
- setError(OFFER_MESSAGES.INVALID_QUANTITY);
+ setError(t('offer_msg_invalid_quantity', 'Adet en az 1 olmalıdır.'));
  return;
  }
- if (!Number.isFinite(t) || t <= OFFER_DEFAULTS.MIN_TOTAL_PRICE_EXCLUSIVE) {
- setError(OFFER_MESSAGES.INVALID_TOTAL_PRICE);
+ if (!Number.isFinite(total) || total <= OFFER_DEFAULTS.MIN_TOTAL_PRICE_EXCLUSIVE) {
+ setError(t('offer_msg_invalid_total_price', 'Toplam fiyat 0’dan büyük olmalıdır.'));
  return;
  }
 
@@ -64,15 +64,15 @@ const CounterOfferModal = ({
  try {
  await offerService.counter(offer.id, {
  quantity: q,
- totalPrice: t
+ totalPrice: total
  });
- notification?.showSuccess(OFFER_MESSAGES.SUCCESS_TITLE, OFFER_MESSAGES.COUNTER_SENT);
+ notification?.showSuccess(null, t('offer_msg_counter_sent', 'Karşı teklifiniz gönderildi.'));
  onSuccess?.();
  onClose?.();
  } catch (err) {
- const msg = getOfferErrorMessage(err, OFFER_MESSAGES.COUNTER_FAILED);
+ const msg = getErrorMessage(err, t('offer_msg_counter_failed', 'Karşı teklif gönderilemedi.'));
  setError(msg);
- notification?.showError(OFFER_MESSAGES.ERROR_TITLE, msg);
+ notification?.showError(null, msg);
  } finally {
  setIsSubmitting(false);
  }
@@ -80,7 +80,7 @@ const CounterOfferModal = ({
 
  return <Modal isOpen={isOpen} onClose={onClose} title={t("counter_offer")} size="md" footer={<>
  <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>{t("cancel")}</Button>
- <Button type="submit" form="counter-offer-form" disabled={isSubmitting}>{isSubmitting ? t("sending", "Gönderiliyor…") : t("send_counter_offer", "Karşı Teklif Gönder")}</Button>
+ <Button type="submit" form="counter-offer-form" disabled={isSubmitting}>{isSubmitting ? t("sending", "Gönderiliyor...") : t("send_counter_offer", "Karşı Teklif Gönder")}</Button>
  </>}>
  <p className="mb-4 text-sm text-text-secondary">{listingTitle}</p>
  <form id="counter-offer-form" onSubmit={handleSubmit} noValidate className="space-y-4">

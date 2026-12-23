@@ -18,15 +18,15 @@ const PriceHistoryTab = lazy(() => import('./PriceHistoryTab.jsx'));
 
 const INSIGHT_TABS = [{
     id: 'history',
-    label: 'Price history',
+    labelKey: 'price_history', label: 'Fiyat geçmişi',
     icon: TrendingUp
 }, {
     id: 'exchange',
-    label: 'Currency',
+    labelKey: 'insight_currency', label: 'Döviz karşılığı',
     icon: RefreshCw
 }, {
     id: 'views',
-    label: 'Audience',
+    labelKey: 'insight_audience', label: 'İzlenme',
     icon: Eye,
     ownerOnly: true
 }];
@@ -36,17 +36,17 @@ function statusBadge(status) {
         case LISTING_STATUS.ACTIVE:
             return {
                 cls: 'bg-background-secondary text-status-success-text border-border',
-                label: 'Active'
+                labelKey: 'status_active', label: 'Yayında'
             };
         case LISTING_STATUS.SOLD:
             return {
                 cls: 'bg-background-secondary text-status-error-text border-border',
-                label: 'Sold'
+                labelKey: 'status_sold', label: 'Satıldı'
             };
         case LISTING_STATUS.INACTIVE:
             return {
                 cls: 'bg-background-tertiary text-text-muted border-border-light',
-                label: 'Inactive'
+                labelKey: 'status_inactive', label: 'Pasif'
             };
         default:
             return {
@@ -88,14 +88,16 @@ const ListingInfoModal = ({
     const rawPrice = displayPrice != null ? displayPrice : listing?.price;
     const priceNum = typeof rawPrice === 'string' ? parseFloat(rawPrice) : Number(rawPrice);
     const price = Number.isFinite(priceNum) ? priceNum : 0;
-    const title = listing?.title ?? 'Listing';
+    const title = listing?.title ?? t('listing', 'İlan');
     const hasCampaign = listing?.campaignId && listing?.campaignPrice != null && listing?.price != null && parseFloat(listing.campaignPrice) < parseFloat(listing.price);
     const discountPct = useMemo(() => {
         if (!hasCampaign || !listing) return 0;
         return Math.round((1 - parseFloat(listing.campaignPrice) / parseFloat(listing.price)) * 100);
     }, [hasCampaign, listing]);
 
-    const visibleTabs = useMemo(() => INSIGHT_TABS.filter(t => !t.ownerOnly || isOwner), [isOwner]);
+    const visibleTabs = useMemo(() => INSIGHT_TABS
+        .filter(tab => !tab.ownerOnly || isOwner)
+        .map(tab => ({ ...tab, label: t(tab.labelKey, tab.label) })), [isOwner, t]);
 
     useEffect(() => {
         if (isOpen) setImageBroken(false);
@@ -103,7 +105,7 @@ const ListingInfoModal = ({
 
     useEffect(() => {
         if (!isOpen) return;
-        const allowed = visibleTabs.map(t => t.id);
+        const allowed = visibleTabs.map(tab => tab.id);
         setActiveInsight(cur => allowed.includes(cur) ? cur : allowed[0] || 'history');
     }, [isOpen, visibleTabs]);
 
@@ -149,7 +151,7 @@ const ListingInfoModal = ({
                         <div>
                             <div className="flex items-center gap-1.5 mb-1.5">
                                 <span className={`inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold border ${st.cls}`}>
-                                    {st.label}
+                                    {st.labelKey ? t(st.labelKey, st.label) : st.label}
                                 </span>
                                 {listing.listingNo && (
                                     <span className="inline-flex items-center gap-1 rounded-sm bg-background-tertiary px-2 py-0.5 text-xs font-semibold text-text-muted border border-border-light">
@@ -228,7 +230,7 @@ const ListingInfoModal = ({
                     {/* Tab Switcher segment controller */}
                     <Tabs
                         variant="segmented"
-                        ariaLabel={t("listing_insights", "İlan analizleri")}
+                        ariaLabel={t("listing_insights", "İlan İçgörüleri")}
                         className="self-start"
                         items={visibleTabs}
                         activeKey={activeInsight}

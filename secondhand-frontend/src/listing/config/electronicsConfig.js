@@ -1,4 +1,3 @@
-import { Smartphone } from 'lucide-react';
 import GenericListingDetails from '../components/details/GenericListingDetails.jsx';
 import {electronicService} from '../../electronics/services/electronicService.js';
 import {ElectronicCreateRequestDTO} from '../../electronics/electronics.js';
@@ -48,10 +47,6 @@ const hasValue = (key) => (listing) => {
 const gb = (_listing, v) => (v ? `${v} GB` : null);
 
 export const electronicsConfig = {
- label: 'Electronics',
- icon: Smartphone,
- description: 'Mobile phones, laptops, TVs and electronic devices',
-
  detailsComponent: GenericListingDetails,
  detailsSchema: {
  title: 'Electronics Information',

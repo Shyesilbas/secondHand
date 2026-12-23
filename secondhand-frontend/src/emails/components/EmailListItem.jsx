@@ -14,9 +14,9 @@ const EmailListItem = ({
   const { t } = useTranslation();
 
   const isUnread = !email.read && !email.isRead;
-  const cleanSubject = stripEmailEmojis(email?.subject || '').trim() || t('untitled_email', '(Başlıksız e-posta)');
+  const cleanSubject = stripEmailEmojis(email?.subject || '').trim() || t('untitled_email', '(Başlıksız E-Posta)');
   const previewText = extractEmailPreview(email?.content, email?.subject);
-  const categoryLabel = EMAIL_TYPE_LABELS[email?.emailType] || t('email', 'Bildirim');
+  const categoryLabel = EMAIL_TYPE_LABELS[email?.emailType] || t('email', 'E-posta');
 
   return (
     <li className="group relative">

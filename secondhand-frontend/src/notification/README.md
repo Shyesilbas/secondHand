@@ -5,35 +5,30 @@
 > - **Backend Module:** [`notification`](../../../src/main/java/com/serhat/secondhand/notification/README.md)
 > - **Architecture Deep Dive:** [`docs/notification-feed-and-broadcast-architecture.md`](../../../docs/notification-feed-and-broadcast-architecture.md)
 
-## 1. Executive Summary & Route Map
+## 1. Route Map & Entry Points
 
-- `/notifications` redirects to `/inbox?tab=notifications` (`AppRoutes.jsx`); the UI renders inside `InboxPage`.
-
-| Embedded entry | Where |
-|---|---|
-| `Protected` | No |
+- `/notifications` redirects to `/inbox?tab=notifications` (`AppRoutes.jsx`); `InboxNotificationsPanel` renders inside `InboxPage`.
+- `NotificationProvider` (`useNotification`): toasts and dialogs. `showSuccess(null, message)` and `showError(null, message)` use the translated default title.
+- `InAppNotificationProvider`: unread count, mark-as-read actions and the live connection for the whole app.
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `['notifications', 'feed', user?.id, view]` | `useNotificationFeed.js` |
+| `QUERY_KEYS.notifications.all` | `useNotificationFeed.js` |
+| `QUERY_KEYS.notifications.feed(user?.id, view)` | `useNotificationFeed.js` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `['badgeCounts', user.id]` | `useInAppNotifications.js` |
-| `['badgeCounts', user?.id]` | `useInAppNotifications.js` |
-| `['notifications', 'feed']` | `useInAppNotifications.js` |
-| `['notifications', user?.id]` | `useInAppNotifications.js` |
-| `['notifications']` | `useInAppNotifications.js` |
+| `QUERY_KEYS.badgeCounts(user?.id)` | `useInAppNotifications.js` |
+| `QUERY_KEYS.notifications.all` | `useInAppNotifications.js` |
 
-## 3. Real-Time WebSocket
+## 3. Live Updates
 
-### Dual-Channel Delivery
-- **Real-Time Push:** Subscribed to literal `/user/{userId}/notifications` (personal alerts) and `/topic/notifications` (system announcements) via STOMP.
-- **REST Feed:** `GET /api/v1/notifications?page&size&unreadOnly` executes the hybrid native SQL projection (`findFeed`).
+- `useNotificationWebSocket` runs on `common/hooks/useStompConnection.js` and subscribes to `/user/{userId}/notifications` and `/topic/notifications`.
+- A new notification raises the count in the badge cache and refetches the feed (`GET /api/v1/notifications?page&size&unreadOnly`). There is no polling; the badge refreshes with its own stale time.
 
 ## 4. Notification Types & Navigation
 `getNotificationTargetRoute` (`notificationConstants.js`) maps `NotificationType` to a route:

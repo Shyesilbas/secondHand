@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEscapeKey } from '../../common/hooks/useEscapeKey.js';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   CheckCircle2,
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { ROUTES } from '../../common/constants/routes.js';
 import { useAdminAuth } from '../context/AdminAuthContext.jsx';
+import LazyOutlet from '../../common/routes/LazyOutlet.jsx';
 import BrandMark from '../../common/components/layout/BrandMark.jsx';
 import AdminAvailabilitySwitch from './AdminAvailabilitySwitch.jsx';
 import { useAdminNavCounts } from '../hooks/useAdminQueries.js';
@@ -336,7 +337,7 @@ const AdminShell = () => {
       {/* Main Content */}
       <main className="flex-1 md:pl-64 min-w-0">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <Outlet />
+          <LazyOutlet />
         </div>
       </main>
     </div>

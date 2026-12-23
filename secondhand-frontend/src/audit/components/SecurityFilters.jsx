@@ -1,11 +1,8 @@
 import { useTranslation } from "react-i18next";
 import {
-  Calendar,
-  CheckCircle2,
   Globe,
   Monitor,
   RotateCcw,
-  Shield,
   X
 } from 'lucide-react';
 
@@ -40,7 +37,7 @@ const SecurityFilters = ({
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-status-error-text hover:underline transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
-                <span>{t("clear_all_filters", "Filtreleri Temizle")}</span>
+                <span>{t("clear_all_filters", "Tüm filtreleri temizle")}</span>
               </button>
             )}
             <button
@@ -96,7 +93,7 @@ const SecurityFilters = ({
                 : 'border border-transparent bg-background-primary text-text-secondary hover:text-text-primary'
               }`}
           >
-            <span>{t("success_events", "Tüm Başarılı Olaylar")}</span>
+            <span>{t("success_events", "Başarılı Olaylar")}</span>
           </button>
         </div>
       </div>
@@ -150,7 +147,7 @@ const SecurityFilters = ({
           <div className="relative">
             <input
               type="text"
-              placeholder={t("search_ip_address", "örn. 192.168.1.1")}
+              placeholder={t("search_ip_address", "IP adresi ara...")}
               value={filters.ipAddress}
               onChange={(e) => updateFilter('ipAddress', e.target.value)}
               className="w-full pl-8 pr-3 py-2 text-sm font-medium rounded border border-border bg-background-primary text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-border-focus transition-colors"
@@ -189,7 +186,7 @@ const SecurityFilters = ({
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-text-secondary flex items-center gap-1.5">
             <Monitor className="w-3.5 h-3.5 text-text-muted" strokeWidth={1.5} />
-            <span>{t("device_browser", "Cihaz / Tarayıcı")}</span>
+            <span>{t("device_browser", "Cihaz ve Tarayıcı")}</span>
           </label>
           <div className="relative">
             <input

@@ -1,15 +1,14 @@
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ewalletService } from '../services/ewalletService.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
-
-const EWALLET_KEYS = {
- wallet: ['ewallet'],
- transactions: (page, size) => ['ewallet', 'transactions', page, size],
-};
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
 
 export const useEWallet = (options = {}) => {
+ const { t } = useTranslation();
  const { showSuccess, showError } = useNotification();
  const { user } = useAuthState();
  const queryClient = useQueryClient();
@@ -22,19 +21,18 @@ export const useEWallet = (options = {}) => {
  error: walletError,
  refetch: refreshWallet,
  } = useQuery({
- queryKey: [...EWALLET_KEYS.wallet, user?.id],
+ queryKey: QUERY_KEYS.ewallet.byUser(user?.id),
  queryFn: ewalletService.getEWallet,
  enabled: Boolean(user?.id) && enabled,
- staleTime: 5 * 60 * 1000,
- gcTime: 15 * 60 * 1000,
- refetchOnWindowFocus: false,
+ staleTime: 5 * MINUTE_MS,
+ gcTime: 15 * MINUTE_MS,
  retry: (failureCount, error) => {
  if (error?.response?.status === 404) return false;
  return failureCount < 2;
  },
  });
 
- const invalidateWallet = () => queryClient.invalidateQueries({ queryKey: EWALLET_KEYS.wallet });
+ const invalidateWallet = () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ewallet.all });
 
  // ---- Helper: wrap mutation ----
  const useMutationWithNotification = (mutationFn, successMsg, errorMsg) =>
@@ -42,48 +40,48 @@ export const useEWallet = (options = {}) => {
  mutationFn,
  onSuccess: () => {
  invalidateWallet();
- if (successMsg) showSuccess('Success', successMsg);
+ if (successMsg) showSuccess(null, successMsg);
  },
  onError: (err) => {
  const msg = getErrorMessage(err, errorMsg);
- showError('Error', msg);
+ showError(null, msg);
  },
  });
 
  const createMutation = useMutationWithNotification(
  (opts = {}) => ewalletService.createEWallet({ limit: opts.limit ?? 1000, spendingWarningLimit: opts.spendingWarningLimit ?? 200 }),
- 'eWallet created successfully',
- 'Failed to create eWallet'
+ t('ewallet_created', 'Cüzdanınız oluşturuldu.'),
+ t('ewallet_create_failed', 'Cüzdan oluşturulamadı.')
  );
 
  const updateLimitsMutation = useMutationWithNotification(
  (newLimit) => ewalletService.updateLimits(newLimit),
- 'Limit updated successfully',
- 'Failed to update limit'
+ t('ewallet_limit_updated', 'Limit güncellendi.'),
+ t('ewallet_limit_failed', 'Limit güncellenemedi.')
  );
 
  const updateSpendingWarningMutation = useMutationWithNotification(
  (newLimit) => ewalletService.updateSpendingWarningLimit(newLimit),
- 'Spending warning limit updated',
- 'Failed to update spending warning limit'
+ t('ewallet_warning_updated', 'Harcama uyarı limiti güncellendi.'),
+ t('ewallet_warning_failed', 'Harcama uyarı limiti güncellenemedi.')
  );
 
  const removeSpendingWarningMutation = useMutationWithNotification(
  () => ewalletService.removeSpendingWarningLimit(),
- 'Spending warning limit removed',
- 'Failed to remove spending warning limit'
+ t('ewallet_warning_removed', 'Harcama uyarı limiti kaldırıldı.'),
+ t('ewallet_warning_remove_failed', 'Harcama uyarı limiti kaldırılamadı.')
  );
 
  const depositMutation = useMutationWithNotification(
  ({ amount, idempotencyKey }) => ewalletService.deposit(amount, idempotencyKey),
- 'Funds added',
- 'Failed to deposit'
+ t('ewallet_deposited', 'Para cüzdanınıza eklendi.'),
+ t('ewallet_deposit_failed', 'Para yüklenemedi.')
  );
 
  const withdrawMutation = useMutationWithNotification(
  ({ amount, idempotencyKey }) => ewalletService.withdraw(amount, idempotencyKey),
- 'Withdrawal successful',
- 'Failed to withdraw'
+ t('ewallet_withdrawn', 'Para çekme işlemi tamamlandı.'),
+ t('ewallet_withdraw_failed', 'Para çekilemedi.')
  );
 
  // ---- Transactions (on-demand) ----
@@ -107,9 +105,8 @@ export const useEWallet = (options = {}) => {
 
  return {
  eWallet,
- transactions: [], // Maintained for backward compat - use fetchTransactions
  loading: walletLoading || isPending,
- error: walletError?.message || null,
+ error: walletError ? getErrorMessage(walletError, t('ewallet_load_failed', 'Cüzdan bilgisi yüklenemedi.')) : null,
  createEWallet: (opts) => createMutation.mutateAsync(opts),
  updateLimits: (newLimit) => updateLimitsMutation.mutateAsync(newLimit),
  updateSpendingWarningLimit: (newLimit) => updateSpendingWarningMutation.mutateAsync(newLimit),

@@ -5,9 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../../common/components/ui/index.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
-import { useRestrictionFlags } from '../../complaint/hooks/useComplaints.js';
 import { useBlockUser } from '../../user/hooks/useBlocking.js';
-import { CHAT_MESSAGES } from '../chatConstants.js';
 
 const getInitials = (name) => {
   const cleaned = String(name || '').trim();
@@ -24,7 +22,6 @@ const ChatHeader = ({
   onBack,
   onDeleteConversation,
   onConversationDeleted,
-  onOpenOfferModal,
   isEmbedded = false
 }) => {
   const { t } = useTranslation();
@@ -32,7 +29,6 @@ const ChatHeader = ({
   const notification = useNotification();
   const [showOptions, setShowOptions] = useState(false);
   const menuRef = useRef(null);
-  const { canMakeOffers } = useRestrictionFlags();
   const blockMutation = useBlockUser();
 
   useEffect(() => {
@@ -57,7 +53,7 @@ const ChatHeader = ({
     if (!selectedChatRoom?.otherParticipantId) return;
     notification.showConfirmation(
       t('block_user', 'Kullanıcıyı engelle'),
-      'Bu kullanıcıyı engellemek istiyor musunuz? İki taraf da birbirinin ilanlarını göremez, mesaj ve teklif gönderemez.',
+      t('block_user_confirm', 'Bu kullanıcıyı engellemek istiyor musunuz? İki taraf da birbirinin ilanlarını göremez, mesaj ve teklif gönderemez.'),
       () => {
         blockMutation.mutate(selectedChatRoom.otherParticipantId, {
           onSuccess: () => {
@@ -89,13 +85,12 @@ const ChatHeader = ({
       return;
     }
     notification.showConfirmation(
-      CHAT_MESSAGES.DELETE_CONVERSATION_TITLE,
-      CHAT_MESSAGES.DELETE_CONVERSATION_CONFIRMATION,
+      t('chat_delete_title', 'Sohbet silinsin mi?'),
+      t('chat_delete_text', 'Bu sohbet ve mesajları listenizden kaldırılacak. Bu işlem geri alınamaz.'),
       () => {
         onDeleteConversation(selectedChatRoom.id);
         onConversationDeleted?.(selectedChatRoom.id);
         if (!isEmbedded) onClose?.();
-        notification.showSuccess(CHAT_MESSAGES.SUCCESS_TITLE, CHAT_MESSAGES.CONVERSATION_DELETED);
       }
     );
     setShowOptions(false);
@@ -134,7 +129,7 @@ const ChatHeader = ({
                 type="button"
                 onClick={handleUserClick}
                 className="truncate rounded-sm text-left text-sm font-semibold text-text-primary transition-colors duration-150 hover:text-text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-                title={t('view_user_profile', 'Profili görüntüle')}
+                title={t('view_user_profile', 'Kullanıcı profilini görüntüle')}
               >
                 {headerName}
               </button>
@@ -164,19 +159,6 @@ const ChatHeader = ({
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
-        {selectedChatRoom?.listingId && onOpenOfferModal && (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onOpenOfferModal}
-            disabled={!canMakeOffers || selectedChatRoom?.messagingDisabled}
-            title={t('make_offer', 'Teklif ver')}
-            className="mr-1"
-          >
-            {t('offer', 'Teklif')}
-          </Button>
-        )}
-
         {(onDeleteConversation || profileId) && (
           <div ref={menuRef} className="relative">
             <Button
@@ -215,7 +197,7 @@ const ChatHeader = ({
                     className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-sm text-status-error-text transition-colors duration-150 hover:bg-status-error-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                   >
                     <Trash2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
-                    <span>{t('delete_chat', 'Sohbeti sil')}</span>
+                    <span>{t('delete_chat', 'Sohbeti Sil')}</span>
                   </button>
                 )}
               </div>

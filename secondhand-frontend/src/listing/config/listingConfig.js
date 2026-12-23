@@ -2,6 +2,7 @@ import { createElement, lazy } from 'react';
 import { LISTING_TYPES } from '../types/index.js';
 import { isPrefilterValueFilled } from '../utils/prefilterSelection.js';
 
+import { LISTING_TYPE_META } from './listingTypeMeta.js';
 import { vehicleConfig } from './vehicleConfig.js';
 import { electronicsConfig } from './electronicsConfig.js';
 import { realEstateConfig } from './realEstateConfig.js';
@@ -10,12 +11,12 @@ import { booksConfig } from './booksConfig.js';
 import { sportsConfig } from './sportsConfig.js';
 
 export const listingTypeConfig = {
- [LISTING_TYPES.VEHICLE]: vehicleConfig,
- [LISTING_TYPES.ELECTRONICS]: electronicsConfig,
- [LISTING_TYPES.REAL_ESTATE]: realEstateConfig,
- [LISTING_TYPES.CLOTHING]: clothingConfig,
- [LISTING_TYPES.BOOKS]: booksConfig,
- [LISTING_TYPES.SPORTS]: sportsConfig,
+ [LISTING_TYPES.VEHICLE]: { ...LISTING_TYPE_META.VEHICLE, ...vehicleConfig },
+ [LISTING_TYPES.ELECTRONICS]: { ...LISTING_TYPE_META.ELECTRONICS, ...electronicsConfig },
+ [LISTING_TYPES.REAL_ESTATE]: { ...LISTING_TYPE_META.REAL_ESTATE, ...realEstateConfig },
+ [LISTING_TYPES.CLOTHING]: { ...LISTING_TYPE_META.CLOTHING, ...clothingConfig },
+ [LISTING_TYPES.BOOKS]: { ...LISTING_TYPE_META.BOOKS, ...booksConfig },
+ [LISTING_TYPES.SPORTS]: { ...LISTING_TYPE_META.SPORTS, ...sportsConfig },
 };
 
 export const getListingConfig = (listingType) => {
@@ -44,15 +45,6 @@ export const getCreateFlowSelectorSteps = (listingType) => {
  if ((s?.enumKey || s?.options) && s?.initialDataKey) list.push(s);
  });
  return list;
-};
-
-export const getListingTypeOptions = () => {
- return Object.entries(listingTypeConfig).map(([value, config]) => ({
- value,
- label: config.label,
- icon: config.icon,
- description: config.description
- }));
 };
 
 const GenericListingForm = lazy(() => import('../components/GenericListingForm.jsx'));

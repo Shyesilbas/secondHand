@@ -20,7 +20,7 @@ const ProfilePersonalInfo = ({ user, onPhoneUpdate, isUpdatingPhone }) => {
     }
   };
 
-  const notSpecifiedLabel = t('not_specified', 'Belirtilmedi');
+  const notSpecifiedLabel = t('not_specified', 'Belirtilmemiş');
 
   const getGenderLabel = (g) => {
     if (!g) return null;
@@ -59,7 +59,7 @@ const ProfilePersonalInfo = ({ user, onPhoneUpdate, isUpdatingPhone }) => {
           setPhoneFormData({ ...UpdatePhoneRequestDTO, newPhone: user?.phoneNumber || '' });
           setShowPhoneModal(true);
         },
-        title: t('update_phone_number', 'Telefon numarasını güncelle')
+        title: t('update_phone_number', 'Telefon Numarasını Güncelle')
       }
     },
     {
@@ -75,7 +75,7 @@ const ProfilePersonalInfo = ({ user, onPhoneUpdate, isUpdatingPhone }) => {
     },
     {
       key: 'memberSince',
-      label: t('member_since_label', 'Üyelik Tarihi'),
+      label: t('member_since_label', 'Üyelik'),
       value: formattedMemberSince,
       tabular: true
     }

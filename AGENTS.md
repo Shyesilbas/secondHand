@@ -3,10 +3,10 @@
 C2C second-hand marketplace: Spring Boot 3.5 / Java 17 backend (PostgreSQL 15, Redis 7, Kafka 3.7) and React 19 frontend (`secondhand-frontend/`). Single source of truth for all AI agents (`CLAUDE.md`, `GEMINI.md`, `CODEX.md` and `.github/copilot-instructions.md` point here).
 
 ## Commands
-- **Start all:** `./scripts/start_all.sh [--seed | --seed=<key[,key]|listing|all>] [--seller-autopilot]` (Docker: Postgres 5433, Redis 6379, Kafka 9092; then backend and frontend; `--seller-autopilot` ships the Claude test account's cargo orders every 5 minutes via `scripts/dev_seller_autopilot.py`).
+- **Start all:** `./scripts/start_all.sh [--seed | --seed=<key[,key]|listing|all>] [--seller-autopilot] [--monitoring]` (Docker: Postgres 5433, Redis 6379, Kafka 9092; then backend and frontend; `--seller-autopilot` ships the Claude test account's cargo orders every 5 minutes via `scripts/dev_seller_autopilot.py`; `--monitoring` also starts Prometheus, Grafana and redis-exporter).
 - **Backend:** `mvn spring-boot:run` | unit tests: `mvn test [-Dtest=<Class>]` (plain Mockito `*Test`, default) | JaCoCo + tests: `mvn -B verify` | integration tests (needs Docker): `mvn test -Pintegration-tests -Dtest=ConcurrentStockAndPaymentIntegrationTest`.
 - **Frontend:** `cd secondhand-frontend && npm run dev | build | lint`.
-- **Verify:** `./scripts/verify.sh [--no-lint]` runs the zero-emoji scan, `python3 scripts/check_docs.py` (0 issues), `python3 scripts/check_api_endpoints.py` (0 warnings) and frontend lint.
+- **Verify:** `./scripts/verify.sh [--no-lint]` runs the zero-emoji scan, `python3 scripts/check_docs.py` (0 issues), `python3 scripts/check_api_endpoints.py` (0 warnings), `python3 scripts/check_i18n.py` (0 issues) and frontend lint.
 
 ## Skills (`.agents/skills/`, symlinked as `.claude/skills`)
 Load the matching skill before modifying code.
@@ -24,7 +24,7 @@ Load the matching skill before modifying code.
 ## Invariants
 - **Zero emoji** in code, comments, UI text and git commits. Use `lucide-react` icons.
 - **Backend flow:** `controller -> service -> validator/policy -> repository -> mapper`. No business logic in controllers, no raw JPA entities in responses. Flyway migrations (`src/main/resources/db/migration/V<N>__*.sql`) are immutable.
-- **Frontend:** React Query 5 only; server state never copied into local state. Session tokens in `HttpOnly`, `SameSite` cookies, never `localStorage`.
+- **Frontend:** React Query 5 only; server state never copied into local state. Query keys, storage keys and durations come from `src/common/constants/` (ESLint enforces the first two). Session tokens in `HttpOnly`, `SameSite` cookies, never `localStorage`.
 - **High-risk modules (map below):** no guessed behavior, no silent fallbacks, fail fast with error codes. Every money/stock fix ships with a unit test that fails without the fix.
 - **Docs:** `docs/` is Turkish prose with English technical terms; module READMEs, runbooks, skills and code are English. One home per fact: module rules in the module hub, cross-module flows in `docs/`, everything else links. Prefer constant/property names over copied literals. **New or changed business rules, columns and API shapes update the hub README and matching `docs/*.md` in the same change.**
 - **Never read:** `node_modules/`, `dist/`, `.vite/`, `.turbo/`, `target/`, `.mvn/`, `.idea/`, `.vscode/`, `.git/`. For large files (seed JSON, SQL dumps, logs) use `head -n 20` or targeted `grep -m 5`.

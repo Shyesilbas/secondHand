@@ -12,15 +12,15 @@ export const aiChatService = {
         return post(API_ENDPOINTS.AI.AGENT_QUERY, { message, context, uiContext, agentMode }, { timeout: AI_REQUEST_TIMEOUT_MS });
     },
     newChat: async () => {
-        return post(API_ENDPOINTS.AI.NEW_CHAT, {}, { timeout: 10000 });
+        return post(API_ENDPOINTS.AI.NEW_CHAT, {});
     },
     deleteHistory: async () => {
-        return del(API_ENDPOINTS.AI.CHAT_HISTORY, { timeout: 10000 });
+        return del(API_ENDPOINTS.AI.CHAT_HISTORY);
     },
     getMemory: async () => {
-        return get(API_ENDPOINTS.AI.MEMORIES, { timeout: 10000 });
+        return get(API_ENDPOINTS.AI.MEMORIES);
     },
     updateMemory: async (dto) => {
-        return put(API_ENDPOINTS.AI.MEMORIES, dto, { timeout: 10000 });
+        return put(API_ENDPOINTS.AI.MEMORIES, dto);
     }
 };

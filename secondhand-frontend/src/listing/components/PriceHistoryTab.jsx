@@ -64,12 +64,12 @@ const PriceHistoryTab = ({
     const oldest = historyAsc[0];
     if (oldest?.oldPrice != null && Number.isFinite(Number(oldest.oldPrice))) {
       const initialCurrency = getHistoryCurrency(oldest, currencyCode) || currencyCode;
-      labels.push(t("initial") || 'Initial');
+      labels.push(t('initial', 'Başlangıç'));
       prices.push(Number(oldest.oldPrice));
       pointsMeta.push({
         price: Number(oldest.oldPrice),
         currency: initialCurrency,
-        label: t("initial_price") || 'Initial Price'
+        label: t('initial_price', 'Başlangıç Fiyatı')
       });
     }
 
@@ -89,7 +89,7 @@ const PriceHistoryTab = ({
       labels,
       pointsMeta,
       datasets: [{
-        label: 'Price',
+        label: t('price', 'Fiyat'),
         data: prices,
         borderColor: chartColors.line,
         backgroundColor: context => {
@@ -211,11 +211,11 @@ const PriceHistoryTab = ({
         rangeValue = (
           <div className="flex flex-col gap-0.5 text-xs sm:text-sm font-semibold tabular-nums text-text-primary tracking-tight">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xs font-medium text-text-muted">{t("min") || 'Min'}</span>
+              <span className="text-xs font-medium text-text-muted">{t('min', 'Min')}</span>
               <span className="text-sm font-semibold tabular-nums text-text-primary">{formatCurrency(stats.min, currencyCode)}</span>
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xs font-medium text-text-muted">{t("max") || 'Max'}</span>
+              <span className="text-xs font-medium text-text-muted">{t('max', 'Max')}</span>
               <span className="text-sm font-semibold tabular-nums text-text-primary">{formatCurrency(stats.max, currencyCode)}</span>
             </div>
           </div>
@@ -224,29 +224,29 @@ const PriceHistoryTab = ({
     }
 
     const rangeSubtext = stats?.changesCount != null
-      ? (stats.changesCount === 1 ? t('one_change', '1 change') : t('multiple_changes', '{{count}} changes', { count: stats.changesCount }))
+      ? (stats.changesCount === 1 ? t('one_change', '1 değişiklik') : t('multiple_changes', '{{count}} değişiklik', { count: stats.changesCount }))
       : null;
 
     return [{
-      title: t('current_price', 'Current Price'),
+      title: t('current_price', 'Güncel Fiyat'),
       value: formatCurrency(stats?.current, currencyCode),
       subtext: null,
       icon: DollarSign,
       trend: 'neutral'
     }, {
-      title: t('initial_price', 'Initial Price'),
+      title: t('initial_price', 'Başlangıç Fiyatı'),
       value: formatCurrency(stats?.initial, currencyCode),
-      subtext: t('starting_point', 'Starting point'),
+      subtext: t('starting_point', 'Başlangıç noktası'),
       icon: Clock,
       trend: 'neutral'
     }, {
-      title: t('total_change', 'Total Change'),
+      title: t('total_change', 'Toplam Değişim'),
       value: changeValue,
       subtext: changeSubtext,
       icon: changeIcon,
       trend
     }, {
-      title: t('range', 'Range'),
+      title: t('range', 'Aralık'),
       value: rangeValue,
       subtext: rangeSubtext,
       icon: ArrowLeftRight,

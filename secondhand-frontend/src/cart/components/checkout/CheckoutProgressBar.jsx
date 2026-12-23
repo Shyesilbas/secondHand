@@ -8,7 +8,7 @@ const CheckoutProgressBar = ({ currentStep, steps, onStepChange }) => {
   const active = steps.find(s => s.id === currentStep) || steps[0];
 
   return (
-    <nav aria-label={t('checkout_progress', 'Ödeme adımları')}>
+    <nav aria-label={t('checkout_progress', 'Ödeme ilerlemesi')}>
       <ol className="hidden items-center gap-2 md:flex">
         {steps.map((step, idx) => {
           const done = currentStep > step.id;

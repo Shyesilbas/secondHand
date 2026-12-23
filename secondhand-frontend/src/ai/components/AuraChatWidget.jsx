@@ -191,7 +191,7 @@ const AuraChatWidgetPanel = () => {
             </div>
         </div>
 
-        <button type="button" onClick={() => setIsOpen(v => !v)} className={`${buttonClasses()} relative w-14`} aria-label={isOpen ? 'Close Aura chat' : 'Open Aura chat'} aria-expanded={isOpen}>
+        <button type="button" onClick={() => setIsOpen(v => !v)} className={`${buttonClasses()} relative w-14`} aria-label={isOpen ? t('aura_chat_close', 'Aura sohbetini kapat') : t('aura_chat_open', 'Aura sohbetini aç')} aria-expanded={isOpen}>
             {isOpen ? <X className="w-6 h-6 relative z-10" strokeWidth={1.5} /> : <MessageCircle className="w-6 h-6 relative z-10" strokeWidth={1.5} />}
         </button>
 

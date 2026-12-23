@@ -51,7 +51,7 @@ const Pagination = ({
         <span className="hidden text-sm text-text-tertiary sm:inline">{t("page", "Sayfa")}</span>
         {counter}
         <div className="flex items-center gap-1">
-          <button type="button" className={ICON} onClick={() => go(page - 1)} disabled={isFirst} aria-label={t("previous_page", "Önceki sayfa")}>
+          <button type="button" className={ICON} onClick={() => go(page - 1)} disabled={isFirst} aria-label={t("previous_page", "Önceki Sayfa")}>
             <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           </button>
           <button type="button" className={ICON} onClick={() => go(page + 1)} disabled={isLast} aria-label={t("next_page", "Sonraki sayfa")}>
@@ -64,7 +64,7 @@ const Pagination = ({
 
   return (
     <nav aria-label={t("pagination", "Sayfalama")} className={`flex items-center justify-center gap-2 ${className}`}>
-      <button type="button" className={EDGE} onClick={() => go(page - 1)} disabled={isFirst} aria-label={t("previous_page", "Önceki sayfa")}>
+      <button type="button" className={EDGE} onClick={() => go(page - 1)} disabled={isFirst} aria-label={t("previous_page", "Önceki Sayfa")}>
         <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
         <span className="hidden sm:inline">{t("previous", "Önceki")}</span>
       </button>

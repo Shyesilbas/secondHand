@@ -1,11 +1,15 @@
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { followService } from '../services/followService.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { SECOND_MS, MINUTE_MS } from '../../common/constants/time.js';
 
 export const useFollowStats = (userId, options = {}) => {
+    const { t } = useTranslation();
     const normalizedUserId = userId ? String(userId) : null;
     const isEnabled = options.enabled ?? true;
 
@@ -15,23 +19,23 @@ export const useFollowStats = (userId, options = {}) => {
         error,
         refetch
     } = useQuery({
-        queryKey: ['followStats', normalizedUserId],
+        queryKey: QUERY_KEYS.follow.stats(normalizedUserId),
         queryFn: () => followService.getFollowStats(normalizedUserId),
         enabled: Boolean(normalizedUserId) && isEnabled,
-        staleTime: 30 * 1000,
-        gcTime: 5 * 60 * 1000,
-        refetchOnMount: true,
+        staleTime: 30 * SECOND_MS,
+        gcTime: 5 * MINUTE_MS,
     });
 
     return {
         stats: stats || { followersCount: 0, followingCount: 0, isFollowing: false, notifyOnNewListing: false },
         isLoading,
-        error: error ? getErrorMessage(error, 'Takip bilgileri yüklenemedi.') : null,
+        error: error ? getErrorMessage(error, t('follow_stats_failed', 'Takip bilgileri yüklenemedi.')) : null,
         refetch
     };
 };
 
 export const useFollow = (userId) => {
+    const { t } = useTranslation();
     const { user } = useAuthState();
     const notification = useNotification();
     const queryClient = useQueryClient();
@@ -46,41 +50,40 @@ export const useFollow = (userId) => {
     const followMutation = useMutation({
         mutationFn: () => followService.follow(normalizedUserId),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['followStats', normalizedUserId] });
-            refetchStats();
-            notification.showSuccess('Success', 'You are now following this user');
+            // Stats plus both connection lists: the target gains or loses a follower, the viewer a followed user.
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.follow.all });
+            notification.showSuccess(null, t('follow_started', 'Bu kullanıcıyı takip ediyorsunuz.'));
         },
         onError: (err) => {
-            notification.showError('Error', getErrorMessage(err, 'Failed to follow user'));
+            notification.showError(null, getErrorMessage(err, t('follow_failed', 'Kullanıcı takip edilemedi.')));
         }
     });
 
     const unfollowMutation = useMutation({
         mutationFn: () => followService.unfollow(normalizedUserId),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['followStats', normalizedUserId] });
-            refetchStats();
-            notification.showSuccess('Success', 'You have unfollowed this user');
+            // Stats plus both connection lists: the target gains or loses a follower, the viewer a followed user.
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.follow.all });
+            notification.showSuccess(null, t('follow_stopped', 'Takipten çıktınız.'));
         },
         onError: (err) => {
-            notification.showError('Error', getErrorMessage(err, 'Failed to unfollow user'));
+            notification.showError(null, getErrorMessage(err, t('unfollow_failed', 'Takipten çıkılamadı.')));
         }
     });
 
     const toggleNotificationsMutation = useMutation({
         mutationFn: () => followService.toggleNotifications(normalizedUserId),
         onSuccess: (response) => {
-            queryClient.invalidateQueries({ queryKey: ['followStats', normalizedUserId] });
-            refetchStats();
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.follow.stats(normalizedUserId) });
             notification.showSuccess(
-                'Notifications Updated',
+                t('follow_notifications_updated', 'Bildirim tercihi güncellendi'),
                 response.notifyOnNewListing
-                    ? 'You will receive notifications for new listings'
-                    : 'Notifications turned off'
+                    ? t('follow_notifications_on', 'Yeni ilanlarda bildirim alacaksınız.')
+                    : t('follow_notifications_off', 'Yeni ilan bildirimleri kapatıldı.')
             );
         },
         onError: (err) => {
-            notification.showError('Error', getErrorMessage(err, 'Failed to update notifications'));
+            notification.showError(null, getErrorMessage(err, t('follow_notifications_failed', 'Bildirim tercihi güncellenemedi.')));
         }
     });
 

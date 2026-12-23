@@ -6,6 +6,8 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { followService } from '../services/followService.js';
 import { ROUTES } from '../../common/constants/routes.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { formatShortDate } from '../../common/formatters.js';
 
 const FollowListModal = memo(({
     isOpen,
@@ -21,7 +23,7 @@ const FollowListModal = memo(({
         data: followersData,
         isLoading: followersLoading
     } = useQuery({
-        queryKey: ['followers-list', userId],
+        queryKey: QUERY_KEYS.follow.followers(String(userId)),
         queryFn: () => followService.getUserFollowers(userId, {
             page: 0,
             size: 50
@@ -32,7 +34,7 @@ const FollowListModal = memo(({
         data: followingData,
         isLoading: followingLoading
     } = useQuery({
-        queryKey: ['following-list', userId],
+        queryKey: QUERY_KEYS.follow.following(String(userId)),
         queryFn: () => followService.getUserFollowing(userId, {
             page: 0,
             size: 50
@@ -56,7 +58,7 @@ const FollowListModal = memo(({
             ]}
         />
 
-        {isLoading ? <SkeletonList /> : list.length === 0 ? <EmptyState icon={Users} title={activeTab === 'followers' ? 'No followers yet' : 'Not following anyone'} /> : <ul className="-mx-5 divide-y divide-border-light">
+        {isLoading ? <SkeletonList /> : list.length === 0 ? <EmptyState icon={Users} title={activeTab === 'followers' ? t('followers_empty', 'Henüz takipçi yok') : t('following_empty', 'Takip edilen kimse yok')} /> : <ul className="-mx-5 divide-y divide-border-light">
             {list.map(item => {
                 const isFollower = activeTab === 'followers';
                 const personId = isFollower ? item.followerId : item.followedId;
@@ -69,7 +71,7 @@ const FollowListModal = memo(({
                         </span>
                         <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-medium text-text-primary">{first} {last}</span>
-                            <span className="block text-xs tabular-nums text-text-tertiary">{new Date(item.createdAt).toLocaleDateString()}</span>
+                            <span className="block text-xs tabular-nums text-text-tertiary">{formatShortDate(item.createdAt)}</span>
                         </span>
                     </Link>
                 </li>;

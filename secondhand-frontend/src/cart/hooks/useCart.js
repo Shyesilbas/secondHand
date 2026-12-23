@@ -6,6 +6,9 @@ import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { cacheService } from '../../common/services/cacheService.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
+import { STORAGE_KEYS } from '../../common/constants/storageKeys.js';
 
 export const useCart = (options = {}) => {
  const { t } = useTranslation();
@@ -19,8 +22,8 @@ export const useCart = (options = {}) => {
  const syncCartCount = (nextCount) => {
  const safeCount = Math.max(0, Number(nextCount) || 0);
  const nextRaw = safeCount.toString();
- if (cacheService.get('cartCount') === nextRaw) return;
- cacheService.set('cartCount', nextRaw);
+ if (cacheService.get(STORAGE_KEYS.CART_COUNT) === nextRaw) return;
+ cacheService.set(STORAGE_KEYS.CART_COUNT, nextRaw);
  window.dispatchEvent(new CustomEvent('cartCountChanged', { detail: safeCount }));
  };
 
@@ -30,7 +33,7 @@ export const useCart = (options = {}) => {
  error: itemsError,
  refetch: refetchItems
  } = useQuery({
- queryKey: ['cartItems', user?.id],
+ queryKey: QUERY_KEYS.cart.items(user?.id),
  queryFn: () => cartService.getCartItems(),
  select: (res) => {
  if (Array.isArray(res)) return res;
@@ -38,10 +41,8 @@ export const useCart = (options = {}) => {
  return [];
  },
  enabled: !!user && loadCartItems,
- staleTime: 10 * 60 * 1000,
- gcTime: 30 * 60 * 1000,
- refetchOnWindowFocus: false,
- refetchOnMount: true,
+ staleTime: 10 * MINUTE_MS,
+ gcTime: 30 * MINUTE_MS,
  });
 
  const cartCount = Array.isArray(cartItems) ?
@@ -57,11 +58,11 @@ export const useCart = (options = {}) => {
  }, [cartCount, cartItems, isLoadingItems, loadCartItems]);
 
  const invalidateCart = () => {
- queryClient.invalidateQueries({ queryKey: ['cartItems'] });
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.cart.itemLists });
  };
 
  const getStoredCartCount = () => {
- const raw = Number(cacheService.get('cartCount'));
+ const raw = Number(cacheService.get(STORAGE_KEYS.CART_COUNT));
  return Number.isFinite(raw) && raw >= 0 ? raw : 0;
  };
 
@@ -89,7 +90,7 @@ export const useCart = (options = {}) => {
  mutationFn: (listingId) => cartService.removeFromCart(listingId),
  onSuccess: (_data, listingId) => {
  invalidateCart();
- const currentItems = queryClient.getQueryData(['cartItems', user?.id]);
+ const currentItems = queryClient.getQueryData(QUERY_KEYS.cart.items(user?.id));
  const normalizedItems = Array.isArray(currentItems)
  ? currentItems
  : Array.isArray(currentItems?.content) ? currentItems.content : [];
@@ -106,7 +107,7 @@ export const useCart = (options = {}) => {
  mutationFn: ({ listingId, quantity, notes }) => cartService.updateCartItem(listingId, quantity, notes),
  onSuccess: (_data, variables) => {
  invalidateCart();
- const currentItems = queryClient.getQueryData(['cartItems', user?.id]);
+ const currentItems = queryClient.getQueryData(QUERY_KEYS.cart.items(user?.id));
  const normalizedItems = Array.isArray(currentItems)
  ? currentItems
  : Array.isArray(currentItems?.content) ? currentItems.content : [];
@@ -132,7 +133,7 @@ export const useCart = (options = {}) => {
  });
 
  const resetCartState = () => {
- queryClient.setQueriesData({ queryKey: ['cartItems'] }, []);
+ queryClient.setQueriesData({ queryKey: QUERY_KEYS.cart.itemLists }, []);
  invalidateCart();
  syncCartCount(0);
  };

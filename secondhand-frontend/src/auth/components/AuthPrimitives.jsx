@@ -1,8 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { Check, Eye, EyeOff } from 'lucide-react';
-import { ROUTES } from '../../common/constants/routes.js';
 import { API_BASE_URL } from '../../common/constants/apiEndpoints.js';
 import { inputError, inputNormal } from '../../common/components/forms/inputStyles.js';
 import { buttonClasses } from '../../common/components/ui/Button.jsx';

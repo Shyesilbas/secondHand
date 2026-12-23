@@ -1,17 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { feeService } from '../services/feeService.js';
-
-export const FEE_KEYS = {
-  schedule: ['fees', 'schedule'],
-};
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { HOUR_MS } from '../../common/constants/time.js';
 
 // Fee rules change by configuration only, so a long stale time is enough.
 export const useFeeSchedule = () => {
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: FEE_KEYS.schedule,
+    queryKey: QUERY_KEYS.fees.schedule,
     queryFn: feeService.getFeeSchedule,
-    staleTime: 60 * 60 * 1000,
-    refetchOnWindowFocus: false,
+    staleTime: HOUR_MS,
   });
   return { schedule: data ?? null, isLoading, error, refetch };
 };

@@ -5,6 +5,7 @@ import { buttonClasses } from '@/common/components/ui/Button';
 import ErrorState from '@/common/components/ui/ErrorState';
 import Skeleton from '@/common/components/ui/Skeleton';
 import { Card, EmptyState } from '../../../common/components/ui/index.js';
+import { getOrderStatusLabel } from '../../../order/utils/statusPresentation.js';
 import { ROUTES } from '../../../common/constants/routes.js';
 import { formatCurrency, formatLongDate } from '../../../common/formatters.js';
 import { getOrderStatusBadgeVariant } from '../../../order/utils/statusPresentation.js';
@@ -22,8 +23,7 @@ const AccountHubRecentOrders = ({
   ordersLoading,
   ordersError,
   recentOrders,
-  refetchOrders,
-  trEn
+  refetchOrders
 }) => {
   const { t } = useTranslation();
 
@@ -31,13 +31,13 @@ const AccountHubRecentOrders = ({
     <Card as="section" className="flex flex-col lg:col-span-2">
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 className="text-base font-semibold text-text-primary">
-          {t('recent_orders', 'Recent Orders')}
+          {t('recent_orders', 'Son Siparişler')}
         </h2>
         <Link
           to={ROUTES.MY_ORDERS}
           className="inline-flex shrink-0 items-center gap-1 rounded text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         >
-          <span>{t('view_all', 'View All')}</span>
+          <span>{t('view_all', 'Tümünü Gör')}</span>
           <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
         </Link>
       </div>
@@ -74,15 +74,7 @@ const AccountHubRecentOrders = ({
             const listing = firstItem?.listing;
             const thumbUrl = listing?.imageUrl || firstItem?.imageUrl;
             const lineTitle = listing?.title || firstItem?.title;
-            const statusLabel =
-              {
-                COMPLETED: t('completed', 'Completed'),
-                DELIVERED: trEn('Teslim Edildi', 'Delivered'),
-                SHIPPED: trEn('Kargoya Verildi', 'Shipped'),
-                IN_TRANSIT: trEn('Kargoda', 'In Transit'),
-                PROCESSING: trEn('Hazırlanıyor', 'Processing'),
-                CANCELLED: trEn('İptal Edildi', 'Cancelled')
-              }[order.status] || order.status?.replace(/_/g, ' ');
+            const statusLabel = getOrderStatusLabel(t, null, order.status);
 
             return (
               <li key={order.id}>
@@ -108,7 +100,7 @@ const AccountHubRecentOrders = ({
                     </div>
                     <div className="min-w-0">
                       <h3 className="truncate text-sm font-medium text-text-primary">
-                        {order.name || lineTitle || trEn('Siparişiniz', 'Your Order')}
+                        {order.name || lineTitle || t('your_order', 'Siparişiniz')}
                       </h3>
                       {order.createdAt ? (
                         <time

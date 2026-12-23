@@ -22,11 +22,11 @@ export const LISTING_STATUS = {
 };
 
 export const LISTING_STATUSES = [
-    { value: 'ACTIVE', label: 'Active' },
-    { value: 'INACTIVE', label: 'Inactive' },
-    { value: 'DRAFT', label: 'Draft' },
-    { value: 'SOLD', label: 'Sold' },
-    { value: 'DELETED', label: 'Deleted' },
+    { value: 'ACTIVE', labelKey: 'status_active', label: 'Aktif' },
+    { value: 'INACTIVE', labelKey: 'status_inactive', label: 'Pasif' },
+    { value: 'DRAFT', labelKey: 'status_draft', label: 'Taslak' },
+    { value: 'SOLD', labelKey: 'status_sold', label: 'Satıldı' },
+    { value: 'DELETED', labelKey: 'status_deleted', label: 'Silindi' },
 ];
 
 // Shared defaults to avoid scattered magic strings across UI and service layers.
@@ -83,13 +83,3 @@ export const createListingBaseUpdatePayload = (data) => {
     if (data.canSendMessage !== undefined) base.canSendMessage = Boolean(data.canSendMessage);
     return base;
 };
-
-export const ERROR_MESSAGES = {
-    LISTING_NOT_FOUND: 'Listing not found',
-    INVALID_LISTING_TYPE: 'Invalid listing type',
-    INVALID_DATA: 'Invalid data provided',
-    NETWORK_ERROR: 'Network error occurred',
-    PERMISSION_DENIED: 'Permission denied',
-    FORM_VALIDATION_ERROR: 'Please check the form fields',
-};
-

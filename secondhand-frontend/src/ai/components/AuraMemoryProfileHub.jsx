@@ -4,6 +4,7 @@ import { aiChatService } from '../services/aiChatService';
 import { Plus, X, BrainCircuit } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Button from '@/common/components/ui/Button';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 export default function AuraMemoryProfileHub() {
   const { t } = useTranslation();
@@ -20,7 +21,7 @@ export default function AuraMemoryProfileHub() {
   const [budgetCurrency, setBudgetCurrency] = useState('TRY');
 
   const { data: memory, isLoading } = useQuery({
-    queryKey: ['ai', 'memory'],
+    queryKey: QUERY_KEYS.ai.memory,
     queryFn: aiChatService.getMemory,
     select: (res) => res?.data
   });
@@ -28,7 +29,7 @@ export default function AuraMemoryProfileHub() {
   const updateMutation = useMutation({
     mutationFn: aiChatService.updateMemory,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ai', 'memory'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ai.memory });
     }
   });
 
@@ -48,7 +49,7 @@ export default function AuraMemoryProfileHub() {
     return (
       <div className="flex flex-col items-center justify-center py-8 space-y-3">
         <BrainCircuit className="h-6 w-6 text-text-muted animate-pulse" strokeWidth={1.5} />
-        <span className="text-sm text-text-muted">{t("loading_ai_memory", "Bellek yükleniyor...")}</span>
+        <span className="text-sm text-text-muted">{t("loading_ai_memory", "Aura hafızası yükleniyor...")}</span>
       </div>
     );
   }
@@ -146,18 +147,18 @@ export default function AuraMemoryProfileHub() {
       {/* Name & Tone */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="text-sm font-medium text-text-secondary block mb-1">{t("how_to_address_you", "Hitap Şekli")}</label>
+          <label className="text-sm font-medium text-text-secondary block mb-1">{t("how_to_address_you", "Nasıl Hitap Etsin?")}</label>
           <input
             type="text"
             value={userName}
             onChange={(e) => setUserName(e.target.value)}
             onBlur={handleSaveField}
-            placeholder={t("name_placeholder", "İsminiz")}
+            placeholder={t("name_placeholder", "İsim")}
             className={inputClass}
           />
         </div>
         <div>
-          <label className="text-sm font-medium text-text-secondary block mb-1">{t("conversation_tone", "İletişim Tonu")}</label>
+          <label className="text-sm font-medium text-text-secondary block mb-1">{t("conversation_tone", "Konuşma Tonu")}</label>
           <select
             value={preferredTone}
             onChange={(e) => {
@@ -181,9 +182,9 @@ export default function AuraMemoryProfileHub() {
             }}
             className={inputClass}
           >
-            <option value="Friendly">{t("tone_friendly", "Dostane")}</option>
+            <option value="Friendly">{t("tone_friendly", "Samimi / Dostça")}</option>
             <option value="Formal">{t("tone_formal", "Resmi")}</option>
-            <option value="Casual">{t("tone_casual", "Samimi")}</option>
+            <option value="Casual">{t("tone_casual", "Günlük / Rahat")}</option>
             <option value="Serious">{t("tone_serious", "Ciddi")}</option>
           </select>
         </div>
@@ -191,7 +192,7 @@ export default function AuraMemoryProfileHub() {
 
       {/* Interests Section */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-text-secondary block">{t("interests_label", "İlgi Alanları & Kategoriler")}</label>
+        <label className="text-sm font-medium text-text-secondary block">{t("interests_label", "İlgi Alanları (Kelime/Kategori)")}</label>
         <div className="flex flex-wrap gap-1.5">
           {memory?.permanentInterests?.map(interest => (
             <span key={interest} className="inline-flex items-center gap-1.5 text-xs font-medium bg-background-tertiary border border-border-light px-2.5 py-1 rounded-sm text-text-primary">
@@ -202,7 +203,7 @@ export default function AuraMemoryProfileHub() {
             </span>
           ))}
           {(!memory?.permanentInterests || memory.permanentInterests.length === 0) && (
-            <span className="text-sm text-text-tertiary">{t("no_saved_interests", "Henüz kayıtlı ilgi alanı yok.")}</span>
+            <span className="text-sm text-text-tertiary">{t("no_saved_interests", "Kayıtlı ilgi alanı yok.")}</span>
           )}
         </div>
         <form onSubmit={handleAddInterest} className="flex gap-2">
@@ -210,7 +211,7 @@ export default function AuraMemoryProfileHub() {
             type="text"
             value={newInterest}
             onChange={(e) => setNewInterest(e.target.value)}
-            placeholder={t("add_interest_placeholder", "Yeni ilgi alanı ekleyin...")}
+            placeholder={t("add_interest_placeholder", "İlgi alanı ekle... (örn: Bisiklet)")}
             className={inputClass}
           />
           <Button type="submit" variant="secondary" size="md">
@@ -222,7 +223,7 @@ export default function AuraMemoryProfileHub() {
 
       {/* Brands Section */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-text-secondary block">{t("preferred_brands", "Tercih Edilen Markalar")}</label>
+        <label className="text-sm font-medium text-text-secondary block">{t("preferred_brands", "Tercih Ettiği Markalar")}</label>
         <div className="flex flex-wrap gap-1.5">
           {memory?.secondHandProfile?.brands?.map(brand => (
             <span key={brand} className="inline-flex items-center gap-1.5 text-xs font-medium bg-background-tertiary border border-border-light px-2.5 py-1 rounded-sm text-text-primary">
@@ -233,7 +234,7 @@ export default function AuraMemoryProfileHub() {
             </span>
           ))}
           {(!memory?.secondHandProfile?.brands || memory.secondHandProfile.brands.length === 0) && (
-            <span className="text-sm text-text-tertiary">{t("no_saved_brands", "Henüz kayıtlı marka yok.")}</span>
+            <span className="text-sm text-text-tertiary">{t("no_saved_brands", "Kayıtlı marka yok.")}</span>
           )}
         </div>
         <form onSubmit={handleAddBrand} className="flex gap-2">
@@ -241,19 +242,19 @@ export default function AuraMemoryProfileHub() {
             type="text"
             value={newBrand}
             onChange={(e) => setNewBrand(e.target.value)}
-            placeholder={t("add_brand_placeholder", "Yeni marka ekleyin...")}
+            placeholder={t("add_brand_placeholder", "Marka ekle... (örn: Apple)")}
             className={inputClass}
           />
           <Button type="submit" variant="secondary" size="md">
             <Plus className="w-4 h-4" strokeWidth={1.5} />
-            <span>Ekle</span>
+            <span>{t('add', 'Ekle')}</span>
           </Button>
         </form>
       </div>
 
       {/* Budget Preferences */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-text-secondary block">{t("budget_preference", "Bütçe Aralığı")}</label>
+        <label className="text-sm font-medium text-text-secondary block">{t("budget_preference", "Bütçe Tercihi")}</label>
         <div className="flex gap-2 items-center">
           <input
             type="number"
@@ -304,12 +305,12 @@ export default function AuraMemoryProfileHub() {
 
       {/* User Notes */}
       <div>
-        <label className="text-sm font-medium text-text-secondary block mb-1">{t("auras_special_notes", "Aura İçin Özel Notlar")}</label>
+        <label className="text-sm font-medium text-text-secondary block mb-1">{t("auras_special_notes", "Aura'nın Özel Notları (Hedefler, Tercihler)")}</label>
         <textarea
           value={userNotes}
           onChange={(e) => setUserNotes(e.target.value)}
           onBlur={handleSaveField}
-          placeholder={t("special_notes_placeholder", "Örn: Teknolojik aletlerde pil sağlığına dikkat ederim...")}
+          placeholder={t("special_notes_placeholder", "İlan arayışları, kargo kısıtlamaları veya özel notlar...")}
           rows={3}
           className={`${inputClass} resize-none`}
         />

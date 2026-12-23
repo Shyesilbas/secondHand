@@ -13,31 +13,36 @@
 | `/orders/success` | `OrderSuccessPage` | Protected |
 | `/profile/i-sold` | `ISoldPage` | Protected |
 | `/profile/orders` | `MyOrdersPage` | Protected |
-| ``${ROUTES.I_SOLD` | `OrderShipmentPage` | Protected |
-| ``${ROUTES.MY_ORDERS` | `OrderShipmentPage` | Protected |
+| `/profile/i-sold/:orderId/shipment` | `OrderShipmentPage` (seller) | Protected |
+| `/profile/orders/:orderId/shipment` | `OrderShipmentPage` (buyer) | Protected |
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `ORDER_QUERY_KEYS.detail(order.id, !isBuyer)` | `OrdersListLayout.jsx` |
-| `ORDER_QUERY_KEYS.itemReviews(ids)` | `useOrderItemReviews.js` |
-| `ORDER_QUERY_KEYS.orderShipment(scope, orderId)` | `OrderShipmentPage.jsx` |
-| `ORDER_QUERY_KEYS.pendingEscrow(user?.id)` | `useOrderFlow.js` |
-| `ORDER_QUERY_KEYS.sellerStatusCounts(user?.id, 'ALL')` | `useSellerToShipCount.js` |
-| `['orders', 'meetupQr', order.orderNumber]` | `MeetupHandoverSection.jsx` |
-| `isSeller` | `useOrderFlow.js` |
-| `navOrderId` | `OrderSuccessPage.jsx` |
+| `QUERY_KEYS.escrow.pending(user?.id)` | `useOrderFlow.js` |
+| `QUERY_KEYS.orders.byNumber(navOrderNumber)` | `OrderSuccessPage.jsx` |
+| `QUERY_KEYS.orders.detail(navOrderId, false)` | `OrderSuccessPage.jsx` |
+| `QUERY_KEYS.orders.detail(order.id, !isBuyer)` | `OrdersListLayout.jsx` |
+| `QUERY_KEYS.orders.detail(orderId, isSellerView)` | `useOrderDetails.js` |
+| `QUERY_KEYS.orders.itemReviews(ids)` | `useOrderItemReviews.js` |
+| `QUERY_KEYS.orders.meetupQr(order.orderNumber)` | `MeetupHandoverSection.jsx` |
+| `QUERY_KEYS.orders.my(user?.id, listParams)` | `useOrderFlow.js` |
+| `QUERY_KEYS.orders.myStatusCounts(user?.id, deliveryMethod)` | `useOrderFlow.js` |
+| `QUERY_KEYS.orders.shipment(scope, orderId)` | `OrderShipmentPage.jsx` |
+| `QUERY_KEYS.sellerOrders.list(user?.id, listParams)` | `useOrderFlow.js` |
+| `QUERY_KEYS.sellerOrders.statusCounts(user?.id, 'ALL')` | `useSellerToShipCount.js` |
+| `QUERY_KEYS.sellerOrders.statusCounts(user?.id, deliveryMethod)` | `useOrderFlow.js` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `ORDER_QUERY_KEYS.escrow` | `useOrderFlow.js` |
-| `ORDER_QUERY_KEYS.orders` | `useOrderFlow.js` |
-| `PAYMENT_QUERY_KEYS.paymentStatistics` | `useOrderFlow.js` |
-| `PAYMENT_QUERY_KEYS.payments` | `useOrderFlow.js` |
-| `mode` | `useOrderFlow.js` |
+| `QUERY_KEYS.escrow.all` | `useOrderFlow.js` |
+| `QUERY_KEYS.orders.all` | `useOrderFlow.js` |
+| `QUERY_KEYS.payments.all` | `useOrderFlow.js` |
+| `QUERY_KEYS.reviews.all` | `useOrderFlow.js` |
+| `QUERY_KEYS.sellerOrders.all` | `useOrderFlow.js` |
 
 ## 3. Business Invariants & Handover Rules
 
@@ -50,6 +55,9 @@ Generated from code; the hook files are the source of truth.
   - Buyer receives a 6-digit OTP code and QR code.
   - At the physical meetup, the seller inputs the code into `MeetupHandoverSection` or scans the QR.
   - If code matches, backend updates status to `HANDOVER_CONFIRMED`.
+
+### Labels
+- Status texts and colors come from `utils/statusPresentation.js` (`getOrderStatusLabel`); reason texts from `CANCEL_REFUND_REASON_LABELS`. Never print a raw enum.
 
 ### Backend-Driven Actions and Deadlines
 - Every button, form and countdown reads the order's backend fields: `allowedActions` via `hasOrderAction`, `shipDeadline`, `autoCompleteAt`, `meetupCodeExpiresAt` and seller `sellerTotal`. Never derive an action, deadline or amount from `status` or timestamps.

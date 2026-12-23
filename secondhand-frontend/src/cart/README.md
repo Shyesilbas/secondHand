@@ -15,20 +15,20 @@
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `['activeCoupons']` | `ActiveCouponsModal.jsx` |
-| `['cartItems', user?.id]` | `useCart.js` |
-| `['cartPricing', cartKey, appliedCouponCode]` | `ShoppingCartPage.jsx` |
-| `['checkoutPreview', cartKey, appliedCouponCode, offerId]` | `CheckoutPage.jsx` |
-| `['listing', 'social-proof', listingId]` | `useActiveReservationCount.js` |
-| `['offerContext', offerId]` | `CheckoutPage.jsx` |
+| `QUERY_KEYS.cart.checkoutPreview(cartKey, appliedCouponCode, offerId)` | `CheckoutPage.jsx` |
+| `QUERY_KEYS.cart.items(user?.id)` | `useCart.js` |
+| `QUERY_KEYS.cart.pricing(cartKey, appliedCouponCode)` | `ShoppingCartPage.jsx` |
+| `QUERY_KEYS.coupons.active` | `ActiveCouponsModal.jsx` |
+| `QUERY_KEYS.listings.socialProof(listingId)` | `useActiveReservationCount.js` |
+| `QUERY_KEYS.offers.checkoutContext(offerId)` | `CheckoutPage.jsx` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `['cartItems']` | `useCart.js` |
+| `QUERY_KEYS.cart.itemLists` | `useCart.js` |
 
 ## 3. Form & Business Invariants
 
@@ -39,15 +39,14 @@ Generated from code; the hook files are the source of truth.
 
 ### 15-Minute Stock Reservation Synchronization
 - When entering `/checkout`, the backend reserves physical stock in Redis for 900 seconds (`reserve_stock_with_ttl.lua`).
-- `CheckoutPage` stores the expiration timestamp in `sessionStorage` (`checkout_reservation_expiry`); `useReservationTimer` drives the countdown.
+- `CheckoutPage` stores the expiration timestamp in `sessionStorage` (`STORAGE_KEYS.CHECKOUT_EXPIRY`); its own interval drives the countdown. Until the first answer the timer shows `--:--`, never an assumed duration.
 - On page refresh, the timer recalculates remaining time from `sessionStorage` rather than restarting from 15:00.
-- If the countdown reaches 00:00, `ReservationModal` opens, blocking checkout submission and releasing held inventory.
+- At 00:00 checkout is blocked on the page; the held stock is released by the Redis key TTL. The cart itself holds no reservation, so its rows carry no timer.
 
 ### Multi-Seller Split Order Recipient
 - Backend `/api/v1/checkout` automatically splits cart items by seller into separate orders.
 - `useCheckout.navigateToOrderSuccess` receives `{ orders: [...], totalAmount }` and forwards the array to `OrderSuccessPage`.
 
-### Mandatory eWallet Spending Limit Check
-- In Step 2 (Payment), before OTP generation, `useCheckout` evaluates monthly spending limits via `ewalletService.checkSpendingWarning`.
-- If the cart total exceeds the user's configured warning threshold, `EWalletSpendingWarningModal` prompts the buyer for explicit confirmation.
+### Spending Warning and Shipping
+- In step 2 (payment), before the code is sent, `CheckoutPaymentStep` calls `ewalletService.checkSpendingWarning`; above the user's own limit it shows an inline warning with a continue button. It never blocks the payment.
 - **Shipping line:** the cart summary shows the same cargo estimate (`countShippingOrders` in `utils/shipping.js`, "Ücretsiz" when every seller order is above the threshold) with a one-line free-shipping note; `CheckoutPage` computes the flat shipping fee client-side as `useFeeSchedule` fee times the number of seller orders below `freeShippingThreshold` (goods total after coupon from `pricing.items`) with CARGO delivery, and `useCheckout.calculateTotal` adds it to the total (`CheckoutOrderSummary`). The backend charges the same fee per seller order.

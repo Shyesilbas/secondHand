@@ -14,11 +14,11 @@ const Toast = ({
  const [visible, setVisible] = useState(true);
  useEffect(() => {
  if (!autoClose || autoCloseDelay <= 0) return;
- const t = setTimeout(() => {
+ const timer = setTimeout(() => {
  setVisible(false);
  setTimeout(onClose, 200);
  }, autoCloseDelay);
- return () => clearTimeout(t);
+ return () => clearTimeout(timer);
  }, [autoClose, autoCloseDelay, onClose]);
  if (!visible) return null;
  return <div className="flex items-start gap-3 min-w-72 max-w-sm p-4 bg-background-primary rounded border border-border shadow-sm" role="alert">

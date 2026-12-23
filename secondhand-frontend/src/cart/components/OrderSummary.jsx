@@ -56,7 +56,7 @@ const OrderSummary = ({
         <div className="space-y-3 p-5">
           <div className="flex items-center justify-between">
             <label htmlFor={couponInputId} className="text-sm font-medium text-text-primary">
-              {t('coupon', 'İndirim Kuponu')}
+              {t('coupon', 'Kupon')}
             </label>
             {isPreviewLoading && (
               <span className="inline-flex items-center gap-1 text-sm text-text-tertiary">
@@ -82,7 +82,7 @@ const OrderSummary = ({
                 id={couponInputId}
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value)}
-                placeholder={t('enter_code', 'Kupon kodu')}
+                placeholder={t('enter_code', 'Kodu girin')}
                 aria-invalid={Boolean(couponError)}
                 aria-describedby={couponError ? couponErrorId : undefined}
                 className={`${couponError ? inputError : inputNormal} h-10 min-w-0 flex-1`}
@@ -91,7 +91,7 @@ const OrderSummary = ({
                 {t('apply', 'Uygula')}
               </Button>
               <Button variant="secondary" onClick={onOpenCouponsModal} className="shrink-0">
-                {t('browse', 'Seç')}
+                {t('browse', 'Gözat')}
               </Button>
             </form>
           )}
@@ -101,26 +101,26 @@ const OrderSummary = ({
 
         <dl className={`space-y-3 border-t border-border-light p-5 text-sm transition-opacity duration-150 ${isRepricing ? 'opacity-50' : ''}`} aria-busy={isRepricing}>
           <div className="flex items-center justify-between text-text-secondary">
-            <dt>{t('subtotal', 'Ara Toplam')}</dt>
+            <dt>{t('subtotal', 'Ara toplam')}</dt>
             <dd className="font-medium tabular-nums text-text-primary">{amount(pricing?.originalSubtotal)}</dd>
           </div>
 
           {hasCampaign && (
             <div className="flex items-center justify-between text-status-success-text">
-              <dt>{t('campaign', 'Kampanya İndirimi')}</dt>
+              <dt>{t('campaign', 'Kampanya')}</dt>
               <dd className="font-medium tabular-nums">−{amount(pricing?.campaignDiscount)}</dd>
             </div>
           )}
 
           {hasCoupon && (
             <div className="flex items-center justify-between text-status-success-text">
-              <dt>{t('coupon', 'Kupon İndirimi')}</dt>
+              <dt>{t('coupon', 'Kupon')}</dt>
               <dd className="font-medium tabular-nums">−{amount(pricing?.couponDiscount)}</dd>
             </div>
           )}
 
           <div className="flex items-center justify-between gap-2 text-text-secondary">
-            <dt>{t('shipping', 'Kargo Bedeli')}</dt>
+            <dt>{t('shipping', 'Kargo')}</dt>
             <dd className="text-right font-medium tabular-nums text-text-primary">
               {!pricing || !feeSchedule
                 ? <Skeleton className="h-4 w-16" />
@@ -133,19 +133,19 @@ const OrderSummary = ({
             <p className="text-sm text-text-tertiary">
               {t('cart_shipping_note', 'Kargo ile teslimde geçerlidir ve ödeme adımında toplama eklenir; elden teslimde kargo ücreti yoktur.')}
               {Number(feeSchedule.freeShippingThreshold) > 0
-                ? ` ${t('cart_free_shipping_note', 'Bir satıcıdan {{amount}} ve üzeri alışverişte kargo ücretsizdir.', { amount: formatCurrency(feeSchedule.freeShippingThreshold, currency) })}`
+                ? ` ${t('cart_free_shipping_note', '{{amount}} ve üzeri alışverişte kargo ücretsiz.', { amount: formatCurrency(feeSchedule.freeShippingThreshold, currency) })}`
                 : ''}
             </p>
           ) : null}
 
           <div className="flex items-center justify-between text-text-secondary">
-            <dt>{t('tax', 'KDV & Hizmet Bedeli')}</dt>
+            <dt>{t('tax', 'Vergi')}</dt>
             <dd className="font-medium text-text-primary">{t('included', 'Dahil')}</dd>
           </div>
 
           <div className="flex items-baseline justify-between gap-4 border-t border-border-light pt-4">
             <dt>
-              <span className="block text-sm font-medium text-text-primary">{t('order_total', 'Toplam')}</span>
+              <span className="block text-sm font-medium text-text-primary">{t('order_total', 'Sipariş toplamı')}</span>
               <span className="text-sm text-text-tertiary">{t('vat_included', 'KDV dahil')}</span>
             </dt>
             <dd className="text-2xl font-semibold tabular-nums tracking-tight text-text-price">
@@ -158,7 +158,7 @@ const OrderSummary = ({
           {isPremium ? (
             <p className="flex items-center gap-2 text-sm text-text-secondary">
               <Crown className="h-4 w-4 shrink-0 text-status-warning" strokeWidth={1.5} aria-hidden />
-              <span>{t('order_processed_with_priority', 'Premium avantajı: Siparişiniz öncelikli kargolanır.')}</span>
+              <span>{t('order_processed_with_priority', 'Siparişiniz öncelikli olarak işlenecek.')}</span>
             </p>
           ) : onOpenPremiumModal ? (
             <p className="flex items-center justify-between gap-2 text-sm text-text-secondary">
@@ -174,7 +174,7 @@ const OrderSummary = ({
           ) : null}
 
           <Button onClick={onCheckout} disabled={disabled} className="w-full">
-            <span>{t('proceed_to_checkout', 'Ödeme Adımına Geç')}</span>
+            <span>{t('proceed_to_checkout', 'Alışverişi Tamamla')}</span>
             <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           </Button>
         </div>

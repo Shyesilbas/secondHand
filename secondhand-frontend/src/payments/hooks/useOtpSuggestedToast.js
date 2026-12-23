@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { OTP_CODE_LENGTH } from '../../common/constants/otp.js';
 
 /** One info toast when a valid suggestedCode first appears (deduped per code). */
 export function useOtpSuggestedToast({ suggestedCode, enabled = true }) {
+ const { t } = useTranslation();
  const notifiedForCodeRef = useRef(null);
  const { showInfo } = useNotification();
 
@@ -19,9 +21,9 @@ export function useOtpSuggestedToast({ suggestedCode, enabled = true }) {
  if (notifiedForCodeRef.current === code) return;
  notifiedForCodeRef.current = code;
  showInfo(
- 'Verification code ready',
- `${code} — found in your email. Use the banner or fields above to enter it quickly.`,
+ t('otp_found_title', 'Doğrulama kodu hazır'),
+ t('otp_found_body', { defaultValue: '{{code}} kodu e-postanızda bulundu.', code }),
  { toast: true, autoCloseDelay: 6500 },
  );
- }, [enabled, suggestedCode, showInfo]);
+ }, [enabled, suggestedCode, showInfo, t]);
 }

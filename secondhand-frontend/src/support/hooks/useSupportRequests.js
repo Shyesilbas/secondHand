@@ -1,13 +1,14 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supportService } from '../services/supportService.js';
-import { SUPPORT_QUERY_KEYS } from '../supportConstants.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { SECOND_MS } from '../../common/constants/time.js';
 
 export const useMySupportRequests = (filters, { enabled = true } = {}) =>
   useQuery({
-    queryKey: SUPPORT_QUERY_KEYS.mine(filters),
+    queryKey: QUERY_KEYS.support.mine(filters),
     queryFn: () => supportService.listMine(filters),
     placeholderData: keepPreviousData,
-    staleTime: 30_000,
+    staleTime: 30 * SECOND_MS,
     enabled,
   });
 
@@ -15,6 +16,6 @@ export const useCreateSupportRequest = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: supportService.create,
-    onSuccess: () => qc.invalidateQueries({ queryKey: SUPPORT_QUERY_KEYS.all }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.support.all }),
   });
 };

@@ -1,7 +1,7 @@
 /**
  * Centralized logger utility.
- * Suppresses debug/error logs in production to prevent log flood.
- * In production, only warn-level and above are logged.
+ * The only place that writes to the console (ESLint `no-console`). In production only `warn` is printed;
+ * `debug`, `info` and `error` are development output, because the user already sees the error on screen.
  */
 
 const isDev = import.meta.env.DEV;

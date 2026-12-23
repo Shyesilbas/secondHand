@@ -57,10 +57,10 @@ const FavoriteListModal = ({
  };
  const isLoading = createMutation.isPending || updateMutation.isPending;
  const privacyClass = active => `flex h-10 items-center justify-center gap-2 rounded border text-sm transition-colors ${active ? 'border-accent-teal text-text-primary ring-1 ring-accent-teal' : 'border-border text-text-secondary hover:border-card-border-hover'}`;
- return <Modal isOpen={isOpen} onClose={onClose} title={editList ? 'Edit list' : 'Create new list'} size="sm" footer={<>
+ return <Modal isOpen={isOpen} onClose={onClose} title={editList ? t('list_edit_title', 'Listeyi düzenle') : t('list_create_title', 'Yeni liste oluştur')} size="sm" footer={<>
  <Button variant="secondary" onClick={onClose}>{t("cancel")}</Button>
  <Button type="submit" form="favorite-list-form" disabled={isLoading || !formData.name.trim()}>
- {isLoading ? 'Saving...' : editList ? 'Save changes' : 'Create list'}
+ {isLoading ? t('saving_progress', 'Kaydediliyor…') : editList ? t('save_changes', 'Değişiklikleri Kaydet') : t('list_create_submit', 'Liste oluştur')}
  </Button>
  </>}>
  <form id="favorite-list-form" onSubmit={handleSubmit} className="space-y-4">
@@ -97,7 +97,7 @@ const FavoriteListModal = ({
  </button>
  </div>
  <p className="mt-1 text-xs text-text-tertiary">
- {formData.isPublic ? 'Everyone can view and like this list' : 'Only you can view this list'}
+ {formData.isPublic ? t('list_public_hint', 'Herkes bu listeyi görebilir ve beğenebilir') : t('list_private_hint', 'Bu listeyi yalnızca siz görebilirsiniz')}
  </p>
  </fieldset>
  </form>

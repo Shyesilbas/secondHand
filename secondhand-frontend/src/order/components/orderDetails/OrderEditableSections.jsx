@@ -52,7 +52,7 @@ export const AddressSection = React.memo(({
   if (isEditingAddress) {
     return (
       <Card>
-        <h3 className="mb-4 text-base font-semibold text-text-primary">{t('edit_addresses', 'Adresleri düzenle')}</h3>
+        <h3 className="mb-4 text-base font-semibold text-text-primary">{t('edit_addresses', 'Adresleri Düzenle')}</h3>
         {addressesLoading ? (
           <div className="space-y-4">
             <Skeleton className="h-10 w-full" />
@@ -61,25 +61,25 @@ export const AddressSection = React.memo(({
         ) : (
           <div className="space-y-4">
             <AddressSelect
-              label={t('shipping_address', 'Teslimat adresi')}
+              label={t('shipping_address', 'Teslimat Adresi')}
               value={selectedShippingAddressId}
               onChange={e => setSelectedShippingAddressId(Number(e.target.value))}
               addresses={addresses}
-              emptyLabel={t('select_address', 'Adres seçin')}
+              emptyLabel={t('select_address', 'Adres seçin...')}
             />
             <AddressSelect
-              label={t('billing_address_optional', 'Fatura adresi (isteğe bağlı)')}
+              label={t('billing_address_optional', 'Fatura Adresi (isteğe bağlı)')}
               value={selectedBillingAddressId}
               onChange={e => setSelectedBillingAddressId(e.target.value ? Number(e.target.value) : null)}
               addresses={addresses}
-              emptyLabel={t('same_as_shipping', 'Teslimat adresi ile aynı')}
+              emptyLabel={t('same_as_shipping', 'Teslimat ile aynı')}
             />
             <div className="flex items-center justify-end gap-2">
               <Button variant="secondary" size="sm" onClick={handleCancelEditAddress} disabled={isSavingAddress}>
                 {t('cancel', 'İptal')}
               </Button>
               <Button size="sm" onClick={handleSaveAddress} disabled={isSavingAddress || addressesLoading}>
-                {isSavingAddress ? t('saving', 'Kaydediliyor...') : t('save_address', 'Adresi kaydet')}
+                {isSavingAddress ? t('saving', 'Kaydediliyor...') : t('save_address', 'Adresi Kaydet')}
               </Button>
             </div>
           </div>
@@ -94,18 +94,18 @@ export const AddressSection = React.memo(({
         <h3 className="text-base font-semibold text-text-primary">{t('od_addresses', 'Adresler')}</h3>
         {isModifiable ? (
           <Button variant="ghost" size="sm" onClick={handleStartEditAddress}>
-            {t('change_address', 'Adresi değiştir')}
+            {t('change_address', 'Adresi Değiştir')}
           </Button>
         ) : null}
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="min-w-0">
-          <p className="text-sm text-text-tertiary">{t('shipping_address', 'Teslimat adresi')}</p>
+          <p className="text-sm text-text-tertiary">{t('shipping_address', 'Teslimat Adresi')}</p>
           <AddressText address={selectedOrder.shippingAddress} fallback="—" />
         </div>
         <div className="min-w-0">
           <p className="text-sm text-text-tertiary">{t('od_billing_address', 'Fatura adresi')}</p>
-          <AddressText address={selectedOrder.billingAddress} fallback={t('same_as_shipping', 'Teslimat adresi ile aynı')} />
+          <AddressText address={selectedOrder.billingAddress} fallback={t('same_as_shipping', 'Teslimat ile aynı')} />
         </div>
       </div>
     </Card>
@@ -133,7 +133,7 @@ export const NotesSection = React.memo(({
     return (
       <Card>
         <label htmlFor={notesInputId} className="mb-3 block text-base font-semibold text-text-primary">
-          {t('edit_order_notes', 'Sipariş notunu düzenle')}
+          {t('edit_order_notes', 'Sipariş Notlarını Düzenle')}
         </label>
         <textarea
           id={notesInputId}
@@ -142,7 +142,7 @@ export const NotesSection = React.memo(({
           maxLength={ORDER_LIMITS.ORDER_NOTES_MAX_LENGTH}
           rows={3}
           className={`${inputNormal} resize-none`}
-          placeholder={t('add_a_note_to_your_order', 'Siparişinize bir not ekleyin')}
+          placeholder={t('add_a_note_to_your_order', 'Siparişinize bir not ekleyin...')}
         />
         <div className="mt-3 flex items-center justify-between gap-2">
           <p className="text-xs tabular-nums text-text-tertiary">
@@ -153,7 +153,7 @@ export const NotesSection = React.memo(({
               {t('cancel', 'İptal')}
             </Button>
             <Button size="sm" onClick={handleSaveNotes} disabled={isSavingNotes}>
-              {isSavingNotes ? t('saving', 'Kaydediliyor...') : t('save_notes', 'Notu kaydet')}
+              {isSavingNotes ? t('saving', 'Kaydediliyor...') : t('save_notes', 'Notları Kaydet')}
             </Button>
           </div>
         </div>
@@ -174,7 +174,7 @@ export const NotesSection = React.memo(({
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between gap-4">
-        <h3 className="text-base font-semibold text-text-primary">{t('order_notes', 'Sipariş notu')}</h3>
+        <h3 className="text-base font-semibold text-text-primary">{t('order_notes', 'Sipariş Notları')}</h3>
         {isModifiable ? (
           <Button variant="ghost" size="sm" onClick={handleStartEditNotes}>
             {t('od_edit_note', 'Notu düzenle')}

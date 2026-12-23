@@ -15,11 +15,7 @@ It features audience-driven size system adaptation, mandatory defect disclosure 
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
-
-| Query key | Defined in |
-|---|---|
-| `['catalog', 'clothing', 'attributes', String(typeId ?? '')]` | `clothingAttributeQuery.js` |
+No keys of its own. Attribute definitions are read with the shared options of `listing/services/catalogAttributeQuery.js`; type and enum data come from `useEnums`.
 
 ## 3. Size Systems & Audience Cascades
 
@@ -35,9 +31,6 @@ The form dynamically offers size values based on the target `audience` and garme
 ## 4. Form & Defect Disclosure Invariants
 
 1. **Condition Tiers:** `NEW_WITH_TAGS`, `NEW_WITHOUT_TAGS`, `VERY_GOOD`, `GOOD`, `FLAWED`.
-2. **Mandatory Defect Disclosure:**
-   - If the seller selects condition `FLAWED`, the form requires selecting at least one item from the `defects` attribute array (Stain, Tear, Missing Button, Broken Zipper, Pilling, Altered).
+2. **Defects:** a `FLAWED` item needs at least one value in the `defects` attribute (values in `data/attributes/clothing.json`); `ClothingTypeRulesValidator` enforces it on the backend.
 3. **Garment Measurements (Apparel):**
    - Optional detailed tailoring measurements in centimeters (`chestCm`, `waistCm`, `lengthCm`, `inseamCm`) stored in `attributes`.
-4. **Underwear & Swimwear Rule:**
-   - Underwear, socks, and swimwear are restricted to `NEW_WITH_TAGS` condition only.

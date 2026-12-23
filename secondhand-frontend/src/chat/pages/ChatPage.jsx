@@ -10,7 +10,6 @@ import ChatWindow from '../components/ChatWindow.jsx';
 import ChatList from '../components/ChatList.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
-import { CHAT_MESSAGES } from '../chatConstants.js';
 
 const ChatPage = ({ embedded = false }) => {
   const { t } = useTranslation();
@@ -33,9 +32,12 @@ const ChatPage = ({ embedded = false }) => {
     selectChatRoom,
     sendMessage,
     isLoadingMessages,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
     deleteMessage,
     deleteConversation
-  } = useChat(user?.id, {
+  } = useChat({
     enableChatRoomsFetch: true
   });
 
@@ -88,14 +90,13 @@ const ChatPage = ({ embedded = false }) => {
 
   const handleDeleteConversation = (roomId) => {
     notification.showConfirmation(
-      CHAT_MESSAGES.DELETE_CONVERSATION_TITLE,
-      CHAT_MESSAGES.DELETE_CONVERSATION_CONFIRMATION,
+      t('chat_delete_title', 'Sohbet silinsin mi?'),
+      t('chat_delete_text', 'Bu sohbet ve mesajları listenizden kaldırılacak. Bu işlem geri alınamaz.'),
       () => {
         if (selectedChatRoom?.id === roomId) {
           handleClearSelection();
         }
         deleteConversation(roomId);
-        notification.showSuccess(CHAT_MESSAGES.SUCCESS_TITLE, CHAT_MESSAGES.CONVERSATION_DELETED);
       }
     );
   };
@@ -163,6 +164,9 @@ const ChatPage = ({ embedded = false }) => {
               isLoadingMessages={isLoadingMessages}
               isConnected={isConnected}
               onConversationDeleted={handleClearSelection}
+              fetchNextPage={fetchNextPage}
+              hasNextPage={hasNextPage}
+              isFetchingNextPage={isFetchingNextPage}
             />
           ) : (
             <div className="flex flex-1 items-center justify-center p-6">
@@ -171,7 +175,7 @@ const ChatPage = ({ embedded = false }) => {
                 title={t('select_a_conversation', 'Bir sohbet seçin')}
                 description={t(
                   'choose_a_chat_from_the_sidebar_to_start_',
-                  'Mesajlaşmaya başlamak için soldaki listeden bir sohbet seçin.'
+                  'Mesajlaşmaya başlamak için kenar çubuğundan bir sohbet seçin. Görüşmeleriniz burada görünecek.'
                 )}
                 className="border-0"
               />
@@ -192,7 +196,7 @@ const ChatPage = ({ embedded = false }) => {
         <PageHeader
           className="mb-6"
           title={t('messages', 'Mesajlar')}
-          subtitle={t('connect_with_buyers_and_sellers', 'Alıcılar ve satıcılarla doğrudan iletişim kurun.')}
+          subtitle={t('connect_with_buyers_and_sellers', 'Alıcılar ve satıcılarla bağlantı kurun')}
           actions={
             <Badge variant={isConnected ? 'success' : 'neutral'} dot>
               {isConnected ? t('chat_online', 'Çevrimiçi') : t('chat_offline', 'Çevrimdışı')}

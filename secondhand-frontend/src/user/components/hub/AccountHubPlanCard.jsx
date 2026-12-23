@@ -28,8 +28,7 @@ const AccountHubPlanCard = ({
   isTogglingAutoRenew,
   onRequestCancel,
   onToggleAutoRenew,
-  onOpenUpgrade,
-  trEn
+  onOpenUpgrade
 }) => {
   const { t } = useTranslation();
 
@@ -39,42 +38,42 @@ const AccountHubPlanCard = ({
         <div className="flex items-center justify-between gap-2 border-b border-border-light pb-3">
           <div>
             <h2 className="text-base font-semibold text-text-primary">
-              {t('membership_and_privileges', 'Membership')}
+              {t('membership_and_privileges', 'Üyelik ve Ayrıcalıklar')}
             </h2>
             <p className="mt-0.5 text-sm text-text-tertiary">
               {isPremium
-                ? trEn('Aktif üyelik ayrıcalıklarınız', 'Your active membership privileges')
-                : trEn('Hesap planınız ve yükseltme seçenekleri', 'Your plan and upgrade options')}
+                ? t('plan_privileges_active', 'Aktif üyelik ayrıcalıklarınız')
+                : t('plan_privileges_free', 'Hesap planınız ve yükseltme seçenekleri')}
             </p>
           </div>
           <Badge variant={isPremium ? 'warning' : 'neutral'} dot className="shrink-0">
-            {isPremium ? plan || 'PRO' : t('standard', 'Standard')}
+            {isPremium ? plan || 'PRO' : t('standard', 'Standart')}
           </Badge>
         </div>
 
         <div className="divide-y divide-border-light text-sm">
           <DetailRow
-            label={t('fast_shipping', 'Fast Shipping')}
-            value={`${estimatedShippingDays} ${t('day', 'day')}`}
+            label={t('fast_shipping', 'Hızlı Kargo')}
+            value={`${estimatedShippingDays} ${t('day', 'gün')}`}
           />
           <DetailRow
-            label={t('showcase_slot', 'Showcase Slot')}
+            label={t('showcase_slot', 'Showcase Slotu')}
             value={`${activeShowcasesCount} / ${maxShowcaseSlots}`}
           />
           <DetailRow
-            label={t('aura_ai_message_limit', 'Aura AI Limit')}
-            value={`${dailyAuraUsage} / ${dailyAuraLimit || (isPremium ? 8 : 2)}`}
+            label={t('aura_ai_message_limit', 'Aura AI Mesaj Limiti')}
+            value={`${dailyAuraUsage} / ${dailyAuraLimit}`}
           />
           {isPremium && expirationDate && (
             <DetailRow
-              label={t('end_date', 'End Date')}
+              label={t('end_date', 'Bitiş Tarihi')}
               value={formatDate(expirationDate)}
             />
           )}
           {isPremium && (
             <DetailRow
-              label={t('auto_renew', 'Auto Renewal')}
-              value={autoRenew ? trEn('Açık', 'Enabled') : t('disabled', 'Disabled')}
+              label={t('auto_renew', 'Otomatik Yenileme')}
+              value={autoRenew ? t('enabled', 'Açık') : t('disabled', 'Kapalı')}
             />
           )}
         </div>
@@ -90,8 +89,8 @@ const AccountHubPlanCard = ({
               disabled={isCancelling}
             >
               {isCancelling
-                ? t('processing_progress', 'Processing…')
-                : t('cancel_subscription', 'Cancel Subscription')}
+                ? t('processing_progress', 'İşleniyor…')
+                : t('cancel_subscription', 'Aboneliği İptal Et')}
             </Button>
           ) : (
             <Button
@@ -101,8 +100,8 @@ const AccountHubPlanCard = ({
               disabled={isTogglingAutoRenew}
             >
               {isTogglingAutoRenew
-                ? t('enabling', 'Enabling...')
-                : t('reactivate', 'Reactivate')}
+                ? t('enabling', 'Etkinleştiriliyor...')
+                : t('reactivate', 'Yeniden Etkinleştir')}
             </Button>
           )
         ) : (
@@ -112,7 +111,7 @@ const AccountHubPlanCard = ({
             onClick={onOpenUpgrade}
           >
             <Sparkles className="h-4 w-4" strokeWidth={1.5} />
-            <span>{trEn("Premium'a geç", 'Upgrade to Premium')}</span>
+            <span>{t('upgrade_to_premium_action', "Premium'a geç")}</span>
           </Button>
         )}
       </div>

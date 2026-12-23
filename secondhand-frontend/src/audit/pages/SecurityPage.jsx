@@ -84,13 +84,13 @@ const SecurityPage = () => {
           back={
             <Button variant="ghost" size="sm" className="-ml-3" onClick={() => navigate(-1)}>
               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              <span>{t('back', 'Geri Dön')}</span>
+              <span>{t('back', 'Geri')}</span>
             </Button>
           }
-          title={t('security_privacy', 'Hesap Güvenliği & Denetim Günlüğü')}
+          title={t('security_privacy', 'Güvenlik ve Gizlilik')}
           subtitle={t(
             'keep_track_of_where_you_ve_signed_in_and',
-            'Hesabınıza gerçekleştirilen oturum açma, parola değişikliği ve güvenlik aktivitelerini takip edin.'
+            'Giriş yaptığınız yerleri takip edin ve hesap güvenliğinizdeki değişiklikleri izleyin.'
           )}
           actions={
             <Button
@@ -127,7 +127,7 @@ const SecurityPage = () => {
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-light px-5 py-4">
             <div className="flex items-center gap-2.5">
               <h2 className="text-sm font-semibold text-text-primary">
-                {t('login_activity', 'Güvenlik Hareketleri')}
+                {t('login_activity', 'Giriş Aktivitesi')}
               </h2>
               <span className="text-sm tabular-nums text-text-tertiary">
                 {totalElements} {t('events', 'kayıt')}

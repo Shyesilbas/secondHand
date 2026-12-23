@@ -1,9 +1,9 @@
+import { STORAGE_KEYS } from '../constants/storageKeys.js';
+
 /**
  * Session ID utility for anonymous user tracking
  * Generates and stores a unique session ID in localStorage
  */
-const SESSION_ID_KEY = 'secondhand_session_id';
-
 /**
  * Get or create a session ID
  * @returns {string} Session ID
@@ -11,12 +11,12 @@ const SESSION_ID_KEY = 'secondhand_session_id';
 export const getOrCreateSessionId = () => {
  try {
  // Check if session ID already exists in localStorage
- let sessionId = localStorage.getItem(SESSION_ID_KEY);
+ let sessionId = localStorage.getItem(STORAGE_KEYS.SESSION_ID);
  
  if (!sessionId) {
  // Generate a new UUID v4
  sessionId = generateUUID();
- localStorage.setItem(SESSION_ID_KEY, sessionId);
+ localStorage.setItem(STORAGE_KEYS.SESSION_ID, sessionId);
  }
  
  return sessionId;

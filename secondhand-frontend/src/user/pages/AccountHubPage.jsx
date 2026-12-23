@@ -21,12 +21,15 @@ import { useRestrictionFlags } from '../../complaint/hooks/useComplaints.js';
 import AccountHubSidebar from '../components/hub/AccountHubSidebar.jsx';
 import AccountHubRecentOrders from '../components/hub/AccountHubRecentOrders.jsx';
 import AccountHubPlanCard from '../components/hub/AccountHubPlanCard.jsx';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS, DAY_MS } from '../../common/constants/time.js';
+import { formatDate } from '../../common/formatters.js';
+
+const RECENT_ORDERS_SIZE = 5;
 
 const AccountHubPage = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const restrictionFlags = useRestrictionFlags();
-  const isTr = Boolean(i18n?.language?.startsWith('tr'));
-  const trEn = (trText, enText) => (isTr ? trText : enText);
 
   const { user } = useAuthState();
   const { pathname } = useLocation();
@@ -58,12 +61,11 @@ const AccountHubPage = () => {
     isError: ordersError,
     refetch: refetchOrders
   } = useQuery({
-    queryKey: ['myOrders', user?.id, 0, 5],
-    queryFn: () => orderService.myOrders(0, 5),
+    queryKey: QUERY_KEYS.orders.recent(user?.id, RECENT_ORDERS_SIZE),
+    queryFn: () => orderService.myOrders(0, RECENT_ORDERS_SIZE),
     enabled: Boolean(user?.id),
-    staleTime: 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-    refetchOnWindowFocus: false
+    staleTime: MINUTE_MS,
+    gcTime: 10 * MINUTE_MS,
   });
   const recentOrders = useMemo(() => ordersData?.content || [], [ordersData]);
 
@@ -91,11 +93,11 @@ const AccountHubPage = () => {
   const isExpiringSoon = useMemo(() => {
     if (!isPremium || !expirationDate) return false;
     const diff = new Date(expirationDate) - new Date();
-    const days = diff / (1000 * 60 * 60 * 24);
+    const days = diff / DAY_MS;
     return days > 0 && days <= 3;
   }, [isPremium, expirationDate]);
 
-  const fullName = user?.name ? `${user.name}${user.surname ? ` ${user.surname}` : ''}` : 'User';
+  const fullName = user?.name ? `${user.name}${user.surname ? ` ${user.surname}` : ''}` : t('user', 'Kullanıcı');
   const firstName = user?.name?.split(' ')[0] || fullName;
 
   if (!user) {
@@ -120,8 +122,6 @@ const AccountHubPage = () => {
             fullName={fullName}
             isPremium={isPremium}
             plan={plan}
-            isTr={isTr}
-            trEn={trEn}
             pathname={pathname}
             navGroups={navGroups}
             openGroups={openGroups}
@@ -136,11 +136,11 @@ const AccountHubPage = () => {
               <Alert
                 type="warning"
                 message={`${t('your_membership_expires_soon')} — ${t('expires_on', {
-                  date: new Date(expirationDate).toLocaleDateString(isTr ? 'tr-TR' : 'en-US')
+                  date: formatDate(expirationDate)
                 })}${!autoRenew ? ` ${t('auto_renew_off_warning')}` : ''}`}
                 action={
                   <Button variant="secondary" size="sm" onClick={() => setShowUpgrade(true)}>
-                    {trEn('Yenile', 'Renew')}
+                    {t('renew', 'Yenile')}
                   </Button>
                 }
               />
@@ -149,19 +149,19 @@ const AccountHubPage = () => {
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <h1 className="truncate text-2xl font-semibold tracking-tight text-text-primary">
-                  {`${t('welcome', 'Welcome,')} ${firstName}`}
+                  {`${t('welcome', 'Hoş Geldiniz,')} ${firstName}`}
                 </h1>
                 <p className="mt-1 truncate text-sm text-text-tertiary">{t('your_personal_secondhand_space')}</p>
               </div>
               {restrictionFlags.canCreateListings ? (
                 <Link to={ROUTES.CREATE_LISTING} className={`${buttonClasses()} shrink-0`}>
                   <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                  <span>{t('new_listing', 'New Listing')}</span>
+                  <span>{t('new_listing', 'Yeni İlan')}</span>
                 </Link>
               ) : (
                 <Button disabled className="shrink-0" title={t('listing_restricted_hint')}>
                   <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                  <span>{t('new_listing', 'New Listing')}</span>
+                  <span>{t('new_listing', 'Yeni İlan')}</span>
                 </Button>
               )}
             </div>
@@ -172,7 +172,6 @@ const AccountHubPage = () => {
                 ordersError={ordersError}
                 recentOrders={recentOrders}
                 refetchOrders={refetchOrders}
-                trEn={trEn}
               />
 
               <AccountHubPlanCard
@@ -190,7 +189,6 @@ const AccountHubPage = () => {
                 onRequestCancel={() => setConfirmCancel(true)}
                 onToggleAutoRenew={toggleAutoRenew}
                 onOpenUpgrade={() => setShowUpgrade(true)}
-                trEn={trEn}
               />
             </div>
 
@@ -204,12 +202,12 @@ const AccountHubPage = () => {
       <Modal
         isOpen={confirmCancel}
         onClose={() => setConfirmCancel(false)}
-        title={t('cancel_subscription', 'Cancel Subscription')}
+        title={t('cancel_subscription', 'Aboneliği İptal Et')}
         size="sm"
         footer={
           <>
             <Button variant="secondary" onClick={() => setConfirmCancel(false)}>
-              {t('cancel', 'Cancel')}
+              {t('cancel', 'İptal')}
             </Button>
             <Button
               variant="danger"
@@ -218,7 +216,7 @@ const AccountHubPage = () => {
                 cancelSubscription();
               }}
             >
-              {t('cancel_subscription', 'Cancel Subscription')}
+              {t('cancel_subscription', 'Aboneliği İptal Et')}
             </Button>
           </>
         }

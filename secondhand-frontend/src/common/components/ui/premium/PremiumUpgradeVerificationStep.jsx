@@ -26,7 +26,7 @@ const PremiumUpgradeVerificationStep = ({
         <p className="mt-1 text-sm text-text-secondary">
           {t(
             'enter_verification_code_sent_to_email',
-            'E-postanıza gönderilen {{length}} haneli kodu girerek ödemeyi tamamlayın.',
+            'E-postanıza gönderilen 6 haneli kodu girerek ödemeyi tamamlayın.',
             { length: OTP_CODE_LENGTH }
           )}
         </p>

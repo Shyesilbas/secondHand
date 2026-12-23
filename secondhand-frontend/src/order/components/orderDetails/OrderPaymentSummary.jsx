@@ -56,7 +56,7 @@ export const OrderPaymentSummary = React.memo(({
   return (
     <>
       <Card>
-        <h3 className="mb-4 text-base font-semibold text-text-primary">{t('payment_summary', 'Ödeme özeti')}</h3>
+        <h3 className="mb-4 text-base font-semibold text-text-primary">{t('payment_summary', 'Ödeme Özeti')}</h3>
 
         <dl className="space-y-3 text-sm">
           {!isSellerView && subtotal != null ? (
@@ -70,7 +70,7 @@ export const OrderPaymentSummary = React.memo(({
           {!isSellerView && shippingFee > 0 ? (
             <Row label={t('shipping_fee', 'Kargo ücreti')}>
               {formatCurrency(shippingFee, currency)}
-              {selectedOrder.shippingFeeRefunded ? ` (${t('refunded', 'İade edildi')})` : ''}
+              {selectedOrder.shippingFeeRefunded ? ` (${t('refunded', 'iade edildi)')})` : ''}
             </Row>
           ) : null}
 
@@ -93,11 +93,11 @@ export const OrderPaymentSummary = React.memo(({
           ) : null}
 
           {paymentProviderName ? (
-            <Row label={t('payment_method', 'Ödeme yöntemi')}>{paymentMethodLabel}</Row>
+            <Row label={t('payment_method', 'Ödeme Yöntemi')}>{paymentMethodLabel}</Row>
           ) : null}
 
           {paymentStatus ? (
-            <Row label={t('payment_status', 'Ödeme durumu')}>
+            <Row label={t('payment_status', 'Ödeme Durumu')}>
               <span className="inline-flex items-center gap-1.5">
                 <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${getPaymentStatusIndicatorClass(paymentStatus)}`} aria-hidden />
                 <span className={getPaymentStatusTextClass(paymentStatus)}>

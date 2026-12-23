@@ -37,7 +37,7 @@ export default function AuraPriceAdvisorGauge({
           <Tag className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
           <div>
             <span className="text-xs font-semibold text-text-primary block">
-              {t('market_price_evaluation', 'Piyasa Değerlemesi & Fiyat Aralığı')}
+              {t('market_price_evaluation', 'Piyasa Fiyat Değerlendirmesi')}
             </span>
             <span className="text-xs text-text-tertiary">
               {t('compared_with_similar_listings', 'Benzer ilan verileriyle kıyaslandı')}

@@ -32,26 +32,26 @@ const CompareButton = memo(({ listing, size = 'sm', className = '', variant = 'r
       switch (result.error) {
         case 'category_mismatch':
           showWarning(
-            t('category_mismatch_title', 'Category Mismatch'),
+            t('category_mismatch_title', 'Kategori Uyuşmazlığı'),
             t('category_mismatch_desc', {
-              defaultValue: 'You can only compare items from the same category. Current: {{category}}',
+              defaultValue: 'Yalnızca aynı kategorideki ürünleri karşılaştırabilirsiniz. Mevcut: {{category}}',
               category: getListingTypeLabel(result.currentCategory),
             })
           );
           break;
         case 'limit_reached':
           showWarning(
-            t('limit_reached_title', 'Limit Reached'),
+            t('limit_reached_title', 'Limit Aşıldı'),
             t('limit_reached_desc', {
-              defaultValue: 'You can compare up to {{limit}} items at a time.',
+              defaultValue: 'Aynı anda en fazla {{limit}} ürün karşılaştırabilirsiniz.',
               limit: result.limit,
             })
           );
           break;
         case 'already_added':
           showInfo(
-            t('already_added_title', 'Already Added'),
-            t('already_added_desc', 'This item is already in comparison.')
+            t('already_added_title', 'Zaten Eklendi'),
+            t('already_added_desc', 'Bu ürün zaten karşılaştırma listesinde.')
           );
           break;
         default:
@@ -76,15 +76,15 @@ const CompareButton = memo(({ listing, size = 'sm', className = '', variant = 'r
   const isLimitReached = !isAdded && itemCount >= maxItems;
 
   const buttonTitle = isAdded
-    ? t('remove_from_comparison', 'Remove from comparison')
+    ? t('remove_from_comparison', 'Karşılaştırmadan çıkar')
     : isDisabled
       ? t('can_only_compare_category', {
-        defaultValue: 'Can only compare {{category}} items',
+        defaultValue: 'Yalnızca {{category}} ürünlerini karşılaştırabilirsiniz',
         category: getListingTypeLabel(category),
       })
       : isLimitReached
-        ? t('maximum_items', { defaultValue: 'Maximum {{count}} items', count: maxItems })
-        : t('add_to_compare', 'Add to compare');
+        ? t('maximum_items', { defaultValue: 'En fazla {{count}} ürün', count: maxItems })
+        : t('add_to_compare', 'Karşılaştırmaya ekle');
 
   return (
     <button

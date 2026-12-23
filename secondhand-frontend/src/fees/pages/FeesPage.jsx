@@ -7,13 +7,12 @@ import Button from '../../common/components/ui/Button.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import { useFeeSchedule } from '../hooks/useFeeSchedule.js';
 import { useEnums } from '../../common/hooks/useEnums.js';
-import { formatCurrency } from '../../common/formatters.js';
+import { formatCurrency, formatDate } from '../../common/formatters.js';
 
 const ROW = 'flex items-center justify-between gap-4 py-2.5';
 const LABEL = 'text-sm text-text-secondary';
 const VALUE = 'text-sm font-medium tabular-nums text-text-primary';
 
-const formatDate = (iso) => (iso ? new Date(iso).toLocaleDateString('tr-TR') : '');
 
 const bandLabel = (band, t) => (band.maxAmount == null
   ? `${formatCurrency(band.minAmount, 'TRY')} ${t('fees_and_above', 've üzeri')}`
@@ -102,7 +101,7 @@ const FeesPage = () => {
                   </span>
                 </div>
                 <div className={ROW}>
-                  <span className="text-sm font-semibold text-text-primary">{t('total', 'Toplam')}</span>
+                  <span className="text-sm font-semibold text-text-primary">{t('total', 'toplam')}</span>
                   <span className="text-sm font-semibold tabular-nums text-text-price">{formatCurrency(schedule.listingFee.totalFee, 'TRY')}</span>
                 </div>
               </div>
@@ -130,7 +129,7 @@ const FeesPage = () => {
               </p>
               <div className="mt-4 divide-y divide-border-light">
                 <div className={ROW}>
-                  <span className={LABEL}>{t('daily_cost', 'Günlük ücret')}</span>
+                  <span className={LABEL}>{t('daily_cost', 'Günlük Maliyet')}</span>
                   <span className={VALUE}>{formatCurrency(schedule.showcase.dailyCost, 'TRY')}</span>
                 </div>
                 <div className={ROW}>

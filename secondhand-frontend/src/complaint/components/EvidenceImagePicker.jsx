@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { ImagePlus, X } from 'lucide-react';
 import { uploadEvidenceImage } from '../services/complaintService.js';
-import { COMPLAINT_DEFAULTS, COMPLAINT_MESSAGES } from '../complaintConstants.js';
-import { getComplaintErrorMessage } from '../utils/complaintError.js';
+import { COMPLAINT_DEFAULTS } from '../complaintConstants.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { getImageFileProblem } from '../../common/services/imageUploadService.js';
 
 /** Up to MAX_EVIDENCE_IMAGES screenshots, uploaded right away; the parent keeps the URL list. */
 const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
@@ -19,26 +20,27 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
     event.target.value = '';
     if (!file) return;
     setError(null);
-    if (!file.type.startsWith('image/')) {
-      setError(t('complaint_upload_not_image', COMPLAINT_MESSAGES.UPLOAD_NOT_IMAGE));
+    const problem = getImageFileProblem(file);
+    if (problem === 'type') {
+      setError(t('complaint_upload_not_image', 'Lütfen bir görsel dosyası seçin.'));
       return;
     }
-    if (file.size > COMPLAINT_DEFAULTS.MAX_EVIDENCE_FILE_BYTES) {
-      setError(t('complaint_upload_too_large', COMPLAINT_MESSAGES.UPLOAD_TOO_LARGE));
+    if (problem === 'size') {
+      setError(t('complaint_upload_too_large', 'Her görsel 10MB\'dan küçük olmalıdır.'));
       return;
     }
     try {
       const url = await upload.mutateAsync(file);
       onChange([...urls, url]);
     } catch (err) {
-      setError(getComplaintErrorMessage(err, t('complaint_upload_failed', COMPLAINT_MESSAGES.UPLOAD_FAILED_FALLBACK)));
+      setError(getErrorMessage(err, t('complaint_upload_failed', 'Görsel yüklenemedi.')));
     }
   };
 
   return (
     <div>
       <div className="mb-1 flex items-center justify-between">
-        <span className="text-sm font-medium text-text-primary">{t('complaint_evidence_images', 'Evidence images (optional)')}</span>
+        <span className="text-sm font-medium text-text-primary">{t('complaint_evidence_images', 'Kanıt görselleri (isteğe bağlı)')}</span>
         <span className="text-xs tabular-nums text-text-tertiary">
           {urls.length}/{COMPLAINT_DEFAULTS.MAX_EVIDENCE_IMAGES}
         </span>
@@ -46,13 +48,13 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
       <div className="flex flex-wrap gap-2">
         {urls.map((url) => (
           <div key={url} className="relative h-16 w-16 overflow-hidden rounded border border-border">
-            <img src={url} alt={t('complaint_evidence_image', 'Evidence image')} className="h-full w-full object-cover" />
+            <img src={url} alt={t('complaint_evidence_image', 'Kanıt görseli')} className="h-full w-full object-cover" />
             <button
               type="button"
               onClick={() => onChange(urls.filter((u) => u !== url))}
               disabled={disabled}
               className="absolute right-0.5 top-0.5 rounded-full bg-background-primary p-0.5 text-text-secondary transition-colors duration-150 hover:text-text-primary"
-              aria-label={t('remove_image', 'Remove image')}
+              aria-label={t('remove_image', 'Görseli kaldır')}
             >
               <X className="h-3 w-3" strokeWidth={1.5} aria-hidden />
             </button>
@@ -66,7 +68,7 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
             className="flex h-16 w-16 flex-col items-center justify-center gap-1 rounded border border-dashed border-border text-xs text-text-tertiary transition-colors duration-150 hover:text-text-primary disabled:opacity-50"
           >
             <ImagePlus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            {upload.isPending ? t('uploading', 'Uploading') : t('add', 'Add')}
+            {upload.isPending ? t('uploading', 'Yükleniyor…') : t('add', 'Ekle')}
           </button>
         )}
       </div>
@@ -75,7 +77,7 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
         <p className="mt-1 text-xs text-status-error-text">{error}</p>
       ) : (
         <p className="mt-1 text-xs text-text-tertiary">
-          {t('complaint_evidence_hint', 'Screenshots help Aura review your complaint.')}
+          {t('complaint_evidence_hint', "Ekran görüntüleri Aura'nın şikayetinizi incelemesine yardımcı olur.")}
         </p>
       )}
     </div>

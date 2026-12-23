@@ -6,6 +6,9 @@ import ListingCard from './ListingCard.jsx';
 import Skeleton, { SkeletonCard } from '../../common/components/ui/Skeleton.jsx';
 import { LISTING_GRID_GAP, LISTING_ROW_COLUMNS, LISTING_ROW_SIZE, listingRowItemClass } from './listingGridLayout.js';
 import { useAuthState } from '../../auth/AuthContext.jsx';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
+import { logger } from '../../common/utils/logger.js';
 
 const SimilarListings = ({
     currentListing
@@ -39,7 +42,7 @@ const SimilarListings = ({
         isLoading,
         error
     } = useQuery({
-        queryKey: ['similarListings', currentListing.id, currentListing.type, currentListing.city],
+        queryKey: QUERY_KEYS.listings.similar(currentListing),
         queryFn: async () => {
             // Build filters based on the active listing
             const filters = {
@@ -56,12 +59,12 @@ const SimilarListings = ({
                 // Filter out the current listing and keep one preview row
                 return list.filter(item => item.id !== currentListing.id).slice(0, LISTING_ROW_SIZE);
             } catch (err) {
-                console.error('Failed to fetch similar listings', err);
+                logger.error('Failed to fetch similar listings', err);
                 return [];
             }
         },
         enabled: !!currentListing?.id && !!currentListing?.type && isVisible,
-        staleTime: 5 * 60 * 1000 // 5 minutes cache
+        staleTime: 5 * MINUTE_MS
     });
 
     if (!isVisible) {
@@ -79,7 +82,7 @@ const SimilarListings = ({
     if (error || !data || data.length === 0) return null;
     return <section ref={containerRef} className="border-t border-border-light pt-8" aria-labelledby="similar-listings-title">
         <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 id="similar-listings-title" className="text-lg font-semibold text-text-primary">{t("similar_listings", "Benzer ilanlar")}</h2>
+            <h2 id="similar-listings-title" className="text-lg font-semibold text-text-primary">{t("similar_listings", "Benzer İlanlar")}</h2>
         </div>
 
         <div className={`grid ${LISTING_ROW_COLUMNS} ${LISTING_GRID_GAP}`}>

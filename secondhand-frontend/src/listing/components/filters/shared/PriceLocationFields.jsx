@@ -9,6 +9,7 @@ import { districtsQuery, useLocationOptions } from '../../../../common/hooks/use
 import { useAuthState } from '../../../../auth/AuthContext.jsx';
 import { userService } from '../../../../user/services/userService.js';
 import { buttonClasses } from '../../../../common/components/ui/Button.jsx';
+import { logger } from '../../../../common/utils/logger.js';
 const inp = 'w-full rounded border border-border-light bg-background-primary px-3 py-2.5 text-sm tabular-nums text-text-primary placeholder:text-text-muted transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-border-focus disabled:opacity-60 disabled:cursor-not-allowed appearance-none pr-8';
 const selectWrapper = 'relative flex items-center';
 const dropdownIcon = <div className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted flex items-center justify-center">
@@ -76,7 +77,7 @@ const PriceLocationFields = ({
  onInputChange('neighborhoodKey', '');
  }
  } catch (err) {
- console.error('Failed to auto-locate filters near user', err);
+ logger.error('Failed to auto-locate filters near user', err);
  setNearMeError('Konum bilgileri yüklenirken bir hata oluştu.');
  setTimeout(() => setNearMeError(''), 4000);
  } finally {

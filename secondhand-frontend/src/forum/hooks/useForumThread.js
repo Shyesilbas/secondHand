@@ -1,11 +1,14 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { forumService } from '../services/forumService.js';
 import { getForumVisibilitySettings } from '../utils/forumVisibilitySettings.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
-import { FORUM_DEFAULTS, FORUM_MESSAGES } from '../forumConstants.js';
+import { FORUM_DEFAULTS } from '../forumConstants.js';
 import { clampReaction, flattenPages, nextPageParam, reactionToRequest } from './forumQueryUtils.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { SECOND_MS } from '../../common/constants/time.js';
 
 const EMPTY_DRAFT = { threadId: null, content: '', parentCommentId: null };
 
@@ -30,6 +33,7 @@ const buildCommentTree = (comments) => {
 
 /** Selected thread detail, its comments, the reply draft and comment reactions. */
 export const useForumThread = (threadId) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { showError } = useNotification();
   // The draft remembers its thread, so switching threads shows an empty draft without an effect.
@@ -38,18 +42,18 @@ export const useForumThread = (threadId) => {
   const pendingKeysRef = useRef(new Set());
 
   const { data: thread, isLoading: threadLoading } = useQuery({
-    queryKey: ['forum', 'thread', threadId],
+    queryKey: QUERY_KEYS.forum.thread(threadId),
     queryFn: () => forumService.getThreadById(threadId),
     enabled: !!threadId,
   });
 
   const { data, isLoading, isFetchingNextPage, error, fetchNextPage, hasNextPage, refetch } = useInfiniteQuery({
-    queryKey: ['forum', 'comments', threadId],
+    queryKey: QUERY_KEYS.forum.comments(threadId),
     queryFn: ({ pageParam = 0 }) =>
       forumService.listComments(threadId, { page: pageParam, size: FORUM_DEFAULTS.PAGE_SIZE }),
     getNextPageParam: nextPageParam,
     enabled: !!threadId,
-    staleTime: 30 * 1000,
+    staleTime: 30 * SECOND_MS,
   });
   const comments = useMemo(() => flattenPages(data), [data]);
   const commentTree = useMemo(() => buildCommentTree(comments), [comments]);
@@ -79,12 +83,12 @@ export const useForumThread = (threadId) => {
     try {
       await forumService.addComment(threadId, payload);
       setDraftState(EMPTY_DRAFT);
-      queryClient.invalidateQueries({ queryKey: ['forum', 'comments', threadId] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.forum.comments(threadId) });
     } catch (e) {
       // Keep the draft so the user can retry.
-      showError('Forum', getErrorMessage(e, FORUM_MESSAGES.ADD_COMMENT_FAILED));
+      showError('Forum', getErrorMessage(e, t('forum_msg_add_comment_failed', 'Yorum eklenemedi.')));
     }
-  }, [draftComment.content, draftComment.parentCommentId, queryClient, showError, threadId]);
+  }, [draftComment.content, draftComment.parentCommentId, queryClient, showError, threadId, t]);
 
   const reactToComment = useCallback(
     async (commentThreadId, commentId, nextReactionRaw) => {
@@ -96,14 +100,14 @@ export const useForumThread = (threadId) => {
       const next = wanted && wanted === prev ? null : wanted;
       try {
         await forumService.reactToComment(commentThreadId, commentId, { reaction: reactionToRequest(next) });
-        queryClient.invalidateQueries({ queryKey: ['forum', 'comments', commentThreadId] });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.forum.comments(commentThreadId) });
       } catch (e) {
-        showError('Forum', getErrorMessage(e, FORUM_MESSAGES.REACTION_FAILED));
+        showError('Forum', getErrorMessage(e, t('forum_msg_reaction_failed', 'Tepki kaydedilemedi.')));
       } finally {
         pendingKeysRef.current.delete(key);
       }
     },
-    [comments, queryClient, showError]
+    [comments, queryClient, showError, t]
   );
 
   return {
@@ -111,7 +115,7 @@ export const useForumThread = (threadId) => {
     threadLoading: !!threadId && threadLoading,
     commentTree,
     commentsLoading: isLoading || isFetchingNextPage,
-    commentsError: error ? getErrorMessage(error, FORUM_MESSAGES.LOAD_COMMENTS_FAILED) : null,
+    commentsError: error ? getErrorMessage(error, t('forum_msg_load_comments_failed', 'Yorumlar yüklenemedi.')) : null,
     commentsHasMore: hasNextPage,
     loadMoreComments: fetchNextPage,
     refetchComments: refetch,

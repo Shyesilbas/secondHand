@@ -16,7 +16,9 @@ import CounterOfferModal from '../components/CounterOfferModal.jsx';
 import OfferTrackingCard from '../components/OfferTrackingCard.jsx';
 import { OFFER_STATUS_PRESENTATION, offerCounterpart } from '../utils/offerPresentation.js';
 import { OFFER_DEFAULTS, OFFER_STATUSES, OFFER_TABS } from '../offerConstants.js';
-import { getOfferErrorMessage } from '../utils/offerError.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { CONTENT_LOCALE } from '../../common/utils/locale.js';
 
 const ALL = 'ALL';
 const SORT = Object.freeze({ NEWEST: 'newest', EXPIRING: 'expiring' });
@@ -54,11 +56,11 @@ const OffersPage = () => {
 
   // Both lists load so each tab can show its total.
   const madeQuery = useQuery({
-    queryKey: ['offers', 'made', pages[OFFER_TABS.MADE], size],
+    queryKey: QUERY_KEYS.offers.made(pages[OFFER_TABS.MADE], size),
     queryFn: () => offerService.listMade(pages[OFFER_TABS.MADE], size),
   });
   const receivedQuery = useQuery({
-    queryKey: ['offers', 'received', pages[OFFER_TABS.RECEIVED], size],
+    queryKey: QUERY_KEYS.offers.received(pages[OFFER_TABS.RECEIVED], size),
     queryFn: () => offerService.listReceived(pages[OFFER_TABS.RECEIVED], size),
   });
   const active = activeTab === OFFER_TABS.MADE ? madeQuery : receivedQuery;
@@ -68,12 +70,12 @@ const OffersPage = () => {
   const page = pages[activeTab];
 
   const visible = useMemo(() => {
-    const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
+    const q = searchQuery.trim().toLocaleLowerCase(CONTENT_LOCALE);
     const list = items
       .filter((o) => statusFilter === ALL || o.status === statusFilter)
       .filter((o) => !q
-        || (o.listingTitle || '').toLocaleLowerCase('tr-TR').includes(q)
-        || offerCounterpart(o, activeTab).toLocaleLowerCase('tr-TR').includes(q));
+        || (o.listingTitle || '').toLocaleLowerCase(CONTENT_LOCALE).includes(q)
+        || offerCounterpart(o, activeTab).toLocaleLowerCase(CONTENT_LOCALE).includes(q));
     return list.sort((a, b) => (sortBy === SORT.EXPIRING
       ? new Date(a.expiresAt || 0) - new Date(b.expiresAt || 0)
       : new Date(b.createdAt || 0) - new Date(a.createdAt || 0)));
@@ -82,18 +84,18 @@ const OffersPage = () => {
   const onMutationDone = (messageKey, fallback) => ({
     onSuccess: () => {
       notification?.showSuccess(t('success'), t(messageKey, fallback));
-      queryClient.invalidateQueries({ queryKey: ['offers'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.offers.all });
     },
   });
   const acceptMutation = useMutation({
     mutationFn: (offerId) => offerService.accept(offerId),
     ...onMutationDone('offer_accepted_toast', 'Teklif kabul edildi.'),
-    onError: (e) => notification?.showError(t('error'), getOfferErrorMessage(e, t('offer_accept_failed', 'Teklif kabul edilemedi.'))),
+    onError: (e) => notification?.showError(t('error'), getErrorMessage(e, t('offer_accept_failed', 'Teklif kabul edilemedi.'))),
   });
   const rejectMutation = useMutation({
     mutationFn: (offerId) => offerService.reject(offerId),
     ...onMutationDone('offer_rejected_toast', 'Teklif reddedildi.'),
-    onError: (e) => notification?.showError(t('error'), getOfferErrorMessage(e, t('offer_reject_failed', 'Teklif reddedilemedi.'))),
+    onError: (e) => notification?.showError(t('error'), getErrorMessage(e, t('offer_reject_failed', 'Teklif reddedilemedi.'))),
   });
   const busy = acceptMutation.isPending || rejectMutation.isPending;
 
@@ -109,7 +111,7 @@ const OffersPage = () => {
 
   const pageFrom = totalElements === 0 ? 0 : page * size + 1;
   const pageTo = Math.min(totalElements, page * size + items.length);
-  const error = active.error ? getOfferErrorMessage(active.error, t('offers_load_failed', 'Teklifler yüklenemedi.')) : null;
+  const error = active.error ? getErrorMessage(active.error, t('offers_load_failed', 'Teklifler yüklenemedi.')) : null;
 
   let body;
   if (active.isLoading) {
@@ -232,7 +234,7 @@ const OffersPage = () => {
         )}
       </PageContainer>
 
-      <CounterOfferModal isOpen={!!counterTarget} onClose={() => setCounterTarget(null)} offer={counterTarget} onSuccess={() => queryClient.invalidateQueries({ queryKey: ['offers'] })} />
+      <CounterOfferModal isOpen={!!counterTarget} onClose={() => setCounterTarget(null)} offer={counterTarget} onSuccess={() => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.offers.all })} />
     </div>
   );
 };

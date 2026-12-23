@@ -1,14 +1,17 @@
 import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { emailService } from '../../emails/services/emailService.js';
 import { useAuthState } from '../../auth/AuthContext.jsx';
-import { PAYMENT_QUERY_KEYS } from '../paymentSchema.js';
 import { EMAIL_QUERY_STALE_MS } from '../../emails/emailConstants.js';
 import { parseCustomDate } from '../utils/otp.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
 
 export const useEmails = () => {
+ const { t } = useTranslation();
  const { user } = useAuthState();
  const queryClient = useQueryClient();
  const notification = useNotification();
@@ -24,13 +27,11 @@ export const useEmails = () => {
  isLoading,
  refetch,
  } = useQuery({
- queryKey: [...PAYMENT_QUERY_KEYS.emailsMy, user?.id],
+ queryKey: QUERY_KEYS.emails.otpInbox(user?.id),
  queryFn,
  enabled: false,
  staleTime: EMAIL_QUERY_STALE_MS,
- gcTime: 5 * 60 * 1000,
- refetchOnWindowFocus: false,
- refetchOnMount: false,
+ gcTime: 5 * MINUTE_MS,
  retry: 0,
  });
 
@@ -43,8 +44,8 @@ export const useEmails = () => {
  while (attempts < maxAttempts) {
  const res = await refetch();
  if (res.isError) {
- const msg = getErrorMessage(res.error, 'Emails could not be loaded.');
- notification.showError('Error', msg);
+ const msg = getErrorMessage(res.error, t('emails_load_failed', 'E-postalar yüklenemedi.'));
+ notification.showError(null, msg);
  return [];
  }
  
@@ -72,26 +73,24 @@ export const useEmails = () => {
  
  const finalRes = await refetch();
  return Array.isArray(finalRes.data) ? finalRes.data : [];
- }, [notification, refetch]);
+ }, [notification, refetch, t]);
 
  const markAsRead = useCallback(async (emailId) => {
  try {
  await emailService.markAsRead(emailId);
- queryClient.setQueryData([...PAYMENT_QUERY_KEYS.emailsMy, user?.id], (oldData) => {
+ queryClient.setQueryData(QUERY_KEYS.emails.otpInbox(user?.id), (oldData) => {
  if (!Array.isArray(oldData)) return oldData;
  return oldData.map((email) => 
  email.id === emailId ? { ...email, isRead: true, read: true } : email
  );
  });
- // Update unread count by invalidating or refetching it if needed
- // (We assume another query handles unread count, but for UI sync, manually updating cache is good)
  } catch {
- notification.showError('Error', 'Could not mark email as read.');
+ notification.showError(null, t('email_mark_read_failed', 'E-posta okundu olarak işaretlenemedi.'));
  }
- }, [queryClient, user?.id, notification]);
+ }, [queryClient, user?.id, notification, t]);
 
  const clearEmails = useCallback(() => {
- queryClient.setQueryData([...PAYMENT_QUERY_KEYS.emailsMy, user?.id], []);
+ queryClient.setQueryData(QUERY_KEYS.emails.otpInbox(user?.id), []);
  }, [queryClient, user?.id]);
 
  return {

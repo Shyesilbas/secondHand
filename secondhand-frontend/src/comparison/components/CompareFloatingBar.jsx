@@ -30,7 +30,7 @@ const CompareFloatingBar = memo(() => {
                                 <Scale className="w-4 h-4 text-text-inverse" strokeWidth={1.5} />
                             </div>
                             <div className="min-w-0">
-                                <span className="text-sm font-semibold text-text-primary truncate block">{t("compare_category", { defaultValue: "Compare {{category}}", category: getListingTypeLabel(category) })}
+                                <span className="text-sm font-semibold text-text-primary truncate block">{t("compare_category", { defaultValue: "{{category}} Karşılaştır", category: getListingTypeLabel(category) })}
                                 </span>
                                 <span className="text-xs text-text-tertiary">{itemCount} {t("of")} {maxItems} {t("selected")}</span>
                             </div>

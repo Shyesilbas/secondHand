@@ -16,14 +16,14 @@ const RestrictionBanner = () => {
 
   const blocked = [
     !data.canSendMessages && t('restriction_messages', 'mesaj gönderme'),
-    !data.canCreateListings && t('restriction_listings', 'ilan verme'),
+    !data.canCreateListings && t('restriction_listings', 'ilan yayınlama'),
     !data.canMakeOffers && t('restriction_offers', 'teklif verme'),
     !data.canCheckout && t('restriction_checkout', 'satın alma'),
   ].filter(Boolean).join(', ');
 
   const headline = data.permanent
-    ? t('restriction_permanent', 'Hesabınız yönetim ekibimiz tarafından kapatıldı.')
-    : t('restriction_temporary', 'Hesabınız {{until}} tarihine kadar kısıtlı. Kısıtlanan: {{blocked}}.', {
+    ? t('restriction_permanent', 'Topluluk kurallarını ihlal ettiğiniz için hesabınız kalıcı olarak yasaklandı.')
+    : t('restriction_temporary', 'Hesabınız {{until}} tarihine kadar kısıtlandı. Kısıtlanan işlemler: {{blocked}}.', {
       until: formatDateTime(data.bannedUntil),
       blocked,
     });

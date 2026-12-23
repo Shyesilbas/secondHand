@@ -1,40 +1,29 @@
 # Home & Marketing UI Module
 
-Marketplace landing page, catalog discovery, trust assurances, seller highlights, and corporate about view.
-
 > [!NOTE]
 > **Backend Counterpart & Architecture Deep Dive:**
 > - **Backend Module:** [`showcase`](../../../src/main/java/com/serhat/secondhand/showcase/README.md)
 > - **Architecture Deep Dive:** [`docs/social-proof-and-urgency-metrics-architecture.md`](../../../docs/social-proof-and-urgency-metrics-architecture.md)
 
-## 1. Overview & Purpose
+Landing page and the about page.
 
-The `home` module serves as the primary storefront and brand entry point for the marketplace. It orchestrates product discovery, trust guarantees, and merchant recruitment:
-1. **Dynamic Marketplace Landing (`HomePage`):** Composed of modular marketing and product showcase sections designed for rapid discovery and low bounce rates.
-2. **Guest Headline (`HeroSection`):** Shown to guests only: value proposition plus browse and sell links. Signed-in users get a screen-reader `h1` instead. Search lives in the header, not the hero.
-3. **Curated Product Carousels:** Dynamic feeds for recently viewed listings (`RecentlyViewedSection`), showcase-boosted listings (`ShowcaseSection`), best-selling active listings across all categories (`BestSellersSection`, `GET /api/v1/listings/best-sellers`), and vetted top merchants (`GreatSellersSection`).
-4. **Trust & Safety Assurances (`TrustExperienceSection`):** Visible educational sections detailing the escrow payment system, courier protection, and buyer dispute safeguards on `AboutPage`.
-5. **Corporate & Policy Information (`AboutPage`):** Dedicated route detailing company background, escrow safety mechanisms, and contact channels.
-
-## 2. Route Map & Entry Points
+## 1. Route Map
 
 | Path | Page | Access |
 |---|---|---|
 | `/` | `HomePage` | Public |
 | `/about` | `AboutPage` | Public |
 
-## 3. Component Rules
+## 2. React Query Keys
 
-- **Eager Route Loading:** `HomePage` and `AboutPage` are bundled in the core application bundle to ensure instantaneous First Contentful Paint (FCP) without lazy chunk delays.
-- **Image Optimization:** Off-screen carousel items utilize native `loading="lazy"` and Cloudinary responsive width parameters to prevent initial bandwidth bottlenecks.
-
----
-
-## 4. React Query Keys
-
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `['listings', 'home', 'bestSellers', size, userId]` | `BestSellersSection.jsx` |
-| `['greatSellersHome', limit]` | `GreatSellersSection.jsx` |
+| `QUERY_KEYS.listings.bestSellers(HOME_GRID_SIZE, user?.id)` | `BestSellersSection.jsx` |
+| `QUERY_KEYS.users.greatSellers(LIMIT)` | `GreatSellersSection.jsx` |
+
+## 3. Module Rules
+- **Loading:** `HomePage` is the only page in the first bundle; `AboutPage` is lazy like every other page. `ShowcaseSection` and `BestSellersSection` load as their own chunks behind the same skeleton they show while fetching.
+- **`HomePage` order:** `HeroSection` (guests only; signed-in users get a screen-reader `h1`), `RecentlyViewedSection`, `ShowcaseSection`, `BestSellersSection` (`GET /api/v1/listings/best-sellers`). Search lives in the header.
+- **`AboutPage`** holds the platform stats, escrow and safety explanation (`TrustExperienceSection`) and great sellers (`GreatSellersSection`).

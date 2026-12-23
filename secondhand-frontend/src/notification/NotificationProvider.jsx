@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import i18n from '../i18n.js';
 import NotificationModal from './NotificationModal.jsx';
 import Toast from './components/Toast.jsx';
 import { NotificationContext } from './NotificationContext.jsx';
@@ -37,13 +38,12 @@ export const NotificationProvider = ({ children }) => {
  }, []);
 
  const showSuccess = useCallback((title, message, options = {}) => {
- return addNotification({ type: 'success', title: title || 'Success', message, autoCloseDelay: 2000, ...options });
+ return addNotification({ type: 'success', title: title || i18n.t('success', 'Başarılı'), message, autoCloseDelay: 2000, ...options });
  }, [addNotification]);
 
  const showError = useCallback((title, message, options = {}) => {
  const { errorCode, validationErrors, details, ...restOptions } = options;
  
- // Validation errors varsa mesaja ekle
  let fullMessage = message;
  if (validationErrors && Object.keys(validationErrors).length > 0) {
  const validationText = Object.entries(validationErrors)
@@ -52,12 +52,12 @@ export const NotificationProvider = ({ children }) => {
  fullMessage = `${message}\n\n${validationText}`;
  }
  
- // Error code varsa title'a ekle
- const fullTitle = errorCode ? `${title} (${errorCode})` : title;
+ const baseTitle = title || i18n.t('error', 'Hata');
+ const fullTitle = errorCode ? `${baseTitle} (${errorCode})` : baseTitle;
  
  return addNotification({ 
  type: 'error', 
- title: fullTitle || 'Error', 
+ title: fullTitle, 
  message: fullMessage, 
  autoClose: false,
  showDetails: !!details,
@@ -67,11 +67,11 @@ export const NotificationProvider = ({ children }) => {
  }, [addNotification]);
 
  const showWarning = useCallback((title, message, options = {}) => {
- return addNotification({ type: 'warning', title: title || 'Warning', message, autoCloseDelay: 2000, ...options });
+ return addNotification({ type: 'warning', title: title || i18n.t('warning', 'Uyarı'), message, autoCloseDelay: 2000, ...options });
  }, [addNotification]);
 
  const showInfo = useCallback((title, message, options = {}) => {
- return addNotification({ type: 'info', title: title || 'Information', message, autoCloseDelay: 2000, ...options });
+ return addNotification({ type: 'info', title: title || i18n.t('information', 'Bilgi'), message, autoCloseDelay: 2000, ...options });
  }, [addNotification]);
 
  const showNotification = useCallback((notification) => {
@@ -90,7 +90,7 @@ export const NotificationProvider = ({ children }) => {
  }, [showSuccess, showError, showWarning, showInfo]);
 
  const showConfirmation = useCallback((title, message, onConfirm, options = {}) => {
- const { confirmLabel = 'Confirm', cancelLabel = 'Cancel' } = options;
+ const { confirmLabel = i18n.t('confirm', 'Onayla'), cancelLabel = i18n.t('cancel', 'İptal') } = options;
  const id = addNotification({
  type: 'info',
  title,
@@ -118,7 +118,7 @@ export const NotificationProvider = ({ children }) => {
 
  const showDetailedError = useCallback((parsedError, options = {}) => {
  return showError(
- options.customTitle || 'Error',
+ options.customTitle,
  parsedError.message,
  {
  errorCode: parsedError.errorCode,

@@ -111,7 +111,7 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
     <Button variant="secondary" onClick={onClose}>{t('close', 'Kapat')}</Button>
   ) : (
     <>
-      <Button variant="secondary" onClick={onClose} disabled={create.isPending}>{t('cancel', 'Vazgeç')}</Button>
+      <Button variant="secondary" onClick={onClose} disabled={create.isPending}>{t('cancel', 'İptal')}</Button>
       <Button type="submit" form="support-request-form" disabled={create.isPending || existing.isLoading}>
         {create.isPending ? t('support_sending', 'Gönderiliyor...') : t('support_send', 'Talebi gönder')}
       </Button>

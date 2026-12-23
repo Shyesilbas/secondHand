@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Clock, Minus, Plus, Star, X } from 'lucide-react';
+import { Minus, Plus, Star, X } from 'lucide-react';
 import { formatCurrency } from '../../common/formatters.js';
 import { useUserReviewStats } from '../../reviews/hooks/useReviews.js';
-import { useReservationTimer } from '../hooks/useReservationTimer.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { Button } from '../../common/components/ui/index.js';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
@@ -50,9 +49,6 @@ const CartItemCard = ({
 
   const maxStock = item?.listing?.quantity;
   const isLowStock = maxStock != null && Number.isFinite(Number(maxStock)) && Number(maxStock) > 0 && Number(maxStock) < 5;
-
-  const { timeRemaining, isExpired, isReserved } = useReservationTimer(item.reservedAt, item.reservationEndTime);
-  const isReservationExpiring = Boolean(timeRemaining && timeRemaining.minutes < 3);
 
   const detailUrl = item.listing?.id ? ROUTES.LISTING_DETAIL(item.listing.id) : null;
   const itemTitle = item.listing?.title || t('item', 'ürün');
@@ -156,32 +152,12 @@ const CartItemCard = ({
             </div>
 
             {/* Status row: dot + text */}
-            {(isLowStock || isReserved || hasCampaign) && (
+            {(isLowStock || hasCampaign) && (
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 {isLowStock && (
                   <span className="inline-flex items-center gap-1.5 text-status-warning-text">
                     <span className="h-1.5 w-1.5 rounded-full bg-status-warning" aria-hidden />
                     <span>{t('stock', 'Stok')}: {Number(maxStock)}</span>
-                  </span>
-                )}
-
-                {isReserved && !isExpired && (
-                  <span
-                    className={`inline-flex items-center gap-1 font-medium tabular-nums ${isReservationExpiring ? 'text-status-error-text' : 'text-text-secondary'
-                      }`}
-                  >
-                    <Clock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-                    <span>
-                      {timeRemaining?.minutes ?? 0}:{(timeRemaining?.seconds ?? 0).toString().padStart(2, '0')}
-                    </span>
-                    <span className="font-normal text-text-tertiary">{t('reserved', 'rezerve')}</span>
-                  </span>
-                )}
-
-                {isReserved && isExpired && (
-                  <span className="inline-flex items-center gap-1.5 font-medium text-status-error-text">
-                    <span className="h-1.5 w-1.5 rounded-full bg-status-error" aria-hidden />
-                    <span>{t('expired', 'Süre doldu')}</span>
                   </span>
                 )}
 

@@ -5,39 +5,23 @@
 > - **Backend Module:** [`listing`](../../../src/main/java/com/serhat/secondhand/listing/README.md)
 > - **Architecture Deep Dive:** [`docs/catalog-and-category-polymorphism.md`](../../../docs/catalog-and-category-polymorphism.md)
 
-## 1. Executive Summary & Catalog Scope
-The `books` module governs literature, academic textbooks, exam preparation books, comic books/manga, and collector periodicals across 19 book categories.
-
-It features ISBN-13 scanning, automatic catalog edition snapshotting via Open Library integration, and exam-specific condition tagging.
+## 1. Scope
+Books, exam preparation, textbooks, comics and periodicals. Types, genres, languages and formats come from `useEnums` (source: `data/books/books.json`).
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `['catalog', 'books', 'attributes', String(typeId ?? '')]` | `bookCatalogQuery.js` |
-| `['catalog', 'books', isbn ? 'isbn' : 'search', isbn ? compactIsbn(q) : q.toLocaleLowerCase('tr')]` | `bookCatalogQuery.js` |
+| `QUERY_KEYS.catalog.bookLookup(isbn ? 'isbn' : 'search', isbn ? compactIsbn(q) : q.toLocaleLowerCase('tr'))` | `bookCatalogQuery.js` |
 
-## 3. Edition Snapshotting & The ISBN Engine
+## 3. Editions and ISBN (`BookEditionPicker`)
 
-### Canonical Edition Snapshotting (`BookEditionPicker`)
-1. **ISBN / Title Search:** Sellers can enter an ISBN or search by book title/author.
-2. **Catalog Binding (`editionId`):**
-   - Selecting a verified catalog edition automatically populates author, publisher, publication year, page count, language, format, and book cover.
-   - Book covers link directly to Open Library CDN (`covers.openlibrary.org`) without re-uploading to Cloudinary.
-   - If no catalog edition is matched, the seller manually enters book facts (marked as unverified).
+- The seller searches by title, author or ISBN. `bookCatalogQuery.js` decides whether the text is an ISBN and strips hyphens; the backend accepts ISBN-10 and ISBN-13 and converts to 13 digits.
+- Picking an edition sets `editionId` and fills author, publisher, year, page count, language and format; these fields are read-only while the edition is linked, because `BooksEditionSnapshotter` writes them again on save.
+- Without an edition the seller types the facts by hand.
 
-### ISBN-13 Conversion & Validation
-- `bookEdition.js` accepts either ISBN-10 or ISBN-13.
-- Automatically converts 10-digit ISBNs to canonical 13-digit EAN format by prepending `978` and recalculating the check digit.
-- Rejects malformed ISBNs before network dispatch.
+## 4. Attributes
 
-## 4. Form & Dynamic Attributes by Category
-
-Dynamic attributes stored in `listings.attributes` JSONB:
-- **Exam Preparation (`SINAV_HAZIRLIK`):** Prep format (Question Bank, Lecture, Practice Exams), target exam (YKS, KPSS, LGS, ALES, DGS), solved ratio percentage, video solution availability.
-- **School Textbooks (`OKUL_KITAPLARI`):** Grade level (1-12), MEB approved curriculum status.
-- **Children's Books (`COCUK_KITAPLARI`):** Recommended age range.
-- **Comics & Manga (`CIZGI_ROMAN_VE_MANGA`):** Volume number, issue number.
-- **General Condition:** Highlighting/pen marks (`usageMarks`: None, Pencil, Pen, Highlighter), cover wear, missing pages.
+Extra fields per book type (exam subject, solved ratio, grade level, age range, volume, issue number, usage marks) are defined in `src/main/resources/data/attributes/books.json` and rendered by the shared attribute section of [`listing`](../listing/README.md). Never list them in the frontend.

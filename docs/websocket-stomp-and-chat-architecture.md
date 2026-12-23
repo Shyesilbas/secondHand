@@ -32,7 +32,7 @@ Platformda kullanıcılar arası anlık mesajlaşma ve bildirim iletimi, gelenek
 ### A. HttpOnly Cookie Handshake: [`WebSocketConfig.java`](../src/main/java/com/serhat/secondhand/core/config/WebSocketConfig.java)
 - **Endpoint:** `/ws` (düz WebSocket; SockJS fallback'i yoktur).
 - **Origin Politikası:** Wildcard (`*`) kullanılmaz. `CorsConfigProperties.allowedOrigins` kullanılır; liste boşsa `http://localhost:5173`'e düşer.
-- **Simple broker:** `/topic`, `/queue`, `/user` prefix'leri için in-memory simple broker; uygulama prefix'i `/app`. Broker JVM içidir; çoklu node için Her push `StompFanoutPublisher` ile Redis kanalı `v4:ws:fanout` üzerinden tüm instance'lara yayılır; her instance `StompFanoutListener` ile mesajı kendi simple broker'ına verir. Redis'e yazılamazsa push yalnızca yerel client'lara gider ve hata loglanır.
+- **Simple broker:** `/topic`, `/queue`, `/user` prefix'leri için in-memory simple broker; uygulama prefix'i `/app`. Broker JVM içidir; çoklu node için her push `StompFanoutPublisher` ile Redis kanalı `v4:ws:fanout` üzerinden tüm instance'lara yayılır; her instance `StompFanoutListener` ile mesajı kendi simple broker'ına verir. Redis'e yazılamazsa push yalnızca yerel client'lara gider ve hata loglanır.
 - **`CookieHandshakeInterceptor`:** Tarayıcı güvenliği gereği JavaScript tarafından okunamayan `sh_at` (Access Token) çerezini HTTP Handshake aşamasında yakalar ve WebSocket oturum özniteliğine (`ws_token`) aktarır. Çerez yoksa handshake yine geçer; reddetme CONNECT aşamasında yapılır.
 
 ---
@@ -94,7 +94,7 @@ Sohbet akışı yalnızca düz metin mesajlarından ibaret değildir; pazar yeri
 1. **Sohbet İçi Teklif Verme (`SendInChatOfferRequest`):**
    - `POST /api/v1/chats/rooms/{chat-room-id}/offers` (REST) → `ChatService.sendInChatOffer`. Oda katılımcısı olmak ve odanın bir ilana bağlı olması zorunludur; aksi halde `SecurityException` / `IllegalArgumentException`.
    - `OfferService.create` ile teklif açılır, aynı transaction'da `MessageType.OFFER` mesajı kaydedilir, teklif alanlarıyla zenginleştirilip `/topic/chat/{roomId}`'ye yayınlanır.
-   - Geçmiş mesajlar okunurken (`getChatMessages`) OFFER kartı `enrichOfferMessage` ile güncel teklif durumundan doldurulur.
+   - Geçmiş mesajlar okunurken (`getChatMessages`) OFFER kartları `enrichOfferMessages` ile güncel teklif durumundan doldurulur; sayfadaki tüm teklifler tek sorguda yüklenir.
 2. **Oda Zenginleştirme (`ChatRoomEnricher`):**
    - `GET /api/v1/chats/rooms/user` sayfalı döner; `ChatRoomEnricher` her oda için ilan bilgisi, karşı taraf ve okunmamış sayısını `ChatRoomDto`'ya ekler.
 3. **Okunmamış Mesaj Takibi:**
@@ -108,7 +108,7 @@ Sohbet akışı yalnızca düz metin mesajlarından ibaret değildir; pazar yeri
 - **Gönderen Eşleme Denetimi:** `sendMessage`, `joinRoom` ve `markAsRead` içinde payload `senderId` ile principal `user.getId()` karşılaştırılır; uyuşmazlıkta mesaj sessizce loglanıp düşürülür (client'a hata dönmez). `leaveRoom` bu kontrolü yapmaz.
 - **Yetki Hataları:** `ChatService` oda/participant ihlalinde `SecurityException`, geçersiz içerikte `IllegalArgumentException` fırlatır; STOMP üzerinden gelen bu hatalar client'a özel bir error frame ile dönmez (REST `POST /api/v1/chats/messages` yolunda HTTP hatasına çevrilir).
 - **Revocation:** Ban/logout olan kullanıcının açık bağlantısı bir sonraki SUBSCRIBE/SEND'de reddedilir; mevcut subscription'lar broker'dan aktif olarak düşürülmez.
-- **Reconnect:** Frontend (`useWebSocket.js`, `useNotificationWebSocket.js`) kopmada exponential backoff (1 sn'den başlar, üst sınır 30 sn) ve en fazla 10 deneme ile yeniden bağlanır. Her bağlantı `sh_at` çerezini yeniden okur; çerez süresi dolmuşsa CONNECT reddedilir.
+- **Reconnect:** Frontend (`useStompConnection.js`; chat ve bildirim aynı hook'u kullanır) kopmada exponential backoff (1 sn'den başlar, üst sınır 30 sn) ve en fazla 10 deneme ile yeniden bağlanır. Yeniden bağlanınca açık odaya tekrar abone olunur ve mesajlar REST ile yenilenir, çünkü broker kopukken gönderilenleri tekrar göndermez. Her bağlantı `sh_at` çerezini yeniden okur; çerez süresi dolmuşsa CONNECT reddedilir.
 - **Notification push hatası:** `NotificationWebSocketService` exception'ı yakalayıp loglar; push kaybolsa da bildirim DB'de kalır.
 
 ---

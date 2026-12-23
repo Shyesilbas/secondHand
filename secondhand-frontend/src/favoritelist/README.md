@@ -7,19 +7,16 @@ Custom user-curated listing folders, public collection sharing, multi-list bookm
 > - **Backend Module:** [`favoritelist`](../../../src/main/java/com/serhat/secondhand/favoritelist/README.md)
 > - **Architecture Deep Dive:** [`docs/social-proof-and-urgency-metrics-architecture.md`](../../../docs/social-proof-and-urgency-metrics-architecture.md)
 
-## 1. Overview & Purpose
+## 1. Scope
 
-The `favoritelist` module expands beyond simple one-click favoriting by enabling users to create and organize customized listing collections (e.g., "Vintage Road Bikes", "Living Room Furniture", "Summer Outfits"). The module provides:
-1. **Curated Collections:** Creating, editing, and deleting named folders with custom descriptions and visibility settings (`FavoriteListModal`).
-2. **Multi-List Bookmarking:** Multi-selection modal (`AddToListModal`) that allows adding or removing a single listing across multiple user lists simultaneously.
-3. **Dedicated Collection View:** Full detail page (`FavoriteListDetailPage`) displaying saved items, notes, listing statuses (Active vs Sold), and public share links.
-4. **Social Sharing & Curation:** Public collections can be shared via direct link and liked by other marketplace members.
+Named listing collections: create, edit, delete, public or private, share link, likes.
 
 ## 2. Route Map & Entry Points
 
 | Path | Page | Access |
 |---|---|---|
 | `/lists/:listId` | `FavoriteListDetailPage` | Public |
+| `/my-lists` | redirects to `/favorites?tab=lists` | Protected |
 
 | Embedded entry | Where |
 |---|---|
@@ -32,30 +29,26 @@ The `favoritelist` module expands beyond simple one-click favoriting by enabling
 - **Privacy Enforcement:** Private lists are only accessible by the list owner; unauthorized access attempts on `FavoriteListDetailPage` render the not found error state.
 - **Copy Link Feedback:** Public list sharing copies the canonical URL to the system clipboard and triggers a success notification.
 
----
-
 ## 4. React Query Keys
 
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `['favoriteLists', 'containing', listingId]` | `useFavoriteLists.js` |
-| `['favoriteLists', 'my', user?.id, page, size]` | `useFavoriteLists.js` |
-| `['favoriteLists', 'user', userId, isOwnProfile, page, size]` | `useFavoriteLists.js` |
-| `['favoriteLists', listId]` | `useFavoriteLists.js` |
+| `QUERY_KEYS.favoriteLists.containing(listingId)` | `useFavoriteLists.js` |
+| `QUERY_KEYS.favoriteLists.detail(listId)` | `useFavoriteLists.js` |
+| `QUERY_KEYS.favoriteLists.minePage(user?.id, page, size)` | `useFavoriteLists.js` |
+| `QUERY_KEYS.favoriteLists.ofUserPage(userId, isOwnProfile, page, size)` | `useFavoriteLists.js` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `['favoriteLists', 'containing', listingId]` | `useFavoriteLists.js` |
-| `['favoriteLists', 'my', user?.id]` | `useFavoriteLists.js` |
-| `['favoriteLists', 'popular']` | `useFavoriteLists.js` |
-| `['favoriteLists', 'user', user?.id, true]` | `useFavoriteLists.js` |
-| `['favoriteLists', listId]` | `useFavoriteLists.js` |
+| `QUERY_KEYS.favoriteLists.containing(listingId)` | `useFavoriteLists.js` |
+| `QUERY_KEYS.favoriteLists.detail(listId)` | `useFavoriteLists.js` |
+| `QUERY_KEYS.favoriteLists.mine(user?.id)` | `useFavoriteLists.js` |
+| `QUERY_KEYS.favoriteLists.ofUser(user?.id)` | `useFavoriteLists.js` |
 
 ## 5. Form & Data Validation Rules
 
 Constraints enforced by `FAVORITE_LIST_MODAL_LIMITS`:
 - **List Name:** Mandatory non-empty string, maximum 100 characters (`NAME_MAX`). Trimmed on submission.
 - **Description:** Optional string, maximum 500 characters (`DESCRIPTION_MAX`).
-- **Item Note:** Optional custom note when adding an item to a list (e.g., "Compare price with Seller B").

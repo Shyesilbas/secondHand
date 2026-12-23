@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Search, SlidersHorizontal } from 'lucide-react';
+import { formatNumber } from '../../common/utils/locale.js';
 const ListingsNavigation = ({
     totalElements,
     selectedCategory,
@@ -9,7 +10,7 @@ const ListingsNavigation = ({
     onToggleFilterSidebar,
     engineSearch,
     filteredListings,
-    title = 'Browse Listings',
+    title,
     extraActions = null,
     topSlot = null,
     children
@@ -34,7 +35,7 @@ const ListingsNavigation = ({
                         <p className="mt-1 text-sm text-text-secondary">
                             {getListingTypeLabel(selectedCategory || filters?.listingType) || t('all_categories', 'Tüm Kategoriler')}
                             <span className="mx-1.5 text-text-tertiary" aria-hidden>·</span>
-                            <span className="tabular-nums text-text-tertiary">{totalElements?.toLocaleString()} {t("results")}</span>
+                            <span className="tabular-nums text-text-tertiary">{formatNumber(totalElements)} {t("results")}</span>
                         </p>
                     </div>
                     {extraActions ? <div className="flex flex-wrap items-center gap-2">{extraActions}</div> : null}
@@ -60,7 +61,7 @@ const ListingsNavigation = ({
                 </div>
 
                 {term ? <p className="mt-2 text-sm text-text-secondary" role="status" aria-live="polite">
-                    {isListingNo && listingNoLoading ? t("searching_listing_number") : isListingNo && listingNoError ? <span className="text-status-error-text">{listingNoError}</span> : <>{t("found")} <span className="font-medium tabular-nums text-text-primary">{filteredListings.length}</span> {t("results")}{isTitle ? t("in_all_pages", " in all pages") : ''}</>}
+                    {isListingNo && listingNoLoading ? t("searching_listing_number") : isListingNo && listingNoError ? <span className="text-status-error-text">{listingNoError}</span> : <>{t("found")} <span className="font-medium tabular-nums text-text-primary">{filteredListings.length}</span> {t("results")}{isTitle ? t("in_all_pages", " tüm sayfalarda") : ''}</>}
                 </p> : null}
 
                 {topSlot ? <div className="mt-4">{topSlot}</div> : null}

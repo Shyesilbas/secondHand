@@ -65,14 +65,14 @@ const FollowButton = memo(({
  disabled:opacity-50 disabled:cursor-not-allowed
  `}>
  {isToggling ? <Loader2 className={`${iconSizes[size]} animate-spin`} strokeWidth={1.5} /> : isFollowing ? <UserCheck className={iconSizes[size]} strokeWidth={1.5} /> : <UserPlus className={iconSizes[size]} strokeWidth={1.5} />}
- <span>{isFollowing ? 'Following' : 'Follow'}</span>
+ <span>{isFollowing ? t('follow_button_active', 'Takip ediliyor') : t('follow_button', 'Takip et')}</span>
  {isFollowing && showDropdown && <ChevronDown className={`${iconSizes[size]} ml-0.5 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} strokeWidth={1.5} />}
  </button>
 
  {isFollowing && showDropdown && isDropdownOpen && <div className="absolute right-0 mt-2 w-48 bg-background-primary rounded shadow-md border border-border py-1 z-modal">
  <button onClick={handleToggleNotifications} disabled={isTogglingNotifications} className="w-full px-4 py-2.5 text-left text-sm text-text-primary hover:bg-background-tertiary flex items-center gap-2.5 transition-colors">
  {isTogglingNotifications ? <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} /> : notifyOnNewListing ? <Bell className="w-4 h-4 text-primary" strokeWidth={1.5} /> : <BellOff className="w-4 h-4 text-text-muted" strokeWidth={1.5} />}
- <span>{notifyOnNewListing ? 'Notifications On' : 'Notifications Off'}</span>
+ <span>{notifyOnNewListing ? t('follow_bell_on', 'Bildirimler açık') : t('follow_bell_off', 'Bildirimler kapalı')}</span>
  </button>
  <div className="border-t border-border-light my-1" />
  <button onClick={handleUnfollow} className="w-full px-4 py-2.5 text-left text-sm text-status-error-text hover:bg-background-secondary flex items-center gap-2.5 transition-colors">

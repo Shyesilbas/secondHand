@@ -85,12 +85,9 @@ export {
     formatDate,
     formatDateTime,
     formatShortDate,
-    formatShortDateTime,
     formatLongDate,
     formatMonthYear,
     formatSmartEmailDate,
-    formatBirthdateInput,
-    formatRelativeTime,
 } from './utils/dateFormat.js';
 
 export const cleanObject = (obj) => {

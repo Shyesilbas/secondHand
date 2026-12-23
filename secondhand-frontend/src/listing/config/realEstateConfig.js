@@ -1,4 +1,3 @@
-import { Home } from 'lucide-react';
 import GenericListingDetails from '../components/details/GenericListingDetails.jsx';
 import RealEstateMap from '../../realEstate/components/RealEstateMap.jsx';
 import { realEstateService } from '../../realEstate/services/realEstateService.js';
@@ -35,10 +34,6 @@ const resetFromType = ({ value, ctx }) => {
 };
 
 export const realEstateConfig = {
-	label: 'Real Estate',
-	icon: Home,
-	description: 'Houses, apartments, land and real estate properties',
-
 	detailsComponent: GenericListingDetails,
 	detailsSchema: {
 		title: 'Real Estate Information',

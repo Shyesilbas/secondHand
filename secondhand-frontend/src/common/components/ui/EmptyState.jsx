@@ -3,7 +3,7 @@ import Button from './Button.jsx';
 
 const EmptyState = ({
  icon: Icon,
- title = 'Nothing Found',
+ title,
  titleAs: TitleTag = 'h3',
  description,
  primaryAction,

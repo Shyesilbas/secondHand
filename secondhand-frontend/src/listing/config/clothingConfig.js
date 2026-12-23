@@ -1,4 +1,3 @@
-import { Shirt } from 'lucide-react';
 import GenericListingDetails from '../components/details/GenericListingDetails.jsx';
 import {clothingService} from '../../clothing/services/clothingService.js';
 import {clothingAttributeQuery} from '../../clothing/services/clothingAttributeQuery.js';
@@ -40,10 +39,6 @@ const typeOptions = (ctx) => {
 };
 
 export const clothingConfig = {
- label: 'Clothing',
- icon: Shirt,
- description: 'Clothing, shoes and fashion accessories',
-
  detailsComponent: GenericListingDetails,
  detailsSchema: {
  title: 'Clothing Information',

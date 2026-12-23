@@ -16,19 +16,19 @@
 
 ## 2. React Query Keys
 
-Generated from code; `complaintConstants.js` and the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `COMPLAINT_KEYS.my()` | `useComplaints.js` (`useMyComplaints`) |
-| `COMPLAINT_KEYS.received()` | `useComplaints.js` (`useReceivedComplaints`) |
-| `COMPLAINT_KEYS.restriction()` | `useComplaints.js` (`useMyRestriction`) |
-| `COMPLAINT_KEYS.sanctions()` | `useComplaints.js` (`useMySanctions`) |
+| `QUERY_KEYS.complaints.my` | `useComplaints.js` |
+| `QUERY_KEYS.complaints.received` | `useComplaints.js` |
+| `QUERY_KEYS.complaints.restriction` | `useComplaints.js` |
+| `QUERY_KEYS.complaints.sanctions` | `useComplaints.js` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `COMPLAINT_KEYS.my()` | `useCreateComplaint` |
-| `COMPLAINT_KEYS.received()` | `useSubmitAppeal` (`setQueryData`) |
+| `QUERY_KEYS.complaints.my` | `useComplaints.js` |
+| `QUERY_KEYS.complaints.received` | `useComplaints.js` |
 
 ## 3. Module Rules
 - **Entry points:** `ComplaintButton` in `UserProfileHeader` and `ListingBuyBox` (listing complaint); `ReportMessageModal` from the chat message flag in `MessageList` (sends `chatRoomId` and `reportedMessageId`).

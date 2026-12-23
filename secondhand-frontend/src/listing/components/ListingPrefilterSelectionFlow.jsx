@@ -3,16 +3,18 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, ChevronRight, Loader2, Pencil, Search } from 'lucide-react';
 import { useEnums } from '../../common/hooks/useEnums.js';
-import { createFormRegistry, getCreateFlowSelectorSteps, getListingTypeOptions, getPrefilterSelectors, isCreateSelectionComplete } from '../config/listingConfig.js';
+import { createFormRegistry, getCreateFlowSelectorSteps, getPrefilterSelectors, isCreateSelectionComplete } from '../config/listingConfig.js';
+import { getListingTypeOptions } from '../config/listingTypeMeta.js';
 import { PREFILTER_CATEGORY_COPY, PREFILTER_STEP_TITLES } from '../config/prefilterCopy.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { isPrefilterValueFilled } from '../utils/prefilterSelection.js';
-import { findEngine } from '../../vehicle/utils/vehicleCatalogUtils.js';
+import { findVersion } from '../../vehicle/utils/vehicleCatalogUtils.js';
 import PageContainer from '../../common/components/layout/PageContainer.jsx';
 import Button from '../../common/components/ui/Button.jsx';
 import { inputNormal } from '../../common/components/forms/inputStyles.js';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import SearchableDropdown from '../../common/components/ui/SearchableDropdown.jsx';
+import { CONTENT_LOCALE } from '../../common/utils/locale.js';
 
 const GRID_SEARCH_THRESHOLD = 8;
 const COMPACT_LIST_THRESHOLD = 6;
@@ -66,9 +68,9 @@ const applySelection = (prev, steps, index, key, value, enums) => {
     const k = steps[i]?.initialDataKey;
     if (k) next[k] = null;
   }
-  if (key === 'vehicleEngineId' && value) {
-    const eng = findEngine(enums, value);
-    if (eng?.fuelType) next.fuelType = eng.fuelType;
+  if (key === 'vehicleVersionId' && value) {
+    const version = findVersion(enums, value);
+    if (version?.fuelType) next.fuelType = version.fuelType;
   }
   if (key === 'electronicModelId' && value) deriveElectronicsSpecs(next, enums, value);
   return next;
@@ -278,7 +280,7 @@ const ListingPrefilterSelectionFlow = ({ mode = 'browse', onComplete, onCancel }
         const map = new Map();
         filtered.forEach(opt => {
           const raw = optionLabel(opt).trim();
-          const firstChar = raw ? raw.charAt(0).toLocaleUpperCase('tr-TR') : '#';
+          const firstChar = raw ? raw.charAt(0).toLocaleUpperCase(CONTENT_LOCALE) : '#';
           const letter = /^[A-ZÇĞİÖŞÜ]/i.test(firstChar) ? firstChar : '#';
           if (!map.has(letter)) {
             const bucket = { letter, items: [] };
@@ -310,7 +312,7 @@ const ListingPrefilterSelectionFlow = ({ mode = 'browse', onComplete, onCancel }
               value={optionFilter}
               onChange={e => setOptionFilter(e.target.value)}
               placeholder={t('prefilter_filter_options', { defaultValue: '{{title}} ara', title: stepTitle(selector) })}
-              aria-label={t('filter_options', 'Seçenekleri filtrele')}
+              aria-label={t('filter_options', 'Filtre seçenekleri')}
               className={`${inputNormal} pl-9 pr-24`}
             />
             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs tabular-nums text-text-tertiary">
@@ -328,7 +330,7 @@ const ListingPrefilterSelectionFlow = ({ mode = 'browse', onComplete, onCancel }
             selectedValues={selectedValue ? [selectedValue] : []}
             onSelectionChange={vals => handleOptionPick(Array.isArray(vals) ? vals[0] ?? null : null)}
             label={stepTitle(selector)}
-            placeholder={isEnabled ? t('select', 'Seç…') : t('prefilter_complete_previous', 'Önce önceki adımları tamamla')}
+            placeholder={isEnabled ? t('select', 'Seç') : t('prefilter_complete_previous', 'Önce önceki adımları tamamla')}
             multiple={false}
             disabled={!isEnabled}
           />
@@ -367,8 +369,8 @@ const ListingPrefilterSelectionFlow = ({ mode = 'browse', onComplete, onCancel }
             size="sm"
             onClick={handleBack}
             className="-ml-2 mt-0.5 w-9 shrink-0 !px-0"
-            aria-label={stepIndex > 0 ? t('back', 'Geri') : t('cancel', 'Vazgeç')}
-            title={stepIndex > 0 ? t('back', 'Geri') : t('cancel', 'Vazgeç')}
+            aria-label={stepIndex > 0 ? t('back', 'Geri') : t('cancel', 'İptal')}
+            title={stepIndex > 0 ? t('back', 'Geri') : t('cancel', 'İptal')}
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           </Button>
@@ -380,7 +382,7 @@ const ListingPrefilterSelectionFlow = ({ mode = 'browse', onComplete, onCancel }
                   to={ROUTES.LISTINGS}
                   className="inline-flex items-center gap-1 rounded text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 >
-                  {t('browse_all_listings', 'Tüm ilanlara gözat')}
+                  {t('browse_all_listings', 'Tüm İlanlara Gözat')}
                   <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                 </Link>
               )}
@@ -442,7 +444,7 @@ const ListingPrefilterSelectionFlow = ({ mode = 'browse', onComplete, onCancel }
                   onClick={() => goToStep(stepIndex + 1)}
                   className="w-full sm:w-auto"
                 >
-                  <span>{hasValue ? t('continue', 'Devam et') : t('skip', 'Atla')}</span>
+                  <span>{hasValue ? t('continue', 'Devam Et') : t('skip', 'Atla')}</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                 </Button>
               )}

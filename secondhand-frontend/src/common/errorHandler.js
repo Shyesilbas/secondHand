@@ -1,8 +1,9 @@
+import i18n from '../i18n.js';
 import logger from './utils/logger.js';
 
 /**
  * Error types derived from backend HTTP status codes.
- * Frontend does NOT invent business messages — öncelik backend RFC 7807 ProblemDetail (detail, title, errors).
+ * Frontend does NOT invent business messages — the backend ProblemDetail (detail, title, errors) comes first.
  */
 export const ERROR_TYPES = Object.freeze({
  VALIDATION: 'validation',
@@ -27,18 +28,18 @@ const STATUS_TO_TYPE = {
  429: ERROR_TYPES.VALIDATION,
 };
 
-const ERROR_TITLES = Object.freeze({
- [ERROR_TYPES.AUTHENTICATION]: 'Authentication Error',
- [ERROR_TYPES.AUTHORIZATION]: 'Authorization Error',
- [ERROR_TYPES.VALIDATION]: 'Validation Error',
- [ERROR_TYPES.NETWORK]: 'Network Error',
- [ERROR_TYPES.SERVER]: 'Server Error',
- [ERROR_TYPES.UNKNOWN]: 'Error',
-});
+// Read when an error is shown, so a language switch applies to the next message.
+const errorTitle = (type) => ({
+ [ERROR_TYPES.AUTHENTICATION]: i18n.t('error_title_authentication', 'Oturum hatası'),
+ [ERROR_TYPES.AUTHORIZATION]: i18n.t('error_title_authorization', 'Yetki hatası'),
+ [ERROR_TYPES.VALIDATION]: i18n.t('error_title_validation', 'Bilgileri kontrol edin'),
+ [ERROR_TYPES.NETWORK]: i18n.t('error_title_network', 'Bağlantı hatası'),
+ [ERROR_TYPES.SERVER]: i18n.t('error_title_server', 'Sunucu hatası'),
+}[type] || i18n.t('error', 'Hata'));
 
-// Only used as absolute last resort when backend is unreachable
-const NETWORK_FALLBACK_MESSAGE = 'Check your internet connection and try again.';
-const GENERIC_FALLBACK_MESSAGE = 'An unexpected error occurred. Please try again.';
+// Used only when the response carries no message of its own.
+const networkFallback = () => i18n.t('network_error', 'Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.');
+const genericFallback = () => i18n.t('unexpected_error', 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.');
 
 /**
  * Parses any error into a consistent shape.
@@ -46,14 +47,14 @@ const GENERIC_FALLBACK_MESSAGE = 'An unexpected error occurred. Please try again
  */
 export const parseError = (error) => {
  if (!error) {
- return buildParsedError({ type: ERROR_TYPES.UNKNOWN, message: GENERIC_FALLBACK_MESSAGE });
+ return buildParsedError({ type: ERROR_TYPES.UNKNOWN, message: genericFallback() });
  }
 
  // Network error (no response from server at all)
  if (error.code === 'NETWORK_ERROR' || error.code === 'ERR_NETWORK' || !error.response) {
  return buildParsedError({
  type: ERROR_TYPES.NETWORK,
- message: error.userMessage || NETWORK_FALLBACK_MESSAGE,
+ message: error.userMessage || networkFallback(),
  originalError: error,
  });
  }
@@ -76,7 +77,7 @@ export const parseError = (error) => {
  }
 
  // Message priority: backend message → enriched userMessage → generic fallback
- const message = backendMessage || error.userMessage || GENERIC_FALLBACK_MESSAGE;
+ const message = backendMessage || error.userMessage || genericFallback();
 
  return buildParsedError({
  type,
@@ -92,7 +93,7 @@ export const parseError = (error) => {
 
 function buildParsedError({
  type = ERROR_TYPES.UNKNOWN,
- message = GENERIC_FALLBACK_MESSAGE,
+ message = genericFallback(),
  statusCode = null,
  errorCode = null,
  validationErrors = null,
@@ -108,7 +109,7 @@ function buildParsedError({
  validationErrors,
  path,
  timestamp: timestamp || new Date().toISOString(),
- title: ERROR_TITLES[type] || ERROR_TITLES[ERROR_TYPES.UNKNOWN],
+ title: errorTitle(type),
  originalError,
  });
 }

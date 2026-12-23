@@ -12,15 +12,6 @@ export const DEFAULT_PAYMENT_FILTERS = Object.freeze({
  paymentDirection: '',
 });
 
-export const PAYMENT_QUERY_KEYS = Object.freeze({
- payments: ['payments'],
- paymentStatistics: ['paymentStatistics'],
- listingFeeQuote: ['listingFeeQuote'],
- paymentMethods: ['paymentMethods'],
- emailsMy: ['emails', 'my'],
- draftListings: ['draftListings'],
-});
-
 /** Taslak ilan çekimi ve benzeri akış sabitleri */
 export const PAYMENT_FLOW_DEFAULTS = Object.freeze({
  DRAFT_LISTINGS_PAGE_SIZE: 100,
@@ -101,18 +92,18 @@ export const PaymentDto = (data) => ({
  description: data.description,
 });
 
-export const TRANSACTION_TYPE_LABELS = {
- [PAYMENT_TRANSACTION_TYPES.LISTING_CREATION]: 'Listing Fee',
- [PAYMENT_TRANSACTION_TYPES.ITEM_PURCHASE]: 'Product Purchase',
- [PAYMENT_TRANSACTION_TYPES.ITEM_SALE]: 'Product Sale',
- [PAYMENT_TRANSACTION_TYPES.EWALLET_DEPOSIT]: 'E-Wallet Deposit',
- [PAYMENT_TRANSACTION_TYPES.EWALLET_WITHDRAWAL]: 'E-Wallet Withdrawal',
- [PAYMENT_TRANSACTION_TYPES.EWALLET_PAYMENT_RECEIVED]: 'E-Wallet Payment Received',
- [PAYMENT_TRANSACTION_TYPES.SHOWCASE_PAYMENT]: 'Showcase Payment',
- [PAYMENT_TRANSACTION_TYPES.MEMBERSHIP_PAYMENT]: 'Membership Payment'
+const TRANSACTION_TYPE_LABELS = {
+ [PAYMENT_TRANSACTION_TYPES.LISTING_CREATION]: 'İlan ücreti',
+ [PAYMENT_TRANSACTION_TYPES.ITEM_PURCHASE]: 'Ürün alımı',
+ [PAYMENT_TRANSACTION_TYPES.ITEM_SALE]: 'Ürün satışı',
+ [PAYMENT_TRANSACTION_TYPES.EWALLET_DEPOSIT]: 'Cüzdana para yükleme',
+ [PAYMENT_TRANSACTION_TYPES.EWALLET_WITHDRAWAL]: 'Cüzdandan para çekme',
+ [PAYMENT_TRANSACTION_TYPES.EWALLET_PAYMENT_RECEIVED]: 'Cüzdana gelen ödeme',
+ [PAYMENT_TRANSACTION_TYPES.SHOWCASE_PAYMENT]: 'Vitrin ödemesi',
+ [PAYMENT_TRANSACTION_TYPES.MEMBERSHIP_PAYMENT]: 'Üyelik ödemesi'
 };
 
-// Localized label: `transaction_type_<type>` from the locale files, English label as the fallback.
+// Localized label: `transaction_type_<type>` from the locale files, Turkish label as the fallback.
 export const transactionTypeLabel = (t, type) =>
  t(`transaction_type_${String(type || '').toLowerCase()}`, TRANSACTION_TYPE_LABELS[type] || String(type || ''));
 

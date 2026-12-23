@@ -1,14 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ChevronDown, Crown, LogOut, User } from 'lucide-react';
 import { usePlan } from '@/common/hooks/usePlan';
-import PremiumUpgradeModal from '@/common/components/ui/PremiumUpgradeModal';
 import { ROUTES } from '../../../constants/routes.js';
 import { Button } from '../../ui/index.js';
 import HeaderDropdownPanel from './HeaderDropdownPanel.jsx';
 import HeaderMenuItem from './HeaderMenuItem.jsx';
 import { getProfileMenuItems } from './headerMenuConfig.js';
+
+const PremiumUpgradeModal = lazy(() => import('@/common/components/ui/PremiumUpgradeModal'));
 
 const HeaderProfileMenu = ({
   user,
@@ -102,10 +103,10 @@ const HeaderProfileMenu = ({
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-icon" strokeWidth={1.5} aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold leading-tight text-status-warning-text">
-                  {t('verify_account', 'Hesabı doğrula')}
+                  {t('verify_account', 'Hesabı Doğrula')}
                 </p>
                 <p className="mt-0.5 truncate text-xs text-status-warning-text">
-                  {t('verify_account_desc', 'Tüm özellikler için doğrulamayı tamamlayın')}
+                  {t('verify_account_desc', 'İlan vermek & işlem yapmak için onaylayın')}
                 </p>
               </div>
             </Link>
@@ -133,7 +134,7 @@ const HeaderProfileMenu = ({
                 </span>
               </div>
               <p className="mb-2.5 text-sm text-text-secondary">
-                {t('upgrade_to_premium_get_shipping_fast', "Premium'a geçerek öncelikli kargo avantajından yararlanın.")}
+                {t('upgrade_to_premium_get_shipping_fast', "Premium'a geçerek kargonuzu en kısa sürede alın!")}
               </p>
               <Button
                 size="sm"
@@ -164,10 +165,11 @@ const HeaderProfileMenu = ({
         </HeaderDropdownPanel>
       )}
 
-      <PremiumUpgradeModal
-        isOpen={showUpgrade}
-        onClose={() => setShowUpgrade(false)}
-      />
+      {showUpgrade && (
+        <Suspense fallback={null}>
+          <PremiumUpgradeModal isOpen onClose={() => setShowUpgrade(false)} />
+        </Suspense>
+      )}
     </>
   );
 };

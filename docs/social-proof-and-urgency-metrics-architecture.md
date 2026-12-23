@@ -11,7 +11,7 @@ Bu doküman ilan kartında ve ilan detayında gösterilen "X kişinin sepetinde"
 | Metrik | Kaynak | Pencere / TTL | Nerede gösterilir |
 | :--- | :--- | :--- | :--- |
 | Son 24 saatte inceleyen | Redis ZSET `v4:listing:active_viewers:{listingId}` | 24 saatlik kayan pencere; key TTL 26 saat | İlan detayı, ilan kartı (hover) |
-| Sepetinde olan | Redis SET `v4:cart:in_cart_users:{listingId}` | Kullanıcı sepetten çıkarana ya da sepet rezervasyonu dolana kadar; key TTL 7 gün | İlan detayı, ilan kartı (hover) |
+| Sepetinde olan | Redis SET `v4:cart:in_cart_users:{listingId}` | Kullanıcı sepetten çıkarana kadar; key TTL 7 gün | İlan detayı, ilan kartı (hover) |
 | Favori sayısı | PostgreSQL `favorites` | Toplu sorgu sonucu `user:stats:favorites` cache'inde 12 saat | İlan detayı, ilan kartı |
 | Checkout geri sayımı | Redis `v4:inventory:reservation:{userId}:{listingId}` | 15 dk | `CheckoutPage` |
 
@@ -46,12 +46,11 @@ redisTemplate.expire(presenceKey, Duration.ofHours(26));
 
 **3. Kalıcı görüntüleme kaydı ayrıca tekilleştirilir.** `listing_views` tablosuna satır yazılmadan önce `v4:listing:view:dedup:{kimlik}:{listingId}` key'i `SET NX` ile alınır (TTL `VIEW_DUPLICATE_WINDOW_HOURS` = 1 saat). Aynı kişi 1 saat içinde tekrar gelirse DB'ye yeni satır yazılmaz ve ilan ile kullanıcı entity'leri hiç yüklenmez. Redis hata verirse satır yine yazılır. Bu tablo satıcının görüntüleme istatistikleri içindir (`GET /api/v1/listings/{id}/view-stats`), social proof sayısını etkilemez.
 
-**4. Okuma.** 24 saatten eski kayıtlar silinir, kalan member sayısı döner:
+**4. Okuma.** Son 24 saatteki member sayısı tek `ZCOUNT` ile döner; okuma hiçbir şey silmez. Liste ekranları için `getActiveViewerCounts` aynı komutu tek pipeline'da çalıştırır:
 
 ```java
 long twentyFourHoursAgo = System.currentTimeMillis() - (24L * 60L * 60L * 1000L);
-redisTemplate.opsForZSet().removeRangeByScore(presenceKey, 0, (double) twentyFourHoursAgo);
-Long count = redisTemplate.opsForZSet().zCard(presenceKey);
+Long count = redisTemplate.opsForZSet().count(presenceKey, (double) twentyFourHoursAgo, Double.POSITIVE_INFINITY);
 ```
 
 Redis'e ulaşılamazsa sayı `0` döner; istek hata vermez.
@@ -63,7 +62,7 @@ Redis'e ulaşılamazsa sayı `0` döner; istek hata vermez.
 [`CartSocialMetricService`](../src/main/java/com/serhat/secondhand/cart/application/CartSocialMetricService.java) ilanı sepetinde tutan **farklı kullanıcıları** bir SET'te tutar; adet değil kişi sayılır.
 
 ```java
-private static final String KEY_PREFIX = "v4:cart:in_cart_users:";
+String key = RedisKeys.listingInCartUsers(listingId);   // v4:cart:in_cart_users:{listingId}
 private static final Duration KEY_TTL = Duration.ofDays(7);
 
 redisTemplate.opsForSet().add(key, userId.toString());   // sepete ekleme
@@ -72,10 +71,9 @@ redisTemplate.opsForSet().remove(key, userId.toString()); // sepetten çıkarma
 Long count = redisTemplate.opsForSet().size(key);         // SCARD
 ```
 
-SET'ten çıkarma üç yerden tetiklenir:
+SET'ten çıkarma:
 
 - Kullanıcı ürünü sepetten çıkarır ya da sepeti boşaltır (`CartService`).
-- Sepet rezervasyonunun süresi dolar: [`CartReservationScheduler`](../src/main/java/com/serhat/secondhand/cart/application/CartReservationScheduler.java) her 60 sn'de (`app.cart.scheduler.cleanup-fixed-rate-ms`) `reservationEndTime`'ı geçmiş sepet satırlarının rezervasyonunu temizler ve kullanıcıyı SET'ten çıkarır. Rezervasyon süresi `app.cart.reservation.timeout-minutes` = 15 dk'dır.
 - Hiçbiri olmazsa key 7 gün sonra silinir.
 
 Liste ekranlarında sayılar tek tek değil, Redis pipeline ile toplu okunur (`getInCartCounts`). `GET /api/v1/cart/reservations/count/{listing-id}` (public) aynı sayıyı tek başına döner.
@@ -113,10 +111,10 @@ Bir liste sayfasında onlarca kart olduğu için kartlar social proof isteği at
 
 ```js
 useQuery({
-  queryKey: ['listing', 'social-proof', listingId],
+  queryKey: QUERY_KEYS.listings.socialProof(listingId),
   enabled: Boolean(listingId) && enabled,
   refetchInterval: enablePolling ? pollInterval : false,
-  staleTime: 30 * 1000,
+  staleTime: 30 * SECOND_MS,
   refetchOnWindowFocus: true,
 });
 ```
@@ -146,5 +144,5 @@ useQuery({
 ## 8. Bilinen sınırlar
 
 - İnceleyen sayısı yalnızca Redis'tedir; Redis verisi silinirse sayaç sıfırdan başlar.
-- Liste zenginleştirmesinde (`enrichWithSocialProof`) inceleyen sayısı ilan başına ayrı Redis çağrısıyla okunur; sepet ve favori sayıları topludur.
+- Liste zenginleştirmesinde (`enrichWithSocialProof`) inceleyen ve sepet sayıları birer Redis pipeline'ı, favori sayısı tek sorgu ile okunur; maliyet ilan sayısıyla ağ turu olarak artmaz.
 - IP ile sayılan anonim ziyaretçiler aynı ağ arkasında tek kişi görünür.

@@ -37,9 +37,9 @@ Uygulamadaki tüm rotalar erişim izinlerine göre üç temel guard bileşeni il
 | :--- | :--- | :--- | :--- |
 | `ProtectedRoute` | Giriş yapmış üyeler | Oturum yoksa login prompt'u açar (`useLoginPrompt`); iptal edilirse `/` adresine döner. | `/cart`, `/checkout`, `/profile/orders`, `/inbox`, `/dashboard`, `/favorites` |
 | `PublicRoute` | Yalnızca misafirler | Oturum açıksa `location.state.from` adresine, yoksa `/` adresine yönlendirir. | `/login`, `/register`, `/forgot-password` |
-| `AdminRoute` | Yöneticiler | Misafiri `/login`'e (`state.from` ile), admin olmayanı (`isAdminUser`) `/` adresine yönlendirir. | `/admin/coupons` |
+| `AdminRoute` | Yöneticiler | Müşteri oturumundan ayrı admin oturumunu okur (`useAdminAuth`); oturum yoksa `/admin/login`'e (`state.from` ile) yönlendirir. | `/admin/tasks`, `/admin/coupons` |
 
-Sayfa bileşenleri ilk açılış süresini (First Contentful Paint) minimize etmek için rota bazında `React.lazy` ile dinamik olarak yüklenir; yalnızca ana sayfa (`HomePage`) ve kurumsal bilgi sayfası (`AboutPage`) bundle içine eager olarak dahil edilir.
+İlk açılışta yalnızca ana sayfa (`HomePage`) iner. Diğer sayfalar, admin paneli ve büyük modal'lar ayrı chunk'tır (`React.lazy`); `LazyOutlet` sayfa inerken layout'u ekranda tutar. Sözlükler de dil başına ayrı chunk'tır, ziyaretçi yalnızca ekrandaki dili indirir (`src/i18n.js`). Bundle raporu: `ANALYZE=1 npm run build` (`stats.html`).
 
 ---
 
@@ -49,10 +49,10 @@ Frontend mimarisinde sunucu verileri (server-state) ile arayüz durumları (UI-s
 - **Kural:** Sunucudan dönen veriler hiçbir zaman yerel `useState` veya React Context içine kopyalanmaz. Tüm sunucu etkileşimi React Query üzerinden yürütülür.
 
 ### 3.1. Query Key Disiplini
-Query key'leri dizi tuple formatındadır; yeni modüllerde `['<entity>', 'list', filters]`, `['<entity>', 'detail', id]`, `['<entity>', 'my']` biçimi ve modül sabitleri (ör. `ORDER_QUERY_KEYS`, `COMPLAINT_KEYS`) tercih edilir. Mevcut kodda düz key'ler de vardır (`['cartItems', userId]`, `['badgeCounts', userId]`, `['favoriteLists', ...]`); her modülün gerçek key listesi kendi README'sindeki "React Query Keys" tablosundadır.
+Tüm key'ler tek dosyada üretilir: `secondhand-frontend/src/common/constants/queryKeys.js` (`QUERY_KEYS`); admin paneli kendi `ADMIN_QUERY_KEYS` dosyasını kullanır. Her entity'nin bir `all` kökü vardır; liste ve detay key'leri bu kökten türer, bu yüzden `QUERY_KEYS.listings.all` invalidate edildiğinde altındaki her şey yenilenir. Elle yazılmış key dizisi ESLint hatasıdır, çünkü yanlış yazılan bir key sessizce hiçbir query ile eşleşmez. Hangi modülün hangi key'i okuduğu modül README'sindeki "React Query Keys" tablosundadır.
 
 ### 3.2. Cache Süreleri (Stale Time & GC Time)
-- **Global varsayılan (`App.jsx`):** `staleTime` 5 dk, `retry: 1`, `refetchOnWindowFocus`, `refetchOnMount` ve `refetchOnReconnect` kapalı.
+- **Global varsayılan (`App.jsx`):** `staleTime` 5 dk, `retry: 1`, `refetchOnWindowFocus` ve `refetchOnReconnect` kapalı. `refetchOnMount` açıktır: invalidate edilmiş bir query, ekranı yeniden açıldığında tekrar çekilir.
 - Hook bazında override edilir (en sık: 5 dk, 1 dk, 30 sn, 2 dk); badge sayaçları (`useBadgeCounts`) 2 dk `staleTime`, polling yok.
 
 ### 3.3. Mutasyon ve Cache Güncelleme
@@ -69,7 +69,7 @@ Tüm HTTP çağrıları `src/common/services/api/request.js` içerisindeki merke
 - `XSRF-TOKEN` cookie değeri, request interceptor tarafından her istekte `X-XSRF-TOKEN` başlığına yazılır (header yoksa). CSRF kaynaklı 403'ler `CSRF_ERROR` koduyla işaretlenir, refresh denenmez.
 - Ham JWT access token veya refresh token dizgileri `localStorage` içinde **asla tutulmaz**. Oturum yönetimi sunucu taraflı `HttpOnly`, `SameSite=Lax` cookie'ler (`sh_at` ve `sh_rt`) üzerinden yürütülür.
 
-### 4.2. Eşzamanlı 401 İsteklerini Yöneten Sessiz Refresh Kuyruğu (*Mutex Promise Queue*)
+### 4.2. Eşzamanlı 401 İsteklerini Yöneten Sessiz Refresh Kuyruğu (*single flight*)
 Bir kullanıcının 15 dakikalık access token'ı dolduğunda ve ekranda aynı anda 4 farklı API isteği tetiklendiğinde, her isteğin ayrı ayrı refresh uç noktasına gitmesi ve yarış durumu (*race condition / token rotation failure*) yaratması engellenir:
 
 ```mermaid
@@ -77,32 +77,34 @@ sequenceDiagram
     autonumber
     actor Page as UI Bileşenleri (4 İstek)
     participant Interceptor as Axios Response Interceptor
-    participant Queue as Refresh Queue (Mutex)
+    participant Queue as singleFlight (ortak promise)
     participant AuthAPI as POST /api/v1/auth/refresh
 
     Page->>Interceptor: Request 1 (401 Unauthorized)
     Page->>Interceptor: Request 2 (401 Unauthorized)
     Page->>Interceptor: Request 3 (401 Unauthorized)
 
-    Note over Interceptor: Request 1 için isRefreshing = true
+    Note over Interceptor: Request 1 refresh'i başlatır
     Interceptor->>AuthAPI: POST /api/v1/auth/refresh (sh_rt cookie ile)
-    Note over Queue: Request 2 ve 3 kuyrukta (failedQueue) bekletilir
+    Note over Queue: Request 2 ve 3 aynı promise'i bekler
 
     AuthAPI-->>Interceptor: 200 OK (Yeni sh_at cookie set edilir)
-    Note over Queue: failedQueue.forEach(callback => callback.resolve())
+    Note over Queue: Promise resolve olur, bekleyenler devam eder
 
     Interceptor-->>Page: Request 1 Tekrar Denenir (200 OK)
-    Interceptor-->>Page: Request 2 Kuyruktan Çıkarılıp Denenir (200 OK)
-    Interceptor-->>Page: Request 3 Kuyruktan Çıkarılıp Denenir (200 OK)
+    Interceptor-->>Page: Request 2 Tekrar Denenir (200 OK)
+    Interceptor-->>Page: Request 3 Tekrar Denenir (200 OK)
 ```
 
-Login, register, OAuth complete, forgot/reset password ve refresh endpoint'lerinin kendi 401'leri refresh tetiklemez. Refresh başarısız olursa kuyruktaki tüm istekler reject edilir ve `AuthProvider.handleTokenRefreshFailure` çalışır: `clearUser()`, `queryClient.clear()` ve oturum state'i sıfırlanır; korumalı sayfadaki kullanıcı `ProtectedRoute` üzerinden login prompt'u görür.
+Login, register, OAuth complete, forgot/reset password ve refresh endpoint'lerinin kendi 401'leri refresh tetiklemez. Müşteri ve admin oturumu ayrı `singleFlight` kullanır (`refreshUserSession`, `refreshAdminSession`). Refresh başarısız olursa bekleyen tüm istekler reject edilir ve `AuthProvider.handleTokenRefreshFailure` çalışır: `clearUser()`, `queryClient.clear()` ve oturum state'i sıfırlanır; korumalı sayfadaki kullanıcı `ProtectedRoute` üzerinden login prompt'u görür.
 
 ---
 
 ## 5. İstemci Depolama Güvenliği (`tokenStorage.js`)
 
 `localStorage` (`user` key'i) sayfa yenilendiğinde oturum state'ini hızlı göstermek için kullanıcı nesnesini saklar. `tokenStorage.setUser` bir whitelist değil, blacklist uygular: `password`, `accessToken`, `refreshToken`, `token` alanlarını ve adında `password`, `token`, `secret` veya `key` geçen her alanı siler; geri kalan tüm alanlar saklanır. Yeni hassas alan eklerken bu isim kuralına uyun.
+
+Tarayıcıda kullanılan tüm storage key'leri `src/common/constants/storageKeys.js` (`STORAGE_KEYS`) içindedir; elle yazılmış key ESLint hatasıdır.
 
 ---
 
@@ -114,6 +116,6 @@ Kurallar (radius tavanı, token'lar, emoji yasağı, dört veri durumu) tek yerd
 
 ## 7. Gerçek Zamanlı İletişim
 
-- **Bağlantı:** `useWebSocket` (chat) ve `useNotificationWebSocket` ayrı STOMP client'ları açar; hata sonrası exponential backoff ile `MAX_RECONNECT_ATTEMPTS` kadar yeniden bağlanır.
-- **Abonelikler:** chat odası `/topic/chat/{roomId}`; bildirimler `/user/{userId}/notifications` ve broadcast `/topic/notifications`. Gönderim `/app/chat.sendMessage`, `/app/chat.joinRoom`, `/app/chat.leaveRoom`.
-- **Sayaçlar:** `useBadgeCounts` `/v1/user/badges` endpoint'ini okur (`['badgeCounts', userId]`); reconnect sonrası otomatik REST senkronu yoktur. Bildirim ve e-posta okuma akışları bu key'i invalidate eder (`useInAppNotifications`, `EmailsPage`).
+- **Bağlantı:** `useStompConnection` bağlanma, exponential backoff (`MAX_RECONNECT_ATTEMPTS`) ve kapanmayı tek yerde yönetir. `useChatRoomSocket` (chat) ve `useNotificationWebSocket` bu hook ile ayrı birer STOMP client açar ve her yeniden bağlantıda tekrar abone olur.
+- **Abonelikler:** chat odası `/topic/chat/{roomId}`; bildirimler `/user/{userId}/notifications` ve broadcast `/topic/notifications`. Mesaj gönderimi REST üzerindendir; soketten yalnızca `/app/chat.joinRoom` ve `/app/chat.leaveRoom` gönderilir.
+- **Sayaçlar:** `useBadgeCounts` `/v1/user/badges` endpoint'ini okur (`['badgeCounts', userId]`); reconnect sonrası sayaç yeniden çekilmez, ama açık chat odasının mesajları REST ile yenilenir. Bildirim ve e-posta okuma akışları bu key'i invalidate eder (`useInAppNotifications`, `EmailsPage`).

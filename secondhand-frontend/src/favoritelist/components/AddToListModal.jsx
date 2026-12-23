@@ -87,7 +87,7 @@ const AddToListModal = ({
  <span className="min-w-0 flex-1">
  <span className="flex items-center gap-2">
  <span className="truncate text-sm font-medium text-text-primary">{list.name}</span>
- {list.isPublic ? <Globe className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-label="Public" /> : <Lock className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-label="Private" />}
+ {list.isPublic ? <Globe className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-label={t('list_public', 'Herkese açık')} /> : <Lock className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-label={t('list_private', 'Gizli')} />}
  </span>
  <span className="block text-xs tabular-nums text-text-tertiary">
  {list.itemCount || 0} {(list.itemCount || 0) === 1 ? 'item' : 'items'}

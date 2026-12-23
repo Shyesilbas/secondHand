@@ -97,7 +97,7 @@ const ProfileAccountStatus = ({ user }) => {
 
         <div className="flex shrink-0 items-center gap-2">
           {isVerified ? (
-            <StatusText variant="success">{t('verified', 'Doğrulandı')}</StatusText>
+            <StatusText variant="success">{t('verified', 'Doğrulanmış')}</StatusText>
           ) : (
             <Link to={ROUTES.VERIFY_ACCOUNT}>
               <Button variant="secondary" size="sm">

@@ -25,8 +25,8 @@ const LanguageSwitcher = () => {
         <button
           type="button"
           className={headerIconTriggerClass(false)}
-          aria-label={t('nav.language', 'Dil seçimi')}
-          title={t('nav.language', 'Dil seçimi')}
+          aria-label={t('nav.language', 'Dil')}
+          title={t('nav.language', 'Dil')}
         >
           <Globe className="h-5 w-5" strokeWidth={1.5} aria-hidden />
         </button>

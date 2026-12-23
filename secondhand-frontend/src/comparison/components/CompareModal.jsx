@@ -8,6 +8,8 @@ import { useEnums } from '../../common/hooks/useEnums.js';
 import { formatCurrency, formatDate, parsePrice } from '../../common/formatters.js';
 import { getFieldsForCategory, calculateHighlights, HIGHLIGHT_RULES } from '../config/comparisonFieldsConfig.js';
 import { ROUTES } from '../../common/constants/routes.js';
+import { formatNumber } from '../../common/utils/locale.js';
+import { detailLabel } from '../../listing/config/listingFormCopy.js';
 const emptyCell = <span className="text-text-muted">—</span>;
 
 /** Safe display for text fields and nested label-like API objects. */
@@ -73,7 +75,7 @@ const CompareModal = memo(() => {
  const fb = toDisplayString(rawValue);
  return fb ? <span>{fb}</span> : emptyCell;
  }
- const numVal = field.format === 'locale' ? num.toLocaleString('tr-TR') : String(num);
+ const numVal = field.format === 'locale' ? formatNumber(num) : String(num);
  return `${numVal}${field.suffix || ''}`;
  }
  case 'enum':
@@ -156,7 +158,7 @@ const CompareModal = memo(() => {
  {fields.map(field => <tr key={field.key}>
  <td className="p-3 sm:p-4 align-middle">
  <div className="flex items-center gap-2">
- <span className="font-medium text-text-secondary">{field.label}</span>
+ <span className="font-medium text-text-secondary">{detailLabel(field.label)}</span>
  {field.highlight !== HIGHLIGHT_RULES.NONE && <span className="opacity-70">{getHighlightIcon(field)}</span>}
  </div>
  </td>

@@ -28,7 +28,7 @@ const ClearCartModal = ({
       }
     >
       <p className="text-sm text-text-secondary">
-        {t('are_you_sure_you_want_to_remove_all_item', 'Sepetinizdeki tüm ürünleri kaldırmak istediğinize emin misiniz?')}
+        {t('are_you_sure_you_want_to_remove_all_item', 'Sepetinizdeki tüm ürünleri kaldırmak istediğinize emin misiniz? Bu işlem geri alınamaz.')}
       </p>
     </Modal>
   );

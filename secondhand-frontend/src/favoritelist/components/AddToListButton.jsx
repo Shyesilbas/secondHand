@@ -1,8 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { List } from 'lucide-react';
 import { useAuthState } from '../../auth/AuthContext.jsx';
-import AddToListModal from './AddToListModal.jsx';
+
+const AddToListModal = lazy(() => import('./AddToListModal.jsx'));
+
 const AddToListButton = ({
  listingId,
  listingTitle,
@@ -38,7 +40,9 @@ const AddToListButton = ({
  <List className={iconSizes[size]} strokeWidth={1.5} />
  </button>
 
- {showModal && <AddToListModal isOpen={showModal} onClose={() => setShowModal(false)} listingId={listingId} listingTitle={listingTitle} />}
+ {showModal && <Suspense fallback={null}>
+ <AddToListModal isOpen onClose={() => setShowModal(false)} listingId={listingId} listingTitle={listingTitle} />
+ </Suspense>}
  </>;
 };
 export default AddToListButton;

@@ -41,12 +41,6 @@ export const sizeSystemOptions = (ctx) =>
 
 export const sizeValueOptions = (ctx) => findSystem(ctx?.enums, effectiveSizeSystem(ctx))?.values || [];
 
-/** "W32 / L32"; null for one-size items or unknown pairs. */
-export const sizeLabel = (enums, system, key) => {
-	if (!system || system === ONE_SIZE) return null;
-	return findSystem(enums, system)?.values?.find((v) => v?.value === key)?.label || null;
-};
-
 const fieldRule = (ctx, field) => typeOf(ctx)?.fieldRules?.[field];
 
 /** Visibility and required state of fit / pattern / fabricType from the type's rules; unnamed means hidden. */

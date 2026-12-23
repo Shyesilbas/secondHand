@@ -1,14 +1,12 @@
+import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { showcaseService } from '../services/showcaseService.js';
-
-export const SHOWCASE_QUERY_KEYS = {
-    all: ['showcases'],
-    active: (page = 0, size = 12) => [...SHOWCASE_QUERY_KEYS.all, 'active', page, size],
-    mine: (userId) => [...SHOWCASE_QUERY_KEYS.all, 'mine', userId || 'anonymous'],
-    quotes: (daysOptions) => [...SHOWCASE_QUERY_KEYS.all, 'quotes', daysOptions],
-};
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
 export const useShowcaseQueries = (options = {}) => {
+    const { t } = useTranslation();
     const { enabled = true, page = 0, size = 12 } = options;
 
     const {
@@ -17,12 +15,11 @@ export const useShowcaseQueries = (options = {}) => {
         error,
         refetch,
     } = useQuery({
-        queryKey: SHOWCASE_QUERY_KEYS.active(page, size),
+        queryKey: QUERY_KEYS.showcases.active(page, size),
         queryFn: () => showcaseService.getActiveShowcases({ page, size }),
         enabled,
-        staleTime: 5 * 60 * 1000,
-        gcTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
+        staleTime: 5 * MINUTE_MS,
+        gcTime: 10 * MINUTE_MS,
         retry: 1,
         retryDelay: 1000,
     });
@@ -38,7 +35,7 @@ export const useShowcaseQueries = (options = {}) => {
         showcases,
         showcasePage,
         loading,
-        error: error?.message,
+        error: error ? getErrorMessage(error, t('showcases_load_failed', 'Vitrinler yüklenemedi.')) : null,
         refetch,
         isInShowcase,
     };
@@ -49,7 +46,7 @@ export const useShowcaseQueries = (options = {}) => {
 export const useShowcaseQuotes = (daysOptions, { enabled = true } = {}) => {
     const sorted = [...new Set(daysOptions)].sort((a, b) => a - b);
     return useQuery({
-        queryKey: SHOWCASE_QUERY_KEYS.quotes(sorted),
+        queryKey: QUERY_KEYS.showcases.quotes(sorted),
         queryFn: () => showcaseService.getQuotes(sorted),
         enabled: enabled && sorted.length > 0,
         staleTime: 0,

@@ -11,13 +11,18 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    visualizer({
+    // Bundle report on demand: ANALYZE=1 npm run build
+    process.env.ANALYZE && visualizer({
       filename: 'stats.html',
       open: false,
       gzipSize: true,
       brotliSize: true,
     })
   ],
+  json: {
+    // Translation files are only read through their default export.
+    namedExports: false,
+  },
   define: {
     global: 'globalThis',
   },
@@ -26,11 +31,12 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('chart.js') || id.includes('react-chartjs-2')) {
-              return 'chartjs';
+            // Loaded only by the real estate map; Rollup keeps it next to that lazy import.
+            if (id.includes('/leaflet/')) {
+              return undefined;
             }
-            if (id.includes('framer-motion')) {
-              return 'framer-motion';
+            if (id.includes('/chart.js/') || id.includes('/react-chartjs-2/') || id.includes('/@kurkle/')) {
+              return 'chartjs';
             }
             if (id.includes('lucide-react')) {
               return 'lucide-react';
@@ -45,9 +51,9 @@ export default defineConfig({
               return 'network-realtime';
             }
             if (
-              id.includes('/react-dom/') ||
-              id.includes('/react-router') ||
-              id.includes('/scheduler/') ||
+              id.includes('/node_modules/react-dom/') ||
+              id.includes('/node_modules/react-router') ||
+              id.includes('/node_modules/scheduler/') ||
               id.includes('/node_modules/react/')
             ) {
               return 'react-vendor';

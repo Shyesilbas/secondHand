@@ -83,7 +83,7 @@ function vehicleContextLines(listing) {
   const brand = lookupLabel(listing.brand);
   const modelName = listing.model?.name?.trim() || null;
   const gen = lookupLabel(listing.generation);
-  const engine = lookupLabel(listing.engine);
+  const engine = lookupLabel(listing.vehicleVersion);
   const trim = lookupLabel(listing.trim);
   const year = listing.year != null ? `Model year: ${listing.year}` : null;
   const mileage = listing.mileage != null ? `Mileage: ${listing.mileage} km` : null;

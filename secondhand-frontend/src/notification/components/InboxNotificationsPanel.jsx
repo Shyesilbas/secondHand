@@ -6,7 +6,6 @@ import { useNotificationFeed } from '../hooks/useNotificationFeed.js';
 import NotificationRow from './NotificationRow.jsx';
 import Button from '../../common/components/ui/Button.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
-import Alert from '../../common/components/ui/Alert.jsx';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import Tabs from '../../common/components/ui/Tabs.jsx';
@@ -93,7 +92,7 @@ const InboxNotificationsPanel = () => {
         {hasNextPage && (
           <div className="flex justify-center border-t border-border-light p-4">
             <Button variant="secondary" size="sm" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
-              {isFetchingNextPage ? t('loading', 'Yükleniyor…') : t('show_more', 'Daha fazla göster')}
+              {isFetchingNextPage ? t('loading', 'Yükleniyor') : t('show_more', 'Daha fazla göster')}
             </Button>
           </div>
         )}

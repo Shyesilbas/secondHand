@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import LazyOutlet from '../../routes/LazyOutlet.jsx';
 import { MessageCircle, ShieldCheck, Truck } from 'lucide-react';
 import { getPageName } from '../../utils/getPageName.js';
 
@@ -21,7 +22,7 @@ const AuthLayout = () => {
     <div className="flex min-h-screen w-full bg-background-primary" data-page={getPageName(pathname) ?? undefined} data-path={pathname}>
       <main className="flex min-h-screen w-full flex-col px-4 py-8 sm:px-8 lg:w-7/12">
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center">
-          <Outlet />
+          <LazyOutlet />
         </div>
         <p className="mt-10 text-center text-xs text-text-tertiary">
           {t('auth_footer', { defaultValue: '© {{year}} SecondHand', year: new Date().getFullYear() })}

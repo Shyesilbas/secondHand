@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
@@ -16,6 +17,7 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
 // Esc is handled on the panel and stopped there, so a dialog opened from another dialog closes alone.
 // `header` replaces the default title row; `title` still names the dialog for screen readers.
 const Modal = ({ isOpen, onClose, title, description, header, footer, size = 'md', ariaLabelledBy, children }) => {
+ const { t } = useTranslation();
  const panelRef = useRef(null);
 
  useEffect(() => {
@@ -77,7 +79,7 @@ const Modal = ({ isOpen, onClose, title, description, header, footer, size = 'md
  <button
  type="button"
  onClick={onClose}
- aria-label="Close"
+ aria-label={t('close', 'Kapat')}
  className="rounded p-2 text-text-tertiary transition-colors hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
  >
  <X className="h-4 w-4" strokeWidth={1.5} />

@@ -93,7 +93,7 @@ const PremiumUpgradePlanStep = ({
                 />
                 <span className="leading-snug">
                   <span className="font-medium text-text-primary">{getAgreementLabel(agreement, t)}</span>{' '}
-                  {t('kosullarini_kabul_ediyorum', 'şartlarını okudum ve kabul ediyorum.')}
+                  {t('kosullarini_kabul_ediyorum', 'metnini okudum, onaylıyorum.')}
                 </span>
               </label>
             );

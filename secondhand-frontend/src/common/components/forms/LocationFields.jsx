@@ -186,7 +186,7 @@ const LocationFields = ({
         {/* City Select */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-text-primary">
-            {t("city_i_l", "City")}<span className="text-status-error">*</span>
+            {t("city_i_l", "Şehir (İl)")}<span className="text-status-error">*</span>
           </label>
           {loadingCities ? (
             <Skeleton className="h-10 w-full rounded" />
@@ -198,7 +198,7 @@ const LocationFields = ({
                 onChange={handleCityChange}
                 className={errors.cityKey || errors.city ? inputError : inputNormal}
               >
-                <option value="">{t("select_city", "Select City...")}</option>
+                <option value="">{t("select_city", "Şehir Seçin...")}</option>
                 {cities.map(c => (
                   <option key={c.key} value={c.key}>
                     {c.label}
@@ -213,7 +213,7 @@ const LocationFields = ({
         {/* District Select */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-text-primary">
-            {t("district_i_l_e", "District")}<span className="text-status-error">*</span>
+            {t("district_i_l_e", "İlçe")}<span className="text-status-error">*</span>
           </label>
           {loadingDistricts ? (
             <Skeleton className="h-10 w-full rounded" />
@@ -226,7 +226,7 @@ const LocationFields = ({
                 disabled={!formData.cityKey}
                 className={errors.districtKey || errors.district ? inputError : inputNormal}
               >
-                <option value="">{t("select_district", "Select District...")}</option>
+                <option value="">{t("select_district", "İlçe Seçin...")}</option>
                 {districts.map(d => (
                   <option key={d.key} value={d.key}>
                     {d.label}
@@ -241,8 +241,8 @@ const LocationFields = ({
         {/* Neighborhood Select */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-text-primary">
-            {t("neighborhood_mahalle", "Neighborhood")}{' '}
-            <span className="font-normal text-text-muted">({t("optional", "Optional")})</span>
+            {t("neighborhood_mahalle", "Mahalle")}{' '}
+            <span className="font-normal text-text-muted">({t("optional", "(İsteğe bağlı)")})</span>
           </label>
           {loadingNeighborhoods ? (
             <Skeleton className="h-10 w-full rounded" />
@@ -255,7 +255,7 @@ const LocationFields = ({
                 disabled={!formData.districtKey}
                 className={errors.neighborhoodKey ? inputError : inputNormal}
               >
-                <option value="">{t("select_neighborhood", "Select Neighborhood...")}</option>
+                <option value="">{t("select_neighborhood", "Mahalle Seçin...")}</option>
                 {neighborhoods.map(n => (
                   <option key={n.key} value={n.key}>
                     {n.label}

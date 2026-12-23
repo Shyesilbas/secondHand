@@ -10,11 +10,7 @@ The `electronics` module manages listing creation, catalog hardware snapshotting
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
-
-| Query key | Defined in |
-|---|---|
-| `['catalog', 'electronics', 'attributes', String(typeId ?? '')]` | `electronicAttributeQuery.js` |
+No keys of its own. Attribute definitions are read with the shared options of `listing/services/catalogAttributeQuery.js`; type and enum data come from `useEnums`.
 
 ## 3. Hardware Snapshotting & Official Colors
 
@@ -26,14 +22,10 @@ Generated from code; the hook files are the source of truth.
    - Seller selects the exact storage/RAM variant (e.g. "256 GB / 8 GB RAM").
    - Specifications snapshot into the listing payload, preventing fraudulent hardware misrepresentation.
 
-### Dynamic Condition Attributes
-Stored within `listings.attributes` JSONB:
-- **Smartphones / Tablets:** Battery health percentage (1-100%), replaced parts (screen, battery, camera), Face ID / Touch ID status, IMEI registration status, original box, purchase invoice, warranty end date.
-- **Gaming Consoles:** Controller count, joystick drift, modded/jailbroken status, included cables, bundled games.
-- **Headphones:** Battery condition, both sides working, charging case condition, ear pad wear.
+### Condition Attributes
+Battery, replaced parts, box, invoice, warranty, controller and headphone questions per type are defined in `src/main/resources/data/attributes/electronics.json` and rendered by the shared attribute section of [`listing`](../listing/README.md).
 
 ## 4. Form & Filter Invariants
 
 1. **Battery Health Bounding:** Battery health must be an integer between 1 and 100.
-2. **Official Color Enforcement:** If the model defines official colors, the seller must choose from the official palette; custom text color names are disallowed.
-3. **Storage & RAM Unit Consistency:** Displays use standard binary units (e.g. 128 GB, 256 GB, 1 TB).
+2. **Official Color Enforcement:** If the model defines official colors, the seller must choose from the official palette; free text is not accepted.

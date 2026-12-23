@@ -2,13 +2,13 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import logger from '../../common/utils/logger.js';
 import { ComparisonContext } from './ComparisonContext.jsx';
 import { cacheService } from '../../common/services/cacheService.js';
+import { STORAGE_KEYS } from '../../common/constants/storageKeys.js';
 
-const STORAGE_KEY = 'comparison_items';
 const MAX_ITEMS = 4;
 
 const loadFromStorage = () => {
  try {
- const stored = cacheService.get(STORAGE_KEY);
+ const stored = cacheService.get(STORAGE_KEYS.COMPARISON_ITEMS);
  if (stored && Array.isArray(stored) && stored.length > 0) {
  return {
  items: stored,
@@ -23,7 +23,7 @@ const loadFromStorage = () => {
 
 const saveToStorage = (items) => {
  try {
- cacheService.set(STORAGE_KEY, items);
+ cacheService.set(STORAGE_KEYS.COMPARISON_ITEMS, items);
  } catch (error) {
  logger.error('Failed to save comparison items to storage:', error);
  }

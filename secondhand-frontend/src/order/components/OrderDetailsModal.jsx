@@ -153,14 +153,14 @@ const OrderDetailsModal = React.memo(({
 
   if (!isOpen) return null;
 
-  const headerTitle = selectedOrder?.name || orderItems[0]?.listing?.title || t('order_details', 'Sipariş detayı');
+  const headerTitle = selectedOrder?.name || orderItems[0]?.listing?.title || t('order_details', 'Sipariş detayları');
   const orderDisplayNumber = selectedOrder?.orderNumber || selectedOrder?.orderNo || (selectedOrder?.id ? `#${selectedOrder.id}` : '');
   const formattedOrderNumber = orderDisplayNumber
     ? (String(orderDisplayNumber).startsWith('#') ? orderDisplayNumber : `#${orderDisplayNumber}`)
     : '';
   const orderStatusLabel = getOrderStatusLabel(t, enums, selectedOrder?.status);
   const lastUpdateStatusLabel = getOrderStatusLabel(t, enums, lastUpdate.status);
-  const lastUpdatePrefix = t('last_update', 'Son güncelleme').replace(/:+\s*$/, '');
+  const lastUpdatePrefix = t('last_update', 'Son güncelleme:').replace(/:+\s*$/, '');
 
   const header = (
     <header className="flex items-start justify-between gap-4 border-b border-border-light px-5 py-4">
@@ -178,9 +178,9 @@ const OrderDetailsModal = React.memo(({
                   handleCancelEditName();
                 }
               }}
-              aria-label={t('order_name', 'Sipariş adı')}
+              aria-label={t('order_name', 'Sipariş adı…')}
               className={`${inputNormal} h-9 flex-1`}
-              placeholder={t('order_name', 'Sipariş adı')}
+              placeholder={t('order_name', 'Sipariş adı…')}
               maxLength={ORDER_LIMITS.ORDER_NAME_MAX_LENGTH}
               autoFocus
             />
@@ -272,17 +272,17 @@ const OrderDetailsModal = React.memo(({
       <div className="flex flex-wrap items-center gap-2">
         {showCancel && (
           <Button variant="danger" onClick={() => setCancelModalOpen(true)} disabled={isProcessing}>
-            {t('cancel_order', 'Siparişi iptal et')}
+            {t('cancel_order', 'Siparişi İptal Et')}
           </Button>
         )}
         {showRefund && (
           <Button variant="secondary" onClick={() => setRefundModalOpen(true)} disabled={isProcessing}>
-            {t('request_refund', 'İade talep et')}
+            {t('request_refund', 'İade Talep Et')}
           </Button>
         )}
         {showComplete && (
           <Button onClick={handleCompleteOrder} disabled={isProcessing}>
-            {isProcessing ? t('completing', 'Tamamlanıyor...') : t('approve_complete', 'Teslimatı onayla')}
+            {isProcessing ? t('completing', 'Tamamlanıyor…') : t('approve_complete', 'Onayla & Tamamla')}
           </Button>
         )}
         {trackingUrl && (
@@ -331,7 +331,7 @@ const OrderDetailsModal = React.memo(({
                 </span>
                 <span className="font-medium text-text-secondary">
                   {selectedOrder.deliveryMethod === 'SAFE_MEETUP'
-                    ? t('safe_meetup', 'Güvenli buluşma')
+                    ? t('safe_meetup', 'Güvenli Alışveriş')
                     : t('cargo_delivery', 'Kargo teslimatı')}
                 </span>
               </div>

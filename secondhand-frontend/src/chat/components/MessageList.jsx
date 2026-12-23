@@ -38,8 +38,8 @@ const MessageBubble = memo(({
               type="button"
               onClick={() => onReportMessage(message)}
               className="ml-1 shrink-0 rounded-sm p-0.5 text-text-tertiary transition-colors duration-150 hover:text-status-error-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-              title={t('report_message', 'Mesajı bildir')}
-              aria-label={t('report_message', 'Mesajı bildir')}
+              title={t('report_message', 'Mesajı şikayet et')}
+              aria-label={t('report_message', 'Mesajı şikayet et')}
             >
               <Flag className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
             </button>
@@ -81,8 +81,8 @@ const MessageBubble = memo(({
             type="button"
             onClick={() => onReportMessage(message)}
             className="absolute -right-2 -top-2 rounded-full border border-border bg-background-primary p-1.5 text-text-secondary opacity-0 shadow-sm transition-opacity duration-150 hover:text-status-error-text focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus group-hover:opacity-100 group-focus-within:opacity-100"
-            title={t('report_message', 'Mesajı bildir')}
-            aria-label={t('report_message', 'Mesajı bildir')}
+            title={t('report_message', 'Mesajı şikayet et')}
+            aria-label={t('report_message', 'Mesajı şikayet et')}
           >
             <Flag className="h-3 w-3" strokeWidth={1.5} aria-hidden />
           </button>
@@ -169,7 +169,7 @@ const MessageList = memo(({
             icon={MessageCircle}
             size="compact"
             title={t('no_messages_yet', 'Henüz mesaj yok')}
-            description={t('send_the_first_message', 'Sohbeti başlatmak için ilk mesajı gönderin.')}
+            description={t('send_the_first_message', 'İlk mesajı gönderin!')}
             className="border-0 bg-transparent"
           />
         </div>

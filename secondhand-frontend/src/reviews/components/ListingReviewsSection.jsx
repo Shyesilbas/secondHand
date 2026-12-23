@@ -20,7 +20,7 @@ const ListingReviewsSection = ({ listing }) => {
   return (
     <Card as="section" shadow={false} aria-labelledby="listing-reviews-title">
       <h2 id="listing-reviews-title" className="mb-5 text-lg font-semibold text-text-primary">
-        {t('product_reviews', 'Değerlendirmeler')}
+        {t('product_reviews', 'Ürün Değerlendirmeleri')}
       </h2>
 
       {hasStats && <RatingSummary stats={stats} />}
@@ -48,7 +48,7 @@ const ListingReviewsSection = ({ listing }) => {
       ) : (
         <EmptyState
           icon={Star}
-          title={t('no_reviews_for_this_product_yet', 'Bu ilan için henüz değerlendirme yapılmamış.')}
+          title={t('no_reviews_for_this_product_yet', 'Bu ürün için henüz değerlendirme yok')}
           className="border-0"
         />
       )}

@@ -6,7 +6,8 @@
 #   1. Zero-Emoji Standard (scripts/check_no_emoji.py)
 #   2. Docs Drift, Broken Links & Type Parity (scripts/check_docs.py)
 #   3. Frontend / Backend API Endpoint Parity (scripts/check_api_endpoints.py)
-#   4. Frontend Code Quality & ESLint (npm run lint)
+#   4. Frontend Translation Dictionaries (scripts/check_i18n.py)
+#   5. Frontend Code Quality & ESLint (npm run lint)
 #
 # Usage:
 #   ./scripts/verify.sh             # Full suite
@@ -44,7 +45,7 @@ echo -e "${BOLD}${BLUE}=== Running secondHand Unified Verification Suite ===${NC
 FAILED=0
 
 # Step 1: Zero Emoji Standard
-echo -e "${BOLD}[1/4] Checking Zero-Emoji Standard...${NC}"
+echo -e "${BOLD}[1/5] Checking Zero-Emoji Standard...${NC}"
 if python3 "${REPO_ROOT}/scripts/check_no_emoji.py"; then
     echo -e "${GREEN}PASS: Zero-Emoji Standard${NC}\n"
 else
@@ -53,7 +54,7 @@ else
 fi
 
 # Step 2: Docs Drift & Link Check
-echo -e "${BOLD}[2/4] Checking Documentation Drift & Markdown Links...${NC}"
+echo -e "${BOLD}[2/5] Checking Documentation Drift & Markdown Links...${NC}"
 if python3 "${REPO_ROOT}/scripts/check_docs.py"; then
     echo -e "${GREEN}PASS: Docs & Links Drift${NC}\n"
 else
@@ -62,7 +63,7 @@ else
 fi
 
 # Step 3: API Endpoint Parity
-echo -e "${BOLD}[3/4] Checking Frontend/Backend API Endpoint Parity...${NC}"
+echo -e "${BOLD}[3/5] Checking Frontend/Backend API Endpoint Parity...${NC}"
 if python3 "${REPO_ROOT}/scripts/check_api_endpoints.py"; then
     echo -e "${GREEN}PASS: API Endpoint Parity${NC}\n"
 else
@@ -70,9 +71,18 @@ else
     FAILED=1
 fi
 
-# Step 4: Frontend ESLint
+# Step 4: Translation Dictionaries
+echo -e "${BOLD}[4/5] Checking Frontend Translation Dictionaries...${NC}"
+if python3 "${REPO_ROOT}/scripts/check_i18n.py"; then
+    echo -e "${GREEN}PASS: Translation Dictionaries${NC}\n"
+else
+    echo -e "${RED}FAIL: Translation dictionaries differ from the code${NC}\n"
+    FAILED=1
+fi
+
+# Step 5: Frontend ESLint
 if [ "$SKIP_LINT" -eq 0 ]; then
-    echo -e "${BOLD}[4/4] Checking Frontend ESLint...${NC}"
+    echo -e "${BOLD}[5/5] Checking Frontend ESLint...${NC}"
     if (cd "${REPO_ROOT}/secondhand-frontend" && npm run lint); then
         echo -e "${GREEN}PASS: Frontend ESLint${NC}\n"
     else
@@ -80,7 +90,7 @@ if [ "$SKIP_LINT" -eq 0 ]; then
         FAILED=1
     fi
 else
-    echo -e "${BOLD}[4/4] Skipping Frontend ESLint (--no-lint specified)${NC}\n"
+    echo -e "${BOLD}[5/5] Skipping Frontend ESLint (--no-lint specified)${NC}\n"
 fi
 
 # Summary

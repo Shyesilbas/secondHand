@@ -17,6 +17,7 @@ import { AlertTriangle, ChevronDown, ListChecks, Pencil, Plus, RefreshCcw, X } f
 import Button, { buttonClasses } from '../../common/components/ui/Button.jsx';
 import MyListingsBulkBar from '../components/MyListingsBulkBar.jsx';
 import MyListingsStatusModal from '../components/MyListingsStatusModal.jsx';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 const LowStockCard = ({
   listing,
   onRefresh,
@@ -142,7 +143,7 @@ const MyListingsPage = () => {
   // A batch change can touch listings on every page, so all cached My Listings pages are refetched.
   const handleBulkDone = useCallback(() => {
     setSelection({ scope: '', items: new Map() });
-    queryClient.invalidateQueries({ queryKey: ['listings', 'mine'] });
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.mineAll });
   }, [queryClient]);
   // Low-stock batch quantity/price picker (separate from the status select mode above).
   const toggleSelect = useCallback(id => setSelectedIds(prev => {
@@ -158,31 +159,31 @@ const MyListingsPage = () => {
   const applyBulk = useCallback(async () => {
     const ids = Array.from(selectedIds);
     if (!ids.length) {
-      showError('No selection', 'Select at least one listing');
+      showError(t('bulk_no_selection_title', 'Seçim yapılmadı'), t('bulk_no_selection_body', 'En az bir ilan seçin.'));
       return;
     }
     const num = bulkMode === 'quantity' ? parseInt(bulkValue, 10) : parsePrice(bulkValue);
     if (!Number.isFinite(num) || bulkMode === 'quantity' && num < 1 || bulkMode === 'price' && num < 0) {
-      showError('Invalid value', bulkMode === 'quantity' ? 'Quantity must be at least 1' : 'Price must be 0 or more');
+      showError(t('bulk_invalid_value', 'Geçersiz değer'), bulkMode === 'quantity' ? t('bulk_invalid_quantity', 'Adet en az 1 olmalıdır.') : t('bulk_invalid_price', 'Fiyat 0 veya daha büyük olmalıdır.'));
       return;
     }
     setSaving(true);
     try {
       bulkMode === 'quantity' ? await listingService.updateBatchQuantity(ids, num) : await listingService.updateBatchPrice(ids, num);
-      showSuccess('Updated', `${ids.length} listing(s) updated`);
+      showSuccess(t('updated_title', 'Güncellendi'), t('bulk_listings_updated', { defaultValue: '{{total}} ilan güncellendi.', total: ids.length }));
       clearBulk();
       engine.refresh();
     } catch (e) {
-      showError('Update failed', getErrorMessage(e, 'Error'));
+      showError(t('update_failed_title', 'Güncellenemedi'), getErrorMessage(e, t('bulk_update_failed', 'İlanlar güncellenemedi.')));
     } finally {
       setSaving(false);
     }
-  }, [bulkMode, bulkValue, selectedIds, showSuccess, showError, clearBulk, engine]);
+  }, [bulkMode, bulkValue, selectedIds, showSuccess, showError, clearBulk, engine, t]);
   // Seller-wide status changes (all inactive -> active, all active -> inactive), independent of select mode.
   const [statusModalOpen, setStatusModalOpen] = useState(false);
   const handleStatusUpdated = useCallback(() => {
     setSelection({ scope: '', items: new Map() });
-    queryClient.invalidateQueries({ queryKey: ['listings', 'mine'] });
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.mineAll });
   }, [queryClient]);
 
   const extraActions = (

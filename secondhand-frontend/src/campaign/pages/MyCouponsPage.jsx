@@ -10,7 +10,6 @@ import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import Button from '../../common/components/ui/Button.jsx';
 import Card from '../../common/components/ui/Card.jsx';
 import PageHeader from '../../common/components/ui/PageHeader.jsx';
-import Alert from '../../common/components/ui/Alert.jsx';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
@@ -18,6 +17,8 @@ import Pagination from '../../common/components/ui/Pagination.jsx';
 import CreateCampaignModal from '../components/CreateCampaignModal.jsx';
 import CampaignCard from '../components/CampaignCard.jsx';
 import { refreshCampaignAffectedQueries } from '../campaignQueries.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
 
 const PAGE_SIZE = 10;
 
@@ -39,7 +40,7 @@ const MyCouponsPage = () => {
   const [page, setPage] = useState(0);
 
   const { data: campaignsPage, isLoading, isError, refetch } = useQuery({
-    queryKey: ['campaigns', 'my', page, PAGE_SIZE],
+    queryKey: QUERY_KEYS.campaigns.my(page, PAGE_SIZE),
     queryFn: () => campaignService.listMine(page, PAGE_SIZE),
   });
   const campaigns = useMemo(() => campaignsPage?.content || [], [campaignsPage]);
@@ -52,10 +53,10 @@ const MyCouponsPage = () => {
     [campaigns]
   );
   const { data: pickedListings = [] } = useQuery({
-    queryKey: ['campaignPickedListings', pickedIds],
+    queryKey: QUERY_KEYS.listings.campaignPicked(pickedIds),
     queryFn: () => listingService.getListingsByIds(pickedIds),
     enabled: pickedIds.length > 0,
-    staleTime: 2 * 60 * 1000,
+    staleTime: 2 * MINUTE_MS,
   });
   const listingsById = useMemo(() => new Map((pickedListings || []).map(l => [l.id, l])), [pickedListings]);
 
@@ -73,7 +74,7 @@ const MyCouponsPage = () => {
       t('campaign_delete_title', 'Kampanya silinsin mi?'),
       t('campaign_delete_text', { defaultValue: '"{{name}}" silinecek ve indirim hemen kalkacak.', name: campaign.name }),
       () => deleteMutation.mutate(campaign.id),
-      { confirmLabel: t('campaign_delete', 'Sil'), cancelLabel: t('cancel', 'Vazgeç') }
+      { confirmLabel: t('campaign_delete', 'Sil'), cancelLabel: t('cancel', 'İptal') }
     );
   };
 

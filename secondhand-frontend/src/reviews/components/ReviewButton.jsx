@@ -3,7 +3,6 @@ import { Star } from 'lucide-react';
 import { useState } from 'react';
 import ReviewModal from './ReviewModal.jsx';
 import Button from '../../common/components/ui/Button.jsx';
-import { REVIEW_MESSAGES } from '../reviewConstants.js';
 
 // `existingReview` comes from the caller's review query; after creation the caller refetches it.
 const ReviewButton = ({
@@ -35,7 +34,7 @@ const ReviewButton = ({
  e.stopPropagation();
  setShowModal(true);
  }} disabled={reviewsLoading}>
- {reviewsLoading ? REVIEW_MESSAGES.CHECKING : REVIEW_MESSAGES.REVIEW}
+ {reviewsLoading ? t('review_msg_checking', 'Kontrol ediliyor...') : t('review_msg_review', 'Değerlendir')}
  </Button>
 
  <ReviewModal isOpen={showModal} onClose={() => setShowModal(false)} orderItem={orderItem} onReviewCreated={onReviewCreated} />

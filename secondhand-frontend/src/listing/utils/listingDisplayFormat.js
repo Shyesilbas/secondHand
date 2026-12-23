@@ -1,3 +1,5 @@
+import i18n from '../../i18n.js';
+
 /**
  * Resolves an enum id/value to its display label using the enums map.
  */
@@ -23,7 +25,7 @@ export const toDisplayText = (value, enums, enumKey) => {
  return parts.length ? parts.join(', ') : null;
  }
 
- if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+ if (typeof value === 'boolean') return value ? i18n.t('yes', 'Evet') : i18n.t('no', 'Hayır');
 
  if (typeof value === 'object') {
  if (value.label) return String(value.label);

@@ -68,7 +68,7 @@ const ActionGroup = ({ title, children }) => (
 
 // Owner listing management: one form for price + stock with a single save, then grouped actions.
 // Irreversible actions sit in their own group at the bottom and keep the confirmation step.
-export const ListingQuickActionsModal = ({
+const ListingQuickActionsModal = ({
   isOpen,
   onClose,
   listing,
@@ -194,7 +194,7 @@ export const ListingQuickActionsModal = ({
               )}
               {canEditFields && (
                 <Button onClick={handleSave} disabled={!canSave}>
-                  {isSaving ? t('saving', 'Kaydediliyor...') : t('save_changes', 'Değişiklikleri kaydet')}
+                  {isSaving ? t('saving', 'Kaydediliyor...') : t('save_changes', 'Değişiklikleri Kaydet')}
                 </Button>
               )}
             </div>
@@ -226,7 +226,7 @@ export const ListingQuickActionsModal = ({
                     <span className="text-text-muted" aria-hidden>·</span>
                     <span className="inline-flex items-center gap-1 text-accent-teal-800">
                       <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-                      {t('featured', 'Vitrinde')}
+                      {t('featured', 'Öne Çıkan')}
                     </span>
                   </>
                 )}
@@ -333,12 +333,12 @@ export const ListingQuickActionsModal = ({
 
           <div className="space-y-4 border-t border-border-light pt-5">
             {!isSold && (
-              <ActionGroup title={t('promote', 'Öne çıkar')}>
+              <ActionGroup title={t('promote', 'Öne Çıkar')}>
                 {!listingInShowcase ? (
                   isActive && (
                     <ActionRow
                       icon={Sparkles}
-                      title={t('add_to_showcase', 'Vitrine ekle')}
+                      title={t('add_to_showcase', 'Vitrine Ekle')}
                       description={t('showcase_desc', 'Anasayfa vitrininde göster')}
                       onClick={() => setIsShowcaseModalOpen(true)}
                     />
@@ -346,16 +346,16 @@ export const ListingQuickActionsModal = ({
                 ) : (
                   <ActionRow
                     icon={Sparkles}
-                    title={t('extend_showcase_title', 'Vitrin süresini uzat')}
+                    title={t('extend_showcase_title', 'Vitrin Süresini Uzat')}
                     description={activeShowcase?.endDate
                       ? `${t('expires', 'Bitiş')}: ${formatDate(activeShowcase.endDate)}`
-                      : t('showcase_duration', 'Vitrin süresi')}
+                      : t('showcase_duration', 'Vitrin Süresi')}
                     onClick={() => setIsShowcaseModalOpen(true)}
                   />
                 )}
                 <ActionRow
                   icon={Megaphone}
-                  title={t('create_campaign', 'Kampanya oluştur')}
+                  title={t('create_campaign', 'Kampanya Oluştur')}
                   description={t('campaign_desc', 'Süreli indirim tanımla')}
                   onClick={actions.handleOpenCampaign}
                 />
@@ -390,7 +390,7 @@ export const ListingQuickActionsModal = ({
               {isActive && (
                 <ActionRow
                   icon={PowerOff}
-                  title={t('deactivate', 'Pasife al')}
+                  title={t('deactivate', 'Pasife Al')}
                   description={t('deactivate_desc', 'İlan aramalarda görünmez, sonra tekrar yayına alabilirsin')}
                   onClick={actions.handleDeactivate}
                 />
@@ -398,7 +398,7 @@ export const ListingQuickActionsModal = ({
               {status === LISTING_STATUS.INACTIVE && (
                 <ActionRow
                   icon={Power}
-                  title={t('reactivate', 'Yayına al')}
+                  title={t('reactivate', 'Yeniden Etkinleştir')}
                   description={t('reactivate_desc', 'İlan tekrar aramalarda görünür')}
                   onClick={actions.handleReactivate}
                 />
@@ -417,7 +417,7 @@ export const ListingQuickActionsModal = ({
               {!isSold && (
                 <ActionRow
                   icon={CheckCircle}
-                  title={t('mark_as_sold', 'Satıldı olarak işaretle')}
+                  title={t('mark_as_sold', 'Satıldı Olarak İşaretle')}
                   description={t('mark_as_sold_desc', 'İlan satıştan kalkar')}
                   onClick={actions.handleMarkAsSold}
                   danger
@@ -425,7 +425,7 @@ export const ListingQuickActionsModal = ({
               )}
               <ActionRow
                 icon={Trash2}
-                title={t('delete_listing', 'İlanı sil')}
+                title={t('delete_listing', 'İlanı Sil')}
                 description={t('delete_listing_desc', 'İlan kalıcı olarak kaldırılır')}
                 onClick={actions.handleDelete}
                 danger
@@ -453,3 +453,5 @@ export const ListingQuickActionsModal = ({
     </>
   );
 };
+
+export default ListingQuickActionsModal;

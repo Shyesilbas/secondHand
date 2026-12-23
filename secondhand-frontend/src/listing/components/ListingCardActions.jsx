@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from "react-i18next";
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useShowcaseQueries } from '../../showcase/hooks/queries.js';
 import { useMyShowcases } from '../../showcase/hooks/useMyShowcases.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { useListingActions } from '../hooks/useListingActions.js';
-import { ListingQuickActionsModal } from './ListingQuickActionsModal.jsx';
 import { Settings } from 'lucide-react';
 import { buttonClasses } from '../../common/components/ui/Button.jsx';
+
+const ListingQuickActionsModal = lazy(() => import('./ListingQuickActionsModal.jsx'));
 
 const ListingCardActions = ({
   listing,
@@ -61,14 +62,15 @@ const ListingCardActions = ({
             setIsModalOpen(true);
           }}
           className="inline-flex h-8 w-8 items-center justify-center rounded border border-border bg-background-primary text-text-secondary transition-colors duration-150 ease-out hover:border-card-border-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
-          title={t("manage_listing", "İlanı Yönet")}
-          aria-label={t("manage_listing", "İlanı Yönet")}
+          title={t("manage_listing", "İlanı yönet")}
+          aria-label={t("manage_listing", "İlanı yönet")}
         >
           <Settings className="w-4 h-4" strokeWidth={1.5} />
         </button>
       )}
 
       {isModalOpen && (
+        <Suspense fallback={null}>
         <ListingQuickActionsModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
@@ -80,6 +82,7 @@ const ListingCardActions = ({
           showSuccess={showSuccess}
           showError={showError}
         />
+        </Suspense>
       )}
     </>
   );

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ImageOff, X } from 'lucide-react';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed.js';
 import { formatCurrency } from '../../common/formatters.js';
+import { ROUTES } from '../../common/constants/routes.js';
 
 // Horizontal strip of listings this browser opened recently (localStorage). Renders nothing when empty.
 const RecentlyViewedSection = ({ currentListingId = null, className = '' }) => {
@@ -16,14 +17,14 @@ const RecentlyViewedSection = ({ currentListingId = null, className = '' }) => {
     <section className={className} aria-labelledby="recently-viewed-title">
       <div className="mb-3 flex items-center justify-between gap-4">
         <h2 id="recently-viewed-title" className="text-base font-semibold text-text-primary">
-          {t('recently_viewed_listings', 'Son gezdiklerin')}
+          {t('recently_viewed_listings', 'Son İncelediğiniz İlanlar')}
         </h2>
         <button
           type="button"
           onClick={clearRecentlyViewed}
           className="text-sm text-text-tertiary transition-colors duration-150 hover:text-text-primary"
         >
-          {t('clear_history', 'Temizle')}
+          {t('clear_history', 'Geçmişi Temizle')}
         </button>
       </div>
 
@@ -31,7 +32,7 @@ const RecentlyViewedSection = ({ currentListingId = null, className = '' }) => {
         {items.map(item => (
           <li key={item.id} className="relative w-40 shrink-0 snap-start sm:w-44">
             <Link
-              to={`/listings/${item.id}`}
+              to={ROUTES.LISTING_DETAIL(item.id)}
               className="group block overflow-hidden rounded border border-border-light bg-background-primary shadow-sm transition duration-150 hover:border-border hover:shadow-md"
             >
               <div className="flex h-28 items-center justify-center bg-background-tertiary">

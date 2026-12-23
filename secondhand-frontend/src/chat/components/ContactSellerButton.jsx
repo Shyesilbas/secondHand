@@ -41,9 +41,12 @@ const ContactSellerButton = ({
  deleteConversation,
  messages,
  isLoadingMessages,
+ fetchNextPage,
+ hasNextPage,
+ isFetchingNextPage,
  isConnected,
  selectedChatRoom
- } = useChat(user?.id, {
+ } = useChat({
  enableChatRoomsFetch: false,
  connectWebSocket: isChatOpen
  });
@@ -65,19 +68,19 @@ const ContactSellerButton = ({
  if (isDirectChat) {
  chatRoom = await createDirectChat(targetUserId);
  } else {
- chatRoom = await createListingChat(listing.id, listing.title || listing.name || 'Listing');
+ chatRoom = await createListingChat(listing.id, listing.title || listing.name || t('listing', 'İlan'));
  }
  selectChatRoom(chatRoom);
  setIsChatOpen(true);
  } catch (err) {
- showError('Chat', getErrorMessage(err, 'An error occurred while starting the chat. Please try again later.'));
+ showError(t('error', 'Hata'), getErrorMessage(err, t('chat_start_failed', 'Sohbet başlatılamadı. Lütfen tekrar deneyin.')));
  }
  };
  return <>
  <button type="button" onClick={handleContactSeller} className={`${buttonClasses(variant, size)} disabled:cursor-not-allowed disabled:opacity-50 ${iconOnly ? '!px-0 w-10' : ''} ${className}`} disabled={Boolean(disabledTitle)} title={disabledTitle || t("contact_seller")} aria-label={iconOnly ? t("contact_seller") : undefined}>
  <ChatBubbleLeftRightIcon className="h-4 w-4" strokeWidth={1.5} aria-hidden />{iconOnly ? null : label || t("contact_seller")}</button>
 
- {isChatOpen && <ChatWindow isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} selectedChatRoom={selectedChatRoom} messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onDeleteConversation={deleteConversation} onConversationDeleted={() => setIsChatOpen(false)} isLoadingMessages={isLoadingMessages} isConnected={isConnected} />}
+ {isChatOpen && <ChatWindow isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} selectedChatRoom={selectedChatRoom} messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onDeleteConversation={deleteConversation} onConversationDeleted={() => setIsChatOpen(false)} isLoadingMessages={isLoadingMessages} fetchNextPage={fetchNextPage} hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} isConnected={isConnected} />}
  </>;
 };
 export default ContactSellerButton;

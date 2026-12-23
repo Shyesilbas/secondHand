@@ -6,7 +6,6 @@ export const ROUTES = {
  AUTH_ERROR: '/auth/error',
  AUTH_COMPLETE: '/auth/complete',
  FORGOT_PASSWORD: '/forgot-password',
- RESET_PASSWORD: '/reset-password',
  CHANGE_PASSWORD: '/change-password',
  VERIFY_ACCOUNT: '/verify-account',
  DASHBOARD: '/dashboard',
@@ -22,16 +21,16 @@ export const ROUTES = {
  COMPLAINTS: '/complaints',
  USER_PROFILE: (userId) => `/users/${userId}`,
  FAVORITES: '/favorites',
+ /** Lists tab of the favorites page */
+ FAVORITES_LISTS: '/favorites?tab=lists',
  LISTING_DETAIL: (id) => `/listings/${id}`,
  EDIT_LISTING: (id) => `/listings/${id}/edit`,
- VEHICLE_DETAIL: '/vehicles/:id',
  CREATE_LISTING: '/listings/create',
+ /** Old wizard step; redirects to CREATE_LISTING */
  CREATE_LISTING_SUBTYPE: (listingType) => `/listings/create/${listingType}/subtype`,
- CREATE_REAL_ESTATE: '/real-estates/create',
- CREATE_CLOTHING: '/clothing/create',
- CLOTHING_DETAIL: '/clothing/:id',
  PAYMENTS: '/payments',
  PAY_LISTING_FEE: '/payments/listing-fee',
+ /** Wallet page; both paths render it (backend notifications link to /ewallet) */
  PAYMENT_METHODS: '/payment-methods',
  EWALLET: '/ewallet',
  /** Mail + bildirim + sohbet sekmeli hub */
@@ -63,6 +62,7 @@ export const ROUTES = {
  PLATFORM_COUPONS: '/coupons',
  /** @deprecated Prefer SELLER_CAMPAIGNS; kept for redirects */
  MY_COUPONS: '/my-coupons',
+ /** Redirects to FAVORITES_LISTS */
  MY_LISTS: '/my-lists',
  FAVORITE_LIST_DETAIL: (listId) => `/lists/${listId}`,
  ABOUT: '/about',

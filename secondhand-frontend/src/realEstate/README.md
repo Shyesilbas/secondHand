@@ -16,18 +16,14 @@ It features approximate-area Leaflet map integration, gross/net square meter val
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
-
-| Query key | Defined in |
-|---|---|
-| `['catalog', 'real-estate', 'attributes', String(typeId ?? '')]` | `realEstateAttributeQuery.js` |
+No keys of its own. Attribute definitions are read with the shared options of `listing/services/catalogAttributeQuery.js`; type and enum data come from `useEnums`.
 
 ## 3. Privacy-Preserving Map Architecture (`RealEstateMap`)
 
 ### Approximate Location Circle
 - To protect seller privacy and physical property security, exact street addresses and building numbers are **never** displayed to prospective buyers.
 - The backend assigns a randomized location offset 100-300 meters from the neighborhood center.
-- `<RealEstateMap>` renders an approximate circle overlay (radius 200m) centered on these coordinates using Leaflet with OpenStreetMap tiles.
+- `<RealEstateMap>` renders an approximate circle overlay (`AREA_RADIUS_METERS`) centered on these coordinates using Leaflet with OpenStreetMap tiles.
 - If a neighborhood lacks geographic coordinates, the map section collapses cleanly.
 
 ## 4. Form & Specification Invariants

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import Alert from './Alert.jsx';
 import Button from './Button.jsx';
 import Modal from './Modal.jsx';
@@ -22,6 +23,8 @@ import { sanitizeOtpInput, findLatestOtpWithEmail } from '../../../payments/util
 import { useEWallet } from '../../../ewallet/hooks/useEWallet.js';
 import { useAuth } from '../../../auth/AuthContext.jsx';
 import { authService } from '../../../auth/services/authService.js';
+import { usePlan } from '../../hooks/usePlan.js';
+import { QUERY_KEYS } from '../../constants/queryKeys.js';
 
 const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
   const { t } = useTranslation();
@@ -29,30 +32,32 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
   const { showSuccess } = useNotification();
   const { updateUser } = useAuth();
 
-  const FEATURES = useMemo(
-    () => [
+  const { comparison } = usePlan({ enabled: isOpen });
+
+  const FEATURES = useMemo(() => {
+    const { free, premium } = comparison;
+    return [
       {
-        label: t('fast_shipping', 'Hızlı Teslimat'),
-        free: t('premium_feature_shipping_free', '3 iş günü'),
-        premium: t('premium_feature_shipping_premium', '1 iş günü (Ekspres kargo)')
+        label: t('fast_shipping', 'Hızlı Kargo'),
+        free: t('premium_feature_shipping', { defaultValue: '{{days}} iş günü', days: free.shippingDays }),
+        premium: t('premium_feature_shipping', { defaultValue: '{{days}} iş günü', days: premium.shippingDays })
       },
       {
-        label: t('showcase_slot', 'Vitrin Yuvası'),
-        free: t('premium_feature_showcase_free', '1 yuva'),
-        premium: t('premium_feature_showcase_premium', '4 yuva (4x daha fazla alıcı)')
+        label: t('showcase_slot', 'Showcase Slotu'),
+        free: t('premium_feature_showcase', { defaultValue: '{{slots}} yuva', slots: free.showcaseSlots }),
+        premium: t('premium_feature_showcase', { defaultValue: '{{slots}} yuva', slots: premium.showcaseSlots })
       },
       {
-        label: t('aura_ai_message_limit', 'Aura AI Asistanı'),
-        free: t('premium_feature_aura_free', '2 soru / gün'),
-        premium: t('premium_feature_aura_premium', '8 soru / gün (4x limit)')
+        label: t('aura_ai_message_limit', 'Aura AI Mesaj Limiti'),
+        free: t('premium_feature_aura', { defaultValue: 'Günde {{questions}} soru', questions: free.dailyAura }),
+        premium: t('premium_feature_aura', { defaultValue: 'Günde {{questions}} soru', questions: premium.dailyAura })
       }
-    ],
-    [t]
-  );
+    ];
+  }, [comparison, t]);
 
   const STEPS = useMemo(
     () => [
-      { id: 1, label: t('step_plan', 'Plan ve Onay') },
+      { id: 1, label: t('step_plan', 'Plan') },
       { id: 2, label: t('step_verification', 'Doğrulama') }
     ],
     [t]
@@ -69,7 +74,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
   const { emails, fetchEmails } = useEmails();
   const { eWallet, refreshWallet } = useEWallet({ enabled: isOpen });
   const { data: quote, refetch: refetchQuote } = useQuery({
-    queryKey: ['membership', 'quote'],
+    queryKey: QUERY_KEYS.membership.quote,
     queryFn: membershipService.getQuote,
     enabled: isOpen,
     staleTime: 0
@@ -146,7 +151,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
       setStep(2);
     } catch (err) {
       setError(
-        getErrorMessage(err, t('verification_code_send_failed', 'Doğrulama kodu gönderilemedi.'))
+        getErrorMessage(err, t('verification_code_send_failed', 'Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.'))
       );
     } finally {
       setLoading(false);
@@ -156,11 +161,11 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
   const handleUpgrade = async () => {
     const code = sanitizeOtpInput(verificationCode, OTP_CODE_LENGTH);
     if (otpTtlExpired) {
-      setError(t('code_expired_request_new', 'Doğrulama kodunun süresi doldu. Geri dönüp yeni kod isteyin.'));
+      setError(t('code_expired_request_new', 'Kod süresi doldu — geri dönüp yeni kod isteyin.'));
       return;
     }
     if (code.length !== OTP_CODE_LENGTH) {
-      setError(t('enter_6_digit_code', '6 haneli doğrulama kodunu girin.'));
+      setError(t('enter_6_digit_code', 'Lütfen 6 haneli kodu eksiksiz girin.'));
       return;
     }
 
@@ -180,8 +185,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
       } catch {
         updateUser({ plan: 'PREMIUM' });
       }
-      queryClient.invalidateQueries({ queryKey: ['membership'] });
-      queryClient.invalidateQueries({ queryKey: ['auth'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.membership.all });
       showSuccess(
         t('premium_membership', 'Premium Üyelik'),
         t('premium_membership_success', 'Premium planına başarıyla geçiş yaptınız!')
@@ -200,7 +204,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
         setError(
           t(
             'insufficient_balance_please_topup',
-            'Cüzdanınızda yeterli bakiye bulunmuyor. Devam etmek için lütfen cüzdanınıza bakiye yükleyin.'
+            'Yetersiz bakiye. Lütfen cüzdanınızı yükleyin.'
           )
         );
         return;
@@ -237,12 +241,12 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
       </Button>
       {step === 1 ? (
         <Button onClick={handleNext} disabled={loading || !canGoNext()}>
-          {loading ? t('sending_progress', 'Gönderiliyor...') : t('continue_button', 'Devam Et')}
+          {loading ? t('sending_progress', 'Gönderiliyor…') : t('continue_button', 'Devam Et')}
         </Button>
       ) : (
         <Button onClick={handleUpgrade} disabled={loading || !otpFilled || otpTtlExpired}>
           {loading
-            ? t('processing_progress', 'İşleniyor...')
+            ? t('processing_progress', 'İşleniyor…')
             : t('complete_payment', 'Ödemeyi Tamamla')}
         </Button>
       )}
@@ -299,9 +303,9 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
             message={error}
             action={
               !canAfford ? (
-                <a href={ROUTES.EWALLET} className="text-sm font-medium text-text-link hover:text-text-linkHover">
-                  {t('top_up_balance', 'Bakiye Yükle')}
-                </a>
+                <Link to={ROUTES.EWALLET} onClick={onClose} className="text-sm font-medium text-text-link hover:text-text-linkHover">
+                  {t('top_up_balance', 'Bakiye yükle')}
+                </Link>
               ) : null
             }
           />

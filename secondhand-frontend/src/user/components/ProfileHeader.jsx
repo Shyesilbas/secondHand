@@ -54,7 +54,7 @@ const ProfileHeader = ({ user }) => {
             to={ROUTES.DASHBOARD}
             className={buttonClasses('secondary', 'sm')}
           >
-            <span>{t('account_hub', 'Account Hub')}</span>
+            <span>{t('account_hub', 'Hesap Merkezi')}</span>
           </Link>
 
           {user?.id && (

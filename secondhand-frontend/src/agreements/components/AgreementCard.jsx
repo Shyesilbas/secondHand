@@ -61,7 +61,7 @@ const AgreementCard = ({
             {accepting ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" strokeWidth={1.5} aria-hidden />
-                <span>{t('accepting', 'Onaylanıyor...')}</span>
+                <span>{t('accepting', 'Kabul ediliyor...')}</span>
               </>
             ) : (
               <>

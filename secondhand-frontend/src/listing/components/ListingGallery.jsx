@@ -82,7 +82,7 @@ const ListingGallery = ({ images, title }) => {
         ) : (
           <div className="flex h-full flex-col items-center justify-center p-8 text-center">
             <Package className="mb-3 h-5 w-5 text-text-muted" strokeWidth={1.5} aria-hidden />
-            <p className="text-sm font-medium text-text-secondary">{t('no_image_available', 'Fotoğraf bulunmuyor')}</p>
+            <p className="text-sm font-medium text-text-secondary">{t('no_image_available', 'Görsel Yok')}</p>
             <p className="mt-1 text-sm text-text-tertiary">{t('seller_no_upload', 'Satıcı bu ilan için görsel eklemedi.')}</p>
           </div>
         )}

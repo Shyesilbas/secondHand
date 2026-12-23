@@ -9,6 +9,7 @@ import OtpDigitInputGroup from './verification/OtpDigitInputGroup.jsx';
 import OtpSuggestionBanner from './verification/OtpSuggestionBanner.jsx';
 import { useOtpSuggestedToast } from '../hooks/useOtpSuggestedToast.js';
 import { useOtpValidityCountdown } from '../hooks/useOtpValidityCountdown.js';
+import { logger } from '../../common/utils/logger.js';
 
 const toNumber = value => {
  const n = Number(value);
@@ -138,7 +139,7 @@ const PaymentVerificationModal = ({
  try {
  await onFetchEmails?.();
  } catch (err) {
- console.debug('Polling verification emails failed:', err);
+ logger.debug('Polling verification emails failed:', err);
  }
  }, 2000);
  return () => clearInterval(interval);
@@ -164,7 +165,7 @@ const PaymentVerificationModal = ({
  try {
  await onFetchEmails?.(startTime);
  } catch (err) {
- console.debug('Fetch emails on start failed:', err);
+ logger.debug('Fetch emails on start failed:', err);
  }
  };
 
@@ -180,7 +181,7 @@ const PaymentVerificationModal = ({
  try {
  await onFetchEmails?.(startTime);
  } catch (err) {
- console.debug('Fetch emails on resend failed:', err);
+ logger.debug('Fetch emails on resend failed:', err);
  }
  };
 
@@ -197,11 +198,11 @@ const PaymentVerificationModal = ({
  <Button variant="secondary" onClick={handleClose}>{t("cancel")}</Button>
  {isReview ? (
  <Button onClick={handleStart} disabled={!canStartPayment || isProcessing}>
- {isProcessing ? t('processing', 'İşleniyor') + '...' : t('confirm_and_proceed', 'Onayla ve devam et')}
+ {isProcessing ? t('processing', 'İşleniyor…') + '...' : t('confirm_and_proceed', 'Onayla ve devam et')}
  </Button>
  ) : (
  <Button onClick={handleVerify} disabled={isProcessing || (verificationCode || '').length !== OTP_CODE_LENGTH || otpTtlExpired}>
- {isProcessing ? t('verifying', 'Doğrulanıyor') + '...' : t('verify_and_pay_fee', 'Doğrula ve ücreti öde')}
+ {isProcessing ? t('verifying', 'Doğrulanıyor…') + '...' : t('verify_and_pay_fee', 'Doğrula ve ücreti öde')}
  </Button>
  )}
  </>
@@ -253,7 +254,7 @@ const PaymentVerificationModal = ({
  disabled={isResendingCode}
  className="text-sm rounded-sm text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
  >
- {isResendingCode ? t('sending_code', 'Kod gönderiliyor') + '...' : t('resend_verification_code', 'Kodu tekrar gönder')}
+ {isResendingCode ? t('sending_code', 'Kod Gönderiliyor…') + '...' : t('resend_verification_code', 'Kodu tekrar gönder')}
  </button>
  {otpTtlActive && (
  <span className={`text-sm tabular-nums ${otpTtlExpired ? 'text-status-warning-text' : 'text-text-tertiary'}`}>

@@ -115,7 +115,7 @@ export const CommentItem = ({
                   <textarea
                     value={replyDraft?.content || ''}
                     onChange={(e) => onReplyDraftChange?.(e.target.value)}
-                    aria-label={t('write_a_reply', 'Bir yanıt yazın')}
+                    aria-label={t('write_a_reply', 'Bir yanıt yazın...')}
                     placeholder={t('write_a_reply', 'Bir yanıt yazın...')}
                     autoFocus
                     rows={3}

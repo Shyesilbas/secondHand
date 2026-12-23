@@ -6,6 +6,7 @@ import { Button } from '../../common/components/ui/index.js';
 import { getProcessedContent, stripEmailEmojis } from '../emails.js';
 import { useColorScheme } from '../../common/hooks/useColorScheme.js';
 import { extractOtpFromEmailRecord } from '../../payments/utils/otp.js';
+import { activeLocale } from '../../common/utils/locale.js';
 
 const DEFAULT_IFRAME_HEIGHT = 320;
 
@@ -38,8 +39,8 @@ const EmailContent = ({
   hasPrev = false,
   hasNext = false
 }) => {
-  const { t, i18n } = useTranslation();
-  const dateLocale = i18n.language?.startsWith('en') ? 'en-US' : 'tr-TR';
+  const { t } = useTranslation();
+  const dateLocale = activeLocale();
   const [copiedCode, setCopiedCode] = useState(false);
   const [iframeHeight, setIframeHeight] = useState(DEFAULT_IFRAME_HEIGHT);
   const scrollContainerRef = useRef(null);
@@ -109,7 +110,7 @@ const EmailContent = ({
 
   if (!email) return null;
 
-  const cleanSubject = stripEmailEmojis(email.subject || '').trim() || t('untitled_email', '(Başlıksız e-posta)');
+  const cleanSubject = stripEmailEmojis(email.subject || '').trim() || t('untitled_email', '(Başlıksız E-Posta)');
   const showSender = Boolean(email.senderEmail && !email.senderEmail.toLowerCase().includes('noreply'));
 
   const handleCopyCode = async () => {
@@ -166,7 +167,7 @@ const EmailContent = ({
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-                  <span>{t('copy_code', 'Kodu kopyala')}: {detectedCode}</span>
+                  <span>{t('copy_code', 'Kodu Kopyala')}: {detectedCode}</span>
                 </>
               )}
             </Button>
@@ -219,7 +220,7 @@ const EmailContent = ({
           ref={iframeRef}
           srcDoc={processedHtml}
           onLoad={handleIframeLoad}
-          title={t('email_content', 'E-posta içeriği')}
+          title={t('email_content', 'E-posta İçeriği')}
           style={{ height: `${iframeHeight}px`, colorScheme }}
           className="block w-full border-0 bg-background-primary"
           sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"

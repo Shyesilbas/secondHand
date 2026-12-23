@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { orderService } from '../services/orderService.js';
-import { ORDER_QUERY_KEYS } from '../orderConstants.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { SECOND_MS, MINUTE_MS } from '../../common/constants/time.js';
 
 export const useOrderDetails = (orderId, isSellerView = false, options = {}) => {
   const queryClient = useQueryClient();
 
-  const queryKey = ORDER_QUERY_KEYS.detail(orderId, isSellerView);
+  const queryKey = QUERY_KEYS.orders.detail(orderId, isSellerView);
 
   const queryFn = async () => {
     if (!orderId) return null;
@@ -19,8 +20,8 @@ export const useOrderDetails = (orderId, isSellerView = false, options = {}) => 
     queryKey,
     queryFn,
     enabled: !!orderId && options.enabled !== false,
-    staleTime: 30000, // 30 seconds
-    gcTime: 300000, // 5 minutes
+    staleTime: 30 * SECOND_MS,
+    gcTime: 5 * MINUTE_MS,
     ...options,
   });
 

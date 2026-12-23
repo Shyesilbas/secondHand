@@ -1,4 +1,5 @@
 import apiClient from './interceptors.js';
+import i18n from '../../../i18n.js';
 import logger from '../../utils/logger.js';
 
 /**
@@ -23,7 +24,7 @@ export const request = async (method, url, data, config = {}) => {
 
  // Result pattern error: { error: "SOME_CODE", message: "..." }
  if (responseData.error) {
- const error = new Error(responseData.message || 'An error occurred');
+ const error = new Error(responseData.message || i18n.t('unexpected_error', 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.'));
  error.response = {
  ...response,
  data: {

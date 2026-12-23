@@ -49,12 +49,12 @@ const WalletOperationModal = ({
  })();
  const submitLabel = (() => {
  if (mode === WALLET_OPERATION_MODES.WITHDRAW) return t("withdraw", "Para Çek");
- if (mode === WALLET_OPERATION_MODES.DEPOSIT) return t("deposit", "Yükle");
+ if (mode === WALLET_OPERATION_MODES.DEPOSIT) return t("deposit", "Para Yatır");
  return t("update", "Güncelle");
  })();
  const currentValueLabel = (() => {
- if (mode === WALLET_OPERATION_MODES.UPDATE_LIMIT) return t("current_label", "Mevcut:");
- if (mode === WALLET_OPERATION_MODES.UPDATE_WARNING) return t("current_label", "Mevcut:");
+ if (mode === WALLET_OPERATION_MODES.UPDATE_LIMIT) return t("current_label", "Mevcut");
+ if (mode === WALLET_OPERATION_MODES.UPDATE_WARNING) return t("current_label", "Mevcut");
  return null;
  })();
  const currentValue = (() => {
@@ -94,7 +94,7 @@ const WalletOperationModal = ({
  };
  return <Modal isOpen={isOpen} onClose={handleClose} title={title} size="md" footer={<>
  <Button variant="secondary" onClick={handleClose}>{t("cancel")}</Button>
- <Button type="submit" form="wallet-operation-form" disabled={loading}>{loading ? t("processing", "İşleniyor...") : submitLabel}</Button>
+ <Button type="submit" form="wallet-operation-form" disabled={loading}>{loading ? t("processing", "İşleniyor…") : submitLabel}</Button>
  </>}>
  <form id="wallet-operation-form" onSubmit={handleSubmit} noValidate className="space-y-4">
  <p className="text-sm text-text-secondary">{description}</p>

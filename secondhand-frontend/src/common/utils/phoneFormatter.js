@@ -20,19 +20,7 @@ export const formatPhoneNumber = (value, allowPlus = true) => {
  return cleaned;
 };
 
-export const validatePhoneNumber = (phone) => {
- if (!phone || !phone.trim()) {
- return { valid: false, error: 'Phone number is required' };
- }
- 
- const phonePattern = /^\+?[0-9]\d{1,14}$/;
- 
- if (!phonePattern.test(phone)) {
- return { valid: false, error: 'Please enter a valid phone number' };
- }
- 
- return { valid: true };
-};
+export const isValidPhoneNumber = (phone) => /^\+?[0-9]\d{1,14}$/.test(phone || '');
 
 
 export const formatPhoneForDisplay = (phone) => {

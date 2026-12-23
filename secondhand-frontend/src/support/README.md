@@ -20,13 +20,15 @@
 
 ## 2. React Query Keys
 
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
+
 | Query key | Defined in |
 |---|---|
-| `['support', 'mine', filters]` (`SUPPORT_QUERY_KEYS.mine`) | `useSupportRequests.js` |
+| `QUERY_KEYS.support.mine(filters)` | `useSupportRequests.js` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `['support']` | `useCreateSupportRequest` |
+| `QUERY_KEYS.support.all` | `useSupportRequests.js` |
 
 ## 3. Module Rules
 

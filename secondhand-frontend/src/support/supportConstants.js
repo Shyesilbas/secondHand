@@ -1,8 +1,3 @@
-export const SUPPORT_QUERY_KEYS = Object.freeze({
-  all: ['support'],
-  mine: (filters) => ['support', 'mine', filters],
-});
-
 export const SUPPORT_CATEGORIES = Object.freeze([
   ['PAYMENT_ISSUE', 'support_cat_payment', 'Ödeme sorunu'],
   ['DELIVERY_ISSUE', 'support_cat_delivery', 'Teslimat sorunu'],

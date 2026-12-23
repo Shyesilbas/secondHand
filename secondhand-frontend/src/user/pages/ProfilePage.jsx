@@ -10,6 +10,7 @@ import ProfilePersonalInfo from '../components/ProfilePersonalInfo.jsx';
 import ProfileAccountStatus from '../components/ProfileAccountStatus.jsx';
 import AddressList from '../components/AddressList.jsx';
 import BlockedUsersList from '../components/BlockedUsersList.jsx';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 // Unknown values, including the retired `actions` tab, fall back to the personal tab.
 const VALID_TABS = new Set(['personal', 'addresses', 'security', 'blocked']);
@@ -27,7 +28,7 @@ const ProfilePage = () => {
   const handleTabChange = (key) => {
     setSearchParams(key === 'personal' ? {} : { tab: key }, { replace: true });
     if (key === 'addresses') {
-      queryClient.invalidateQueries({ queryKey: ['addresses'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.addresses.all });
     }
   };
 
@@ -38,7 +39,7 @@ const ProfilePage = () => {
     },
     {
       key: 'addresses',
-      label: t('addresses', 'Adreslerim')
+      label: t('addresses', 'Adresler')
     },
     {
       key: 'security',
@@ -65,7 +66,7 @@ const ProfilePage = () => {
               items={tabs.map((tab) => ({ ...tab, id: `profile-tab-${tab.key}` }))}
               activeKey={activeTab}
               onChange={handleTabChange}
-              ariaLabel={t('profile_sections', 'Profil Bölümleri')}
+              ariaLabel={t('profile_sections', 'Profil bölümleri')}
               borderBottom={false}
             />
           </div>

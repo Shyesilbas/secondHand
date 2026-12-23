@@ -4,8 +4,7 @@ import { Button, Modal } from '../../common/components/ui/index.js';
 import { FieldError } from '../../common/components/forms/FormPrimitives.jsx';
 import { inputError, inputNormal } from '../../common/components/forms/inputStyles.js';
 import { formatCurrency } from '../../common/formatters.js';
-import { CANCEL_REFUND_REASON_LABELS } from '../../common/enums/cancelRefundReasons.js';
-import { ORDER_MESSAGES } from '../constants/orderUiConstants.js';
+import { CANCEL_REFUND_REASON_LABELS, getCancelRefundReasonLabel } from '../../common/enums/cancelRefundReasons.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 const CancelRefundModal = ({
  isOpen,
@@ -47,7 +46,7 @@ const CancelRefundModal = ({
  e.preventDefault();
  setError('');
  if (!reason) {
- setError(t("select_a_reason", "Lütfen bir neden seçin"));
+ setError(t("select_a_reason", "Bir neden seçin"));
  return;
  }
  if (selectedItems.length === 0) {
@@ -66,7 +65,7 @@ const CancelRefundModal = ({
  await onSubmit(payload);
  handleClose();
  } catch (err) {
- setError(getErrorMessage(err, ORDER_MESSAGES.UNKNOWN_ERROR));
+ setError(getErrorMessage(err, t('order_msg_unknown_error', 'İşlem tamamlanamadı.')));
  } finally {
  setIsSubmitting(false);
  }
@@ -81,7 +80,7 @@ const CancelRefundModal = ({
  const allItemsSelected = selectedItems.length === openItems.length;
  return <Modal isOpen={isOpen} onClose={isSubmitting ? () => {} : handleClose} title={title} size="lg" footer={<>
  <Button variant="secondary" onClick={handleClose} disabled={isSubmitting}>{t("cancel")}</Button>
- <Button type="submit" form="cancel-refund-form" disabled={isSubmitting || !reason}>{isSubmitting ? t("processing", "İşleniyor...") : submitLabel}</Button>
+ <Button type="submit" form="cancel-refund-form" disabled={isSubmitting || !reason}>{isSubmitting ? t("processing", "İşleniyor…") : submitLabel}</Button>
  </>}>
  <form id="cancel-refund-form" onSubmit={handleSubmit} noValidate className="space-y-5">
  {openItems.length > 0 && <fieldset>
@@ -106,8 +105,8 @@ const CancelRefundModal = ({
  <label htmlFor="cancel-refund-reason" className="mb-1.5 block text-sm font-medium text-text-primary">{t("reason")}</label>
  <select id="cancel-refund-reason" value={reason} onChange={e => setReason(e.target.value)} className={`${error && !reason ? inputError : inputNormal} h-10`} required>
  <option value="">{t("select_a_reason")}</option>
- {Object.entries(CANCEL_REFUND_REASON_LABELS).map(([value, label]) => <option key={value} value={value}>
- {label}
+ {Object.keys(CANCEL_REFUND_REASON_LABELS).map((value) => <option key={value} value={value}>
+ {getCancelRefundReasonLabel(t, value)}
  </option>)}
  </select>
  </div>

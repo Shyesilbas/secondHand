@@ -1,7 +1,6 @@
 import PageContainer from '@/common/components/layout/PageContainer';
 import { useTranslation } from "react-i18next";
 import { useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useDraftListings, usePayListingFee } from '../hooks/useListingPaymentFlow.js';
 import { useEnums } from '../../common/hooks/useEnums.js';
@@ -93,12 +92,7 @@ const PayListingFeePage = () => {
 
             <PageContainer className="py-8">
                 {/* Header Navigation & Banner */}
-                <motion.div
-                    initial={{ opacity: 0, y: -15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4 }}
-                    className="mb-5"
-                >
+                <div className="mb-5">
                     <PageHeader
                         back={<BackButton onClick={() => navigate(-1)} />}
                         eyebrow={t("checkout_marketplace")}
@@ -109,55 +103,46 @@ const PayListingFeePage = () => {
                             <div className="flex items-center gap-2 bg-background-primary border border-border p-2.5 rounded self-start md:self-auto">
                                 <div className="flex items-center gap-2 px-3 py-1 rounded bg-background-tertiary text-text-primary font-semibold text-xs">
                                     <span className="flex h-5 w-5 items-center justify-center rounded bg-primary text-text-inverse text-xs">1</span>
-                                    <span>{t("select", "Select")}</span>
+                                    <span>{t("select", "Seç")}</span>
                                 </div>
                                 <svg className="w-4 h-4 text-secondary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                                 </svg>
                                 <div className="flex items-center gap-2 px-3 py-1 rounded bg-background-tertiary text-text-secondary font-medium text-xs">
                                     <span className="flex h-5 w-5 items-center justify-center rounded bg-secondary-400 text-white text-xs">2</span>
-                                    <span>{t("pay_fee", "Pay Fee")}</span>
+                                    <span>{t("pay_fee", "İlan ücretini öde")}</span>
                                 </div>
                                 <svg className="w-4 h-4 text-secondary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                                 </svg>
                                 <div className="flex items-center gap-2 px-3 py-1 rounded bg-background-tertiary text-text-secondary font-medium text-xs">
                                     <span className="flex h-5 w-5 items-center justify-center rounded bg-secondary-400 text-white text-xs">3</span>
-                                    <span>{t("published", "Published")}</span>
+                                    <span>{t("published", "Yayında")}</span>
                                 </div>
                             </div>
                         )}
                     />
-                </motion.div>
+                </div>
 
                 {/* Loading State */}
                 {isLoading && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="flex flex-col items-center justify-center py-20 bg-background-primary rounded border border-border"
-                    >
+                    <div className="flex flex-col items-center justify-center py-20 bg-background-primary rounded border border-border">
                         <LoadingIndicator />
                         <p className="mt-4 text-sm font-semibold text-text-secondary animate-pulse">{t("loading_listings")}...</p>
-                    </motion.div>
+                    </div>
                 )}
 
                 {/* Error State */}
                 {!isLoading && error && (
-                    <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
+                    <div>
                         <ErrorMessage message={error} />
-                    </motion.div>
+                    </div>
                 )}
 
                 {/* Main Content / Empty State */}
                 {!isLoading && (
                     draftListings.length === 0 && !selectedListing ? (
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 0.3 }}
-                            className="rounded border border-border-light bg-background-primary px-8 py-16 text-center shadow-sm"
-                        >
+                        <div className="rounded border border-border-light bg-background-primary px-8 py-16 text-center shadow-sm">
                             <EmptyState
                                 title={t("no_draft_listings")}
                                 description={
@@ -174,13 +159,9 @@ const PayListingFeePage = () => {
                                     </div>
                                 }
                             />
-                        </motion.div>
+                        </div>
                     ) : (
-                        <motion.div
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.4, delay: 0.1 }}
-                        >
+                        <div>
                             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
                                 {/* Left Column: Draft Listings Selector */}
                                 <DraftListingsList
@@ -207,7 +188,7 @@ const PayListingFeePage = () => {
                                     onRequiredAgreementsChange={onRequiredAgreementsChange}
                                 />
                             </div>
-                        </motion.div>
+                        </div>
                     )
                 )}
 
@@ -227,7 +208,7 @@ const PayListingFeePage = () => {
                         onCancel={() => setShowConfirmModal(false)}
                         onNavigateToPaymentMethods={() => {
                             setShowConfirmModal(false);
-                            navigate('/payments');
+                            navigate(ROUTES.PAYMENTS);
                         }}
                         isProcessing={isProcessingPayment}
                         verificationCode={verificationCode}

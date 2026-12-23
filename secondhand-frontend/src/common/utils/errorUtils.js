@@ -1,4 +1,6 @@
-export const getErrorMessage = (error, fallback = 'Bir hata oluştu.') => {
+import i18n from '../../i18n.js';
+
+export const getErrorMessage = (error, fallback = i18n.t('unexpected_error', 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.')) => {
   if (!error) return fallback;
   if (typeof error === 'string') return error;
   if (error.userMessage) return error.userMessage;

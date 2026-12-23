@@ -32,13 +32,13 @@ export const ShipOrderForm = ({
   return (
     <CardComponent>
       <h3 className="mb-4 text-base font-semibold text-text-primary">
-        {t('ship_this_order', 'Siparişi kargoya ver')}
+        {t('ship_this_order', 'Bu Siparişi Kargola')}
       </h3>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <fieldset>
           <legend className="mb-2 text-sm text-text-secondary">
-            {t('select_carrier', 'Kargo firması seçin')}
+            {t('select_carrier', 'Kargo Firması Seçin')}
           </legend>
           {carriers.length ? (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup">
@@ -74,7 +74,7 @@ export const ShipOrderForm = ({
         <Button type="submit" disabled={isProcessing || !carriers.length} className="w-full">
           {isProcessing
             ? t('od_shipping_in_progress', 'Kargoya veriliyor...')
-            : t('mark_as_shipped', 'Kargoya verildi olarak işaretle')}
+            : t('mark_as_shipped', 'Kargolandı Olarak İşaretle')}
         </Button>
       </form>
     </CardComponent>

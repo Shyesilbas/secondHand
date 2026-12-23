@@ -2,17 +2,11 @@ import { cacheService } from '../../common/services/cacheService.js';
 import { AI_AGENT_MODE_ENABLED } from '../config/agentConfig.js';
 import { aiChatService } from '../services/aiChatService.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
-
-export const getAuraChatStorageKey = (userId) =>
- userId != null ? `aura.chat.started.${userId}` : 'aura.chat.started.anonymous';
-
-/** Oturum mesajları — sadece bu tarayıcıda; çoklu “sohbet listesi” için sunucu tarafı gerekir. */
-export const getAuraChatMessagesStorageKey = (userId, surface) =>
- userId != null ? `aura.chat.messages.${surface}.${userId}` : `aura.chat.messages.${surface}.anonymous`;
+import { STORAGE_KEYS } from '../../common/constants/storageKeys.js';
 
 const clearAuraPersistedMessages = (userId, surface) => {
  try {
- cacheService.remove(getAuraChatMessagesStorageKey(userId, surface));
+ cacheService.remove(STORAGE_KEYS.auraMessages(surface, userId));
  } catch {
  /* ignore */
  }

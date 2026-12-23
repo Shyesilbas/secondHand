@@ -70,7 +70,7 @@ const MyListingsStatusModal = ({ isOpen, onClose, onDone }) => {
       description={t('status_update_desc')}
       footer={
         <>
-          <Button variant="secondary" onClick={close} disabled={pending}>{t('cancel', 'Vazgeç')}</Button>
+          <Button variant="secondary" onClick={close} disabled={pending}>{t('cancel', 'İptal')}</Button>
           <Button onClick={apply} disabled={pending}>{pending ? t('bulk_applying') : t('apply')}</Button>
         </>
       }

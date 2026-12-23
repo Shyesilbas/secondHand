@@ -63,8 +63,8 @@ const ForumPage = () => {
       <PageContainer className="py-5 lg:py-6">
         <PageHeader
           className="mb-4"
-          title={t('community_forum', 'Topluluk forumu')}
-          subtitle={t('share_ideas_report_issues_and_discuss_wi', 'Fikir paylaşın, sorun bildirin ve toplulukla tartışın.')}
+          title={t('community_forum', 'Topluluk Forumu')}
+          subtitle={t('share_ideas_report_issues_and_discuss_wi', 'Fikir paylaşın, sorun bildirin ve toplulukla tartışın')}
           actions={
             isAuthenticated ? (
               <div className="flex items-center gap-2">
@@ -80,7 +80,7 @@ const ForumPage = () => {
                 </Button>
                 <Button onClick={() => setComposerOpen(true)}>
                   <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                  <span>{t('new_thread', 'Yeni konu')}</span>
+                  <span>{t('new_thread', 'Yeni Konu')}</span>
                 </Button>
               </div>
             ) : null
@@ -135,7 +135,7 @@ const ForumPage = () => {
                 type="search"
                 value={forum.search}
                 onChange={(e) => forum.setSearch(e.target.value)}
-                aria-label={t('search_threads', 'Konularda ara')}
+                aria-label={t('search_threads', 'Konularda ara...')}
                 placeholder={t('search_threads', 'Konularda ara...')}
                 className={`${inputNormal} h-9 bg-background-primary pl-9 pr-8`}
               />
@@ -227,7 +227,7 @@ const ForumPage = () => {
                         onClick={forum.loadMoreThreads}
                         disabled={forum.threadsLoading}
                       >
-                        {forum.threadsLoading ? t('loading', 'Yükleniyor...') : t('load_more', 'Daha fazla yükle')}
+                        {forum.threadsLoading ? t('loading', 'Yükleniyor') : t('load_more', 'Daha fazla yükle')}
                       </Button>
                     </div>
                   )}

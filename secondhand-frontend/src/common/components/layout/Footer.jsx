@@ -1,14 +1,15 @@
 import { useTranslation } from "react-i18next";
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthState } from '../../../auth/AuthContext.jsx';
 import { useEnums } from '../../hooks/useEnums.js';
 import { useAgreements } from '../../../agreements/hooks/useAgreements.js';
-import AgreementModal from '../../../agreements/components/AgreementModal.jsx';
 import { formatCurrency } from '../../formatters.js';
 import { ROUTES } from '../../constants/routes.js';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import BrandMark from './BrandMark.jsx';
+
+const AgreementModal = lazy(() => import('../../../agreements/components/AgreementModal.jsx'));
 
 // The footer sits on the dark primary surface, so it uses the light end of the secondary scale
 // (secondary-300 body, secondary-400 icons and labels, primary-600 dividers) instead of the
@@ -176,12 +177,11 @@ const Footer = () => {
         </div>
       </div>
 
-      <AgreementModal
-        agreement={openAgreement}
-        open={Boolean(openAgreement)}
-        onClose={() => setOpenAgreement(null)}
-        readOnly
-      />
+      {openAgreement && (
+        <Suspense fallback={null}>
+          <AgreementModal agreement={openAgreement} open onClose={() => setOpenAgreement(null)} readOnly />
+        </Suspense>
+      )}
     </footer>
   );
 };

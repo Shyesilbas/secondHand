@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { listingService } from '../services/listingService.js';
@@ -7,17 +8,15 @@ import { useListingFilters } from './useListingFilters.js';
 import { useListingPagination } from './useListingPagination.js';
 import { useListingSearch } from './useListingSearch.js';
 import { LISTING_DEFAULTS, LISTING_TYPES, NON_PURCHASABLE_TYPES } from '../types/index.js';
-
-const LISTING_ENGINE_QUERY_KEYS = {
- listings: ['listings'],
- filtered: (filters) => ['listings', 'filtered', filters],
- mine: (userId, page, size, listingType, title, status) => ['listings', 'mine', userId, page, size, listingType || null, title || null, status || null],
-};
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
 /**
  * Orchestrates listing filters, pagination, and search sub-hooks
  */
 export const useListingEngine = ({ initialListingType = LISTING_TYPES.VEHICLE, mode: initialMode = 'browse' } = {}) => {
+ const { t } = useTranslation();
  const location = useLocation();
  const { user, isAuthenticated } = useAuthState();
 
@@ -41,16 +40,15 @@ export const useListingEngine = ({ initialListingType = LISTING_TYPES.VEHICLE, m
  // React Query data fetching
  const queryKey = useMemo(() => {
  if (mode === 'mine') {
- return LISTING_ENGINE_QUERY_KEYS.mine(
- user?.id,
- filterHook.cleanedFilters?.page ?? 0,
- filterHook.cleanedFilters?.size ?? LISTING_DEFAULTS.FILTER_PAGE_SIZE,
- filterHook.cleanedFilters?.listingType || null,
- filterHook.cleanedFilters?.title || null,
- filterHook.mineStatus || null
- );
+ return QUERY_KEYS.listings.mine(user?.id, {
+ page: filterHook.cleanedFilters?.page ?? 0,
+ size: filterHook.cleanedFilters?.size ?? LISTING_DEFAULTS.FILTER_PAGE_SIZE,
+ listingType: filterHook.cleanedFilters?.listingType || null,
+ title: filterHook.cleanedFilters?.title || null,
+ status: filterHook.mineStatus || null,
+ });
  }
- return LISTING_ENGINE_QUERY_KEYS.filtered({ ...filterHook.cleanedFilters, userId: user?.id || null });
+ return QUERY_KEYS.listings.filtered({ ...filterHook.cleanedFilters, userId: user?.id || null });
  }, [filterHook.cleanedFilters, filterHook.mineStatus, mode, user?.id]);
 
  const canFetch = mode === 'mine'
@@ -72,17 +70,15 @@ export const useListingEngine = ({ initialListingType = LISTING_TYPES.VEHICLE, m
  return listingService.filterListings(filterHook.cleanedFilters);
  },
  enabled: canFetch,
- staleTime: 2 * 60 * 1000,
- gcTime: 5 * 60 * 1000,
- refetchOnWindowFocus: false,
- refetchOnMount: false,
+ staleTime: 2 * MINUTE_MS,
+ gcTime: 5 * MINUTE_MS,
  retry: 2,
  retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
  });
 
  const rawListings = useMemo(() => data?.content || [], [data?.content]);
  const listings = rawListings;
- const error = queryError?.message || null;
+ const error = queryError ? getErrorMessage(queryError, t('listings_load_failed', 'İlanlar yüklenemedi.')) : null;
 
  const paginationHook = useListingPagination({
  data,

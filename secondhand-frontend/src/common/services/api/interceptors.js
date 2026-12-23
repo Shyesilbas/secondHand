@@ -1,36 +1,31 @@
-import apiClient from './config.js';
+import apiClient, { REQUEST_TIMEOUT_MS } from './config.js';
 import { clearUser } from '../storage/tokenStorage.js';
 import axios from "axios";
 import { API_BASE_URL, API_ENDPOINTS } from '../../constants/apiEndpoints.js';
 import logger from '../../utils/logger.js';
+import i18n from '../../../i18n.js';
 
-let isRefreshing = false;
-let failedQueue = [];
+const ADMIN_URL_PREFIX = '/v1/admin/';
+const CSRF_COOKIE_PREFIX = 'XSRF-TOKEN=';
 
-const processQueue = (error, token = null) => {
- failedQueue.forEach(prom => {
- if (error) {
- prom.reject(error);
- } else {
- prom.resolve(token);
- }
+/** Runs `refresh` once at a time: every request that hits a 401 meanwhile waits for the same attempt. */
+const singleFlight = (refresh) => {
+ let inFlight = null;
+ return () => {
+ inFlight ??= refresh().finally(() => {
+ inFlight = null;
  });
- failedQueue = [];
+ return inFlight;
+ };
 };
 
-let isAdminRefreshing = false;
-let adminFailedQueue = [];
-
-const processAdminQueue = (error) => {
- adminFailedQueue.forEach(prom => {
- if (error) {
- prom.reject(error);
- } else {
- prom.resolve();
- }
+// Plain axios on purpose: a refresh that fails with 401 must not come back through these interceptors.
+const postRefresh = (path) =>
+ axios.post(`${API_BASE_URL}${path}`, {}, {
+ headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+ withCredentials: true,
+ timeout: REQUEST_TIMEOUT_MS,
  });
- adminFailedQueue = [];
-};
 
 const showTokenExpiredMessage = () => {
  logger.error('Session Expired. Please Login again.');
@@ -41,7 +36,23 @@ export const setAuthContextRef = (authContext) => {
  authContextRef = authContext;
 };
 
-import i18n from '../../../i18n.js';
+const refreshAdminSession = singleFlight(() => postRefresh(API_ENDPOINTS.ADMIN_AUTH.REFRESH));
+
+const refreshUserSession = singleFlight(async () => {
+ try {
+ const response = await postRefresh(API_ENDPOINTS.AUTH.REFRESH);
+ const refreshData = response.data?.data;
+ if (refreshData) authContextRef?.handleTokenRefreshSuccess?.(refreshData);
+ } catch (refreshError) {
+ if (authContextRef?.handleTokenRefreshFailure) {
+ authContextRef.handleTokenRefreshFailure();
+ } else {
+ showTokenExpiredMessage();
+ clearUser();
+ }
+ throw refreshError;
+ }
+});
 
 apiClient.interceptors.request.use(
  (config) => {
@@ -54,8 +65,8 @@ apiClient.interceptors.request.use(
  if (!config.headers['X-XSRF-TOKEN']) {
  const csrfToken = document.cookie
  .split('; ')
- .find(row => row.startsWith('XSRF-TOKEN='))
- ?.split('=')[1];
+ .find(row => row.startsWith(CSRF_COOKIE_PREFIX))
+ ?.slice(CSRF_COOKIE_PREFIX.length);
 
  if (csrfToken) {
  config.headers['X-XSRF-TOKEN'] = csrfToken;
@@ -94,7 +105,7 @@ apiClient.interceptors.response.use(
  };
  } else if (!error.response) {
  // Network error
- error.userMessage = 'Network error. Please check your connection';
+ error.userMessage = i18n.t('network_error', 'Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.');
  error.errorCode = 'NETWORK_ERROR';
  }
 
@@ -121,92 +132,15 @@ apiClient.interceptors.response.use(
 
  // Only retry on 401 (unauthorized). 403 can be CSRF or permission error, not a token expiry.
  if (status === 401 && !originalRequest._retry) {
- const isAdminRequest = originalRequest.url?.includes('/v1/admin/');
- if (isAdminRequest) {
-   if (isAdminRefreshing) {
-     return new Promise((resolve, reject) => {
-       adminFailedQueue.push({ resolve, reject });
-     }).then(() => apiClient(originalRequest))
-       .catch((err) => Promise.reject(err));
-   }
-
-   originalRequest._retry = true;
-   isAdminRefreshing = true;
-   try {
-     await axios.post(
-       `${API_BASE_URL}${API_ENDPOINTS.ADMIN_AUTH.REFRESH}`,
-       {},
-       {
-         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-         withCredentials: true,
-         timeout: 10000,
-       }
-     );
-     processAdminQueue(null);
-     return apiClient(originalRequest);
-   } catch (adminRefreshError) {
-     processAdminQueue(adminRefreshError);
-     return Promise.reject(adminRefreshError);
-   } finally {
-     isAdminRefreshing = false;
-   }
- }
-
- if (originalRequest.url?.includes('/validate') || originalRequest.url?.includes('/showcases/active')) {
+ const isAdminRequest = originalRequest.url?.includes(ADMIN_URL_PREFIX);
+ // Both answer 401 to a guest as a normal result; there is no session to refresh behind them.
+ if (!isAdminRequest && (originalRequest.url?.includes('/validate') || originalRequest.url?.includes('/showcases/active'))) {
  return Promise.reject(error);
  }
 
- if (isRefreshing) {
- return new Promise((resolve, reject) => {
- failedQueue.push({ resolve, reject });
- }).then(token => {
- if (token !== 'cookie-based') {
- originalRequest.headers.Authorization = `Bearer ${token}`;
- }
- return apiClient(originalRequest);
- }).catch(err => {
- return Promise.reject(err);
- });
- }
-
  originalRequest._retry = true;
- isRefreshing = true;
-
- try {
- const response = await axios.post(`${API_BASE_URL}${API_ENDPOINTS.AUTH.REFRESH}`,
- {}, {
- headers: {
- 'Content-Type': 'application/json',
- 'Accept': 'application/json'
- },
- withCredentials: true, timeout: 10000
- }
- );
-
- const refreshData = response.data?.data;
- if (refreshData && authContextRef?.handleTokenRefreshSuccess) {
- authContextRef.handleTokenRefreshSuccess(refreshData);
- }
-
- processQueue(null, 'cookie-based');
- delete originalRequest.headers.Authorization;
-
+ await (isAdminRequest ? refreshAdminSession() : refreshUserSession());
  return apiClient(originalRequest);
-
- } catch (refreshError) {
- processQueue(refreshError, null);
-
- if (authContextRef?.handleTokenRefreshFailure) {
- authContextRef.handleTokenRefreshFailure();
- } else {
- showTokenExpiredMessage();
- clearUser();
- }
-
- return Promise.reject(refreshError);
- } finally {
- isRefreshing = false;
- }
  }
 
  return Promise.reject(error);

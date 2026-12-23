@@ -51,7 +51,7 @@ const ListingGrid = memo(({
         return <div className="flex items-center justify-center min-h-80">
             <div className="max-w-md w-full">
                 <EmptyState icon={ExclamationCircleIcon} title={t("listings_did_not_load")} description={error} primaryAction={{
-                    label: t('try_again', 'Tekrar dene'),
+                    label: t('try_again', 'Tekrar Dene'),
                     onClick: () => window.location.reload()
                 }} variant="error" className="w-full" />
             </div>

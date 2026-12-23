@@ -13,6 +13,7 @@ import { inputError, inputNormal } from '../../../common/components/forms/inputS
 import { getErrorMessage } from '../../../common/utils/errorUtils.js';
 import { hasOrderAction } from '../../orderConstants.js';
 import { ORDER_ACTIONS } from '../../constants/orderUiConstants.js';
+import { QUERY_KEYS } from '../../../common/constants/queryKeys.js';
 
 const INNER_PANEL = 'rounded bg-background-secondary p-4';
 
@@ -87,7 +88,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
 
   // The QR endpoint needs auth headers, so it is fetched as a blob and shown through an object URL.
   const { data: qrBlob, isLoading: isQrLoading, refetch: refetchQr } = useQuery({
-    queryKey: ['orders', 'meetupQr', order.orderNumber],
+    queryKey: QUERY_KEYS.orders.meetupQr(order.orderNumber),
     queryFn: async () => (await apiClient.get(API_ENDPOINTS.ORDERS.GET_MEETUP_QR(order.orderNumber), { responseType: 'blob' })).data,
     enabled: canShowCode,
     staleTime: 0,
@@ -163,24 +164,24 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
     <CardComponent>
       <div className="mb-4">
         <h3 className="text-base font-semibold text-text-primary">
-          {t('elden_g_venli_teslimat_detaylar', 'Elden güvenli buluşma')}
+          {t('elden_g_venli_teslimat_detaylar', 'Elden Güvenli Teslimat Detayları')}
         </h3>
         <p className="mt-1 text-sm text-text-secondary">
-          {t('g_venli_bulu_ma_noktas_nda_y_z_y_ze_al_v', 'Güvenli buluşma noktasında yüz yüze teslimat ve PIN doğrulama.')}
+          {t('g_venli_bulu_ma_noktas_nda_y_z_y_ze_al_v', 'Güvenli buluşma noktasında yüz yüze alışveriş.')}
         </p>
       </div>
 
       <div className="space-y-4">
         <div>
-          <span className="block text-sm text-text-tertiary">{t('bulu_ma_konumu', 'Buluşma konumu')}</span>
+          <span className="block text-sm text-text-tertiary">{t('bulu_ma_konumu', 'Buluşma Konumu:')}</span>
           <span className="mt-1 flex items-center gap-1.5 text-sm font-medium text-text-primary">
             <MapPin className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
-            {order.meetupLocation || t('not_specified', 'Belirtilmedi')}
+            {order.meetupLocation || t('not_specified', 'Belirtilmemiş')}
           </span>
         </div>
 
         <div>
-          <span className="block text-sm text-text-tertiary">{t('i_leti_im_bilgileri', 'İletişim bilgileri')}</span>
+          <span className="block text-sm text-text-tertiary">{t('i_leti_im_bilgileri', 'İletişim Bilgileri')}</span>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-primary">
             <span>
               {isSeller
@@ -189,7 +190,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
             </span>
             <span className="inline-flex items-center gap-1 tabular-nums text-text-secondary">
               <Phone className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
-              {(isSeller ? order.buyerPhone : order.sellerPhone) || t('no_phone', 'Telefon yok')}
+              {(isSeller ? order.buyerPhone : order.sellerPhone) || t('no_phone', 'Telefon Yok')}
             </span>
           </p>
         </div>
@@ -197,7 +198,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
         {!isSeller && canShowCode && (
           <div className={`${INNER_PANEL} flex flex-col items-center text-center`}>
             <span className="mb-3 block text-sm font-medium text-text-primary">
-              {t('sat_c_ya_g_sterilecek_qr_ve_pin', 'Satıcıya gösterilecek doğrulama PIN kodu')}
+              {t('sat_c_ya_g_sterilecek_qr_ve_pin', 'Satıcıya Gösterilecek QR ve PIN')}
             </span>
             {qrCountdown > 0 ? (
               <>
@@ -205,10 +206,10 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
                   {isQrLoading ? (
                     <Skeleton className="h-full w-full" />
                   ) : qrImageUrl ? (
-                    <img src={qrImageUrl} alt={t('meetup_qr_code', 'QR Kod')} className="h-full w-full" />
+                    <img src={qrImageUrl} alt={t('meetup_qr_code', 'Buluşma QR Kodu')} className="h-full w-full" />
                   ) : (
                     <Button variant="ghost" size="sm" onClick={() => refetchQr()} className="text-status-error-text">
-                      {t('qr_y_klenemedi', 'QR yüklenemedi')} · {t('try_again', 'Tekrar dene')}
+                      {t('qr_y_klenemedi', 'QR yüklenemedi')} · {t('try_again', 'Tekrar Dene')}
                     </Button>
                   )}
                 </div>
@@ -216,13 +217,13 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
                   {order.meetupVerificationCode || '------'}
                 </span>
                 <p className="mt-1 text-sm text-text-secondary">
-                  {t('time_remaining_label', 'Kalan süre')}: <span className="font-medium tabular-nums text-text-primary">{formatTime(qrCountdown)}</span>
+                  {t('time_remaining_label', 'Kalan Süre')}: <span className="font-medium tabular-nums text-text-primary">{formatTime(qrCountdown)}</span>
                 </p>
 
                 {canConfirmHandover && (
                   <div className="mt-5 w-full space-y-3 border-t border-border-light pt-4 text-left">
                     <span className="block text-sm font-medium text-text-primary">
-                      {t('alternative_delivery_confirmation', 'Alternatif teslimat onayı')}
+                      {t('alternative_delivery_confirmation', 'Alternatif Teslimat Onayı')}
                     </span>
                     <p className="text-sm text-text-secondary">
                       {t('alternative_delivery_desc', 'Satıcı kodu sisteme giremezse, ürünü teslim aldıktan sonra doğrudan buradan onaylayabilirsiniz.')}
@@ -233,7 +234,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
                       label={t('received_item_confirm_label', 'Ürünü elden eksiksiz teslim aldım ve işlemi tamamlamak istiyorum.')}
                     />
                     <Button className="w-full" onClick={handleConfirmCompletion} disabled={isConfirming || !confirmCheckbox}>
-                      {isConfirming ? t('completing_transaction', 'İşlem tamamlanıyor...') : t('received_and_confirm', 'Teslim aldım ve onayla')}
+                      {isConfirming ? t('completing_transaction', 'İşlem Tamamlanıyor...') : t('received_and_confirm', 'Teslim Aldım & Onayla')}
                     </Button>
                     <FieldError error={confirmError} />
                   </div>
@@ -242,7 +243,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
             ) : (
               <div className="py-4">
                 <p className="mb-3 text-sm text-text-secondary">{t('code_expired_message', 'Kodun geçerlilik süresi doldu.')}</p>
-                <Button onClick={handleRegenerateCode}>{t('kodu_yenile', 'Kodu yenile')}</Button>
+                <Button onClick={handleRegenerateCode}>{t('kodu_yenile', 'Kodu Yenile')}</Button>
               </div>
             )}
           </div>
@@ -251,7 +252,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
         {isSeller && canVerify && (
           <div className={INNER_PANEL}>
             <span className="mb-3 block text-sm font-medium text-text-primary">
-              {t('buyer_code_entry_title', 'Alıcı doğrulama kodu girişi')}
+              {t('buyer_code_entry_title', 'Alıcı Doğrulama Kodu Girişi')}
             </span>
             {order.verificationLockedUntil && lockCountdown > 0 ? (
               <div className="rounded bg-background-primary py-4 text-center" role="status">
@@ -282,7 +283,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
                     disabled={isVerifying}
                   />
                   <Button type="submit" disabled={isVerifying || pinCode.length !== 6}>
-                    {isVerifying ? t('verifying', 'Doğrulanıyor...') : t('confirm_code', 'Kodu onayla')}
+                    {isVerifying ? t('verifying', 'Doğrulanıyor…') : t('confirm_code', 'Kodu Onayla')}
                   </Button>
                 </div>
                 <FieldError id={pinErrorId} error={verifyError} />
@@ -295,7 +296,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
           <div className={`${INNER_PANEL} space-y-3`}>
             <span className="flex items-center gap-1.5 text-sm font-medium text-text-primary">
               <span className="h-1.5 w-1.5 rounded-full bg-status-success" aria-hidden />
-              {t('delivery_verified_title', 'Ürün teslimatı doğrulandı')}
+              {t('delivery_verified_title', 'Ürün Teslimatı Doğrulandı')}
             </span>
             <p className="text-sm text-text-secondary">
               {t('delivery_verified_desc', 'Teslimat onaylandı. Siparişi tamamlayarak Escrow bakiyesini satıcıya aktarabilirsiniz.')}
@@ -306,7 +307,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
               label={t('confirm_item_handed_over', 'Ürünün elden teslim edildiğini ve siparişin tamamlandığını onaylıyorum.')}
             />
             <Button className="w-full" onClick={handleConfirmCompletion} disabled={isConfirming || !confirmCheckbox}>
-              {isConfirming ? t('completing', 'Tamamlanıyor...') : t('complete_order', 'Siparişi tamamla')}
+              {isConfirming ? t('completing', 'Tamamlanıyor…') : t('complete_order', 'Siparişi Tamamla')}
             </Button>
             <FieldError error={confirmError} />
           </div>
@@ -317,7 +318,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
             <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-status-success" strokeWidth={1.5} aria-hidden />
             <div>
               <span className="block text-sm font-medium text-text-primary">
-                {t('transaction_completed_successfully', 'İşlem başarıyla tamamlandı')}
+                {t('transaction_completed_successfully', 'İşlem Başarıyla Tamamlandı')}
               </span>
               <p className="mt-0.5 text-sm text-text-secondary">
                 {t('meetup_completed_escrow_released', 'Elden güvenli teslimat onaylandı ve ödeme satıcının cüzdanına aktarıldı.')}

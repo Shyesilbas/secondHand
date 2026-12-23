@@ -68,7 +68,7 @@ const ReviewCard = ({
  t
  } = useTranslation();
  const isProfile = variant === 'profile';
- const nameText = `${review.reviewerName || ''} ${review.reviewerSurname || ''}`.trim() || 'Buyer';
+ const nameText = `${review.reviewerName || ''} ${review.reviewerSurname || ''}`.trim() || t('buyer', 'Alıcı');
  // 'inline': a borderless row inside a divided list (listing reviews, received/given reviews pages).
  if (variant === 'inline') {
  const isGiven = perspective === 'given';

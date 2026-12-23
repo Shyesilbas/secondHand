@@ -1,21 +1,23 @@
 import { useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../common/constants/routes.js';
 import { getPrefilterSelectors } from '../config/listingConfig.js';
 import ListingPrefilterSelectionFlow from '../components/ListingPrefilterSelectionFlow.jsx';
 
 const ListingsPrefilterPage = () => {
+ const { t } = useTranslation();
  const navigate = useNavigate();
  const [searchParams] = useSearchParams();
  const flow = searchParams.get('flow') === 'create' ? 'create' : 'browse';
 
  useEffect(() => {
- const pageTitle = flow === 'create' ? 'List an item' : 'Categories';
+ const pageTitle = flow === 'create' ? t('prefilter_title_create', 'İlan ver') : t('prefilter_title_browse', 'Kategoriler');
  document.title = `${pageTitle} | SecondHand`;
  return () => {
  document.title = 'SecondHand';
  };
- }, [flow]);
+ }, [flow, t]);
 
  const handleBrowseComplete = useCallback(
  ({ listingType, selection }) => {

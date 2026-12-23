@@ -18,7 +18,7 @@ const AgreementsSection = ({
       <div>
         <h3 className="text-sm font-semibold text-text-primary">{t('agreements', 'Sözleşmeler')}</h3>
         <p className="mt-0.5 text-sm text-text-secondary">
-          {t('you_must_accept_all_agreements_below_to_', 'Devam etmek için aşağıdaki sözleşmeleri onaylamanız gerekir.')}
+          {t('you_must_accept_all_agreements_below_to_', 'Devam etmek için aşağıdaki tüm sözleşmeleri onaylamalısınız.')}
         </p>
       </div>
 

@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { ROUTES } from '../common/constants/routes.js';
 import { formatCurrency } from '../common/formatters.js';
+import { DAY_MS } from '../common/constants/time.js';
+import { activeLocale } from '../common/utils/locale.js';
 
 export const NOTIFICATION_PAGE_SIZE = 20;
 
@@ -555,10 +557,9 @@ export const formatRelativeTime = (isoString) => {
   if (diffMins < 60) return `${diffMins} dk`;
   if (diffHours < 24) return `${diffHours} sa`;
   if (diffDays < 7) return `${diffDays} g`;
-  return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  return date.toLocaleDateString(activeLocale(), { day: 'numeric', month: 'short' });
 };
 
-const DAY_MS = 86400000;
 
 export const groupNotificationsByTimeline = (notifications = []) => {
   const groups = { today: [], yesterday: [], thisWeek: [], earlier: [] };

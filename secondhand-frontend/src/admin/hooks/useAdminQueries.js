@@ -2,22 +2,23 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { adminApi } from '../services/adminApi.js';
 import { adminCouponApi } from '../services/adminCouponApi.js';
 import { ADMIN_QUERY_KEYS as K } from '../constants/adminQueryKeys.js';
+import { SECOND_MS } from '../../common/constants/time.js';
 
 /**
  * Work queues (tasks, help requests, moderation, sanctions, the dashboard) poll while the admin tab is visible,
  * so newly routed work shows up without a reload. React Query pauses the interval in a background tab.
  */
-export const ADMIN_LIVE_REFRESH_MS = 30_000;
+export const ADMIN_LIVE_REFRESH_MS = 30 * SECOND_MS;
 const LIVE = { refetchInterval: ADMIN_LIVE_REFRESH_MS };
 
 const useList = (key, fn, options = {}) =>
-  useQuery({ queryKey: key, queryFn: fn, placeholderData: keepPreviousData, staleTime: 15_000, ...options });
+  useQuery({ queryKey: key, queryFn: fn, placeholderData: keepPreviousData, staleTime: 15 * SECOND_MS, ...options });
 
 /** Sidebar attention counts (overdue help requests, pending appeals and approvals, failed outbox events). */
 export const useAdminNavCounts = () =>
-  useQuery({ queryKey: K.navCounts, queryFn: adminApi.getNavCounts, staleTime: 15_000, ...LIVE });
+  useQuery({ queryKey: K.navCounts, queryFn: adminApi.getNavCounts, staleTime: 15 * SECOND_MS, ...LIVE });
 
-export const useAdminAccounts = () => useQuery({ queryKey: K.accounts, queryFn: adminApi.listAccounts, staleTime: 30_000 });
+export const useAdminAccounts = () => useQuery({ queryKey: K.accounts, queryFn: adminApi.listAccounts, staleTime: 30 * SECOND_MS });
 
 export const useAdminAccountMonthlyStats = (id) =>
   useQuery({ queryKey: K.accountMonthlyStats(id), queryFn: () => adminApi.getAccountMonthlyStats(id), enabled: Boolean(id) });
@@ -58,22 +59,22 @@ export const useAdminSupportDetail = (id) =>
 export const useAdminSanctions = (filters) => useList(K.sanctionList(filters), () => adminApi.listSanctions(filters), LIVE);
 
 export const useAdminSanctionStats = () =>
-  useQuery({ queryKey: K.sanctionStats, queryFn: adminApi.getSanctionStats, staleTime: 15_000, ...LIVE });
+  useQuery({ queryKey: K.sanctionStats, queryFn: adminApi.getSanctionStats, staleTime: 15 * SECOND_MS, ...LIVE });
 
 export const useAdminAuditLogs = (filters) => useList(K.auditLogList(filters), () => adminApi.listAuditLogs(filters));
 
 export const useAdminOutboxSummary = () =>
-  useQuery({ queryKey: K.outboxSummary, queryFn: adminApi.getOutboxSummary, staleTime: 15_000, ...LIVE });
+  useQuery({ queryKey: K.outboxSummary, queryFn: adminApi.getOutboxSummary, staleTime: 15 * SECOND_MS, ...LIVE });
 
 export const useAdminOutboxEvents = (filters) =>
-  useList(K.outboxList(filters), () => adminApi.listOutboxEvents(filters), { staleTime: 10_000, ...LIVE });
+  useList(K.outboxList(filters), () => adminApi.listOutboxEvents(filters), { staleTime: 10 * SECOND_MS, ...LIVE });
 
 export const useAdminCoupons = () =>
   useQuery({
     queryKey: K.coupons,
     queryFn: adminCouponApi.list,
     select: (d) => (Array.isArray(d) ? d : []),
-    staleTime: 30_000,
+    staleTime: 30 * SECOND_MS,
   });
 
 export const useCouponAudienceStats = (audience, days, enabled) =>
@@ -81,7 +82,7 @@ export const useCouponAudienceStats = (audience, days, enabled) =>
     queryKey: K.couponAudienceStats(audience, days),
     queryFn: () => adminCouponApi.audienceStats(audience, days),
     enabled,
-    staleTime: 15_000,
+    staleTime: 15 * SECOND_MS,
   });
 
 export const useSanctionRecommendation = (userId, reasonCategory, enabled = true) =>
@@ -89,7 +90,7 @@ export const useSanctionRecommendation = (userId, reasonCategory, enabled = true
     queryKey: K.sanctionRecommendation(userId, reasonCategory),
     queryFn: () => adminApi.getSanctionRecommendation(userId, reasonCategory),
     enabled: Boolean(userId && reasonCategory) && enabled,
-    staleTime: 30_000,
+    staleTime: 30 * SECOND_MS,
   });
 
 /**

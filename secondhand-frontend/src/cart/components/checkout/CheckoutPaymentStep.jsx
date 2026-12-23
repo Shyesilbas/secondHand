@@ -134,7 +134,7 @@ const CheckoutPaymentStep = ({
                 </p>
               </>
             ) : (
-              <p className="text-text-tertiary">{t('no_shipping_address_chosen', 'Adres seçilmedi.')}</p>
+              <p className="text-text-tertiary">{t('no_shipping_address_chosen', 'Teslimat adresi seçilmedi.')}</p>
             )}
             {(orderName || notes) && (
               <p className="pt-2 text-text-tertiary">{[orderName, notes].filter(Boolean).join(' · ')}</p>
@@ -187,7 +187,7 @@ const CheckoutPaymentStep = ({
           <div className="flex items-start gap-3 rounded border border-status-warning-border bg-status-warning-bg p-4" role="alert">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" strokeWidth={1.5} aria-hidden />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-text-primary">{t('spending_limit_warning', 'Aylık harcama limiti uyarısı')}</p>
+              <p className="text-sm font-medium text-text-primary">{t('spending_limit_warning', 'Harcama limiti uyarısı')}</p>
               <p className="mt-0.5 text-sm text-text-secondary">
                 {t('checkout_spending_warning_body', {
                   defaultValue: 'Bu siparişle bu ayki harcaman {{amount}} olacak.',
@@ -195,7 +195,7 @@ const CheckoutPaymentStep = ({
                 })}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Button variant="secondary" size="sm" onClick={() => setSpendingWarning(null)}>{t('cancel', 'Vazgeç')}</Button>
+                <Button variant="secondary" size="sm" onClick={() => setSpendingWarning(null)}>{t('cancel', 'İptal')}</Button>
                 <Button size="sm" onClick={handleContinueAnyway} disabled={isWorking}>{t('continue_anyway', 'Yine de devam et')}</Button>
               </div>
             </div>
@@ -209,7 +209,7 @@ const CheckoutPaymentStep = ({
             {isWorking ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden strokeWidth={1.5} />
-                <span>{t('sending_code', 'Kod gönderiliyor…')}</span>
+                <span>{t('sending_code', 'Kod Gönderiliyor…')}</span>
               </>
             ) : (
               <>

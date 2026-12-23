@@ -1,21 +1,19 @@
-import {useTranslation} from "react-i18next";
-import {lazy, Suspense} from 'react';
-import {Navigate, Outlet, Route, Routes, useSearchParams} from 'react-router-dom';
-import {useAuth} from '../../auth/AuthContext.jsx';
-import {AdminAuthProvider} from '../../admin/context/AdminAuthContext.jsx';
-import {ROUTES} from '../constants/routes.js';
-import LoadingIndicator from '../components/ui/LoadingIndicator.jsx';
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import { ROUTES } from '../constants/routes.js';
+import RouteLoader from './RouteLoader.jsx';
 
 // Layouts - Always loaded
 import MainLayout from '../components/layout/MainLayout.jsx';
 import AuthLayout from '../components/layout/AuthLayout.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import PublicRoute from './PublicRoute.jsx';
-import AdminRoute from './AdminRoute.jsx';
 
 // Critical Routes - Eager loaded (always needed on initial load)
 import HomePage from '../../home/pages/HomePage.jsx';
-import AboutPage from '../../home/pages/AboutPage.jsx';
+
+const AboutPage = lazy(() => import('../../home/pages/AboutPage.jsx'));
 const FeesPage = lazy(() => import('../../fees/pages/FeesPage.jsx'));
 
 // High Priority - Lazy loaded (frequently accessed)
@@ -51,14 +49,14 @@ const BuyerDashboardPage = lazy(() => import('../../dashboard/pages/BuyerDashboa
 const AuraChatPage = lazy(() => import('../../ai/pages/AuraChatPage.jsx'));
 const InboxPage = lazy(() => import('../../inbox/pages/InboxPage.jsx'));
 const LegacyChatInboxRedirect = () => {
- const [sp] = useSearchParams();
- const room = sp.get('room');
- const q = new URLSearchParams();
- q.set('tab', 'chat');
- if (room) {
- q.set('room', room);
- }
- return <Navigate to={`${ROUTES.INBOX}?${q.toString()}`} replace />;
+  const [sp] = useSearchParams();
+  const room = sp.get('room');
+  const q = new URLSearchParams();
+  q.set('tab', 'chat');
+  if (room) {
+    q.set('room', room);
+  }
+  return <Navigate to={`${ROUTES.INBOX}?${q.toString()}`} replace />;
 };
 
 // Forum - Lazy loaded
@@ -91,7 +89,11 @@ const MyRestrictionsPage = lazy(() => import('../../complaint/pages/MyRestrictio
 const AgreementsPage = lazy(() => import('../../agreements/pages/AgreementsPage.jsx'));
 const SecurityPage = lazy(() => import('../../audit/pages/SecurityPage.jsx'));
 const SellerCampaignsPage = lazy(() => import('../../campaign/pages/MyCouponsPage.jsx'));
+const MyShowcasesPage = lazy(() => import('../../showcase/pages/MyShowcasesPage.jsx'));
 const PlatformCouponsPage = lazy(() => import('../../coupon/pages/PlatformCouponsPage.jsx'));
+// Admin session, guard and shell load only under /admin.
+const AdminAuthLayout = lazy(() => import('../../admin/components/AdminAuthLayout.jsx'));
+const AdminRoute = lazy(() => import('./AdminRoute.jsx'));
 const AdminShell = lazy(() => import('../../admin/components/AdminShell.jsx'));
 const AdminLoginPage = lazy(() => import('../../admin/pages/AdminLoginPage.jsx'));
 const AdminClosedTasksPage = lazy(() => import('../../admin/pages/AdminClosedTasksPage.jsx'));
@@ -113,363 +115,168 @@ const AdminSupportDetailPage = lazy(() => import('../../admin/pages/AdminSupport
 const AdminOrderDetailPage = lazy(() => import('../../admin/pages/AdminOrderDetailPage.jsx'));
 const OffersPage = lazy(() => import('../../offer/pages/OffersPage.jsx'));
 
-// Suspense Fallback Component
-const PageLoader = () => {
- const { t } = useTranslation();
- return (
- <div className="flex items-center justify-center min-h-screen">
- <div className="text-center">
- <LoadingIndicator size="h-12 w-12" />
- <p className="mt-4 text-sm text-text-secondary">{t("loading")}</p>
- </div>
- </div>
- );
-};
 const AppRoutes = () => {
- const authContext = useAuth();
- const {
- isLoading
- } = authContext;
- if (isLoading) {
- return <PageLoader />;
- }
- return <Suspense fallback={<PageLoader />}>
- <Routes>
- {/* Public Routes with Auth Layout */}
- <Route element={<AuthLayout />}>
- <Route path={ROUTES.LOGIN} element={<PublicRoute>
- <LoginPage />
- </PublicRoute>} />
- <Route path={ROUTES.AUTH_CALLBACK} element={<PublicRoute>
- <Suspense fallback={<PageLoader />}>
- <OAuthCallbackPage />
- </Suspense>
- </PublicRoute>} />
- <Route path={ROUTES.AUTH_ERROR} element={<PublicRoute>
- <Suspense fallback={<PageLoader />}>
- <OAuthErrorPage />
- </Suspense>
- </PublicRoute>} />
- <Route path={ROUTES.AUTH_COMPLETE} element={<PublicRoute>
- <Suspense fallback={<PageLoader />}>
- <OAuthCompletePage />
- </Suspense>
- </PublicRoute>} />
- <Route path={ROUTES.REGISTER} element={<PublicRoute>
- <RegisterPage />
- </PublicRoute>} />
- <Route path={ROUTES.FORGOT_PASSWORD} element={<PublicRoute>
- <Suspense fallback={<PageLoader />}>
- <ForgotPasswordPage />
- </Suspense>
- </PublicRoute>} />
- </Route>
+  const authContext = useAuth();
+  const { isLoading } = authContext;
+  if (isLoading) {
+    return <RouteLoader />;
+  }
+  return (
+    <Suspense fallback={<RouteLoader />}>
+      <Routes>
+        {/* Public Routes with Auth Layout */}
+        <Route element={<AuthLayout />}>
+          <Route
+            path={ROUTES.LOGIN}
+            element={
+              <PublicRoute>
+                <LoginPage />
+              </PublicRoute>
+            }
+          />
+          <Route
+            path={ROUTES.AUTH_CALLBACK}
+            element={
+              <PublicRoute>
+                <OAuthCallbackPage />
+              </PublicRoute>
+            }
+          />
+          <Route
+            path={ROUTES.AUTH_ERROR}
+            element={
+              <PublicRoute>
+                <OAuthErrorPage />
+              </PublicRoute>
+            }
+          />
+          <Route
+            path={ROUTES.AUTH_COMPLETE}
+            element={
+              <PublicRoute>
+                <OAuthCompletePage />
+              </PublicRoute>
+            }
+          />
+          <Route
+            path={ROUTES.REGISTER}
+            element={
+              <PublicRoute>
+                <RegisterPage />
+              </PublicRoute>
+            }
+          />
+          <Route
+            path={ROUTES.FORGOT_PASSWORD}
+            element={
+              <PublicRoute>
+                <ForgotPasswordPage />
+              </PublicRoute>
+            }
+          />
+        </Route>
 
- {/* Public Routes with Main Layout */}
- <Route element={<MainLayout />}>
- <Route path={ROUTES.HOME} element={<HomePage />} />
- <Route path={ROUTES.ABOUT} element={<AboutPage />} />
- <Route path={ROUTES.FEES} element={<Suspense fallback={<PageLoader />}>
- <FeesPage />
- </Suspense>} />
- <Route path={ROUTES.LISTINGS_PREFILTER} element={<Suspense fallback={<PageLoader />}>
- <ListingsPrefilterPage />
- </Suspense>} />
- <Route path={ROUTES.LISTINGS} element={<Suspense fallback={<PageLoader />}>
- <ListingsPage />
- </Suspense>} />
- <Route path={ROUTES.FORUM} element={<Suspense fallback={<PageLoader />}>
- <ForumPage />
- </Suspense>} />
- <Route path={ROUTES.LISTING_DETAIL(':id')} element={<Suspense fallback={<PageLoader />}>
- <ListingDetailPage />
- </Suspense>} />
- <Route path={ROUTES.FAVORITE_LIST_DETAIL(':listId')} element={<Suspense fallback={<PageLoader />}>
- <FavoriteListDetailPage />
- </Suspense>} />
- </Route>
+        {/* Public Routes with Main Layout */}
+        <Route element={<MainLayout />}>
+          <Route path={ROUTES.HOME} element={<HomePage />} />
+          <Route path={ROUTES.ABOUT} element={<AboutPage />} />
+          <Route path={ROUTES.FEES} element={<FeesPage />} />
+          <Route path={ROUTES.LISTINGS_PREFILTER} element={<ListingsPrefilterPage />} />
+          <Route path={ROUTES.LISTINGS} element={<ListingsPage />} />
+          <Route path={ROUTES.FORUM} element={<ForumPage />} />
+          <Route path={ROUTES.LISTING_DETAIL(':id')} element={<ListingDetailPage />} />
+          <Route path={ROUTES.FAVORITE_LIST_DETAIL(':listId')} element={<FavoriteListDetailPage />} />
+        </Route>
 
- {/* Protected Routes with Main Layout */}
- <Route element={<ProtectedRoute>
- <MainLayout />
- </ProtectedRoute>}>
- <Route path={ROUTES.DASHBOARD} element={<Suspense fallback={<PageLoader />}>
- <AccountHubPage />
- </Suspense>} />
- <Route path={ROUTES.SELLER_DASHBOARD} element={<Suspense fallback={<PageLoader />}>
- <SellerDashboardPage />
- </Suspense>} />
- <Route path={ROUTES.BUYER_DASHBOARD} element={<Suspense fallback={<PageLoader />}>
- <BuyerDashboardPage />
- </Suspense>} />
- <Route path={ROUTES.PROFILE} element={<Suspense fallback={<PageLoader />}>
- <ProfilePage />
- </Suspense>} />
- <Route path={ROUTES.CHANGE_PASSWORD} element={<Suspense fallback={<PageLoader />}>
- <ChangePasswordPage />
- </Suspense>} />
- <Route path={ROUTES.VERIFY_ACCOUNT} element={<Suspense fallback={<PageLoader />}>
- <AccountVerificationPage />
- </Suspense>} />
- <Route path={ROUTES.MY_LISTINGS} element={<Suspense fallback={<PageLoader />}>
- <MyListingsPage />
- </Suspense>} />
- <Route path={ROUTES.COMPLAINTS} element={<Suspense fallback={<PageLoader />}>
- <ComplaintsPage />
- </Suspense>} />
- <Route path={ROUTES.SUPPORT_REQUESTS} element={<Suspense fallback={<PageLoader />}>
- <MySupportRequestsPage />
- </Suspense>} />
- <Route path={ROUTES.MY_RESTRICTIONS} element={<Suspense fallback={<PageLoader />}>
- <MyRestrictionsPage />
- </Suspense>} />
- <Route path={ROUTES.FAVORITES} element={<Suspense fallback={<PageLoader />}>
- <FavoritesPage />
- </Suspense>} />
- <Route path={ROUTES.CREATE_LISTING} element={<Suspense fallback={<PageLoader />}>
- <CreateListingPage />
- </Suspense>} />
- <Route path="/listings/create/:listingType/subtype" element={<Navigate to={ROUTES.CREATE_LISTING} replace />} />
- <Route path={ROUTES.PAY_LISTING_FEE} element={<Suspense fallback={<PageLoader />}>
- <PayListingFeePage />
- </Suspense>} />
- <Route path={ROUTES.PAYMENT_METHODS} element={<Suspense fallback={<PageLoader />}>
- <PaymentMethodsPage />
- </Suspense>} />
- <Route path={ROUTES.PAYMENTS} element={<Suspense fallback={<PageLoader />}>
- <PaymentsPage />
- </Suspense>} />
- <Route path={ROUTES.INBOX} element={<Suspense fallback={<PageLoader />}>
- <InboxPage />
- </Suspense>} />
- <Route path={ROUTES.EMAILS} element={<Navigate to={`${ROUTES.INBOX}?tab=emails`} replace />} />
- <Route path={ROUTES.NOTIFICATIONS} element={<Navigate to={`${ROUTES.INBOX}?tab=notifications`} replace />} />
- <Route path={ROUTES.CHAT} element={<LegacyChatInboxRedirect />} />
- <Route path={ROUTES.AURA_CHAT} element={<Suspense fallback={<PageLoader />}>
- <AuraChatPage />
- </Suspense>} />
- <Route path={ROUTES.USER_PROFILE(':userId')} element={<Suspense fallback={<PageLoader />}>
- <UserProfilePage />
- </Suspense>} />
- <Route path={ROUTES.USER_REVIEWS(':userId')} element={<Suspense fallback={<PageLoader />}>
- <UserReviewsPage />
- </Suspense>} />
- <Route path={ROUTES.REVIEWS_RECEIVED(':userId')} element={<Suspense fallback={<PageLoader />}>
- <UserReviewsPage />
- </Suspense>} />
- <Route path={ROUTES.REVIEWS_GIVEN(':userId')} element={<Suspense fallback={<PageLoader />}>
- <UserReviewsPage />
- </Suspense>} />
- <Route path={ROUTES.EDIT_LISTING(':id')} element={<Suspense fallback={<PageLoader />}>
- <EditListingPage />
- </Suspense>} />
- <Route path={ROUTES.AGREEMENTS} element={<Suspense fallback={<PageLoader />}>
- <AgreementsPage />
- </Suspense>} />
- <Route path={ROUTES.AGREEMENTS_ALL} element={<Suspense fallback={<PageLoader />}>
- <AgreementsPage />
- </Suspense>} />
- <Route path={ROUTES.MY_ORDERS} element={<Suspense fallback={<PageLoader />}>
- <MyOrdersPage />
- </Suspense>} />
- <Route path={`${ROUTES.MY_ORDERS}/:orderId/shipment`} element={<Suspense fallback={<PageLoader />}>
- <OrderShipmentPage />
- </Suspense>} />
- <Route path={ROUTES.I_SOLD} element={<Suspense fallback={<PageLoader />}>
- <ISoldPage />
- </Suspense>} />
- <Route path={`${ROUTES.I_SOLD}/:orderId/shipment`} element={<Suspense fallback={<PageLoader />}>
- <OrderShipmentPage />
- </Suspense>} />
- <Route path={ROUTES.SECURITY} element={<Suspense fallback={<PageLoader />}>
- <SecurityPage />
- </Suspense>} />
- <Route path={ROUTES.SHOPPING_CART} element={<Suspense fallback={<PageLoader />}>
- <ShoppingCartPage />
- </Suspense>} />
- <Route path={ROUTES.CHECKOUT} element={<Suspense fallback={<PageLoader />}>
- <CheckoutPage />
- </Suspense>} />
- <Route path={ROUTES.ORDER_SUCCESS} element={<Suspense fallback={<PageLoader />}>
- <OrderSuccessPage />
- </Suspense>} />
- <Route path={ROUTES.PLATFORM_COUPONS} element={<Suspense fallback={<PageLoader />}>
- <PlatformCouponsPage />
- </Suspense>} />
- <Route path={ROUTES.SELLER_CAMPAIGNS} element={<Suspense fallback={<PageLoader />}>
- <SellerCampaignsPage />
- </Suspense>} />
- <Route path={ROUTES.MY_COUPONS} element={<Navigate to={ROUTES.SELLER_CAMPAIGNS} replace />} />
- <Route path={ROUTES.OFFERS} element={<Suspense fallback={<PageLoader />}>
- <OffersPage />
- </Suspense>} />
- </Route>
+        {/* Protected Routes with Main Layout */}
+        <Route
+          element={
+            <ProtectedRoute>
+              <MainLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path={ROUTES.DASHBOARD} element={<AccountHubPage />} />
+          <Route path={ROUTES.SELLER_DASHBOARD} element={<SellerDashboardPage />} />
+          <Route path={ROUTES.BUYER_DASHBOARD} element={<BuyerDashboardPage />} />
+          <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
+          <Route path={ROUTES.CHANGE_PASSWORD} element={<ChangePasswordPage />} />
+          <Route path={ROUTES.VERIFY_ACCOUNT} element={<AccountVerificationPage />} />
+          <Route path={ROUTES.MY_LISTINGS} element={<MyListingsPage />} />
+          <Route path={ROUTES.COMPLAINTS} element={<ComplaintsPage />} />
+          <Route path={ROUTES.SUPPORT_REQUESTS} element={<MySupportRequestsPage />} />
+          <Route path={ROUTES.MY_RESTRICTIONS} element={<MyRestrictionsPage />} />
+          <Route path={ROUTES.FAVORITES} element={<FavoritesPage />} />
+          <Route path={ROUTES.CREATE_LISTING} element={<CreateListingPage />} />
+          <Route path={ROUTES.CREATE_LISTING_SUBTYPE(':listingType')} element={<Navigate to={ROUTES.CREATE_LISTING} replace />} />
+          <Route path={ROUTES.PAY_LISTING_FEE} element={<PayListingFeePage />} />
+          <Route path={ROUTES.PAYMENT_METHODS} element={<PaymentMethodsPage />} />
+          <Route path={ROUTES.EWALLET} element={<PaymentMethodsPage />} />
+          <Route path={ROUTES.MY_SHOWCASES} element={<MyShowcasesPage />} />
+          <Route path={ROUTES.MY_LISTS} element={<Navigate to={ROUTES.FAVORITES_LISTS} replace />} />
+          <Route path={ROUTES.PAYMENTS} element={<PaymentsPage />} />
+          <Route path={ROUTES.INBOX} element={<InboxPage />} />
+          <Route path={ROUTES.EMAILS} element={<Navigate to={`${ROUTES.INBOX}?tab=emails`} replace />} />
+          <Route path={ROUTES.NOTIFICATIONS} element={<Navigate to={`${ROUTES.INBOX}?tab=notifications`} replace />} />
+          <Route path={ROUTES.CHAT} element={<LegacyChatInboxRedirect />} />
+          <Route path={ROUTES.AURA_CHAT} element={<AuraChatPage />} />
+          <Route path={ROUTES.USER_PROFILE(':userId')} element={<UserProfilePage />} />
+          <Route path={ROUTES.USER_REVIEWS(':userId')} element={<UserReviewsPage />} />
+          <Route path={ROUTES.REVIEWS_RECEIVED(':userId')} element={<UserReviewsPage />} />
+          <Route path={ROUTES.REVIEWS_GIVEN(':userId')} element={<UserReviewsPage />} />
+          <Route path={ROUTES.EDIT_LISTING(':id')} element={<EditListingPage />} />
+          <Route path={ROUTES.AGREEMENTS} element={<AgreementsPage />} />
+          <Route path={ROUTES.AGREEMENTS_ALL} element={<AgreementsPage />} />
+          <Route path={ROUTES.MY_ORDERS} element={<MyOrdersPage />} />
+          <Route path={`${ROUTES.MY_ORDERS}/:orderId/shipment`} element={<OrderShipmentPage />} />
+          <Route path={ROUTES.I_SOLD} element={<ISoldPage />} />
+          <Route path={`${ROUTES.I_SOLD}/:orderId/shipment`} element={<OrderShipmentPage />} />
+          <Route path={ROUTES.SECURITY} element={<SecurityPage />} />
+          <Route path={ROUTES.SHOPPING_CART} element={<ShoppingCartPage />} />
+          <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
+          <Route path={ROUTES.ORDER_SUCCESS} element={<OrderSuccessPage />} />
+          <Route path={ROUTES.PLATFORM_COUPONS} element={<PlatformCouponsPage />} />
+          <Route path={ROUTES.SELLER_CAMPAIGNS} element={<SellerCampaignsPage />} />
+          <Route path={ROUTES.MY_COUPONS} element={<Navigate to={ROUTES.SELLER_CAMPAIGNS} replace />} />
+          <Route path={ROUTES.OFFERS} element={<OffersPage />} />
+        </Route>
 
- {/* Dedicated Isolated Admin Portal (AdminAccount session via sh_admin_at) */}
- <Route element={<AdminAuthProvider><Outlet /></AdminAuthProvider>}>
-   <Route
-     path={ROUTES.ADMIN_LOGIN}
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminLoginPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path={ROUTES.ADMIN}
-     element={
-       <AdminRoute>
-         <Suspense fallback={<PageLoader />}>
-           <AdminShell />
-         </Suspense>
-       </AdminRoute>
-     }
-   >
-     <Route index element={<Navigate to={ROUTES.ADMIN_TASKS} replace />} />
-     <Route
-       path="closed-tasks"
-       element={
-         <Suspense fallback={<PageLoader />}>
-           <AdminClosedTasksPage />
-         </Suspense>
-       }
-     />
-     <Route
-       path="tasks"
-       element={
-         <Suspense fallback={<PageLoader />}>
-           <AdminTasksPage />
-         </Suspense>
-       }
-     />
-     <Route
-       path="accounts"
-       element={
-         <Suspense fallback={<PageLoader />}>
-           <AdminAccountsPage />
-         </Suspense>
-       }
-     />
-     <Route
-       path="users"
-       element={
-         <Suspense fallback={<PageLoader />}>
-           <AdminUsersPage />
-         </Suspense>
-       }
-     />
-   <Route
-     path="listings"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminListingsPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="moderation"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminModerationPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="orders"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminOrdersPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="announcements"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminAnnouncementsPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="coupons"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminCouponsPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="outbox"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminOutboxPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="users/:userId"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminUserDetailPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="moderation/complaints/:complaintId"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminComplaintCasePage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="sanctions"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminSanctionsPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="support"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminSupportPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="support/:requestId"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminSupportDetailPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="orders/:orderNumber"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminOrderDetailPage />
-       </Suspense>
-     }
-   />
-   <Route
-     path="audit-logs"
-     element={
-       <Suspense fallback={<PageLoader />}>
-         <AdminAuditLogsPage />
-       </Suspense>
-     }
-   />
-   </Route>
- </Route>
+        {/* Dedicated Isolated Admin Portal (AdminAccount session via sh_admin_at) */}
+        <Route element={<AdminAuthLayout />}>
+          <Route path={ROUTES.ADMIN_LOGIN} element={<AdminLoginPage />} />
+          <Route
+            path={ROUTES.ADMIN}
+            element={
+              <AdminRoute>
+                <AdminShell />
+              </AdminRoute>
+            }
+          >
+            <Route index element={<Navigate to={ROUTES.ADMIN_TASKS} replace />} />
+            <Route path="closed-tasks" element={<AdminClosedTasksPage />} />
+            <Route path="tasks" element={<AdminTasksPage />} />
+            <Route path="accounts" element={<AdminAccountsPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="listings" element={<AdminListingsPage />} />
+            <Route path="moderation" element={<AdminModerationPage />} />
+            <Route path="orders" element={<AdminOrdersPage />} />
+            <Route path="announcements" element={<AdminAnnouncementsPage />} />
+            <Route path="coupons" element={<AdminCouponsPage />} />
+            <Route path="outbox" element={<AdminOutboxPage />} />
+            <Route path="users/:userId" element={<AdminUserDetailPage />} />
+            <Route path="moderation/complaints/:complaintId" element={<AdminComplaintCasePage />} />
+            <Route path="sanctions" element={<AdminSanctionsPage />} />
+            <Route path="support" element={<AdminSupportPage />} />
+            <Route path="support/:requestId" element={<AdminSupportDetailPage />} />
+            <Route path="orders/:orderNumber" element={<AdminOrderDetailPage />} />
+            <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+          </Route>
+        </Route>
 
-
-
- {/* Fallback */}
- <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
- </Routes>
- </Suspense>;
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
+      </Routes>
+    </Suspense>
+  );
 };
 export default AppRoutes;

@@ -36,15 +36,15 @@ export const ListingQuickEdit = ({
     try {
       if (field === 'quantity') await listingService.updateQuantity(listing.id, num);
       else await listingService.updatePrice(listing.id, num);
-      showSuccess('Updated', `${field === 'quantity' ? 'Stock' : 'Price'} updated`);
+      showSuccess(t('updated_title', 'Güncellendi'), field === 'quantity' ? t('listing_stock_updated', 'Stok adedi güncellendi.') : t('listing_price_updated', 'Fiyat güncellendi.'));
       onChanged?.();
     } catch (e) {
-      showError('Update failed', getErrorMessage(e, 'Failed'));
+      showError(t('update_failed_title', 'Güncellenemedi'), getErrorMessage(e, t('listing_update_failed', 'İlan güncellenemedi.')));
     } finally {
       setSavingQty(false);
       setSavingPrice(false);
     }
-  }, [listing.id, onChanged, showSuccess, showError]);
+  }, [listing.id, onChanged, showSuccess, showError, t]);
 
   const btnCls = `inline-flex items-center justify-center ${compact ? 'w-6 h-6' : 'w-7 h-7'} rounded-sm text-status-success-text bg-background-secondary hover:bg-secondary-200 hover:text-text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0`;
 

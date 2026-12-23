@@ -15,11 +15,7 @@ The `vehicle` module governs automotive listing creation, catalog specification 
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
-
-| Query key | Defined in |
-|---|---|
-| `['catalog', 'vehicle', 'attributes', String(typeId ?? '')]` | `vehicleAttributeQuery.js` |
+No keys of its own. Attribute definitions are read with the shared options of `listing/services/catalogAttributeQuery.js`; type and enum data come from `useEnums`.
 
 ## 3. Hierarchy Cascades & Spec Snapshotting
 
@@ -31,13 +27,12 @@ Generated from code; the hook files are the source of truth.
    - Values become read-only verified specs; seller cannot falsely claim conflicting values.
    - If no catalog version is selected, specs remain seller-declared (unverified).
 
-### Interactive Damage Mapping (`DamageMapField`)
-- Vehicle forms integrate `<DamageMapField>`, rendering an interactive blueprint of a vehicle with 13 discrete body panels (Hood, Roof, Front Bumper, Rear Bumper, Doors, Fenders, Tailgate).
-- Each panel records an atomic condition state: `ORIGINAL`, `PAINTED`, `LOCAL_PAINTED`, or `REPLACED`.
-- Serializes as an `ENUM_MAP` attribute within `formData.attributes` sent to PostgreSQL JSONB.
+### Damage Map (`DamageMapField`)
+- Shown for `CAR` and `COMMERCIAL`; 13 body panels, each `ORIGINAL`, `LOCAL_PAINTED`, `PAINTED` or `CHANGED` (definition in `data/attributes/vehicle.json`).
+- Sent as the `damageMap` attribute; panels that were not marked are left out.
 
 ## 4. Form & Filter Invariants
 
-1. **Model Year Bounding:** Model year must fall strictly within the generation's production window (`year >= minYear && year <= maxYear`).
+1. **Model year:** when an engine version is picked, the year must be inside the years it was sold (`versionYearRange`).
 2. **Mileage Formatting:** Mileage inputs use integer parsing with localized thousands separators (e.g. `145.000 km`).
 3. **Hidden Fields Suppression:** Fields marked `HIDDEN` for the chosen type (e.g. doors for motorcycles) are cleared and omitted from submission payloads.

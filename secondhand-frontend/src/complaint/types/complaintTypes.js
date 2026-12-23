@@ -1,23 +1,3 @@
-export const ComplaintReason = {
-  INAPPROPRIATE_CONTENT: 'INAPPROPRIATE_CONTENT',
-  HARASSMENT: 'HARASSMENT',
-  SCAM_FRAUD: 'SCAM_FRAUD',
-  FALSE_ADVERTISING: 'FALSE_ADVERTISING',
-  COPYRIGHT_VIOLATION: 'COPYRIGHT_VIOLATION',
-  SPAM: 'SPAM',
-  OTHER: 'OTHER'
-};
-
-export const COMPLAINT_REASONS = [
-  { value: ComplaintReason.INAPPROPRIATE_CONTENT, label: 'Inappropriate Content' },
-  { value: ComplaintReason.HARASSMENT, label: 'Harassment/Abuse' },
-  { value: ComplaintReason.SCAM_FRAUD, label: 'Scam/Fraudulent Listing' },
-  { value: ComplaintReason.FALSE_ADVERTISING, label: 'False Advertising' },
-  { value: ComplaintReason.COPYRIGHT_VIOLATION, label: 'Copyright Violation' },
-  { value: ComplaintReason.SPAM, label: 'Spam' },
-  { value: ComplaintReason.OTHER, label: 'Other' }
-];
-
 export const isValidComplaintDto = (data) => (
   data &&
   typeof data === 'object' &&

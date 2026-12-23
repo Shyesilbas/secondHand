@@ -31,7 +31,7 @@ const SafeMeetupModal = ({ isOpen, onClose }) => {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={t('safe_purchase_title', 'Güvenli alışveriş nasıl çalışır')}
+      title={t('safe_purchase_title', 'Güvenli Alışveriş Nasıl Çalışır')}
       size="sm"
     >
       <ol className="space-y-5">

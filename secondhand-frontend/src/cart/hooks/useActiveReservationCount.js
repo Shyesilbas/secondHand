@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import apiClient from '../../common/services/api/interceptors.js';
 import { API_ENDPOINTS } from '../../common/constants/apiEndpoints.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { SECOND_MS, MINUTE_MS } from '../../common/constants/time.js';
 
 export const useActiveReservationCount = (listingId, options = {}) => {
-  const { enabled = true, enablePolling = false, pollInterval = 10 * 60 * 1000 } = options;
+  const { enabled = true, enablePolling = false, pollInterval = 10 * MINUTE_MS } = options;
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['listing', 'social-proof', listingId],
+    queryKey: QUERY_KEYS.listings.socialProof(listingId),
     queryFn: async () => {
       try {
         const response = await apiClient.get(API_ENDPOINTS.LISTINGS.SOCIAL_PROOF(listingId));
@@ -30,7 +32,7 @@ export const useActiveReservationCount = (listingId, options = {}) => {
     },
     enabled: Boolean(listingId) && enabled,
     refetchInterval: enablePolling ? pollInterval : false,
-    staleTime: 30 * 1000, // 30 seconds cache
+    staleTime: 30 * SECOND_MS,
     refetchOnWindowFocus: true,
   });
 

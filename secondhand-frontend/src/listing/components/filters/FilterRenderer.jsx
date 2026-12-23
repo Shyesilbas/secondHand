@@ -3,12 +3,13 @@ import EnumDropdown from '../../../common/components/ui/EnumDropdown.jsx';
 import FilterChipGroup from './FilterChipGroup.jsx';
 import { Calendar, Hash, Type } from 'lucide-react';
 import { getMinKey, getMaxKey } from '../../filters/filterRangeKeys.js';
+import { detailLabel } from '../../config/listingFormCopy.js';
 const FilterRenderer = ({
  config,
  filters,
  onChange,
  enums,
- title = 'Filters'
+ title
 }) => {
  const {
  t
@@ -26,10 +27,10 @@ const FilterRenderer = ({
  // Optional `getOptions(filters, enums)` narrows the enum list (e.g. body types of the selected vehicle types).
  const options = typeof field.getOptions === 'function' ? field.getOptions(filters, enums) : null;
  if (field.displayAs === 'chips') {
- return <FilterChipGroup key={field.key} label={field.label} enumKey={field.enumKey} options={options} value={filters[field.key] || []} onChange={v => onChange(field.key, v)} multiple={field.multiple} />;
+ return <FilterChipGroup key={field.key} label={detailLabel(field.label)} enumKey={field.enumKey} options={options} value={filters[field.key] || []} onChange={v => onChange(field.key, v)} multiple={field.multiple} />;
  }
  return <div key={field.key} className="space-y-1.5">
- <EnumDropdown label={field.label} enumKey={field.enumKey} options={options} value={filters[field.key] || []} onChange={v => onChange(field.key, v)} multiple={field.multiple} placeholder={`Select ${field.label.toLowerCase()}...`} searchPlaceholder={`Search ${field.label.toLowerCase()}...`} className="w-full" usePortal={true} />
+ <EnumDropdown label={detailLabel(field.label)} enumKey={field.enumKey} options={options} value={filters[field.key] || []} onChange={v => onChange(field.key, v)} multiple={field.multiple} className="w-full" usePortal={true} />
  </div>;
  }
  case 'numericRange':
@@ -37,7 +38,7 @@ const FilterRenderer = ({
  const minKey = getMinKey(field.key);
  const maxKey = getMaxKey(field.key);
  return <div key={field.key} className="space-y-2 min-w-0">
- <label className="text-xs font-semibold text-text-secondary">{field.label}</label>
+ <label className="text-xs font-semibold text-text-secondary">{detailLabel(field.label)}</label>
  <div className="flex items-center gap-2 min-w-0">
  <input type="number" min={field.min} max={field.max} step={field.step} value={filters[minKey] ?? ''} onChange={e => handleNumericChange(minKey, e.target.value)} placeholder={t("min")} className="min-w-0 flex-1 w-0 px-3 py-2 text-sm bg-background-secondary border border-border-light rounded focus:ring-2 focus:ring-border-focus focus:border-secondary-400 transition" />
  <span className="flex-shrink-0 text-secondary-300 text-sm font-medium">–</span>
@@ -50,7 +51,7 @@ const FilterRenderer = ({
  const minDateKey = getMinKey(field.key);
  const maxDateKey = getMaxKey(field.key);
  return <div key={field.key} className="space-y-2">
- <label className="text-xs font-semibold text-text-secondary">{field.label}</label>
+ <label className="text-xs font-semibold text-text-secondary">{detailLabel(field.label)}</label>
  <div className="grid grid-cols-2 gap-2">
  <div className="relative">
  <input type="date" value={filters[minDateKey] ?? ''} onChange={e => onChange(minDateKey, e.target.value)} className="w-full pl-8 pr-2 py-2 text-sm bg-background-secondary border border-border-light rounded focus:ring-2 focus:ring-border-focus focus:border-secondary-400" />
@@ -65,7 +66,7 @@ const FilterRenderer = ({
  }
  case 'text':
  return <div key={field.key} className="space-y-1.5">
- <label className="text-xs font-semibold text-text-secondary">{field.label}</label>
+ <label className="text-xs font-semibold text-text-secondary">{detailLabel(field.label)}</label>
  <div className="relative">
  <input type="text" value={filters[field.key] ?? ''} onChange={e => onChange(field.key, e.target.value)} placeholder={field.placeholder} className="w-full pl-9 pr-3 py-2 text-sm bg-background-secondary border border-border-light rounded focus:ring-2 focus:ring-border-focus focus:border-secondary-400" />
  <Type className="w-3.5 h-3.5 text-text-muted absolute left-3 top-2.5" strokeWidth={1.5} />
@@ -76,17 +77,17 @@ const FilterRenderer = ({
  const val = filters[field.key];
  return <div key={field.key} className="space-y-1.5 min-w-0">
  <label className="text-xs font-semibold text-text-secondary block">
- {field.label}
+ {detailLabel(field.label)}
  </label>
  <div className="flex w-full gap-1 rounded border border-border bg-background-secondary p-0.5">
  {[{
- label: 'Any',
+ label: t('filter_any', 'Tümü'),
  value: null
  }, {
- label: 'Yes',
+ label: t('yes', 'Evet'),
  value: true
  }, {
- label: 'No',
+ label: t('no', 'Hayır'),
  value: false
  }].map(opt => {
  const isActive = val === opt.value;

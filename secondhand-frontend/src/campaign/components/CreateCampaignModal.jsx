@@ -9,6 +9,8 @@ import { useNotification } from '../../notification/NotificationContext.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { formatCurrency } from '../../common/formatters.js';
 import { refreshCampaignAffectedQueries } from '../campaignQueries.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
 const defaultForm = {
  name: '',
  active: true,
@@ -67,17 +69,17 @@ const CreateCampaignModal = ({
  showSuccess
  } = useNotification();
  const queryClient = useQueryClient();
- const { discountableListingTypes } = useEnums();
+ const { discountableListingTypes, getListingTypeLabel } = useEnums();
  const [form, setForm] = useState(defaultForm);
  const [isSaving, setIsSaving] = useState(false);
  const { data: myListings = [] } = useQuery({
- queryKey: ['myListingsForCampaign'],
+ queryKey: QUERY_KEYS.listings.campaignCandidates,
  queryFn: async () => {
  const res = await listingService.getMyListings(0, 50);
  return Array.isArray(res) ? res : Array.isArray(res?.content) ? res.content : [];
  },
  enabled: isOpen,
- staleTime: 2 * 60 * 1000,
+ staleTime: 2 * MINUTE_MS,
  });
  const availableListings = useMemo(() => {
  return (myListings || []).filter(l => discountableListingTypes.includes(l?.type));
@@ -124,24 +126,24 @@ const CreateCampaignModal = ({
  };
  if (editingCampaign?.id) {
  await campaignService.update(editingCampaign.id, payload);
- showSuccess('Campaign updated', 'Your campaign has been updated.');
+ showSuccess(t('campaign_updated_title', 'Kampanya güncellendi'), t('campaign_updated_body', 'Kampanyanız güncellendi.'));
  } else {
  await campaignService.create(payload);
- showSuccess('Campaign created', 'Your campaign has been created.');
+ showSuccess(t('campaign_created_title', 'Kampanya oluşturuldu'), t('campaign_created_body', 'Kampanyanız oluşturuldu.'));
  }
  // Listing prices change with the campaign wherever the modal was opened from.
  refreshCampaignAffectedQueries(queryClient);
  onSuccess?.();
  onClose?.();
  } catch (e) {
- showError('Campaign', getErrorMessage(e, 'Failed to save campaign'));
+ showError(null, getErrorMessage(e, t('campaign_save_failed', 'Kampanya kaydedilemedi.')));
  } finally {
  setIsSaving(false);
  }
  };
- return <Modal isOpen={isOpen} onClose={onClose} title={editingCampaign ? 'Edit campaign' : 'Create new campaign'} description={t("boost_your_sales_with_attractive_discoun")} size="xl" footer={<>
+ return <Modal isOpen={isOpen} onClose={onClose} title={editingCampaign ? t('campaign_edit_title', 'Kampanyayı düzenle') : t('campaign_create_title', 'Yeni kampanya')} description={t("boost_your_sales_with_attractive_discoun")} size="xl" footer={<>
  <Button variant="secondary" onClick={onClose}>{t("cancel")}</Button>
- <Button onClick={save} disabled={isSaving}>{isSaving ? 'Processing...' : editingCampaign ? 'Save changes' : 'Launch campaign'}</Button>
+ <Button onClick={save} disabled={isSaving}>{isSaving ? t('saving_progress', 'Kaydediliyor…') : editingCampaign ? t('save_changes', 'Değişiklikleri Kaydet') : t('campaign_launch', 'Kampanyayı başlat')}</Button>
  </>}>
  <div className="-mx-5 -my-4 flex min-h-0 flex-col sm:flex-row">
  {/* Sidebar - Campaign Type Selection */}
@@ -252,7 +254,7 @@ const CreateCampaignModal = ({
  eligibleListingIds: [],
  eligibleTypes: []
  }))} className={`px-4 py-2 rounded text-sm font-semibold border transition-colors ${form.mode === m ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800' : 'bg-background-primary text-text-secondary border-border hover:bg-background-secondary'}`}>
- {m === 'ALL' ? 'Everything' : m === 'LISTING' ? 'Specific Listings' : 'Listing Types'}
+ {m === 'ALL' ? t('campaign_scope_all', 'Tüm ilanların') : m === 'LISTING' ? t('campaign_scope_listing', 'Seçili ilanlar') : t('campaign_scope_type', 'İlan tipleri')}
  </button>)}
  </div>
 
@@ -278,17 +280,17 @@ const CreateCampaignModal = ({
  </div>}
 
  {form.mode === 'TYPE' && <div className="flex flex-wrap gap-2 p-2">
- {availableTypes.map(t => <button key={t} onClick={() => {
+ {availableTypes.map(listingType => <button key={listingType} onClick={() => {
  setForm(p => {
- const exists = p.eligibleTypes.includes(t);
- const newList = exists ? p.eligibleTypes.filter(type => type !== t) : [...p.eligibleTypes, t];
+ const exists = p.eligibleTypes.includes(listingType);
+ const newList = exists ? p.eligibleTypes.filter(type => type !== listingType) : [...p.eligibleTypes, listingType];
  return {
  ...p,
  eligibleTypes: newList
  };
  });
- }} className={`px-4 py-2 rounded text-sm font-semibold border transition-colors ${form.eligibleTypes.includes(t) ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800' : 'bg-background-primary text-text-secondary border-border hover:bg-background-secondary'}`}>
- {t}
+ }} className={`px-4 py-2 rounded text-sm font-semibold border transition-colors ${form.eligibleTypes.includes(listingType) ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800' : 'bg-background-primary text-text-secondary border-border hover:bg-background-secondary'}`}>
+ {getListingTypeLabel(listingType)}
  </button>)}
  </div>}
  </section>}

@@ -16,8 +16,8 @@ const EnumDropdown = ({ label, enumKey, value, onChange, placeholder = '', searc
  options={enumOptions}
  selectedValues={selectedValues}
  onSelectionChange={handleChange}
- placeholder={placeholder || 'Select…'}
- searchPlaceholder={searchPlaceholder || 'Search…'}
+ placeholder={placeholder || undefined}
+ searchPlaceholder={searchPlaceholder || undefined}
  multiple={multiple}
  className={className}
  disabled={disabled}

@@ -101,7 +101,7 @@ const PaymentPanel = ({
  <span>
  {feeConfig
  ? t('pay_and_publish', { defaultValue: '{{amount}} öde ve yayınla', amount: formatPaymentAmount(feeConfig.totalCreationFee) })
- : t('pay_listing_fee', 'İlan ücretini öde')}
+ : t('pay_listing_fee', 'İlan Ücreti Öde')}
  </span>
  <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
  </>

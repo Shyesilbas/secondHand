@@ -65,7 +65,7 @@ export const ShippingDetailsSection = React.memo(({
     <CardComponent>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h3 className="text-base font-semibold text-text-primary">
-          {t('shipping_details', 'Kargo detayları')}
+          {t('shipping_details', 'Kargo Detayları')}
         </h3>
         <Badge variant={shippingVariant} dot>
           {shippingLabel}
@@ -75,7 +75,7 @@ export const ShippingDetailsSection = React.memo(({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-3">
           <div>
-            <p className="text-sm text-text-tertiary">{t('carrier', 'Kargo firması')}</p>
+            <p className="text-sm text-text-tertiary">{t('carrier', 'Kargo Firması')}</p>
             <p className="mt-0.5 text-sm font-medium text-text-primary">
               {shipping.carrierName || t('not_assigned', 'Atanmadı')}
             </p>
@@ -83,14 +83,14 @@ export const ShippingDetailsSection = React.memo(({
 
           {shipping.trackingNumber && (
             <div>
-              <p className="text-sm text-text-tertiary">{t('tracking_number', 'Takip numarası')}</p>
+              <p className="text-sm text-text-tertiary">{t('tracking_number', 'Takip Numarası')}</p>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 <span className="break-all rounded-sm bg-background-secondary px-2 py-1 font-mono text-xs tabular-nums text-text-primary">
                   {shipping.trackingNumber}
                 </span>
                 {useInternalLinks ? (
                   <Button size="sm" onClick={goInternalTracking}>
-                    {t('track_in_app', 'Uygulamada takip et')}
+                    {t('track_in_app', 'Uygulamada Takip Et')}
                     <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
                   </Button>
                 ) : null}
@@ -101,7 +101,7 @@ export const ShippingDetailsSection = React.memo(({
                     rel="noopener noreferrer"
                     className={buttonClasses('secondary', 'sm')}
                   >
-                    {t('open_carrier_site', 'Kargo sitesi')}
+                    {t('open_carrier_site', 'Kargo sitesini aç')}
                   </a>
                 ) : null}
               </div>
@@ -112,7 +112,7 @@ export const ShippingDetailsSection = React.memo(({
         <div className="space-y-3">
           {shipping.estimatedDeliveryDate && (
             <div>
-              <p className="text-sm text-text-tertiary">{t('estimated_delivery', 'Tahmini teslimat')}</p>
+              <p className="text-sm text-text-tertiary">{t('estimated_delivery', 'Tahmini Teslimat')}</p>
               <p className="mt-0.5 flex items-center gap-1.5 text-sm tabular-nums text-text-primary">
                 <Calendar className="h-3.5 w-3.5 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
                 <span>{formatDateTime(shipping.estimatedDeliveryDate)}</span>
@@ -122,7 +122,7 @@ export const ShippingDetailsSection = React.memo(({
 
           {shipping.deliveredAt && (
             <div>
-              <p className="text-sm text-text-tertiary">{t('delivered_at', 'Teslim tarihi')}</p>
+              <p className="text-sm text-text-tertiary">{t('delivered_at', 'Teslim Edildiği Tarih')}</p>
               <p className="mt-0.5 flex items-center gap-1.5 text-sm tabular-nums text-text-primary">
                 <Package className="h-3.5 w-3.5 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
                 <span>{formatDateTime(shipping.deliveredAt)}</span>
@@ -136,7 +136,7 @@ export const ShippingDetailsSection = React.memo(({
               <p className="text-sm text-text-secondary">
                 {internalTracking?.isSellerView
                   ? t('waiting_for_you_to_ship_the_items', 'Ürünleri kargoya vermeniz bekleniyor.')
-                  : t('waiting_for_seller_to_ship_the_items', 'Satıcının ürünü kargoya vermesi bekleniyor.')}
+                  : t('waiting_for_seller_to_ship_the_items', 'Satıcının ürünleri kargolaması bekleniyor.')}
               </p>
             </div>
           )}

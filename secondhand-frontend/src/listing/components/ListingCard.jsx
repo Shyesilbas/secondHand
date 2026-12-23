@@ -66,7 +66,7 @@ const ListingCard = ({
   const isLowStock = stockCount != null && stockCount > 1 && stockCount < LOW_STOCK_LIMIT;
   const statusLabel = {
     [LISTING_STATUS.SOLD]: t('status_sold', 'Satıldı'),
-    [LISTING_STATUS.PENDING]: t('status_pending', 'Beklemede')
+    [LISTING_STATUS.PENDING]: t('listing_status_pending', 'Beklemede')
   }[listing.status] ?? listing.status;
   const showImage = listing.imageUrl && !imageFailed;
   const showLocation = Boolean(listing.city) && LOCATION_TYPES.includes(listing.type);

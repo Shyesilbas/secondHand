@@ -1,5 +1,6 @@
 import { useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DAY_MS } from '../../common/constants/time.js';
 
 const PRESETS = [
   { labelKey: 'dash_preset_7d', fallback: '7 gün', days: 7 },
@@ -9,7 +10,6 @@ const PRESETS = [
   { labelKey: 'dash_preset_1y', fallback: '1 yıl', days: 365 },
 ];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const toInputValue = (date) => (date ? date.toISOString().split('T')[0] : '');
 
 const dateInputClass = 'h-9 rounded border border-border bg-background-primary px-2.5 text-sm text-text-primary transition-colors hover:border-card-border-hover focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-border-focus';

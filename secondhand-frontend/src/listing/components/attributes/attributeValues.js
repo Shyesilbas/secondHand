@@ -1,3 +1,5 @@
+import { formatNumber } from '../../../common/utils/locale.js';
+
 /**
  * Listing attributes (`listing.attributes`) as described by their definitions
  * (`listing_attribute_definitions`: dataType, options with group KEY/VALUE, unit, min/max).
@@ -53,7 +55,7 @@ export const formatAttributeValue = (definition, value) => {
 		case 'INTEGER':
 		case 'DECIMAL': {
 			const n = Number(value);
-			const text = Number.isFinite(n) ? n.toLocaleString('tr-TR') : String(value);
+			const text = Number.isFinite(n) ? formatNumber(n) : String(value);
 			return definition.unit ? `${text} ${definition.unit}` : text;
 		}
 		case 'ENUM_MAP': {

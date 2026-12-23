@@ -1,7 +1,7 @@
 import PageContainer from '@/common/components/layout/PageContainer';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Heart, List, Plus, RefreshCw } from 'lucide-react';
 import { useFavorites } from '../hooks/useFavorites.js';
 import { useMyFavoriteLists, FavoriteListModal, FavoriteListCard } from '../../favoritelist/index.js';
@@ -16,7 +16,9 @@ import { getListingFavoriteCount } from '../favorites.js';
 const FavoritesPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState(FAVORITES_PAGE_TABS.FAVORITES);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') === FAVORITES_PAGE_TABS.LISTS ? FAVORITES_PAGE_TABS.LISTS : FAVORITES_PAGE_TABS.FAVORITES;
+  const setActiveTab = (tab) => setSearchParams(tab === FAVORITES_PAGE_TABS.LISTS ? { tab } : {}, { replace: true });
   const [showCreateListModal, setShowCreateListModal] = useState(false);
 
   const {
@@ -97,7 +99,7 @@ const FavoritesPage = () => {
             {activeTab === FAVORITES_PAGE_TABS.LISTS ? (
               <Button size="sm" onClick={() => setShowCreateListModal(true)}>
                 <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                <span>{t('new_list', 'Yeni liste')}</span>
+                <span>{t('new_list', 'Yeni Liste')}</span>
               </Button>
             ) : (
               <Button variant="secondary" size="sm" onClick={handleRefresh} disabled={isLoading}>
@@ -125,8 +127,8 @@ const FavoritesPage = () => {
             <EmptyState
               icon={Heart}
               titleAs="h2"
-              title={t('no_saved_listings_yet', 'Henüz kayıtlı ilan yok')}
-              description={t('tap_the_heart_on_a_listing_to_save_it_he', 'Beğendiğiniz ilanlardaki kalp simgesine dokunarak buraya kaydedebilirsiniz.')}
+              title={t('no_saved_listings_yet', 'Henüz kaydedilmiş ilan yok')}
+              description={t('tap_the_heart_on_a_listing_to_save_it_he', 'Hızlı erişim için bir ilandaki kalp simgesine dokunarak onu buraya kaydedin.')}
               primaryAction={{
                 label: t('browse_listings', 'İlanlara Gözat'),
                 onClick: () => navigate(ROUTES.LISTINGS)
@@ -161,10 +163,10 @@ const FavoritesPage = () => {
             <EmptyState
               icon={List}
               titleAs="h2"
-              title={t('no_lists_yet', 'Henüz listeniz yok')}
-              description={t('create_a_list_to_group_favorites_by_them', 'Favori ilanlarınızı temalara göre gruplamak için liste oluşturun.')}
+              title={t('no_lists_yet', 'Henüz liste yok')}
+              description={t('create_a_list_to_group_favorites_by_them', 'Favorilerinizi temaya, bütçeye veya istediğiniz başka bir şeye göre gruplandırmak için liste oluşturun.')}
               primaryAction={{
-                label: t('create_your_first_list', 'İlk listeni oluştur'),
+                label: t('create_your_first_list', 'İlk listenizi oluşturun'),
                 onClick: () => setShowCreateListModal(true)
               }}
               className="shadow-sm"

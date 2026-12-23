@@ -12,6 +12,8 @@ import { SkeletonList } from '../../common/components/ui/Skeleton.jsx';
 import { ErrorState, PageHeader, Tabs } from '../../common/components/ui/index.js';
 import { buttonClasses } from '../../common/components/ui/Button.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { SECOND_MS } from '../../common/constants/time.js';
 const TABS = {
     ACTIVE: 'active',
     PARTICIPATED: 'participated'
@@ -26,16 +28,16 @@ const PlatformCouponsPage = () => {
     } = useTranslation();
     const [tab, setTab] = useState(TABS.ACTIVE);
     const activeQ = useQuery({
-        queryKey: ['coupons', 'active-for-me'],
+        queryKey: QUERY_KEYS.coupons.active,
         queryFn: () => couponService.active(),
         select: d => Array.isArray(d) ? sortActive(d) : [],
-        staleTime: 30_000
+        staleTime: 30 * SECOND_MS
     });
     const participationsQ = useQuery({
-        queryKey: ['coupons', 'redemptions'],
+        queryKey: QUERY_KEYS.coupons.redemptions,
         queryFn: () => couponService.redemptions(),
         select: d => Array.isArray(d) ? d : [],
-        staleTime: 30_000
+        staleTime: 30 * SECOND_MS
     });
     const isFetching = tab === TABS.ACTIVE ? activeQ.isFetching : participationsQ.isFetching;
     const refetch = () => {
@@ -95,7 +97,7 @@ const PlatformCouponsPage = () => {
 
             {!loading && error && (
                 <ErrorState
-                    title={t("coupons_load_failed", "Kuponlar yüklenemedi")}
+                    title={t("coupons_load_failed", "Kuponlar yüklenemedi.")}
                     description={getErrorMessage(error, t("coupons_load_failed", "Kuponlar yüklenemedi."))}
                     onRetry={refetch}
                 />

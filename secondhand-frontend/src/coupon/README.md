@@ -13,12 +13,12 @@
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `['coupons', 'active-for-me']` | `PlatformCouponsPage.jsx` |
-| `['coupons', 'redemptions']` | `PlatformCouponsPage.jsx` |
+| `QUERY_KEYS.coupons.active` | `PlatformCouponsPage.jsx` |
+| `QUERY_KEYS.coupons.redemptions` | `PlatformCouponsPage.jsx` |
 
 ## 3. Coupon Formats & Kind Representation
 

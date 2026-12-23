@@ -45,7 +45,7 @@ const ListingWizard = ({
     else onSubmit?.(e);
   };
 
-  let primaryLabel = continueLabel || t('continue', 'Devam et');
+  let primaryLabel = continueLabel || t('continue', 'Devam Et');
   if (isLastStep) primaryLabel = lastStepAction?.label || submitLabel || t('publish_listing', 'İlanı yayınla');
 
   return (
@@ -57,8 +57,8 @@ const ListingWizard = ({
             size="sm"
             onClick={onBack}
             className="-ml-2 w-9 shrink-0 !px-0"
-            aria-label={t('cancel', 'Vazgeç')}
-            title={t('cancel', 'Vazgeç')}
+            aria-label={t('cancel', 'İptal')}
+            title={t('cancel', 'İptal')}
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           </Button>
@@ -158,7 +158,7 @@ const ListingWizard = ({
                   <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
                     {onSaveDraft && isLastStep && (
                       <Button variant="secondary" onClick={onSaveDraft} disabled={isLoading || !canSubmit} className="w-full sm:w-auto">
-                        {t('save_draft', 'Taslak olarak kaydet')}
+                        {t('save_draft', 'Taslağı Kaydet')}
                       </Button>
                     )}
                     <Button

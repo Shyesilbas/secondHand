@@ -7,23 +7,23 @@ import ListingCard from '../../listing/components/ListingCard.jsx';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import HomeSection from './HomeSection.jsx';
 import { HOME_GRID_COLUMNS, HOME_GRID_GAP, HOME_GRID_SIZE } from './homeLayout.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
 
 // The viewer is part of the key: cards carry per-user favorite state and blocked sellers are left out.
-const homeBestSellersQueryKey = (userId) => ['listings', 'home', 'bestSellers', HOME_GRID_SIZE, userId ?? 'guest'];
 
 /** Active listings with the most units sold, across all categories. Hidden when nothing has sold yet. */
 const BestSellersSection = () => {
   const { t } = useTranslation();
   const { user } = useAuthState();
   const { data: listings = [], isLoading, isError, refetch } = useQuery({
-    queryKey: homeBestSellersQueryKey(user?.id),
+    queryKey: QUERY_KEYS.listings.bestSellers(HOME_GRID_SIZE, user?.id),
     queryFn: async () => {
       const result = await listingService.getBestSellers(HOME_GRID_SIZE);
       return Array.isArray(result) ? result : [];
     },
     // The backend ranking is cached for minutes, so refetching more often would only repeat it.
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false
+    staleTime: 5 * MINUTE_MS,
   });
 
   if (!isLoading && !isError && listings.length === 0) return null;

@@ -38,7 +38,7 @@ const EmailListToolbar = ({
 
   return (
     <header className="shrink-0 border-b border-border-light bg-background-primary">
-      <h1 className="sr-only">{t('mailbox', 'Posta kutusu')}</h1>
+      <h1 className="sr-only">{t('mailbox', 'Posta Kutusu')}</h1>
       <div className="flex flex-wrap items-center justify-between gap-x-4 px-4 sm:px-5">
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
           {!embedded && (
@@ -56,7 +56,7 @@ const EmailListToolbar = ({
             items={tabItems}
             activeKey={filterType}
             onChange={onSelectFolder}
-            ariaLabel={t('mail_folders', 'E-posta kategorileri')}
+            ariaLabel={t('mail_folders', 'E-posta klasörleri')}
             variant="underline"
             borderBottom={false}
             className="min-w-0"
@@ -76,8 +76,8 @@ const EmailListToolbar = ({
               type="search"
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
-              aria-label={t('search_mail', 'E-postalarda ara')}
-              placeholder={t('search_mail', 'E-postalarda ara...')}
+              aria-label={t('search_mail', 'Posta ara')}
+              placeholder={t('search_mail', 'Posta ara')}
               className={`${inputNormal} h-9 bg-background-secondary pl-9 pr-8 focus:bg-background-primary`}
             />
             {searchTerm && (
@@ -125,8 +125,8 @@ const EmailListToolbar = ({
             size="icon"
             onClick={onDeleteAll}
             disabled={disableDeleteAll}
-            title={t('delete_all', 'Tümünü sil')}
-            aria-label={t('delete_all', 'Tümünü sil')}
+            title={t('delete_all', 'Hepsini Sil')}
+            aria-label={t('delete_all', 'Hepsini Sil')}
           >
             <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           </Button>

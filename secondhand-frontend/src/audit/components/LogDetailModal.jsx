@@ -40,7 +40,7 @@ const LogDetailModal = ({
     <Modal
       isOpen
       onClose={close}
-      title={t("event_details", "Güvenlik Hareketi Detayı")}
+      title={t("event_details", "Olay Detayları")}
       size="md"
       footer={<Button onClick={close}>{t("close", "Kapat")}</Button>}
     >
@@ -52,7 +52,7 @@ const LogDetailModal = ({
             {selectedLog.eventStatus}
           </span>
         </Row>
-        {selectedLog.details && <Row label={t("details", "Açıklama / Mesaj")}>{selectedLog.details}</Row>}
+        {selectedLog.details && <Row label={t("details", "Detaylar")}>{selectedLog.details}</Row>}
         <Row label={t("date_time", "Tarih ve Saat")}>
           <span className="tabular-nums">{formatDateTime(selectedLog.createdAt)}</span>
         </Row>
@@ -71,7 +71,7 @@ const LogDetailModal = ({
             )}
           </span>
         </Row>
-        <Row label={t("device_browser", "Cihaz & Tarayıcı")}>{getBrowserInfo(selectedLog.userAgent)}</Row>
+        <Row label={t("device_browser", "Cihaz ve Tarayıcı")}>{getBrowserInfo(selectedLog.userAgent)}</Row>
       </dl>
     </Modal>
   );

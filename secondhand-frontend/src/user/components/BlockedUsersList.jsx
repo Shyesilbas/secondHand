@@ -4,7 +4,6 @@ import { Ban } from 'lucide-react';
 import { useBlockedUsers, useUnblockUser } from '../hooks/useBlocking.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import Button from '../../common/components/ui/Button.jsx';
-import Alert from '../../common/components/ui/Alert.jsx';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';

@@ -15,6 +15,9 @@ import { reviewService } from '../../reviews/services/reviewService.js';
 import { REVIEW_LIMITS } from '../../reviews/reviewConstants.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { reviewListingGroupKey } from '../../reviews/utils/reviewListingGrouping.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
 const BREAKDOWN = [
   { key: 'fiveStarReviews', label: '5', bar: 'bg-primary' },
@@ -34,7 +37,7 @@ const StarBreakdown = ({ stats }) => {
 
   return (
     <div className="space-y-2 mt-5">
-      <p className="text-sm font-medium text-text-tertiary">{t("rating_mix", "Puan Dağılımı")}</p>
+      <p className="text-sm font-medium text-text-tertiary">{t("rating_mix", "Değerlendirme Dağılımı")}</p>
       <ul className="space-y-1.5">
         {BREAKDOWN.map(({ key, label, bar }) => {
           const count = Number(stats[key]) || 0;
@@ -98,7 +101,7 @@ const UserReviews = ({
 
   // The listing filter needs every received review; pages are merged into one cached list.
   const { data: indexReviews = NO_REVIEWS, isFetching: indexFetching, error: indexError } = useQuery({
-    queryKey: ['reviews', 'received', 'all', profileUserId],
+    queryKey: QUERY_KEYS.reviews.receivedAll(profileUserId),
     queryFn: async () => {
       const merged = new Map();
       for (let p = 0, totalPagesRemote = 1; p < totalPagesRemote && p < 60; p += 1) {
@@ -111,10 +114,10 @@ const UserReviews = ({
       return [...merged.values()];
     },
     enabled: !!profileUserId && totalReviewsStat > 0,
-    staleTime: 60 * 1000
+    staleTime: MINUTE_MS
   });
 
-  const indexLoadError = indexError?.message || null;
+  const indexLoadError = indexError ? getErrorMessage(indexError, t('reviews_load_failed', 'Değerlendirmeler yüklenemedi')) : null;
 
   const listingOptions = useMemo(() => {
     const map = new Map();
@@ -158,7 +161,7 @@ const UserReviews = ({
       <Card as="section" shadow={false} className="sm:p-6">
         <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-text-primary">{t("reputation", "Satıcı İtibarı")}</h2>
+            <h2 className="text-lg font-semibold text-text-primary">{t("reputation", "İtibar")}</h2>
             <p className="mt-1 max-w-md text-sm text-text-tertiary">
               {isOwnProfile
                 ? t('reviews_own_hint', 'Tamamlanan siparişlerin ardından alıcıların bıraktığı değerlendirmeler.')
@@ -183,7 +186,7 @@ const UserReviews = ({
             </div>
           ) : (
             <p className="text-sm text-text-tertiary">
-              {t("no_reviews_yet_average_will_show_after_t", "Henüz değerlendirme bulunmuyor")}
+              {t("no_reviews_yet_average_will_show_after_t", "Henüz değerlendirme yok — ortalama ilk puandan sonra gösterilecek.")}
             </p>
           )}
         </div>
@@ -200,13 +203,13 @@ const UserReviews = ({
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 flex-1">
             <h3 className="text-base font-semibold text-text-primary">
-              {t("reviews_received", "Alınan Değerlendirmeler")}
+              {t("reviews_received", "Aldığım Değerlendirmeler")}
               {!filterActive && pagination?.totalElements > 0 ? (
                 <span className="ml-1.5 font-normal tabular-nums text-text-tertiary">({pagination.totalElements})</span>
               ) : null}
               {filterActive ? (
                 <span className="ml-1.5 font-normal tabular-nums text-text-tertiary">
-                  ({filteredAll.length} {t("for_selected_listing", "seçili ilan için")})
+                  ({filteredAll.length} {t("for_selected_listing", "seçilen ilan için)")})
                 </span>
               ) : null}
             </h3>
@@ -214,11 +217,11 @@ const UserReviews = ({
 
           {!initialListLoading && !filterActive && pagination?.totalElements > 0 ? (
             <label className="inline-flex shrink-0 items-center gap-2 text-sm text-text-secondary">
-              <span>{t("per_page", "Sayfa başı:")}</span>
+              <span>{t("per_page", "sayfa başına")}</span>
               <select
                 value={pagination.size}
                 onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                aria-label={t("per_page", "Sayfa başı değerlendirme")}
+                aria-label={t("per_page", "sayfa başına")}
                 className="h-9 cursor-pointer rounded border border-border bg-background-primary px-2.5 text-sm font-medium text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
               >
                 <option value={10}>10</option>
@@ -233,7 +236,7 @@ const UserReviews = ({
           <div
             className="-mx-1 min-w-0 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]"
             role="group"
-            aria-label={t("listing_filter_chips", "İlan filtreleri")}
+            aria-label={t("listing_filter_chips", "İlan filtre etiketleri")}
           >
             <div className="flex w-max flex-row flex-nowrap gap-2 pr-1">
               <button
@@ -242,7 +245,7 @@ const UserReviews = ({
                 aria-pressed={!filterActive}
                 className={`${CHIP} ${!filterActive ? CHIP_ACTIVE : CHIP_IDLE}`}
               >
-                <span>{t("all_listings", "Tüm İlanlar")}</span>
+                <span>{t("all_listings", "Tüm ilanlar")}</span>
                 <span className="tabular-nums text-text-tertiary">{totalReviewsStat}</span>
               </button>
               {listingOptions.map((opt) => {
@@ -268,7 +271,7 @@ const UserReviews = ({
           </div>
         ) : null}
         {indexLoadError ? (
-          <p className="text-sm text-status-warning-text">{t("listing_filter_incomplete", "Filtre verisi eksik:")} {indexLoadError}</p>
+          <p className="text-sm text-status-warning-text">{t("listing_filter_incomplete", "İlan filtresi eksik:")} {indexLoadError}</p>
         ) : null}
 
         <div className="relative" aria-busy={initialListLoading}>
@@ -283,11 +286,11 @@ const UserReviews = ({
           ) : receivedReviews.length === 0 && !filterActive ? (
             <EmptyState
               icon={Star}
-              title={t("no_reviews_received_yet", "Henüz değerlendirme bulunmuyor")}
+              title={t("no_reviews_received_yet", "Henüz değerlendirme alınmadı")}
               description={isOwnProfile
                 ? t('no_reviews_own_desc', 'Alıcılar siparişleri tamamlayıp geri bildirim bıraktığında değerlendirmeler burada görünecektir.')
                 : t('no_reviews_public_desc', 'Bu üye henüz herkese açık bir değerlendirme almadı.')}
-              primaryAction={isOwnProfile ? { label: t("go_to_my_listings", "İlanlarıma Git"), onClick: () => navigate(ROUTES.MY_LISTINGS) } : null}
+              primaryAction={isOwnProfile ? { label: t("go_to_my_listings", "İlanlarıma git"), onClick: () => navigate(ROUTES.MY_LISTINGS) } : null}
             />
           ) : (
             <>
@@ -297,7 +300,7 @@ const UserReviews = ({
                     <EmptyState
                       size="compact"
                       icon={Star}
-                      title={t("no_reviews_matched_this_listing_try_relo", "Bu ilan için henüz bir değerlendirme bulunmuyor.")}
+                      title={t("no_reviews_matched_this_listing_try_relo", "Bu ilanla eşleşen değerlendirme yok — profil sekmesini yeniden yüklemeyi deneyin veya başka bir ilan etiketi seçin.")}
                     />
                   </li>
                 ) : (

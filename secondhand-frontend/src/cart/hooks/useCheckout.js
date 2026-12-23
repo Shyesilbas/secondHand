@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { orderService } from '../../order/services/orderService.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
@@ -8,11 +9,12 @@ import { useEmails } from '../../payments/hooks/useEmails.js';
 import { useAgreementsState } from '../../payments/hooks/useListingPaymentFlow.js';
 import logger from '../../common/utils/logger.js';
 import { ROUTES } from '../../common/constants/routes.js';
-import { CART_CHECKOUT_DEFAULTS, CART_MESSAGES, CART_PAYMENT_TYPES } from '../cartConstants.js';
-import { getCheckoutErrorMessage } from '../utils/checkoutError.js';
+import { CART_CHECKOUT_DEFAULTS, CART_PAYMENT_TYPES } from '../cartConstants.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
 // shipping = { feePerOrder, orderCount }: the flat cargo fee is charged once per seller order that is below the free-shipping threshold, cargo delivery only.
 export const useCheckout = (cartCount, calculateGoodsTotal, resetCartState, couponCode, offerId, shipping = {}) => {
+ const { t } = useTranslation();
  const navigate = useNavigate();
  const { showError, showSuccess } = useNotification();
  
@@ -136,13 +138,13 @@ export const useCheckout = (cartCount, calculateGoodsTotal, resetCartState, coup
  logger.info('Checkout successful', { orderCount: checkoutResult?.orders?.length ?? 0 });
  
  resetCartState?.();
- showSuccess(CART_MESSAGES.ORDER_PLACED_TITLE, CART_MESSAGES.ORDER_PLACED_DESCRIPTION);
+ showSuccess(t('cart_msg_order_placed_title', 'Siparişiniz oluşturuldu'), t('cart_msg_order_placed_description', 'Siparişiniz alındı. Kısa süre içinde onay e-postası alacaksınız.'));
  navigateToOrderSuccess(checkoutResult);
  } catch (e) {
  logger.error('Checkout failed:', e);
  showError(
- CART_MESSAGES.CHECKOUT_FAILED_TITLE,
- getCheckoutErrorMessage(e, CART_MESSAGES.CHECKOUT_FAILED)
+ t('cart_msg_checkout_failed_title', 'Ödeme başarısız'),
+ getErrorMessage(e, t('cart_msg_checkout_failed', 'Ödeme işlemi tamamlanamadı'))
  );
  } finally {
  setIsCheckingOut(false);
@@ -158,7 +160,7 @@ export const useCheckout = (cartCount, calculateGoodsTotal, resetCartState, coup
  couponCode: couponCode?.trim() || null,
  offerId: offerId || null
  });
- showSuccess(CART_MESSAGES.VERIFICATION_SENT_TITLE, CART_MESSAGES.VERIFICATION_SENT_DESCRIPTION);
+ showSuccess(t('cart_msg_verification_sent_title', 'Doğrulama kodu gönderildi'), t('cart_msg_verification_sent_description', 'Doğrulama kodu için e-postanızı kontrol edin.'));
  setPaymentVerificationExpiresAtMs(new Date(verification.expiresAt).getTime());
  try {
  await fetchEmails(startTime);
@@ -168,8 +170,8 @@ export const useCheckout = (cartCount, calculateGoodsTotal, resetCartState, coup
  return true;
  } catch (e) {
  showError(
- CART_MESSAGES.VERIFICATION_SEND_FAILED_TITLE,
- getCheckoutErrorMessage(e, CART_MESSAGES.VERIFICATION_SEND_FAILED)
+ t('cart_msg_verification_send_failed_title', 'Doğrulama başarısız'),
+ getErrorMessage(e, t('cart_msg_verification_send_failed', 'Doğrulama kodu gönderilemedi'))
  );
  return false;
  } finally {

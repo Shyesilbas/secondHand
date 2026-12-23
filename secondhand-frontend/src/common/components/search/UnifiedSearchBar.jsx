@@ -9,6 +9,8 @@ import { matchAppPages } from '../../constants/appPages.js';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js';
 import { Loader2, Search } from 'lucide-react';
 import SearchResults from './SearchResults.jsx';
+import { QUERY_KEYS } from '../../constants/queryKeys.js';
+import { MINUTE_MS } from '../../constants/time.js';
 const NO_RESULTS = [];
 const UnifiedSearchBar = ({
  className = ""
@@ -25,10 +27,10 @@ const UnifiedSearchBar = ({
  const navigate = useNavigate();
  const term = useDebouncedValue(query.trim().toLowerCase(), 300);
  const { data: listingOrUserResults = NO_RESULTS, isFetching: isLoading } = useQuery({
- queryKey: ['globalSearch', activeTab, term],
+ queryKey: QUERY_KEYS.globalSearch(activeTab, term),
  queryFn: async () => activeTab === 'users' ? searchUsers(term, 8) : (await listingService.globalSearch(term, 0, 8)).content || [],
  enabled: term.length >= 2,
- staleTime: 60 * 1000
+ staleTime: MINUTE_MS
  });
  // Matching pages come first; keyboard selection and SearchResults index into this combined list.
  const pageHits = useMemo(() => matchAppPages(query).map(page => ({

@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useChatWindow } from '../hooks/useChatWindow.js';
-import { useNotification } from '../../notification/NotificationContext.jsx';
 import ChatHeader from './ChatHeader.jsx';
 import MessageList from './MessageList.jsx';
 import ChatInput from './ChatInput.jsx';
 import ReportMessageModal from '../../complaint/components/ReportMessageModal.jsx';
 import { useRestrictionFlags } from '../../complaint/hooks/useComplaints.js';
-import { CHAT_DEFAULTS, CHAT_MESSAGES } from '../chatConstants.js';
+import { CHAT_DEFAULTS } from '../chatConstants.js';
 
 const ChatWindow = ({
   isOpen,
@@ -29,7 +28,6 @@ const ChatWindow = ({
 }) => {
   const { t } = useTranslation();
   const { user } = useAuthState();
-  const notification = useNotification();
   const {
     messageText,
     setMessageText,
@@ -64,42 +62,16 @@ const ChatWindow = ({
     />
   );
 
-  const prevLenRef = useRef(messages?.length || 0);
   const messagesContainerRef = useRef(null);
-  const prevChatRoomIdRef = useRef(selectedChatRoom?.id);
+  const roomId = selectedChatRoom?.id;
+  const lastMessageId = messages?.[messages.length - 1]?.id;
 
+  // Follow the newest message when the room opens or a message arrives; loading older ones must not move the view.
   useEffect(() => {
-    const currentChatRoomId = selectedChatRoom?.id;
-    const prevChatRoomId = prevChatRoomIdRef.current;
-
-    if (currentChatRoomId !== prevChatRoomId) {
-      prevChatRoomIdRef.current = currentChatRoomId;
-      prevLenRef.current = 0;
-      const timer = setTimeout(() => {
-        scrollToBottom();
-      }, CHAT_DEFAULTS.INITIAL_SCROLL_DELAY_MS);
-      return () => clearTimeout(timer);
-    }
-
-    if (messages?.length > 0 && !isLoadingMessages) {
-      const prev = prevLenRef.current;
-      const curr = messages?.length || 0;
-      if (prev === 0 || curr > prev) {
-        const timer = setTimeout(() => {
-          scrollToBottom();
-        }, CHAT_DEFAULTS.NEW_MESSAGE_SCROLL_DELAY_MS);
-        prevLenRef.current = curr;
-        return () => clearTimeout(timer);
-      }
-    }
-    return undefined;
-  }, [messages, selectedChatRoom, scrollToBottom, isLoadingMessages]);
-
-  const handleDeleteMessage = (messageId) => {
-    if (!onDeleteMessage) return;
-    onDeleteMessage(messageId);
-    notification.showSuccess(CHAT_MESSAGES.SUCCESS_TITLE, CHAT_MESSAGES.MESSAGE_DELETED);
-  };
+    if (!lastMessageId || isLoadingMessages) return undefined;
+    const timer = setTimeout(scrollToBottom, CHAT_DEFAULTS.SCROLL_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [roomId, lastMessageId, isLoadingMessages, scrollToBottom]);
 
   if (!isOpen) return null;
 
@@ -120,7 +92,7 @@ const ChatWindow = ({
         messagesEndRef={messagesEndRef}
         messagesContainerRef={messagesContainerRef}
         user={user}
-        onDeleteMessage={onDeleteMessage ? handleDeleteMessage : undefined}
+        onDeleteMessage={onDeleteMessage}
         onReportMessage={canReport ? setReportedMessage : undefined}
         fetchNextPage={fetchNextPage}
         hasNextPage={hasNextPage}

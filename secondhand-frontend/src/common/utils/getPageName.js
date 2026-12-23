@@ -1,6 +1,5 @@
 const PATH_MATCHERS = [
  { test: (p) => /^\/listings\/[^/]+\/edit$/.test(p), page: 'EditListingPage' },
- { test: (p) => /^\/listings\/create\/[^/]+\/subtype$/.test(p), page: 'ListingSubtypeSelectionPage' },
  { test: (p) => p === '/listings/create', page: 'CreateListingPage' },
  { test: (p) => /^\/listings\/[^/]+$/.test(p), page: 'ListingDetailPage' },
  { test: (p) => /^\/lists\/[^/]+$/.test(p), page: 'FavoriteListDetailPage' },
@@ -26,7 +25,8 @@ const PATH_MATCHERS = [
  { test: (p) => p === '/complaints', page: 'ComplaintsPage' },
  { test: (p) => p === '/favorites', page: 'FavoritesPage' },
  { test: (p) => p === '/payments/listing-fee', page: 'PayListingFeePage' },
- { test: (p) => p === '/payment-methods', page: 'PaymentMethodsPage' },
+ { test: (p) => p === '/payment-methods' || p === '/ewallet', page: 'PaymentMethodsPage' },
+ { test: (p) => p === '/my-showcases', page: 'MyShowcasesPage' },
  { test: (p) => p === '/payments', page: 'PaymentsPage' },
  { test: (p) => p === '/inbox', page: 'InboxPage' },
  { test: (p) => p === '/agreements/all', page: 'AgreementsPage' },

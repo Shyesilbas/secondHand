@@ -6,8 +6,8 @@ import { inputError, inputNormal } from '../../common/components/forms/inputStyl
 import { offerService } from '../services/offerService.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { formatCurrency } from '../../common/formatters.js';
-import { OFFER_DEFAULTS, OFFER_MESSAGES } from '../offerConstants.js';
-import { getOfferErrorMessage } from '../utils/offerError.js';
+import { OFFER_DEFAULTS } from '../offerConstants.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
 /** İki ondalık; input ve API ile uyumlu */
 const roundMoney = n => {
@@ -40,7 +40,7 @@ const MakeOfferModal = ({
  setError(null);
  setSelectedPreset(null);
  }, [isOpen]);
- const listingTitle = listing?.title || OFFER_DEFAULTS.FALLBACK_LISTING_TITLE;
+ const listingTitle = listing?.title || t('listing', 'İlan');
  const currency = listing?.currency || OFFER_DEFAULTS.FALLBACK_CURRENCY;
  const listingUnitPrice = listing?.price != null ? Number(listing.price) : null;
  const qtyNum = useMemo(() => {
@@ -56,17 +56,17 @@ const MakeOfferModal = ({
  return [{
  key: 'pct5',
  discountPct: 5,
- title: '5% below list',
- hint: 'Balanced',
+ title: t('offer_preset_title', { defaultValue: 'Liste fiyatından %{{pct}} düşük', pct: 5 }),
+ hint: t('offer_preset_balanced', 'Dengeli'),
  amount: roundMoney(listTotal * 0.95)
  }, {
  key: 'pct10',
  discountPct: 10,
- title: '10% below list',
- hint: 'Firmer ask',
+ title: t('offer_preset_title', { defaultValue: 'Liste fiyatından %{{pct}} düşük', pct: 10 }),
+ hint: t('offer_preset_firm', 'Daha iddialı'),
  amount: roundMoney(listTotal * 0.9)
  }].filter(r => r.amount != null && r.amount > 0);
- }, [listTotal]);
+ }, [listTotal, t]);
  const previewTotal = useMemo(() => {
  const n = Number(totalPrice);
  if (!Number.isFinite(n) || n <= 0) return null;
@@ -90,17 +90,17 @@ const MakeOfferModal = ({
  e.stopPropagation();
  setError(null);
  const q = Number(quantity);
- const t = Number(totalPrice);
+ const total = Number(totalPrice);
  if (!listing?.id) {
- setError(OFFER_MESSAGES.LISTING_NOT_FOUND);
+ setError(t('offer_msg_listing_not_found', 'İlan bulunamadı.'));
  return;
  }
  if (!Number.isFinite(q) || q < OFFER_DEFAULTS.MIN_QUANTITY) {
- setError(OFFER_MESSAGES.INVALID_QUANTITY);
+ setError(t('offer_msg_invalid_quantity', 'Adet en az 1 olmalıdır.'));
  return;
  }
- if (!Number.isFinite(t) || t <= OFFER_DEFAULTS.MIN_TOTAL_PRICE_EXCLUSIVE) {
- setError(OFFER_MESSAGES.INVALID_TOTAL_PRICE);
+ if (!Number.isFinite(total) || total <= OFFER_DEFAULTS.MIN_TOTAL_PRICE_EXCLUSIVE) {
+ setError(t('offer_msg_invalid_total_price', 'Toplam fiyat 0’dan büyük olmalıdır.'));
  return;
  }
  setIsSubmitting(true);
@@ -108,21 +108,21 @@ const MakeOfferModal = ({
  await offerService.create({
  listingId: listing.id,
  quantity: q,
- totalPrice: t
+ totalPrice: total
  });
- notification?.showSuccess(OFFER_MESSAGES.SUCCESS_TITLE, OFFER_MESSAGES.OFFER_SENT);
+ notification?.showSuccess(null, t('offer_msg_offer_sent', 'Teklifiniz gönderildi.'));
  onClose?.();
  } catch (err) {
- const msg = getOfferErrorMessage(err, OFFER_MESSAGES.SEND_FAILED);
+ const msg = getErrorMessage(err, t('offer_msg_send_failed', 'Teklif gönderilemedi.'));
  setError(msg);
- notification?.showError(OFFER_MESSAGES.ERROR_TITLE, msg);
+ notification?.showError(null, msg);
  } finally {
  setIsSubmitting(false);
  }
  };
  return <Modal isOpen={isOpen} onClose={onClose} title={t("make_offer")} size="md" footer={<>
  <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>{t("cancel")}</Button>
- <Button type="submit" form="make-offer-form" disabled={isSubmitting}>{isSubmitting ? t("sending", "Gönderiliyor…") : t("send_offer", "Teklif Gönder")}</Button>
+ <Button type="submit" form="make-offer-form" disabled={isSubmitting}>{isSubmitting ? t("sending", "Gönderiliyor...") : t("send_offer", "Teklifi Gönder")}</Button>
  </>}>
  <p className="mb-4 line-clamp-2 text-sm text-text-secondary">{listingTitle}</p>
  <form id="make-offer-form" onSubmit={handleSubmit} noValidate className="space-y-5">

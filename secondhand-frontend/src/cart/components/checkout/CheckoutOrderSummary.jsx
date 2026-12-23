@@ -72,7 +72,7 @@ const CheckoutOrderSummary = ({ cartItems = [], pricing, shippingFee = 0, delive
           </div>
           {hasDiscount && (
             <div className="flex justify-between text-text-secondary">
-              <dt>{t('discount', 'İndirim')}</dt>
+              <dt>{t('discount', '% İndirim')}</dt>
               <dd className="tabular-nums font-medium text-status-success-text">−{formatCurrency(pricing.discountTotal, currency)}</dd>
             </div>
           )}

@@ -4,9 +4,7 @@ import { ROUTES } from '../../common/constants/routes.js';
 import { useShowcaseQueries } from '../../showcase/hooks/queries.js';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import ListingCard from '../../listing/components/ListingCard.jsx';
-import Alert from '../../common/components/ui/Alert.jsx';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
-import Button from '../../common/components/ui/Button.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import HomeSection from './HomeSection.jsx';
 import { HOME_GRID_COLUMNS, HOME_GRID_GAP, HOME_GRID_SIZE } from './homeLayout.js';
@@ -50,7 +48,7 @@ const ShowcaseSection = () => {
 
   return (
     <HomeSection
-      title={t('featured_listings', 'Vitrin')}
+      title={t('featured_listings', 'Öne Çıkan İlanlar')}
       description={t('home_showcase_desc', 'Satıcıların öne çıkardığı ilanlar.')}
       linkTo={ROUTES.LISTINGS}
       linkLabel={t('see_all', 'Tümünü gör')}

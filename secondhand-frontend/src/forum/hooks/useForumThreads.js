@@ -1,14 +1,18 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { forumService } from '../services/forumService.js';
 import { getForumVisibilitySettings } from '../utils/forumVisibilitySettings.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
-import { FORUM_AUTHOR_VISIBILITY, FORUM_DEFAULTS, FORUM_MESSAGES } from '../forumConstants.js';
+import { FORUM_AUTHOR_VISIBILITY, FORUM_DEFAULTS } from '../forumConstants.js';
 import { clampReaction, flattenPages, nextPageParam, reactionToRequest } from './forumQueryUtils.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { SECOND_MS } from '../../common/constants/time.js';
 
 /** Thread list with filters, publishing, moderation and optimistic thread reactions. */
 export const useForumThreads = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { showError } = useNotification();
   const [category, setCategory] = useState(FORUM_DEFAULTS.CATEGORY);
@@ -18,11 +22,11 @@ export const useForumThreads = () => {
   const pendingKeysRef = useRef(new Set());
 
   const { data, isLoading, isFetchingNextPage, error, fetchNextPage, hasNextPage, refetch } = useInfiniteQuery({
-    queryKey: ['forum', 'threads', category, sort, search],
+    queryKey: QUERY_KEYS.forum.threadList(category, sort, search),
     queryFn: ({ pageParam = 0 }) =>
       forumService.listThreads({ category, q: search, sort, page: pageParam, size: FORUM_DEFAULTS.PAGE_SIZE }),
     getNextPageParam: nextPageParam,
-    staleTime: 30 * 1000,
+    staleTime: 30 * SECOND_MS,
   });
   const threads = useMemo(() => flattenPages(data), [data]);
 
@@ -57,14 +61,14 @@ export const useForumThreads = () => {
             getForumVisibilitySettings().threadAuthorVisibility ||
             FORUM_AUTHOR_VISIBILITY.ANONYMOUS,
         });
-        if (!created?.id) return { ok: false, error: FORUM_MESSAGES.PUBLISH_THREAD_FAILED };
-        queryClient.invalidateQueries({ queryKey: ['forum', 'threads'] });
+        if (!created?.id) return { ok: false, error: t('forum_msg_publish_thread_failed', 'Konu yayınlanamadı.') };
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.forum.threads });
         return { ok: true, data: created };
       } catch (e) {
-        return { ok: false, error: getErrorMessage(e, FORUM_MESSAGES.PUBLISH_THREAD_FAILED) };
+        return { ok: false, error: getErrorMessage(e, t('forum_msg_publish_thread_failed', 'Konu yayınlanamadı.')) };
       }
     },
-    [queryClient]
+    [queryClient, t]
   );
 
   const changeThreadStatus = useCallback(
@@ -72,14 +76,14 @@ export const useForumThreads = () => {
       runExclusive(`thread-status:${threadId}`, async () => {
         try {
           const updated = await forumService.changeThreadStatus(threadId, { status: nextStatus });
-          queryClient.invalidateQueries({ queryKey: ['forum'] });
+          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.forum.all });
           return { ok: true, data: updated };
         } catch (e) {
-          showError('Forum', getErrorMessage(e, FORUM_MESSAGES.CHANGE_STATUS_FAILED));
+          showError('Forum', getErrorMessage(e, t('forum_msg_change_status_failed', 'Konu durumu güncellenemedi.')));
           return { ok: false };
         }
       }),
-    [queryClient, runExclusive, showError]
+    [queryClient, runExclusive, showError, t]
   );
 
   const deleteThread = useCallback(
@@ -87,14 +91,14 @@ export const useForumThreads = () => {
       runExclusive(`thread-delete:${threadId}`, async () => {
         try {
           await forumService.deleteThread(threadId);
-          queryClient.invalidateQueries({ queryKey: ['forum', 'threads'] });
+          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.forum.threads });
           return { ok: true };
         } catch (e) {
-          showError('Forum', getErrorMessage(e, FORUM_MESSAGES.DELETE_THREAD_FAILED));
+          showError('Forum', getErrorMessage(e, t('forum_msg_delete_thread_failed', 'Konu silinemedi.')));
           return { ok: false };
         }
       }),
-    [queryClient, runExclusive, showError]
+    [queryClient, runExclusive, showError, t]
   );
 
   const reactToThread = useCallback(
@@ -106,13 +110,13 @@ export const useForumThreads = () => {
         setReactionOverrides((o) => ({ ...o, [thread.id]: next }));
         try {
           await forumService.reactToThread(thread.id, { reaction: reactionToRequest(next) });
-          queryClient.invalidateQueries({ queryKey: ['forum'] });
+          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.forum.all });
         } catch (e) {
           setReactionOverrides((o) => ({ ...o, [thread.id]: prev }));
-          showError('Forum', getErrorMessage(e, FORUM_MESSAGES.REACTION_FAILED));
+          showError('Forum', getErrorMessage(e, t('forum_msg_reaction_failed', 'Tepki kaydedilemedi.')));
         }
       }),
-    [getEffectiveThreadReaction, queryClient, runExclusive, showError]
+    [getEffectiveThreadReaction, queryClient, runExclusive, showError, t]
   );
 
   return {
@@ -124,7 +128,7 @@ export const useForumThreads = () => {
     setSearch,
     threads,
     threadsLoading: isLoading || isFetchingNextPage,
-    threadsError: error ? getErrorMessage(error, FORUM_MESSAGES.LOAD_THREADS_FAILED) : null,
+    threadsError: error ? getErrorMessage(error, t('forum_msg_load_threads_failed', 'Konular yüklenemedi.')) : null,
     threadsHasMore: hasNextPage,
     loadMoreThreads: fetchNextPage,
     refetchThreads: refetch,

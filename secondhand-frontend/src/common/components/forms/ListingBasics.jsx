@@ -28,12 +28,12 @@ const ListingBasics = ({
 
   return (
     <SectionStack>
-      <SectionCard title={t("general_information", "Genel bilgiler")} description={t("basic_listing_details", "Alıcının ilk göreceği bilgiler.")}>
+      <SectionCard title={t("general_information", "Genel Bilgiler")} description={t("basic_listing_details", "Alıcının ilk göreceği bilgiler.")}>
         <div className="space-y-4">
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <label htmlFor="listing-title" className="text-sm font-medium text-text-primary">
-                {t("listing_title", "Listing Title")} <span className="text-status-error">*</span>
+                {t("listing_title", "İlan Başlığı")} <span className="text-status-error">*</span>
               </label>
               <span className="text-xs tabular-nums text-text-muted">
                 {titleLen}/100
@@ -46,7 +46,7 @@ const ListingBasics = ({
               value={formData.title || ''}
               onChange={onInputChange}
               className={errors.title ? inputError : inputNormal}
-              placeholder={t("e_g_iphone_13_pro_excellent_condition", "e.g., iPhone 13 Pro - Excellent Condition")}
+              placeholder={t("e_g_iphone_13_pro_excellent_condition", "örn., iPhone 13 Pro - Mükemmel Durumda")}
               maxLength={100}
             />
             <FieldError error={errors.title} />
@@ -55,7 +55,7 @@ const ListingBasics = ({
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <label htmlFor="listing-description" className="text-sm font-medium text-text-primary">
-                {t("description", "Description")} <span className="text-status-error">*</span>
+                {t("description", "Açıklama")} <span className="text-status-error">*</span>
               </label>
               <span className="text-xs tabular-nums text-text-muted">
                 {formData.description?.length || 0} / 5000
@@ -68,18 +68,18 @@ const ListingBasics = ({
               onChange={onInputChange}
               rows={4}
               className={`${errors.description ? inputError : inputNormal} resize-none`}
-              placeholder={t("describe_your_item_in_detail_condition_f", "Describe your item in detail — condition, features, usage history, flaws...")}
+              placeholder={t("describe_your_item_in_detail_condition_f", "Ürününüzü detaylı olarak tanımlayın — durumu, özellikleri, kullanım geçmişi, kusurları...")}
             />
             <FieldError error={errors.description} />
           </div>
         </div>
       </SectionCard>
 
-      <SectionCard title={t("pricing", "Fiyat")} description={t("set_price_and_quantity", "Satış fiyatı ve stok adedi.")}>
+      <SectionCard title={t("pricing", "Fiyatlandırma")} description={t("set_price_and_quantity", "Satış fiyatı ve stok adedi.")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-sm font-medium text-text-primary">
-              {t("price", "Price")} <span className="text-status-error">*</span>
+              {t("price", "Fiyat")} <span className="text-status-error">*</span>
             </label>
             <div className={`flex rounded border bg-background-primary transition-colors focus-within:ring-2 focus-within:ring-border-focus ${errors.price ? 'border-status-error' : 'border-border hover:border-card-border-hover focus-within:border-border-focus'}`}>
               <PriceInput
@@ -98,7 +98,7 @@ const ListingBasics = ({
                   name="currency"
                   value={formData.currency || 'TRY'}
                   onChange={onInputChange}
-                  aria-label={t("currency", "Para birimi")}
+                  aria-label={t("currency", "Para Birimi")}
                   className="h-full cursor-pointer bg-transparent py-0 pl-2.5 pr-6 text-xs font-semibold text-text-secondary transition-colors hover:text-text-primary focus:outline-none"
                 >
                   {enums.currencies?.map(currency => (
@@ -111,7 +111,7 @@ const ListingBasics = ({
             </div>
             {currentPrice != null && currentPrice > 0 && (
               <p className="mt-1 text-xs text-text-secondary">
-                {t("preview", "Preview:")}{' '}
+                {t("preview", "Önizleme:")}{' '}
                 <span className="font-semibold tabular-nums text-text-primary">
                   {formatCurrency(currentPrice, formData.currency)}
                 </span>
@@ -123,7 +123,7 @@ const ListingBasics = ({
           {showQuantity && (
             <div>
               <label htmlFor="listing-quantity" className="mb-1.5 block text-sm font-medium text-text-primary">
-                {t("quantity", "Quantity")} <span className="text-status-error">*</span>
+                {t("quantity", "Miktar")} <span className="text-status-error">*</span>
               </label>
               <input
                 id="listing-quantity"
@@ -132,7 +132,7 @@ const ListingBasics = ({
                 value={formData.quantity ?? ''}
                 onChange={onInputChange}
                 className={errors.quantity ? inputError : inputNormal}
-                placeholder={t("e_g_5", "e.g. 5")}
+                placeholder={t("e_g_5", "örn. 5")}
                 min="1"
                 step="1"
               />

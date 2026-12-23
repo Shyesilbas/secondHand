@@ -1,16 +1,19 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listingService } from '../../listing/services/listingService.js';
 import { normalizeArrayResponse } from '../../common/utils/normalizeArrayResponse.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 export const useUserListings = (userId, options = {}) => {
+ const { t } = useTranslation();
  const enabled = options.enabled ?? true;
  const [page, setPage] = useState(options.page ?? 0);
  const [size, setSize] = useState(options.size ?? 10);
 
  const query = useQuery({
- queryKey: ['listings', 'byUser', userId, page, size],
+ queryKey: QUERY_KEYS.listings.byUser(userId, page, size),
  queryFn: () => listingService.getListingByUserId(userId, page, size),
  enabled: enabled && !!userId,
  placeholderData: keepPreviousData,
@@ -31,7 +34,7 @@ export const useUserListings = (userId, options = {}) => {
  return {
  listings,
  isLoading: query.isLoading,
- error: query.error ? getErrorMessage(query.error, 'Failed to fetch listings') : null,
+ error: query.error ? getErrorMessage(query.error, t('listings_load_failed', 'İlanlar yüklenemedi.')) : null,
  pagination,
  refetch: query.refetch,
  loadPage: setPage,

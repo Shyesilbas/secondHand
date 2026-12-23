@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { paymentService } from '../services/paymentService.js';
@@ -9,12 +10,13 @@ import {
  PAYMENT_FLOW_DEFAULTS,
  PAYMENT_TRANSACTION_TYPES,
  PAYMENT_TYPES,
- PAYMENT_QUERY_KEYS,
 } from '../paymentSchema.js';
 import { handleError } from '../../common/errorHandler.js';
 import { listingService } from '../../listing/services/listingService.js';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { normalizeArrayResponse } from '../../common/utils/normalizeArrayResponse.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { SECOND_MS, MINUTE_MS } from '../../common/constants/time.js';
 
 export const useAgreementsState = () => {
  const [acceptedAgreements, setAcceptedAgreements] = useState(new Set());
@@ -65,6 +67,7 @@ export const useAgreementsState = () => {
 };
 
 export const useDraftListings = () => {
+ const { t } = useTranslation();
  const { user, isAuthenticated } = useAuthState();
 
  const queryFn = useCallback(async () => {
@@ -87,25 +90,24 @@ export const useDraftListings = () => {
  error,
  refetch,
  } = useQuery({
- queryKey: [...PAYMENT_QUERY_KEYS.draftListings, user?.id],
+ queryKey: QUERY_KEYS.listings.drafts(user?.id),
  queryFn,
  enabled: !!(isAuthenticated && user?.id),
- staleTime: 30 * 1000,
- gcTime: 10 * 60 * 1000,
- refetchOnWindowFocus: false,
- refetchOnMount: true,
+ staleTime: 30 * SECOND_MS,
+ gcTime: 10 * MINUTE_MS,
  retry: 1,
  });
 
  return {
  draftListings,
  isLoading,
- error: error ? getErrorMessage(error, 'Ödeme bilgisi yüklenemedi.') : null,
+ error: error ? getErrorMessage(error, t('payment_info_load_failed', 'Ödeme bilgisi yüklenemedi.')) : null,
  refetch,
  };
 };
 
 export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeConfig, onSuccess }) => {
+ const { t } = useTranslation();
  const [selectedListing, setSelectedListing] = useState(initialSelectedListing);
  const listingFeeIdempotencyKeyRef = useRef(null);
  const [paymentType, setPaymentType] = useState(PAYMENT_TYPES.EWALLET);
@@ -131,12 +133,12 @@ export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeC
 
  const handlePayment = async () => {
  if (!selectedListing) {
- showError('Error', 'Please select a listing to pay for.');
+ showError(null, t('listing_fee_select_listing', 'Ücretini ödeyeceğiniz ilanı seçin.'));
  return;
  }
 
  if (!feeConfig) {
- showError('Error', 'Fee configuration not loaded. Please refresh the page.');
+ showError(null, t('listing_fee_missing', 'İlan veya ücret bilgisi yüklenemedi. Sayfayı yenileyip tekrar deneyin.'));
  return;
  }
  setShowConfirmModal(true);
@@ -144,7 +146,7 @@ export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeC
 
  const startVerification = useCallback(async () => {
  if (!selectedListing || !feeConfig) {
- showError('Error', 'Please select a listing and ensure fee configuration is loaded.');
+ showError(null, t('listing_fee_missing', 'İlan veya ücret bilgisi yüklenemedi. Sayfayı yenileyip tekrar deneyin.'));
  return false;
  }
 
@@ -155,7 +157,7 @@ export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeC
  transactionType: PAYMENT_TRANSACTION_TYPES.LISTING_CREATION,
  listingId: selectedListing.id,
  });
- showInfo('Verification Required', 'Enter the verification code sent to your email.');
+ showInfo(t('verification_required_title', 'Doğrulama gerekli'), t('verification_code_enter', 'E-postanıza gönderilen doğrulama kodunu girin.'));
  setCodeExpiryTime(new Date(verification.expiresAt));
  return true;
  } catch (err) {
@@ -164,11 +166,11 @@ export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeC
  } finally {
  setIsProcessingPayment(false);
  }
- }, [selectedListing, feeConfig, showError, showInfo]);
+ }, [selectedListing, feeConfig, showError, showInfo, t]);
 
  const verifyAndPay = useCallback(async () => {
  if (!selectedListing || !feeConfig) {
- showError('Error', 'Please select a listing and ensure fee configuration is loaded.');
+ showError(null, t('listing_fee_missing', 'İlan veya ücret bilgisi yüklenemedi. Sayfayı yenileyip tekrar deneyin.'));
  return false;
  }
 
@@ -188,7 +190,7 @@ export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeC
  });
  await paymentService.createListingFeePayment(paymentData);
 
- showSuccess('Success', 'Listing fee payment successful! Your listing will be published.');
+ showSuccess(null, t('listing_fee_paid', 'İlan ücreti ödendi. İlanınız yayınlanacak.'));
 
  listingFeeIdempotencyKeyRef.current = null;
  setSelectedListing(null);
@@ -197,11 +199,9 @@ export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeC
  setShowConfirmModal(false);
 
  await Promise.all([
- queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.draftListings }),
- queryClient.invalidateQueries({ queryKey: ['ewallet'] }),
- queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.listingFeeQuote }),
- queryClient.invalidateQueries({ queryKey: ['payments'] }),
- queryClient.invalidateQueries({ queryKey: ['myListings'] }),
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.all }),
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ewallet.all }),
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.payments.all }),
  ]);
 
  if (onSuccess) {
@@ -214,11 +214,11 @@ export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeC
  } finally {
  setIsProcessingPayment(false);
  }
- }, [selectedListing, feeConfig, paymentType, verificationCode, getAcceptedAgreementIds, onSuccess, showError, showSuccess, queryClient]);
+ }, [selectedListing, feeConfig, paymentType, verificationCode, getAcceptedAgreementIds, onSuccess, showError, showSuccess, queryClient, t]);
 
  const resendVerificationCode = async () => {
  if (!selectedListing) {
- showError('Error', 'Please select a listing first.');
+ showError(null, t('listing_fee_select_listing', 'Ücretini ödeyeceğiniz ilanı seçin.'));
  return;
  }
 
@@ -228,7 +228,7 @@ export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeC
  transactionType: PAYMENT_TRANSACTION_TYPES.LISTING_CREATION,
  listingId: selectedListing.id,
  });
- showSuccess('Success', 'A new verification code has been sent to your email.');
+ showSuccess(null, t('verification_code_resent', 'E-postanıza yeni bir doğrulama kodu gönderildi.'));
  setVerificationCode('');
  setCodeExpiryTime(new Date(verification.expiresAt));
  } catch (err) {

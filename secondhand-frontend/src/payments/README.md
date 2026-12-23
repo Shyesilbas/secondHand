@@ -9,36 +9,34 @@
 
 | Path | Page | Access |
 |---|---|---|
+| `/ewallet` | `PaymentMethodsPage` (wallet page; backend notifications link here) | Protected |
 | `/payment-methods` | `PaymentMethodsPage` | Protected |
 | `/payments` | `PaymentsPage` | Protected |
 | `/payments/listing-fee` | `PayListingFeePage` | Protected |
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `[...PAYMENT_QUERY_KEYS.draftListings, user?.id]` | `useListingPaymentFlow.js` |
-| `[...PAYMENT_QUERY_KEYS.emailsMy, user?.id]` | `useEmails.js` |
-| `[...PAYMENT_QUERY_KEYS.listingFeeQuote, user?.id]` | `queries.js` |
-| `[...PAYMENT_QUERY_KEYS.paymentStatistics, user?.id, providerName]` | `queries.js` |
-| `[...PAYMENT_QUERY_KEYS.payments, 'my', 'list', userId || 'anonymous', currentPage, pageSize, filters]` | `queries.js` |
+| `QUERY_KEYS.emails.otpInbox(user?.id)` | `useEmails.js` |
+| `QUERY_KEYS.listings.drafts(user?.id)` | `useListingPaymentFlow.js` |
+| `QUERY_KEYS.payments.list(userId, currentPage, pageSize, filters)` | `queries.js` |
+| `QUERY_KEYS.payments.listingFeeQuote(user?.id)` | `queries.js` |
+| `QUERY_KEYS.payments.statistics(user?.id, providerName)` | `queries.js` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `PAYMENT_QUERY_KEYS.draftListings` | `useListingPaymentFlow.js` |
-| `['ewallet']` | `useListingPaymentFlow.js` |
-| `PAYMENT_QUERY_KEYS.listingFeeQuote` | `useListingPaymentFlow.js` |
-| `['myListings']` | `useListingPaymentFlow.js` |
-| `['payments']` | `useListingPaymentFlow.js` |
-| `[...PAYMENT_QUERY_KEYS.emailsMy, user?.id]` | `useEmails.js` |
+| `QUERY_KEYS.emails.otpInbox(user?.id)` | `useEmails.js` |
+| `QUERY_KEYS.ewallet.all` | `useListingPaymentFlow.js` |
+| `QUERY_KEYS.listings.all` | `useListingPaymentFlow.js` |
+| `QUERY_KEYS.payments.all` | `useListingPaymentFlow.js` |
 
 ## 3. Form & Security Invariants
 
 ### Exclusive eWallet Payment Method
-- In accordance with backend architecture, `EWALLET` is the platform's primary payment rail for listing fees, purchases, and escrow payouts.
-- Frontend does not store or process raw credit card numbers.
+- `EWALLET` is the only payment method for listing fees, purchases and escrow payouts; the frontend never handles card numbers.
 - Amounts, fee coverage and statistics come from the backend: the pay button reads `sufficientBalance` from `useListingFeeQuoteQuery`, the stat cards read `PaymentStatisticsDto` fields, and ledger rows are shown as `PaymentDto` sends them. Search, direction and type filters run on the backend.
 
 ### Two-Factor OTP Verification Protocol

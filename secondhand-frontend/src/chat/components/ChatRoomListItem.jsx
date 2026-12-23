@@ -133,8 +133,8 @@ const ChatRoomListItem = ({
             variant="danger"
             size="icon"
             onClick={() => onDeleteConversation(room.id)}
-            title={t('delete_chat', 'Sohbeti sil')}
-            aria-label={`${t('delete_chat', 'Sohbeti sil')}: ${title}`}
+            title={t('delete_chat', 'Sohbeti Sil')}
+            aria-label={`${t('delete_chat', 'Sohbeti Sil')}: ${title}`}
           >
             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
           </Button>

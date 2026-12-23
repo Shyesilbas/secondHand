@@ -9,9 +9,9 @@ const TRUST_FEATURES = [
     titleKey: 'trust_feat_meetup_title',
     descKey: 'trust_feat_meetup_desc',
     badgeKey: 'trust_feat_meetup_badge',
-    title: 'Safe Meetup Verification',
-    desc: 'Perform in-person handovers securely. Trades are confirmed instantly using a unique transaction QR code or verification PIN code directly verified by the system.',
-    badge: 'Real-Time Verification'
+    title: 'Güvenli Buluşma Doğrulaması',
+    desc: 'Yüz yüze teslimatları güvenle gerçekleştirin. İşlemler benzersiz işlem QR kodu veya PIN kodu ile anında sistem tarafından doğrulanır.',
+    badge: 'Anlık Doğrulama'
   },
   {
     id: 'wallet',
@@ -19,9 +19,9 @@ const TRUST_FEATURES = [
     titleKey: 'trust_feat_wallet_title',
     descKey: 'trust_feat_wallet_desc',
     badgeKey: 'trust_feat_wallet_badge',
-    title: 'Secure Wallet Balances',
-    desc: 'Keep funds safe in your platform E-Wallet. Fully manage secure deposits, withdrawals, and set automatic spending warning alerts to keep your budget protected.',
-    badge: 'E-Wallet System'
+    title: 'Güvenli Cüzdan Bakiyesi',
+    desc: 'Bakiyenizi platform E-Cüzdanında güvende tutun. Güvenli yükleme ve çekimleri yönetin, bütçenizi korumak için otomatik harcama uyarıları ayarlayın.',
+    badge: 'E-Cüzdan Sistemi'
   },
   {
     id: 'chat',
@@ -29,9 +29,9 @@ const TRUST_FEATURES = [
     titleKey: 'trust_feat_chat_title',
     descKey: 'trust_feat_chat_desc',
     badgeKey: 'trust_feat_chat_badge',
-    title: 'Instant Negotiating Chat',
-    desc: 'Connect with buyers and sellers immediately. Use private, real-time messaging rooms directly linked to listings to make offers, ask questions, and arrange trades.',
-    badge: 'Direct Messaging'
+    title: 'Anlık Pazarlık ve Sohbet',
+    desc: 'Alıcı ve satıcılarla anında bağlantı kurun. İlanlara doğrudan bağlı anlık mesaj odalarında teklif verin, soru sorun ve teslimatı planlayın.',
+    badge: 'Doğrudan Mesajlaşma'
   },
   {
     id: 'reviews',
@@ -39,9 +39,9 @@ const TRUST_FEATURES = [
     titleKey: 'trust_feat_reviews_title',
     descKey: 'trust_feat_reviews_desc',
     badgeKey: 'trust_feat_reviews_badge',
-    title: 'Reputation & Ratings',
-    desc: 'Trade with confidence. Review transparent star ratings and genuine feedback metrics from completed transactions to inspect seller track records.',
-    badge: 'Double-Sided Reviews'
+    title: 'İtibar ve Değerlendirmeler',
+    desc: 'Güvenle alışveriş yapın. Satıcı geçmişini incelemek için tamamlanan işlemlerden şeffaf puanları ve gerçek geri bildirimleri görün.',
+    badge: 'Çift Taraflı Değerlendirme'
   },
   {
     id: 'verified',
@@ -49,9 +49,9 @@ const TRUST_FEATURES = [
     titleKey: 'trust_feat_verified_title',
     descKey: 'trust_feat_verified_desc',
     badgeKey: 'trust_feat_verified_badge',
-    title: 'Verified Profiles',
-    desc: 'User identity is confirmed before posting listings. Every great seller badge represents confirmed contact paths and real account validation logs.',
-    badge: 'Account Verification'
+    title: 'Doğrulanmış Profiller',
+    desc: 'İlan vermeden önce kullanıcı kimliği doğrulanır. Rozetler teyit edilmiş iletişim kanallarını ve gerçek hesap doğrulama kayıtlarını temsil eder.',
+    badge: 'Hesap Doğrulama'
   }
 ];
 

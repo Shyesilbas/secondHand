@@ -1,55 +1,36 @@
 # Favorites UI Module
 
-Saved listings management, heart toggle buttons, optimistic favorite state updates, and seller private offer targeting.
-
 > [!NOTE]
 > **Backend Counterpart & Architecture Deep Dive:**
 > - **Backend Module:** [`favorite`](../../../src/main/java/com/serhat/secondhand/favorite/README.md)
 > - **Architecture Deep Dive:** [`docs/social-proof-and-urgency-metrics-architecture.md`](../../../docs/social-proof-and-urgency-metrics-architecture.md)
 
-## 1. Overview & Purpose
+Saved listings and the heart button.
 
-The `favorites` module provides users with the ability to bookmark listings they are interested in monitoring or purchasing later. In addition to serving as a personal wishlist:
-1. **Wishlist Management:** Full-page grid (`FavoritesPage`) displaying active and inactive saved listings with quick removal actions and pagination.
-2. **Contextual Heart Action:** Reusable `FavoriteButton` mounted on listing grid cards, search result tiles, and listing detail hero headers.
-3. **Seller Offer Targeting Pipeline:** Favoriting an item registers the buyer in the seller's prospective buyer pool, allowing sellers to broadcast targeted private discount offers to interested buyers via the offer module.
-4. **Optimistic Responsiveness:** Heart state transitions toggle immediately on click and rollback smoothly upon network error.
-
-## 2. Route Map & Entry Points
+## 1. Route Map & Entry Points
 
 | Path | Page | Access |
 |---|---|---|
 | `/favorites` | `FavoritesPage` | Protected |
 
-| Embedded entry | Where |
-|---|---|
-| `FavoriteButton` | Mounted inside `ListingCard`, listing detail headers, and comparison tables. Prompts guest sign-in modal if clicked while unauthenticated. |
+- `/favorites?tab=lists` (`ROUTES.FAVORITES_LISTS`) shows the collections of [`favoritelist`](../favoritelist/README.md); `/my-lists` redirects there.
+- `FavoriteButton` is used by `ListingCard` and `ListingBuyBox`; it is hidden on the user's own listings.
 
-## 3. Component Rules
+## 2. React Query Keys
 
-- **`FavoriteButton` Auth Guard:** When an unauthenticated visitor clicks the heart icon, the mutation is blocked and the login prompt modal is displayed.
-- **Optimistic Mutation:** State transitions update locally immediately. If the server request fails, the heart toggles back and a non-intrusive error notification is surfaced.
-- **Count Synchronization:** Toggling favorites updates both the item-level active state and the total favorite count rendered on product cards.
-
----
-
-## 4. React Query Keys
-
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `['favorites', user?.id, currentPage, size]` | `useFavorites.js` |
+| `QUERY_KEYS.favorites.page(user?.id, currentPage, size)` | `useFavorites.js` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `['favorites', user?.id]` | `useFavorites.js` |
-| `['favorites']` | `FavoriteButton.jsx` |
-| `['listing', listingId]` | `FavoriteButton.jsx` |
-| `['listings']` | `FavoriteButton.jsx` |
+| `QUERY_KEYS.favorites.all` | `FavoriteButton.jsx` |
+| `QUERY_KEYS.favorites.byUser(user?.id)` | `useFavorites.js` |
+| `QUERY_KEYS.listings.all` | `FavoriteButton.jsx` |
 
-## 5. Form & Data Validation Rules
-
-- **Input Payload:** `createFavoriteRequest(listingId)` ensures `listingId` is formatted properly as a valid UUID or numerical string.
-- **Pagination Validation:** `page` is zero-indexed and clamped to non-negative integers; `size` defaults to `FAVORITE_DEFAULTS.PAGE_SIZE = 12`.
-- **Duplicate Prevention:** Toggling is idempotent on the backend; multiple rapid clicks are debounced by the mutation state.
+## 3. Module Rules
+- **Guests** get the login prompt (`useLoginPrompt`); no request is sent.
+- **Not optimistic:** the heart changes after the backend answers. `FavoriteButton` shows that answer until the refetched listing arrives, then follows the listing again, so every card of the listing agrees.
+- **Paging:** zero-based, `FAVORITE_DEFAULTS.PAGE_SIZE` per page.

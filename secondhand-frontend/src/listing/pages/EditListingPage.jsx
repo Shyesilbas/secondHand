@@ -5,13 +5,13 @@ import { listingService } from '../services/listingService.js';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { LISTING_KEYS } from '../hooks/useListingData.js';
 import { listingTypeRegistry, getListingConfig } from '../config/listingConfig.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { ArrowLeft } from 'lucide-react';
 import { Button, ErrorState, Skeleton } from '../../common/components/ui/index.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import logger from '../../common/utils/logger.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 // --- Components ---
 
@@ -37,7 +37,7 @@ const PageError = ({ error, onBack, onRetry }) => {
       />
       <Button variant="ghost" size="sm" onClick={onBack}>
         <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-        <span>{t('go_back_to_listings', 'İlanlara dön')}</span>
+        <span>{t('go_back_to_listings', 'İlanlara Geri Dön')}</span>
       </Button>
     </div>
   );
@@ -46,6 +46,7 @@ const EditListingPage = ({
  service = null,
  type = null
 }) => {
+ const { t } = useTranslation();
  const {
  id
  } = useParams();
@@ -68,7 +69,7 @@ const EditListingPage = ({
  return null;
  }, [type, service]);
  const { data, isLoading, error: queryError, refetch } = useQuery({
- queryKey: ['listings', 'edit', id],
+ queryKey: QUERY_KEYS.listings.edit(id),
  queryFn: async () => {
  // Without an explicit type, read the base listing first to pick the type-specific editor service.
  const activeService = serviceConfig || getListingConfig((await listingService.getListingById(id))?.type)?.service;
@@ -85,13 +86,13 @@ const EditListingPage = ({
  if (!isLoading && data && isAuthenticated) {
  const isOwner = user?.id === data?.sellerId;
  if (!isOwner) {
- notification.showError('Access Denied', 'You can only edit your own listings.');
+ notification.showError(t('listing_edit_denied_title', 'Bu ilanı düzenleyemezsiniz'), t('listing_edit_denied_body', 'Yalnızca kendi ilanlarınızı düzenleyebilirsiniz.'));
  navigate(ROUTES.MY_LISTINGS, {
  replace: true
  });
  }
  }
- }, [isLoading, data, isAuthenticated, user, navigate, notification]);
+ }, [isLoading, data, isAuthenticated, user, navigate, notification, t]);
 
  // 3. Update Handler
  const handleUpdate = async updatedFields => {
@@ -102,8 +103,7 @@ const EditListingPage = ({
  throw new Error('Update service not found for this listing type');
  }
  await activeService.update(id, updatedFields);
- queryClient.invalidateQueries({ queryKey: LISTING_KEYS.detail(id) });
- queryClient.invalidateQueries({ queryKey: ['listings'] });
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.all });
  } catch (err) {
  // The form shows the error and decides where to go on success (my listings, or the fee page for a draft).
  logger.error('Update failed:', err);

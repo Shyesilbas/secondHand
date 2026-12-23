@@ -5,28 +5,25 @@
 > - **Backend Module:** [`ewallet`](../../../src/main/java/com/serhat/secondhand/ewallet/README.md)
 > - **Architecture Deep Dive:** [`docs/escrow-lifecycle-and-state-machine.md`](../../../docs/escrow-lifecycle-and-state-machine.md)
 
-## 1. Executive Summary & Architecture
-The `ewallet` module manages the user's digital wallet balance, deposit and bank withdrawal requests, custom monthly spending limits, and preemptive checkout spending warning dialogs.
+## 1. Scope
+Wallet data and actions. The wallet screen itself is `PaymentMethodsPage` in [`payments`](../payments/README.md) (`/ewallet` and `/payment-methods`).
 
-### Key Architectural Characteristics
-- **Dedicated Hook (`useEWallet`):** Centralizes wallet balance retrieval, limit adjustments, and mutation operations with automatic toast notifications.
-- **Spending Warning Safeguard (`EWalletSpendingWarningModal`):** Prompts the buyer with an explicit threshold warning if a pending transaction or checkout total exceeds their configured monthly limit.
-- **Idempotency Protection:** Deposit and withdrawal calls generate and submit a client-side `idempotencyKey` to prevent double-charging on network retries.
+- `useEWallet`: balance, limits, deposit, withdraw and spending warning limit, each with its notification.
+- `ewalletService.js`: REST client; `deposit` and `withdraw` require an `idempotencyKey` from the caller, sent as the `Idempotency-Key` header.
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `[...EWALLET_KEYS.wallet, user?.id]` | `useEWallet.js` |
+| `QUERY_KEYS.ewallet.byUser(user?.id)` | `useEWallet.js` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `EWALLET_KEYS.wallet` | `useEWallet.js` |
+| `QUERY_KEYS.ewallet.all` | `useEWallet.js` |
 
-## 3. Business Invariants & Spending Warnings
-
-1. **Non-Negative Balance:** The frontend checks available balance against checkout totals (`eWallet.balance >= calculateTotal()`) before enabling order placement.
-2. **Pre-Checkout Limit Warning:** If monthly spending + cart total > `spendingWarningLimit`, `EWalletSpendingWarningModal` requires user acknowledgment before sending OTP.
-3. **Pessimistic Backend Lock Coordination:** Client respects that concurrent backend adjustments use `SELECT FOR UPDATE` on `ewallets`.
+## 3. Module Rules
+1. **Balance:** checkout compares the wallet balance with the backend total before the code is requested; the backend checks again.
+2. **Monthly spending warning:** `CheckoutPaymentStep` calls `ewalletService.checkSpendingWarning` before sending the code. Above `spendingWarningLimit` it shows an inline warning the buyer has to confirm; it never blocks the payment.
+3. **No wallet yet:** a 404 on the balance means the user has no wallet; it is not retried.

@@ -1,10 +1,12 @@
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { reviewService } from '../services/reviewService.js';
-import { REVIEW_LIMITS, REVIEW_MESSAGES } from '../reviewConstants.js';
-import { getReviewErrorMessage } from '../utils/reviewError.js';
+import { REVIEW_LIMITS } from '../reviewConstants.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
 /** createReview çağrısı + ortak doğrulama/hata metni (form + modal). */
 export function useReviewSubmission() {
+ const { t } = useTranslation();
  const [loading, setLoading] = useState(false);
  const [error, setError] = useState(null);
 
@@ -12,7 +14,7 @@ export function useReviewSubmission() {
 
  const submitReview = useCallback(async ({ orderItemId, rating, comment, orderId, onSuccess }) => {
  if (rating < REVIEW_LIMITS.MIN_RATING) {
- setError(REVIEW_MESSAGES.RATING_REQUIRED);
+ setError(t('review_msg_rating_required', 'Göndermeden önce ürüne puan verin.'));
  return false;
  }
 
@@ -33,12 +35,12 @@ export function useReviewSubmission() {
  });
  return true;
  } catch (err) {
- setError(getReviewErrorMessage(err, REVIEW_MESSAGES.UNKNOWN_ERROR));
+ setError(getErrorMessage(err, t('review_msg_unknown_error', 'Değerlendirme kaydedilemedi.')));
  return false;
  } finally {
  setLoading(false);
  }
- }, []);
+ }, [t]);
 
  return { submitReview, loading, error, setError, clearError };
 }

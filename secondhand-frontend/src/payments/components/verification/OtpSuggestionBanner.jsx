@@ -6,6 +6,7 @@ import { OTP_CODE_LENGTH } from '../../../common/constants/otp.js';
 import Button from '../../../common/components/ui/Button.jsx';
 import { getProcessedContent } from '../../../emails/emails.js';
 import { useColorScheme } from '../../../common/hooks/useColorScheme.js';
+import { activeLocale } from '../../../common/utils/locale.js';
 
 const looksLikeHtml = (text) => /<\/?[a-z][\s\S]*>/i.test(text);
 
@@ -45,7 +46,7 @@ const EmailBody = ({ content }) => {
 
 /** Code found in the latest payment email: one row with the code and "use it", the email itself on demand. */
 const OtpSuggestionBanner = ({ suggestedCode, sourceEmail, onApply, appliedCode }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const notification = useNotification();
   const [emailOpen, setEmailOpen] = useState(false);
   const code = String(suggestedCode || '');
@@ -64,7 +65,7 @@ const OtpSuggestionBanner = ({ suggestedCode, sourceEmail, onApply, appliedCode 
   const content = sourceEmail?.content || sourceEmail?.body || '';
   const sentAt = sourceEmail?.sentAt || sourceEmail?.createdAt || null;
   const sentAtText = sentAt
-    ? new Date(sentAt).toLocaleTimeString(i18n.language?.startsWith('tr') ? 'tr-TR' : 'en-US', { hour: '2-digit', minute: '2-digit' })
+    ? new Date(sentAt).toLocaleTimeString(activeLocale(), { hour: '2-digit', minute: '2-digit' })
     : null;
   const isApplied = appliedCode === code;
 

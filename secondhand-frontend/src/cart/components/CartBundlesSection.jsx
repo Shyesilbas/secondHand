@@ -24,7 +24,7 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
                 <Check className="h-4 w-4 shrink-0 text-status-success-icon" strokeWidth={1.5} aria-hidden />
                 <div className="min-w-0">
                   <span className="mr-1 font-semibold text-text-primary">
-                    {a.sellerName || t('seller', 'Satıcı')} {t('bundle_unlocked', 'Paket İndirimi')}:
+                    {a.sellerName || t('seller', 'Satıcı')} {t('bundle_unlocked', 'Paket Açıldı!')}:
                   </span>
                   <span className="text-text-secondary">
                     {t('bundle_discount_applied_value_text', {
@@ -57,7 +57,7 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
                   <div className="min-w-0 flex-1">
                     <div>
                       <span className="text-sm font-semibold text-text-secondary">
-                        {t('exclusive_bundle_from', 'Özel Satıcı Paketi:')}{' '}
+                        {t('exclusive_bundle_from', 'Özel Paket (Satıcıdan):')}{' '}
                         <Link
                           to={ROUTES.USER_PROFILE(s.sellerId)}
                           className="rounded-sm font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"

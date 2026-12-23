@@ -1,11 +1,8 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { listingService } from '../services/listingService.js';
-
-const STATISTICS_KEYS = {
- all: ['statistics'],
- listing: () => [...STATISTICS_KEYS.all, 'listing'],
-};
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../common/constants/time.js';
 
 export const useListingStatistics = (options = {}) => {
  const {
@@ -14,13 +11,11 @@ export const useListingStatistics = (options = {}) => {
  error,
  refetch
  } = useQuery({
- queryKey: STATISTICS_KEYS.listing(),
+ queryKey: QUERY_KEYS.listingStatistics,
  queryFn: () => listingService.getListingStatistics(),
  enabled: options.enabled ?? true,
- staleTime: 5 * 60 * 1000,
- gcTime: 10 * 60 * 1000,
- refetchOnWindowFocus: false,
- refetchOnMount: false,
+ staleTime: 5 * MINUTE_MS,
+ gcTime: 10 * MINUTE_MS,
  retry: 2,
  retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000),
  });

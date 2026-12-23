@@ -1,4 +1,4 @@
-import { Car } from 'lucide-react';
+import i18n from '../../i18n.js';
 import GenericListingDetails from '../components/details/GenericListingDetails.jsx';
 import { vehicleService } from '../../vehicle/services/vehicleService.js';
 import { VehicleCreateRequestDTO } from '../../vehicle/vehicles.js';
@@ -11,23 +11,23 @@ import {
  bodyTypeOptions,
  brandIdsForType,
  clearVehicleHierarchy,
- enginesForGeneration,
  filterModels,
- findEngine,
  findGeneration,
  generationsForModel,
  isCatalogLocked,
  isVehicleFieldVisible,
  ruledByVehicleType,
- showEngineFields,
  showGenerationFields,
  showTrimFields,
+ showVersionFields,
  syncCatalogVersion,
  toLookupOptions,
  toModelOptions,
  trimsForGeneration,
+ versionsForGeneration,
  versionYearRange,
 } from '../../vehicle/utils/vehicleCatalogUtils.js';
+import { formatNumber } from '../../common/utils/locale.js';
 
 const resetFromType = ({ ctx }) => {
  clearVehicleHierarchy(ctx.setValue, 'type');
@@ -60,27 +60,12 @@ const syncModelBrandType = ({ value, ctx }) => {
  }
 };
 
-// Version facts and the version id follow from the engine in syncCatalogVersion (form effect).
-// An engine without a catalog version only prefills what it knows; the seller can still edit it.
-const onEnginePicked = ({ value, ctx }) => {
- ctx.setValue('vehicleEngineId', value);
- const eng = findEngine(ctx.enums, value);
- if (!eng || eng.versionId) return;
- if (eng.fuelType) ctx.setValue('fuelType', eng.fuelType);
- if (eng.horsePower > 0) ctx.setValue('horsePower', eng.horsePower);
- if (eng.engineCapacity > 0) ctx.setValue('engineCapacity', eng.engineCapacity);
-};
-
 const lockable = (name) => ({
  disabledWhen: (ctx) => isCatalogLocked(ctx, name),
  getDescription: (ctx) => catalogLockedHint(ctx, name),
 });
 
 export const vehicleConfig = {
- label: 'Vehicle',
- icon: Car,
- description: 'Cars, motorcycles, bicycles and other vehicles',
-
  detailsComponent: GenericListingDetails,
  detailsSchema: {
  title: 'Vehicle Information',
@@ -102,7 +87,7 @@ export const vehicleConfig = {
  label: 'Mechanical',
  title: 'Mechanical',
  fields: [
- { label: 'Engine Variant', key: 'engine', enumKey: 'vehicleEngines' },
+ { label: 'Engine Variant', key: 'vehicleVersion', enumKey: 'vehicleVersions' },
  { label: 'Trim Package', key: 'trim', enumKey: 'vehicleTrims' },
  { label: 'Gear Type', key: 'gearbox', enumKey: 'gearTypes' },
  { label: 'Fuel Type', key: 'fuelType', enumKey: 'fuelTypes' },
@@ -119,7 +104,7 @@ export const vehicleConfig = {
  label: 'Usage',
  title: 'Usage',
  fields: [
- { label: 'Kilometer', key: 'mileage', format: (_listing, v) => (v ? `${Number(v).toLocaleString('tr-TR')} km` : null) },
+ { label: 'Kilometer', key: 'mileage', format: (_listing, v) => (v ? `${formatNumber(v)} km` : null) },
  { label: 'Fuel Consumption', key: 'fuelConsumption', format: (_listing, v) => (v ? `${v} L/100km` : null) },
  { label: 'Kilometers/Liter', key: 'kilometersPerLiter', format: (_listing, v) => (v ? `${v} km/L` : null) },
  { label: 'Wheels', key: 'wheels', format: (_listing, v) => (v ? `${v}"` : null) },
@@ -166,7 +151,6 @@ export const vehicleConfig = {
  horsePower: '',
  kilometersPerLiter: '',
  vehicleGenerationId: '',
- vehicleEngineId: '',
  vehicleVersionId: '',
  vehicleTrimId: '',
  },
@@ -242,7 +226,6 @@ export const vehicleConfig = {
  toLookupOptions(generationsForModel(ctx.enums, ctx.formData?.vehicleModelId)),
  onChange: ({ value, ctx }) => {
  ctx.setValue('vehicleGenerationId', value);
- ctx.setValue('vehicleEngineId', '');
  ctx.setValue('vehicleVersionId', '');
  ctx.setValue('vehicleTrimId', '');
  const gen = findGeneration(ctx.enums, value);
@@ -251,16 +234,15 @@ export const vehicleConfig = {
  },
  },
  {
- name: 'vehicleEngineId',
+ name: 'vehicleVersionId',
  label: 'Engine / Motor',
  type: 'enum',
- enumKey: 'vehicleEngines',
- requiredWhen: (ctx) => showEngineFields(ctx),
- visibleWhen: showEngineFields,
+ enumKey: 'vehicleVersions',
+ requiredWhen: (ctx) => showVersionFields(ctx),
+ visibleWhen: showVersionFields,
  disabledWhen: (ctx) => !ctx.formData?.vehicleGenerationId,
  getOptions: (ctx) =>
- toLookupOptions(enginesForGeneration(ctx.enums, ctx.formData?.vehicleGenerationId)),
- onChange: onEnginePicked,
+ toLookupOptions(versionsForGeneration(ctx.enums, ctx.formData?.vehicleGenerationId)),
  },
  {
  name: 'vehicleTrimId',
@@ -433,22 +415,26 @@ export const vehicleConfig = {
  const modelBrandId = ctx.formData?._modelBrandId;
 
  if (modelId && typeId && modelTypeId && String(modelTypeId) !== String(typeId)) {
- errors.vehicleModelId = 'Selected model does not belong to selected vehicle type';
+ errors.vehicleModelId = i18n.t('form_error_model_type', 'Seçilen model bu araç tipine ait değil.');
  }
  if (modelId && brandId && modelBrandId && String(modelBrandId) !== String(brandId)) {
- errors.vehicleModelId = 'Selected model does not belong to selected brand';
+ errors.vehicleModelId = i18n.t('form_error_model_brand', 'Seçilen model bu markaya ait değil.');
  }
  if (showGenerationFields(ctx) && !ctx.formData?.vehicleGenerationId) {
- errors.vehicleGenerationId = 'Please select a generation';
+ errors.vehicleGenerationId = i18n.t('form_error_generation_required', 'Kasa / nesil seç.');
  }
- if (showEngineFields(ctx) && !ctx.formData?.vehicleEngineId) {
- errors.vehicleEngineId = 'Please select an engine variant';
+ if (showVersionFields(ctx) && !ctx.formData?.vehicleVersionId) {
+ errors.vehicleVersionId = i18n.t('form_error_version_required', 'Motor seçeneği seç.');
  }
  const range = versionYearRange(ctx);
  const year = parseInt(ctx.formData?.year, 10);
  if (range && Number.isFinite(year)
  && ((range.from != null && year < range.from) || (range.to != null && year > range.to))) {
- errors.year = `This engine was sold from ${range.from ?? '?'} to ${range.to ?? 'today'}`;
+ errors.year = i18n.t('form_error_year_range', {
+ defaultValue: 'Bu motor {{from}} - {{to}} yılları arasında satıldı.',
+ from: range.from ?? '?',
+ to: range.to ?? i18n.t('form_error_year_today', 'bugün'),
+ });
  }
  return errors;
  },
@@ -465,7 +451,6 @@ export const vehicleConfig = {
  vehicleModelId: data?.vehicleModelId || data?.model?.id || '',
  vehicleTypeId: data?.vehicleTypeId || data?.vehicleType?.id || '',
  vehicleGenerationId: data?.vehicleGenerationId || data?.generation?.id || '',
- vehicleEngineId: data?.vehicleEngineId || data?.engine?.id || '',
  vehicleVersionId: data?.vehicleVersionId || data?.vehicleVersion?.id || '',
  vehicleTrimId: data?.vehicleTrimId || data?.trim?.id || '',
  attributes: data?.attributes && typeof data.attributes === 'object' ? data.attributes : {},
@@ -545,16 +530,16 @@ export const vehicleConfig = {
  toLookupOptions(generationsForModel(enums, selection?.vehicleModelId)),
  },
  {
- enumKey: 'vehicleEngines',
- initialDataKey: 'vehicleEngineId',
+ enumKey: 'vehicleVersions',
+ initialDataKey: 'vehicleVersionId',
  title: 'Motor / Engine',
  description: 'Select engine variant.',
  kind: 'grid',
  dependsOn: ['vehicleGenerationId'],
- paramKey: 'vehicleEngineId',
- visibleWhen: showEngineFields,
+ paramKey: 'vehicleVersionId',
+ visibleWhen: showVersionFields,
  getOptions: ({ enums, selection }) =>
- toLookupOptions(enginesForGeneration(enums, selection?.vehicleGenerationId)),
+ toLookupOptions(versionsForGeneration(enums, selection?.vehicleGenerationId)),
  },
  {
  enumKey: 'vehicleTrims',

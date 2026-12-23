@@ -153,7 +153,7 @@ const CheckoutAddressStep = ({
   const addAddressButton = (
     <Button variant="ghost" size="sm" onClick={() => setIsAddAddressModalOpen(true)}>
       <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-      <span>{t('add_address', 'Yeni adres')}</span>
+      <span>{t('add_address', 'Adres Ekle')}</span>
     </Button>
   );
 
@@ -245,16 +245,16 @@ const CheckoutAddressStep = ({
         </Section>
 
         <Section
-          title={isMeetup ? t('billing_address', 'Fatura adresi') : t('shipping_address', 'Teslimat adresi')}
+          title={isMeetup ? t('billing_address', 'Fatura adresi') : t('shipping_address', 'Teslimat Adresi')}
           action={hasAddresses ? addAddressButton : null}
         >
           {!hasAddresses ? (
             <div className="rounded bg-background-secondary p-6 text-center">
-              <p className="text-sm font-medium text-text-primary">{t('no_saved_addresses', 'Kayıtlı adresin yok')}</p>
+              <p className="text-sm font-medium text-text-primary">{t('no_saved_addresses', 'Kayıtlı adres yok.')}</p>
               <p className="mt-1 text-sm text-text-secondary">{t('checkout_add_first_address', 'Siparişi tamamlamak için bir adres ekle.')}</p>
               <Button size="sm" className="mt-4" onClick={() => setIsAddAddressModalOpen(true)}>
                 <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                <span>{t('add_address', 'Adres ekle')}</span>
+                <span>{t('add_address', 'Adres Ekle')}</span>
               </Button>
             </div>
           ) : (
@@ -311,7 +311,7 @@ const CheckoutAddressStep = ({
                       className={`${inputNormal} sm:max-w-sm`}
                       aria-label={t('billing_address', 'Fatura adresi')}
                     >
-                      <option value="">{t('choose_billing_address', 'Fatura adresi seç')}</option>
+                      <option value="">{t('choose_billing_address', 'Fatura adresi seçin')}</option>
                       {addresses.map(a => (
                         <option key={a.id} value={a.id}>
                           {a.title ? `${a.title}: ` : ''}{a.addressLine} ({a.city})
@@ -334,22 +334,22 @@ const CheckoutAddressStep = ({
           {extrasOpen ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-1 block text-sm font-medium text-text-tertiary">{t('order_name', 'Sipariş adı')}</span>
+                <span className="mb-1 block text-sm font-medium text-text-tertiary">{t('order_name', 'Sipariş adı…')}</span>
                 <input
                   type="text"
                   className={inputNormal}
-                  placeholder={t('e_g_birthday_gift', 'Örn: Doğum günü hediyesi')}
+                  placeholder={t('e_g_birthday_gift', 'örn. Doğum günü hediyesi')}
                   value={orderName || ''}
                   onChange={e => setOrderName(e.target.value)}
                   maxLength={100}
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-sm font-medium text-text-tertiary">{t('notes', 'Teslimat notu')}</span>
+                <span className="mb-1 block text-sm font-medium text-text-tertiary">{t('notes', 'Notlar')}</span>
                 <input
                   type="text"
                   className={inputNormal}
-                  placeholder={t('delivery_notes', 'Örn: Zile basmayın')}
+                  placeholder={t('delivery_notes', 'Teslimat notları')}
                   value={notes || ''}
                   onChange={e => setNotes(e.target.value)}
                 />

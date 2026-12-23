@@ -59,7 +59,7 @@ const HeaderInboxMenu = ({
           <nav className="mt-1 flex flex-col gap-0.5" aria-label={t('inbox', 'Gelen Kutusu')}>
             <Link to={tabUrl(INBOX_TABS.EMAILS)} onClick={onClose} className={rowClass}>
               <Mail className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
-              <span className="min-w-0 flex-1 font-medium text-text-primary">{t('mail', 'E-posta')}</span>
+              <span className="min-w-0 flex-1 font-medium text-text-primary">{t('mail', 'Posta')}</span>
               {countBadge(emailCount)}
             </Link>
             <Link to={tabUrl(INBOX_TABS.NOTIFICATIONS)} onClick={onClose} className={rowClass}>
@@ -69,13 +69,13 @@ const HeaderInboxMenu = ({
             </Link>
             <Link to={tabUrl(INBOX_TABS.CHAT)} onClick={onClose} className={rowClass}>
               <MessageSquare className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
-              <span className="min-w-0 flex-1 font-medium text-text-primary">{t('chat', 'Mesajlar')}</span>
+              <span className="min-w-0 flex-1 font-medium text-text-primary">{t('chat', 'Sohbet')}</span>
               {countBadge(chatCount)}
             </Link>
             <hr className="my-1 border-0 border-t border-border-light" />
             <Link to={ROUTES.FORUM} onClick={onClose} className={rowClass}>
               <Users className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
-              <span className="min-w-0 flex-1 font-medium text-text-primary">{t('forum_community', 'Topluluk')}</span>
+              <span className="min-w-0 flex-1 font-medium text-text-primary">{t('forum_community', 'Forum / Topluluk')}</span>
             </Link>
           </nav>
         </HeaderDropdownPanel>

@@ -12,6 +12,7 @@ import ComplaintButton from '../../complaint/components/ComplaintButton.jsx';
 import ListingCardActions from './ListingCardActions.jsx';
 import SafeMeetupModal from './SafeMeetupModal.jsx';
 import { formatCurrency, formatShortDate } from '../../common/formatters.js';
+import { activeLocale } from '../../common/utils/locale.js';
 
 // Secondary actions sit next to the price as borderless icon buttons; the CTAs below carry the only edges.
 const ICON_BUTTON =
@@ -42,8 +43,8 @@ const ListingBuyBox = ({
   copiedLink,
   onChanged
 }) => {
-  const { t, i18n } = useTranslation();
-  const dateLocale = i18n.language?.startsWith('en') ? 'en-US' : 'tr-TR';
+  const { t } = useTranslation();
+  const dateLocale = activeLocale();
   const { canMakeOffers, canCheckout } = useRestrictionFlags();
   const [isSafetyOpen, setIsSafetyOpen] = useState(false);
   const viewCount = listing.viewCount ?? listing.viewStats?.totalViews ?? 0;
@@ -79,7 +80,7 @@ const ListingBuyBox = ({
           )}
           {price.hasCampaign && (
             <Badge variant="error">
-              {listing.campaignName || t('discount', 'İndirim')}
+              {listing.campaignName || t('discount', '% İndirim')}
               {price.discount ? ` −%${price.discount}` : ''}
             </Badge>
           )}
@@ -128,8 +129,8 @@ const ListingBuyBox = ({
       {isOwner ? (
         <div className="mt-5 space-y-3">
           <div className="grid grid-cols-3 divide-x divide-border-light rounded border border-border-light">
-            <OwnerStat label={t('views', 'Görüntülenme')} value={viewCount} />
-            <OwnerStat label={t('favorites', 'Favori')} value={favoriteCount} />
+            <OwnerStat label={t('views', 'görüntülenme')} value={viewCount} />
+            <OwnerStat label={t('favorites', 'Favoriler')} value={favoriteCount} />
             <OwnerStat label={t('in_carts', 'Sepette')} value={cartReservations} />
           </div>
           <ListingCardActions listing={listing} onChanged={onChanged} variant="button" />
@@ -145,12 +146,12 @@ const ListingBuyBox = ({
                     ? t('adding_to_cart', 'Ekleniyor...')
                     : cart.isInCart
                       ? t('go_to_cart', 'Sepette, sepete git')
-                      : t('add_to_cart', 'Sepete ekle')}
+                      : t('add_to_cart', 'Sepete Ekle')}
                 </span>
               </Button>
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="secondary" onClick={onMakeOffer} disabled={!canMakeOffers} title={canMakeOffers ? undefined : 'Hesabınızdaki kısıtlama nedeniyle teklif veremezsiniz'}>
-                  {t('make_an_offer', 'Teklif ver')}
+                  {t('make_an_offer', 'Teklif Ver')}
                 </Button>
                 <ContactSellerButton listing={listing} variant="secondary" label={t('send_message', 'Mesaj gönder')} />
               </div>

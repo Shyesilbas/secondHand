@@ -2,9 +2,9 @@ import PageContainer from '@/common/components/layout/PageContainer';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useLocation } from 'react-router-dom';
 import { orderService } from '../services/orderService.js';
-import { ORDER_QUERY_KEYS } from '../orderConstants.js';
 import OrderSuccessModal from '../components/OrderSuccessModal.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 const resolveOrderId = payload => payload?.id || payload?.orderId || null;
 const resolveOrderNumber = payload => payload?.orderNumber || payload?.orderNo || null;
@@ -20,7 +20,7 @@ const OrderSuccessPage = () => {
 
   // Navigation state may carry only totals; load the full order when its items are missing.
   const { data: fetchedOrder, isLoading } = useQuery({
-    queryKey: navOrderId ? ORDER_QUERY_KEYS.detail(navOrderId, false) : ORDER_QUERY_KEYS.byNumber(navOrderNumber),
+    queryKey: navOrderId ? QUERY_KEYS.orders.detail(navOrderId, false) : QUERY_KEYS.orders.byNumber(navOrderNumber),
     queryFn: () => (navOrderId ? orderService.getById(navOrderId) : orderService.getByOrderNumber(navOrderNumber)),
     enabled: !isSplit && !!(navOrderId || navOrderNumber) && !Array.isArray(navOrder?.orderItems),
   });

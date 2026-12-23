@@ -5,24 +5,24 @@
 > - **Backend Module:** [`email`](../../../src/main/java/com/serhat/secondhand/email/README.md)
 > - **Architecture Deep Dive:** [`docs/email-architecture-and-event-driven-dispatch.md`](../../../docs/email-architecture-and-event-driven-dispatch.md)
 
-## 1. Executive Summary & Route Map
+## 1. Route Map
 
-- `/emails` redirects to `/inbox?tab=emails` (`AppRoutes.jsx`); the UI renders inside `InboxPage`.
+- `/emails` redirects to `/inbox?tab=emails` (`AppRoutes.jsx`); `EmailsPage` renders inside `InboxPage`.
 
 ## 2. React Query Keys
 
-Generated from code; the hook files are the source of truth.
+Keys come from `src/common/constants/queryKeys.js`; the hook files are the source of truth for arguments.
 
 | Query key | Defined in |
 |---|---|
-| `['emails', 'my', user?.id, page, filterType]` | `EmailsPage.jsx` |
+| `QUERY_KEYS.emails.minePage(user?.id, page, filterType)` | `EmailsPage.jsx` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `['badgeCounts', user?.id]` | `EmailsPage.jsx` |
-| `['emails', 'my', user?.id, page, filterType]` | `EmailsPage.jsx` |
-| `['emails', 'my', user?.id]` | `EmailsPage.jsx` |
+| `QUERY_KEYS.badgeCounts(user?.id)` | `EmailsPage.jsx` |
+| `QUERY_KEYS.emails.mine(user?.id)` | `EmailsPage.jsx` |
+| `QUERY_KEYS.emails.minePage(user?.id, page, filterType)` | `EmailsPage.jsx` |
 
-## 3. Security & Content Sanitization
-- Outbound transactional emails contain pre-rendered Thymeleaf HTML.
-- `<EmailContent>` renders email bodies inside a sanitized container with restricted script execution, preventing Cross-Site Scripting (XSS).
+## 3. Module Rules
+- Mail HTML is rendered by the backend (Thymeleaf). `EmailContent` shows it in an `iframe` whose `sandbox` does not allow scripts, and grows the frame to the content height.
+- Reading or deleting a mail also refreshes the header badge counts.

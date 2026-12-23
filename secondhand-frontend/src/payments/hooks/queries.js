@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { paymentService } from '../services/paymentService.js';
-import { PAYMENT_QUERY_KEYS } from '../paymentSchema.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { SECOND_MS, MINUTE_MS } from '../../common/constants/time.js';
 
 export const usePaymentsQuery = ({ userId, currentPage, pageSize, filters }) => {
     return useQuery({
-        queryKey: [...PAYMENT_QUERY_KEYS.payments, 'my', 'list', userId || 'anonymous', currentPage, pageSize, filters],
+        queryKey: QUERY_KEYS.payments.list(userId, currentPage, pageSize, filters),
         queryFn: async () => {
             const paymentsData = await paymentService.getMyPayments(currentPage, pageSize, filters);
             const payments = paymentsData.content || [];
@@ -21,10 +22,8 @@ export const usePaymentsQuery = ({ userId, currentPage, pageSize, filters }) => 
             };
         },
         enabled: !!userId,
-        staleTime: 30 * 1000,
-        gcTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        refetchOnMount: true,
+        staleTime: 30 * SECOND_MS,
+        gcTime: 10 * MINUTE_MS,
     });
 };
 
@@ -33,13 +32,11 @@ export const usePaymentStatisticsQuery = (providerName, options = {}) => {
     const { user, isAuthenticated } = useAuthState();
 
     return useQuery({
-        queryKey: [...PAYMENT_QUERY_KEYS.paymentStatistics, user?.id, providerName],
+        queryKey: QUERY_KEYS.payments.statistics(user?.id, providerName),
         queryFn: () => paymentService.getStatistics(providerName),
         enabled: enabled && !!(isAuthenticated && user?.id),
-        staleTime: 30 * 1000,
-        gcTime: 10 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        refetchOnMount: true,
+        staleTime: 30 * SECOND_MS,
+        gcTime: 10 * MINUTE_MS,
         retry: 1,
     });
 };
@@ -50,10 +47,10 @@ export const useListingFeeQuoteQuery = (options = {}) => {
     const { user, isAuthenticated } = useAuthState();
 
     return useQuery({
-        queryKey: [...PAYMENT_QUERY_KEYS.listingFeeQuote, user?.id],
+        queryKey: QUERY_KEYS.payments.listingFeeQuote(user?.id),
         queryFn: () => paymentService.getListingFeeQuote(),
         enabled: enabled && !!(isAuthenticated && user?.id),
-        staleTime: 15 * 1000,
+        staleTime: 15 * SECOND_MS,
         refetchOnWindowFocus: true,
     });
 };

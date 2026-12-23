@@ -1,23 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { orderService } from '../services/orderService.js';
 import { paymentService } from '../../payments/services/paymentService.js';
-import { PAYMENT_QUERY_KEYS } from '../../payments/paymentSchema.js';
-import { ORDER_QUERY_KEYS, hasOrderAction } from '../orderConstants.js';
+import { hasOrderAction } from '../orderConstants.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { orderItemIds, reviewItemKey, useOrderItemReviews } from './useOrderItemReviews.js';
 import { useOrderSearch } from './useOrderSearch.js';
 import {
  ORDER_ACTIONS,
  ORDER_DEFAULTS,
- ORDER_MESSAGES,
  ORDER_LIST_TABS,
  ORDER_TIME,
  ORDER_VIEW_MODES,
  getOrderTabStatuses,
 } from '../constants/orderUiConstants.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 
 const useOrdersListQuery = ({ mode, page, size, sort, direction, deliveryMethod, statuses, orderNumber }) => {
@@ -25,11 +25,12 @@ const useOrdersListQuery = ({ mode, page, size, sort, direction, deliveryMethod,
  const queryClient = useQueryClient();
  const isSeller = mode === ORDER_VIEW_MODES.SELLER;
 
- const queryKey = useMemo(() => (
- isSeller
- ? ORDER_QUERY_KEYS.sellerOrdersList(user?.id, page, size, sort, direction, deliveryMethod, statuses, orderNumber)
- : ORDER_QUERY_KEYS.myOrders(user?.id, page, size, sort, direction, deliveryMethod, statuses, orderNumber)
- ), [isSeller, user?.id, page, size, sort, direction, deliveryMethod, statuses, orderNumber]);
+ const queryKey = useMemo(() => {
+ const listParams = { page, size, sort, direction, deliveryMethod, statuses, orderNumber };
+ return isSeller
+ ? QUERY_KEYS.sellerOrders.list(user?.id, listParams)
+ : QUERY_KEYS.orders.my(user?.id, listParams);
+ }, [isSeller, user?.id, page, size, sort, direction, deliveryMethod, statuses, orderNumber]);
 
  const queryFn = useCallback(() => {
  const filters = { statuses, orderNumber };
@@ -44,21 +45,19 @@ const useOrdersListQuery = ({ mode, page, size, sort, direction, deliveryMethod,
  enabled: !!user?.id,
  staleTime: ORDER_TIME.ORDERS_LIST_STALE_MS,
  gcTime: ORDER_TIME.ORDERS_QUERY_GC_MS,
- refetchOnWindowFocus: false,
  refetchOnMount: 'always',
  placeholderData: keepPreviousData,
  });
 
  const countsQuery = useQuery({
  queryKey: isSeller
- ? ORDER_QUERY_KEYS.sellerStatusCounts(user?.id, deliveryMethod)
- : ORDER_QUERY_KEYS.myStatusCounts(user?.id, deliveryMethod),
+ ? QUERY_KEYS.sellerOrders.statusCounts(user?.id, deliveryMethod)
+ : QUERY_KEYS.orders.myStatusCounts(user?.id, deliveryMethod),
  queryFn: () => (isSeller
  ? orderService.sellerOrderStatusCounts(deliveryMethod)
  : orderService.myOrderStatusCounts(deliveryMethod)),
  enabled: !!user?.id,
  staleTime: ORDER_TIME.ORDERS_LIST_STALE_MS,
- refetchOnWindowFocus: false,
  });
 
  const statusCounts = useMemo(() => {
@@ -70,13 +69,12 @@ const useOrdersListQuery = ({ mode, page, size, sort, direction, deliveryMethod,
  }, [countsQuery.data]);
 
  const refresh = useCallback(() => {
- queryClient.invalidateQueries({
- queryKey: mode === ORDER_VIEW_MODES.SELLER ? ORDER_QUERY_KEYS.sellerOrders : ORDER_QUERY_KEYS.orders,
- });
- queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.escrow });
- queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.paymentStatistics });
- queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.payments });
- }, [queryClient, mode]);
+ // The open order's detail lives under `orders` for sellers too.
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.orders.all });
+ if (isSeller) queryClient.invalidateQueries({ queryKey: QUERY_KEYS.sellerOrders.all });
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.escrow.all });
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.payments.all });
+ }, [queryClient, isSeller]);
 
  return {
  data,
@@ -90,11 +88,12 @@ const useOrdersListQuery = ({ mode, page, size, sort, direction, deliveryMethod,
 };
 
 export const usePendingEscrowAmount = (options = {}) => {
+ const { t } = useTranslation();
  const { user } = useAuthState();
  const enabled = options.enabled !== false && !!user?.id;
 
  const { data, isLoading, error, refetch } = useQuery({
- queryKey: ORDER_QUERY_KEYS.pendingEscrow(user?.id),
+ queryKey: QUERY_KEYS.escrow.pending(user?.id),
  queryFn: async () => {
  const response = await orderService.getPendingEscrowAmount();
  return response.amount || 0;
@@ -103,14 +102,12 @@ export const usePendingEscrowAmount = (options = {}) => {
  staleTime: ORDER_TIME.PENDING_ESCROW_STALE_MS,
  gcTime: ORDER_TIME.ESCROW_QUERY_GC_MS,
  refetchInterval: ORDER_TIME.PENDING_ESCROW_REFRESH_MS,
- refetchOnWindowFocus: false,
- refetchOnMount: true,
  });
 
  return {
  pendingEscrowAmount: data ?? 0,
  isLoading,
- error: error?.message || null,
+ error: error ? getErrorMessage(error, t('pending_escrow_failed', 'Emanetteki tutar yüklenemedi.')) : null,
  refetch,
  };
 };
@@ -122,6 +119,7 @@ export const useOrderFlow = ({
  initialSortField = null,
  initialSortDirection = ORDER_DEFAULTS.SORT_DIRECTION,
 }) => {
+ const { t } = useTranslation();
  const mode = viewMode === ORDER_VIEW_MODES.SELLER ? ORDER_VIEW_MODES.SELLER : ORDER_VIEW_MODES.BUYER;
  const isBuyer = mode === ORDER_VIEW_MODES.BUYER;
  const notification = useNotification();
@@ -225,11 +223,11 @@ export const useOrderFlow = ({
  const payments = await paymentService.getMyPayments(ORDER_DEFAULTS.INITIAL_PAGE, ORDER_DEFAULTS.SEARCH_PAYMENT_FETCH_SIZE);
  const payment = (payments.content || []).find((p) => String(p.paymentId) === String(paymentReference));
  if (payment) setReceiptPayment(payment);
- else notification.showError('Receipt', ORDER_MESSAGES.RECEIPT_NOT_FOUND);
+ else notification.showError(t('receipt', 'Makbuz'), t('order_msg_receipt_not_found', 'Bu ödemenin makbuzu son ödemeleriniz arasında bulunamadı.'));
  } catch (err) {
- notification.showError('Receipt', getErrorMessage(err, ORDER_MESSAGES.RECEIPT_LOAD_FAILED));
+ notification.showError(t('receipt', 'Makbuz'), getErrorMessage(err, t('order_msg_receipt_load_failed', 'Makbuz yüklenemedi. Lütfen tekrar deneyin.')));
  }
- }, [notification]);
+ }, [notification, t]);
 
  const closeReceipt = useCallback(() => setReceiptPayment(null), []);
  const closeOrderModal = useCallback(() => setSelectedOrder(null), []);
@@ -244,36 +242,36 @@ export const useOrderFlow = ({
  else setSelectedOrder(order);
  }, [isBuyer, listReviews]);
 
- // Order list, detail and item reviews all live under the `orders` key, so one invalidation refreshes them.
+ // `refresh` covers the order list, detail and item reviews; profile reviews and rating stats have their own key.
  const handleReviewSuccess = useCallback(() => {
- queryClient.invalidateQueries({ queryKey: ORDER_QUERY_KEYS.orders });
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.reviews.all });
  refresh();
  }, [queryClient, refresh]);
 
  const handleQuickReviewCreated = useCallback((payload) => {
  notification.showSuccess(
- ORDER_MESSAGES.REVIEW_SUBMITTED_TITLE,
- payload?.comment?.trim() ? ORDER_MESSAGES.REVIEW_SUBMITTED_WITH_COMMENT : ORDER_MESSAGES.REVIEW_SUBMITTED_RATING_ONLY
+ t('order_msg_review_submitted_title', 'Değerlendirmeniz gönderildi'),
+ payload?.comment?.trim() ? t('order_msg_review_submitted_with_comment', 'Teşekkürler, yorumunuz kaydedildi.') : t('order_msg_review_submitted_rating_only', 'Puanınız için teşekkürler.')
  );
  handleReviewSuccess();
- }, [handleReviewSuccess, notification]);
+ }, [handleReviewSuccess, notification, t]);
 
  const completeOrder = useCallback((orderId, e) => {
  e?.stopPropagation?.();
  notification.showConfirmation(
- ORDER_MESSAGES.CONFIRM_ORDER_MODAL_TITLE,
- ORDER_MESSAGES.CONFIRM_ORDER_MODAL_BODY,
+ t('order_msg_confirm_order_modal_title', 'Siparişi onaylıyor musunuz?'),
+ t('order_msg_confirm_order_modal_body', 'Siparişi teslim aldığınızı onaylamak üzeresiniz. Onayladıktan sonra bu ekrandan siparişi iptal edemez veya iade talep edemezsiniz. Devam etmeden önce üründen memnun olduğunuzdan emin olun.'),
  async () => {
  try {
  await orderService.completeOrder(orderId);
  refresh();
  } catch (err) {
- notification.showError('Error', getErrorMessage(err, ORDER_MESSAGES.COMPLETE_ORDER_FAILED));
+ notification.showError(null, getErrorMessage(err, t('order_msg_complete_order_failed', 'Sipariş onaylanamadı.')));
  }
  },
- { confirmLabel: ORDER_MESSAGES.CONFIRM_ORDER_BUTTON, cancelLabel: ORDER_MESSAGES.CANCEL_ORDER_BUTTON }
+ { confirmLabel: t('order_msg_confirm_order_button', 'Siparişi onayla'), cancelLabel: t('order_msg_cancel_order_button', 'Vazgeç') }
  );
- }, [notification, refresh]);
+ }, [notification, refresh, t]);
 
  const refreshAll = useCallback(() => {
  refresh();
@@ -284,7 +282,7 @@ export const useOrderFlow = ({
  viewMode,
  orders,
  loading,
- error: error?.message || null,
+ error: error ? getErrorMessage(error, t('orders_load_failed', 'Siparişler yüklenemedi')) : null,
  pagination,
  deliveryMethodFilter,
  setDeliveryMethodFilter,

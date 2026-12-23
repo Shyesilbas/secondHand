@@ -268,7 +268,7 @@ const FilterStatus = ({
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="inline-flex items-center gap-1.5 rounded-sm border border-accent-teal bg-accent-teal-50 px-2.5 py-1 text-sm font-medium text-accent-teal-800">
             <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-            {activeCount} {t("filter", "filtre")}
+            {activeCount} {t("filter", "Filtrele")}
           </span>
           {activeTags.map((tag, i) => (
             <span key={i} className="inline-flex items-center rounded-sm border border-border-light bg-background-primary px-2.5 py-1 text-sm text-text-secondary">
@@ -281,7 +281,7 @@ const FilterStatus = ({
             className="ml-1 inline-flex items-center gap-1 rounded-sm px-2 py-1 text-sm font-medium text-text-tertiary transition-colors duration-150 hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <X className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-            {t("clear_all", "Temizle")}
+            {t("clear_all", "Tümünü Temizle")}
           </button>
         </div>
       ) : <span aria-hidden />}

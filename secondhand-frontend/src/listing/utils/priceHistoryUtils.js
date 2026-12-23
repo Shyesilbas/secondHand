@@ -12,7 +12,7 @@ export const sortPriceHistoryDesc = (history) => {
 
 export const formatHistoryDateLabel = (changeDate) => {
   if (!changeDate) return '';
-  return String(formatDateTime(changeDate, 'tr-TR')).split(' ')[0] || '';
+  return String(formatDateTime(changeDate)).split(' ')[0] || '';
 };
 
 export const getHistoryCurrency = (entry, fallbackCurrency) => {

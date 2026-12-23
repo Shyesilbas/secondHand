@@ -6,12 +6,18 @@ import { Tag as FiTag, CheckCircle2 as FiCheckCircle, XCircle as FiXCircle, Cloc
 import { useRestrictionFlags } from '../../complaint/hooks/useComplaints.js';
 import { formatCurrency } from '../../common/formatters.js';
 import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { ROUTES } from '../../common/constants/routes.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { useNotification } from '../../notification/NotificationContext.jsx';
 
 export const InChatOfferCard = ({ message, currentUserId }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { canCheckout } = useRestrictionFlags();
+    const { showError } = useNotification();
+    const showFailure = (error) => showError(null, getErrorMessage(error, t('offer_msg_update_failed', 'Teklif güncellenemedi. Lütfen tekrar deneyin.')));
 
     const isSender = String(message.senderId) === String(currentUserId);
     const offerId = message.offerId;
@@ -23,17 +29,19 @@ export const InChatOfferCard = ({ message, currentUserId }) => {
     const acceptMutation = useMutation({
         mutationFn: (id) => offerService.acceptOffer(id),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['chatMessages', message.chatRoomId] });
-            queryClient.invalidateQueries({ queryKey: ['offers'] });
-        }
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.chat.messages(currentUserId, message.chatRoomId) });
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.offers.all });
+        },
+        onError: showFailure
     });
 
     const rejectMutation = useMutation({
         mutationFn: (id) => offerService.rejectOffer(id),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['chatMessages', message.chatRoomId] });
-            queryClient.invalidateQueries({ queryKey: ['offers'] });
-        }
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.chat.messages(currentUserId, message.chatRoomId) });
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.offers.all });
+        },
+        onError: showFailure
     });
 
     const getStatusConfig = () => {
@@ -129,7 +137,7 @@ export const InChatOfferCard = ({ message, currentUserId }) => {
             {status === 'ACCEPTED' && (
                 <div className="pt-1">
                     <button
-                        onClick={() => navigate(`/checkout?offerId=${offerId}`)}
+                        onClick={() => navigate(`${ROUTES.CHECKOUT}?offerId=${offerId}`)}
                         disabled={!canCheckout}
                         className={`${buttonClasses('primary', 'sm')} w-full`}
                     >

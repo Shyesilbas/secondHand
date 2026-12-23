@@ -17,7 +17,7 @@ const SecuritySummary = ({
       <Card shadow={false}>
         <div>
           <p className="text-sm font-medium text-text-tertiary">
-            {t('total_events', 'Toplam Hareket')}
+            {t('total_events', 'Toplam Olaylar')}
           </p>
           <p className="mt-1 text-2xl font-semibold tabular-nums text-text-primary">
             {totalElements}
@@ -32,7 +32,7 @@ const SecuritySummary = ({
       <Card shadow={false}>
         <div>
           <p className="text-sm font-medium text-text-tertiary">
-            {t('failed_attempts', 'Son Şüpheli Denemeler')}
+            {t('failed_attempts', 'Başarısız Denemeler')}
           </p>
           <p
             className={`mt-1 text-2xl font-semibold tabular-nums ${failedAttempts > 0 ? 'text-status-error-text' : 'text-text-primary'

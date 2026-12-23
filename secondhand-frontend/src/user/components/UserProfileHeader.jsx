@@ -11,6 +11,7 @@ import { ROUTES } from '../../common/constants/routes.js';
 import { useRestrictionFlags } from '../../complaint/hooks/useComplaints.js';
 import { useBlockUser } from '../../user/hooks/useBlocking.js';
 import { Ban, Award, Plus, Settings, ShieldCheck, Star } from 'lucide-react';
+import { formatNumber } from '../../common/utils/locale.js';
 
 const Stat = ({ label, children }) => (
  <div className="min-w-0 px-4 py-3 first:pl-0 sm:px-5">
@@ -43,7 +44,7 @@ const GreatSellerProgress = ({ greatSeller }) => {
  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
  <p className="inline-flex items-center gap-2 text-sm font-medium text-text-primary">
  <Award className="h-4 w-4 text-status-warning" strokeWidth={1.5} aria-hidden />
- {t('great_seller_milestones', 'Harika satıcı kriterleri')}
+ {t('great_seller_milestones', 'Harika Satıcı Aşamaları')}
  </p>
  <p className="text-sm text-text-tertiary">
  {greatSeller.eligible
@@ -57,7 +58,7 @@ const GreatSellerProgress = ({ greatSeller }) => {
  value={`${greatSeller.qualifyingSalesLastWindow ?? 0}/${greatSeller.qualifyingSalesTarget ?? 0}`}
  met={greatSeller.salesMet}
  pct={pct(greatSeller.qualifyingSalesLastWindow, greatSeller.qualifyingSalesTarget)}
- hint={t('great_seller_sales_hint', { defaultValue: 'Birim fiyatı en az {{amount}} TL olan satışlar', amount: minTry.toLocaleString('tr-TR') })}
+ hint={t('great_seller_sales_hint', { defaultValue: 'Birim fiyatı en az {{amount}} TL olan satışlar', amount: formatNumber(minTry) })}
  />
  <ProgressRow
  label={t('distinct_reviewers', 'Farklı değerlendiren')}
@@ -66,7 +67,7 @@ const GreatSellerProgress = ({ greatSeller }) => {
  pct={pct(greatSeller.distinctReviewerCount, greatSeller.distinctReviewerTarget)}
  />
  <ProgressRow
- label={t('rating', 'Puan')}
+ label={t('rating', 'Değerlendirme')}
  value={`${avg.toFixed(1)}/${minRating.toFixed(1)}`}
  met={greatSeller.ratingMet}
  pct={greatSeller.ratingMet ? 100 : pct(avg, minRating)}
@@ -118,7 +119,7 @@ const UserProfileHeader = ({ user, isOwnProfile, reviewStats, greatSeller, activ
  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-text-tertiary">
  {isGreatSeller && (
  <Badge variant="warning" icon={Award}>
- {t('great_seller', 'Harika satıcı')}
+ {t('great_seller', 'Harika Satıcı')}
  </Badge>
  )}
  {user?.accountVerified && (
@@ -137,14 +138,14 @@ const UserProfileHeader = ({ user, isOwnProfile, reviewStats, greatSeller, activ
  <>
  <Link to={ROUTES.PROFILE} className={buttonClasses('secondary', 'sm')}>
  <Settings className="h-4 w-4" strokeWidth={1.5} aria-hidden />
- {t('account_settings', 'Hesap ayarları')}
+ {t('account_settings', 'Hesap Ayarları')}
  </Link>
  {canCreateListings ? <Link to={ROUTES.CREATE_LISTING} className={buttonClasses('primary', 'sm')}>
  <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
- {t('create_listing', 'İlan oluştur')}
+ {t('create_listing', 'İlan ver')}
  </Link> : <button type="button" disabled title="Hesabınızdaki kısıtlama nedeniyle ilan oluşturamazsınız" className={`${buttonClasses('primary', 'sm')} disabled:cursor-not-allowed disabled:opacity-50`}>
  <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
- {t('create_listing', 'İlan oluştur')}
+ {t('create_listing', 'İlan ver')}
  </button>}
  </>
  ) : (
@@ -170,8 +171,8 @@ const UserProfileHeader = ({ user, isOwnProfile, reviewStats, greatSeller, activ
  className="w-9 !px-0"
  disabled={blockMutation.isPending}
  onClick={() => blockMutation.mutate(user.id)}
- aria-label={t('block_user', 'Kullanıcıyı Engelle')}
- title={t('block_user', 'Kullanıcıyı Engelle')}
+ aria-label={t('block_user', 'Kullanıcıyı engelle')}
+ title={t('block_user', 'Kullanıcıyı engelle')}
  >
  <Ban className="h-4 w-4" strokeWidth={1.5} aria-hidden />
  </Button>
@@ -182,7 +183,7 @@ const UserProfileHeader = ({ user, isOwnProfile, reviewStats, greatSeller, activ
  </div>
 
  <div className="mt-5 grid grid-cols-3 divide-x divide-border-light border-t border-border-light pt-1">
- <Stat label={t('rating', 'Puan')}>
+ <Stat label={t('rating', 'Değerlendirme')}>
  {reviewCount > 0 ? (
  <span className="inline-flex items-center gap-1">
  <Star className="h-4 w-4 fill-status-warning text-status-warning" strokeWidth={1.5} aria-hidden />
@@ -193,7 +194,7 @@ const UserProfileHeader = ({ user, isOwnProfile, reviewStats, greatSeller, activ
  <span className="text-sm font-normal text-text-tertiary">{t('no_reviews_yet', 'Henüz yok')}</span>
  )}
  </Stat>
- <Stat label={t('active_listings', 'Yayındaki ilan')}>{activeListingCount ?? '—'}</Stat>
+ <Stat label={t('active_listings', 'Aktif İlanlar')}>{activeListingCount ?? '—'}</Stat>
  <Stat label={t('member_since_label', 'Üyelik')}>{memberSince || '—'}</Stat>
  </div>
 

@@ -6,9 +6,8 @@ import { OFFER_DEFAULTS, OFFER_STATUSES, OFFER_TABS } from '../offerConstants.js
 import { OFFER_STATUS_PRESENTATION, offerCounterpart } from '../utils/offerPresentation.js';
 import Badge from '../../common/components/ui/Badge.jsx';
 import Button from '../../common/components/ui/Button.jsx';
+import { HOUR_MS, DAY_MS } from '../../common/constants/time.js';
 
-const HOUR_MS = 3600000;
-const DAY_MS = 24 * HOUR_MS;
 
 const timeLeft = (t, iso) => {
   if (!iso) return null;

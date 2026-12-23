@@ -16,7 +16,6 @@ import UserProfileHeader, { UserProfileHeaderSkeleton } from '../components/User
 import UserReviews from '../components/UserReviews.jsx';
 import Pagination from '../../common/components/ui/Pagination.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
-import Alert from '../../common/components/ui/Alert.jsx';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import Button, { buttonClasses } from '../../common/components/ui/Button.jsx';
 import Skeleton, { SkeletonGrid } from '../../common/components/ui/Skeleton.jsx';
@@ -24,6 +23,7 @@ import Tabs from '../../common/components/ui/Tabs.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
 import { useBlockStatus, useBlockUser, useUnblockUser } from '../hooks/useBlocking.js';
 import { useGreatSellerStatus } from '../hooks/useGreatSellerStatus.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 // 12 fills the 2, 3 and 4 column grids without a ragged last row.
 const LISTINGS_PAGE_SIZE = 12;
@@ -38,7 +38,7 @@ const TABS = [
 
 const useUserProfile = (userId) => {
  const { data, isLoading, error } = useQuery({
- queryKey: ['users', 'profile', userId],
+ queryKey: QUERY_KEYS.users.profile(userId),
  queryFn: () => userService.getUserById(userId),
  enabled: !!userId
  });
@@ -112,7 +112,7 @@ const UserProfilePage = () => {
  if (userLoading || (!isOwnProfile && blockLoading)) {
  return (
  <div className="bg-background-page">
- <PageContainer className="space-y-6 py-8" aria-busy="true" aria-label={t("loading_profile", "Profil yükleniyor")}>
+ <PageContainer className="space-y-6 py-8" aria-busy="true" aria-label={t("loading_profile", "Profil yükleniyor...")}>
  <UserProfileHeaderSkeleton />
  <Skeleton className="h-11 w-full" />
  <SkeletonGrid count={LISTINGS_PAGE_SIZE} columns={LISTING_GRID_COLUMNS} gap={LISTING_GRID_GAP} />
@@ -152,7 +152,7 @@ const UserProfilePage = () => {
  className="w-full max-w-md"
  />
  <Link to={ROUTES.LISTINGS} className={buttonClasses('secondary', 'sm')}>
- {t("back_to_listings", "İlanlara dön")}
+ {t("back_to_listings", "İlanlara Dön")}
  </Link>
  </div>
  );
@@ -210,7 +210,7 @@ const UserProfilePage = () => {
  description={isOwnProfile
  ? t("own_no_active_listings", "Yayındaki ilanların burada görünür.")
  : t("user_no_listings_yet", "Bu kullanıcının şu an yayında ilanı yok.")}
- primaryAction={isOwnProfile ? { label: t("create_listing", "İlan oluştur"), onClick: () => navigate(ROUTES.CREATE_LISTING) } : null}
+ primaryAction={isOwnProfile ? { label: t("create_listing", "İlan ver"), onClick: () => navigate(ROUTES.CREATE_LISTING) } : null}
  />
  ) : (
  <>
@@ -257,7 +257,7 @@ const UserProfilePage = () => {
  <div className="mb-4 flex justify-end">
  <Button variant="secondary" size="sm" onClick={() => setShowCreateListModal(true)}>
  <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
- <span>{t("new_list", "Yeni liste")}</span>
+ <span>{t("new_list", "Yeni Liste")}</span>
  </Button>
  </div>
  )}

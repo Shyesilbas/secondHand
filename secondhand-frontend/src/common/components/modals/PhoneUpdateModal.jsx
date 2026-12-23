@@ -66,7 +66,7 @@ const PhoneUpdateModal = ({
             htmlFor="phone-update-password"
             className="mb-1 block text-sm font-medium text-text-primary"
           >
-            {t('current_password', 'Mevcut Şifreniz')}
+            {t('current_password', 'Mevcut Şifre')}
           </label>
           <input
             id="phone-update-password"
@@ -75,7 +75,7 @@ const PhoneUpdateModal = ({
             value={formData.password}
             onChange={(e) => handleChange('password', e.target.value)}
             className={INPUT}
-            placeholder={t('enter_your_password', 'Güvenlik için şifrenizi girin')}
+            placeholder={t('enter_your_password', 'Şifrenizi girin')}
             required
           />
         </div>

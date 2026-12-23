@@ -17,10 +17,6 @@ export const RegisterRequestDTO = Object.freeze({
  acceptedAgreementIds: [],
 });
 
-export const ForgotPasswordRequestDTO = Object.freeze({
- email: '',
-});
-
 export const ChangePasswordRequestDTO = Object.freeze({
  currentPassword: '',
  newPassword: '',

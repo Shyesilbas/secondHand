@@ -59,15 +59,15 @@ export const ForumVisibilitySettingsModal = ({ isOpen, onClose }) => {
       size="md"
       footer={
         <Button variant="secondary" onClick={handleClose}>
-          {t('done', 'Tamam')}
+          {t('done', 'Bitti')}
         </Button>
       }
     >
       <p className="text-sm text-text-secondary">
-        {t('choose_how_your_name_appears_when_postin', 'Gönderi yaparken isminizin nasıl görüneceğini seçin.')}
+        {t('choose_how_your_name_appears_when_postin', 'Gönderi yaparken isminizin nasıl görüneceğini seçin')}
       </p>
       <p className="mt-1 text-sm text-text-tertiary">
-        {t('updates_do_not_affect_existing_threads_o', 'Değişiklikler mevcut konu ve yorumları etkilemez.')}
+        {t('updates_do_not_affect_existing_threads_o', 'Güncellemeler mevcut konuları veya yorumları etkilemez.')}
       </p>
       <div className="mt-5 space-y-5">
         <fieldset>

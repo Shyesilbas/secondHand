@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import Alert from '../../../common/components/ui/Alert.jsx';
 import ErrorState from '../../../common/components/ui/ErrorState.jsx';
-import Button from '../../../common/components/ui/Button.jsx';
 import Skeleton from '../../../common/components/ui/Skeleton.jsx';
 import { attributeLabel, formatAttributeValue, listingLevelDefinitions } from './attributeValues.js';
 import { DETAIL_GRID } from '../details/detailGrid.js';

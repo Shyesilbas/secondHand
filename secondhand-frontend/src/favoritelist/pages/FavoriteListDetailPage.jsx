@@ -11,7 +11,7 @@ import FavoriteListModal from '../components/FavoriteListModal.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import logger from '../../common/utils/logger.js';
 import { Badge, PageHeader } from '../../common/components/ui/index.js';
-import { FAVORITE_LIST_LISTING_STATUS, FAVORITE_LIST_MESSAGES } from '../favoriteListConstants.js';
+import { FAVORITE_LIST_LISTING_STATUS } from '../favoriteListConstants.js';
 import { buttonClasses } from '../../common/components/ui/Button.jsx';
 const FavoriteListDetailPage = () => {
     const {
@@ -51,7 +51,7 @@ const FavoriteListDetailPage = () => {
         }
     };
     const handleDelete = () => {
-        notification.showConfirmation(FAVORITE_LIST_MESSAGES.DELETE_LIST_TITLE, FAVORITE_LIST_MESSAGES.DELETE_LIST_CONFIRM, async () => {
+        notification.showConfirmation(t('favorite_list_delete_list_title', 'Listeyi sil'), t('favorite_list_delete_list_confirm', 'Bu listeyi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.'), async () => {
             try {
                 await deleteMutation.mutateAsync(list.id);
                 navigate(-1);
@@ -62,7 +62,7 @@ const FavoriteListDetailPage = () => {
         setShowMenu(false);
     };
     const handleRemoveItem = listingId => {
-        notification.showConfirmation(FAVORITE_LIST_MESSAGES.REMOVE_ITEM_TITLE, FAVORITE_LIST_MESSAGES.REMOVE_ITEM_CONFIRM, async () => {
+        notification.showConfirmation(t('favorite_list_remove_item_title', 'İlanı çıkar'), t('favorite_list_remove_item_confirm', 'Bu ilan listeden çıkarılsın mı?'), async () => {
             try {
                 await removeItemMutation.mutateAsync({
                     listId: list.id,
@@ -87,7 +87,7 @@ const FavoriteListDetailPage = () => {
             }
         } else {
             navigator.clipboard.writeText(url);
-            notification.showSuccess(FAVORITE_LIST_MESSAGES.LINK_COPIED_TITLE, FAVORITE_LIST_MESSAGES.LINK_COPIED);
+            notification.showSuccess(null, t('favorite_list_link_copied', 'Bağlantı kopyalandı.'));
         }
     };
     if (isLoading) {
@@ -116,10 +116,10 @@ const FavoriteListDetailPage = () => {
         return <div className="flex min-h-screen items-center justify-center bg-background-page px-4">
             <div className="text-center">
                 <Package className="mx-auto mb-4 block h-5 w-5 shrink-0 text-text-muted" strokeWidth={1.5} aria-hidden />
-                <h2 className="text-lg font-semibold text-text-primary">{FAVORITE_LIST_MESSAGES.NOT_FOUND_TITLE}</h2>
-                <p className="mt-2 text-sm text-text-tertiary">{FAVORITE_LIST_MESSAGES.NOT_FOUND_BODY}</p>
+                <h2 className="text-lg font-semibold text-text-primary">{t('favorite_list_not_found_title', 'Liste bulunamadı')}</h2>
+                <p className="mt-2 text-sm text-text-tertiary">{t('favorite_list_not_found_body', 'Bu liste silinmiş olabilir veya erişim izniniz olmayabilir.')}</p>
                 <button type="button" onClick={() => navigate(-1)} className={`${buttonClasses()} mt-6`}>
-                    {FAVORITE_LIST_MESSAGES.BACK}
+                    {t('favorite_list_back', 'Geri dön')}
                 </button>
             </div>
         </div>;
@@ -164,7 +164,7 @@ const FavoriteListDetailPage = () => {
                                 </p>
                             </div>
 
-                            {list.isPublic && !isOwner && user ? <button type="button" onClick={handleLikeToggle} className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${isLiked ? 'bg-status-error text-white' : 'bg-background-tertiary text-text-secondary hover:bg-secondary-200'}`} aria-label={isLiked ? 'Unlike list' : 'Like list'}>
+                            {list.isPublic && !isOwner && user ? <button type="button" onClick={handleLikeToggle} className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${isLiked ? 'bg-status-error text-white' : 'bg-background-tertiary text-text-secondary hover:bg-secondary-200'}`} aria-label={isLiked ? t('list_unlike', 'Beğeniyi kaldır') : t('list_like', 'Listeyi beğen')}>
                                 <Heart className={`h-5 w-5 ${isLiked ? 'fill-current' : ''}`} strokeWidth={1.5} />
                             </button> : null}
 
@@ -201,7 +201,7 @@ const FavoriteListDetailPage = () => {
 
                         {item.listingStatus !== FAVORITE_LIST_LISTING_STATUS.ACTIVE ? <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                             <span className="rounded-sm bg-status-error px-3 py-1 text-xs font-semibold text-white">
-                                {item.listingStatus === FAVORITE_LIST_LISTING_STATUS.SOLD ? FAVORITE_LIST_MESSAGES.SOLD_LABEL : FAVORITE_LIST_MESSAGES.INACTIVE_LABEL}
+                                {item.listingStatus === FAVORITE_LIST_LISTING_STATUS.SOLD ? t('favorite_list_sold_label', 'Satıldı') : t('favorite_list_inactive_label', 'Pasif')}
                             </span>
                         </div> : null}
 
@@ -232,7 +232,7 @@ const FavoriteListDetailPage = () => {
                 <Package className="mx-auto mb-4 block h-5 w-5 shrink-0 text-text-muted" strokeWidth={1.5} aria-hidden />
                 <h3 className="text-sm font-medium text-text-primary">{t("this_list_is_empty")}</h3>
                 <p className="mt-2 text-sm text-text-tertiary">
-                    {isOwner ? 'Add listings from search or listing pages with “Add to list”.' : 'There are no listings in this list yet.'}
+                    {isOwner ? t('list_empty_owner', 'İlan sayfalarındaki “Listeye ekle” ile ilan ekleyebilirsiniz.') : t('list_empty_visitor', 'Bu listede henüz ilan yok.')}
                 </p>
             </div>}
         </PageContainer>

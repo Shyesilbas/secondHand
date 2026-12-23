@@ -1,9 +1,13 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { showcaseService } from '../services/showcaseService.js';
-import { SHOWCASE_QUERY_KEYS, useShowcaseQueries } from './queries.js';
+import { useShowcaseQueries } from './queries.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
 export const useShowcase = () => {
+    const { t } = useTranslation();
     const [error, setError] = useState(null);
     const queryClient = useQueryClient();
 
@@ -18,29 +22,26 @@ export const useShowcase = () => {
         mutationFn: ({ listingId, days, paymentType }) =>
             showcaseService.createShowcase(listingId, days, paymentType),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: SHOWCASE_QUERY_KEYS.active() });
-            queryClient.invalidateQueries({ queryKey: SHOWCASE_QUERY_KEYS.all });
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.showcases.all });
         },
-        onError: (err) => setError(err.message)
+        onError: (err) => setError(getErrorMessage(err, t('showcase_action_failed', 'Vitrin işlemi tamamlanamadı.')))
     });
 
     const extendShowcaseMutation = useMutation({
         mutationFn: ({ showcaseId, request }) =>
             showcaseService.extendShowcase(showcaseId, request),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: SHOWCASE_QUERY_KEYS.active() });
-            queryClient.invalidateQueries({ queryKey: SHOWCASE_QUERY_KEYS.all });
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.showcases.all });
         },
-        onError: (err) => setError(err.message)
+        onError: (err) => setError(getErrorMessage(err, t('showcase_action_failed', 'Vitrin işlemi tamamlanamadı.')))
     });
 
     const cancelShowcaseMutation = useMutation({
         mutationFn: (showcaseId) => showcaseService.cancelShowcase(showcaseId),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: SHOWCASE_QUERY_KEYS.active() });
-            queryClient.invalidateQueries({ queryKey: SHOWCASE_QUERY_KEYS.all });
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.showcases.all });
         },
-        onError: (err) => setError(err.message)
+        onError: (err) => setError(getErrorMessage(err, t('showcase_action_failed', 'Vitrin işlemi tamamlanamadı.')))
     });
 
     const createShowcase = (listingId, days, paymentType) =>

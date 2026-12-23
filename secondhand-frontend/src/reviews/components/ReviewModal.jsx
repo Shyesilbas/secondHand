@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Button, Modal } from '../../common/components/ui/index.js';
 import { FieldError } from '../../common/components/forms/FormPrimitives.jsx';
 import { inputError, inputNormal } from '../../common/components/forms/inputStyles.js';
-import { REVIEW_DEFAULTS, REVIEW_LIMITS, REVIEW_MESSAGES } from '../reviewConstants.js';
+import { REVIEW_DEFAULTS, REVIEW_LIMITS } from '../reviewConstants.js';
 import { useReviewSubmission } from '../hooks/useReviewSubmission.js';
 import { InteractiveStarRating } from './InteractiveStarRating.jsx';
 const ReviewModal = ({
@@ -47,12 +47,12 @@ const ReviewModal = ({
  return <Modal isOpen={isOpen} onClose={onClose} title={t("product_review")} size="sm" footer={<>
  <Button variant="secondary" onClick={onClose}>{t("cancel")}</Button>
  <Button type="submit" form="review-form" disabled={loading || rating < REVIEW_LIMITS.MIN_RATING}>
- {loading ? REVIEW_MESSAGES.SENDING : REVIEW_MESSAGES.SEND_REVIEW}
+ {loading ? t('review_msg_sending', 'Gönderiliyor...') : t('review_msg_send_review', 'Değerlendirmeyi gönder')}
  </Button>
  </>}>
  <div className="mb-5 border-b border-border-light pb-4">
  <p className="text-sm font-medium text-text-primary">
- {orderItem?.listing?.title || orderItem?.listing?.listingNo || t("product", "Ürün")}
+ {orderItem?.listing?.title || orderItem?.listing?.listingNo || t("product_fallback", "Ürün")}
  </p>
  <p className="text-sm tabular-nums text-text-secondary">{t("order_no")}{orderItem?.orderId}</p>
  </div>

@@ -1,7 +1,5 @@
 import { FORUM_AUTHOR_VISIBILITY } from '../forumConstants.js';
-
-const THREAD_KEY = 'forum.threadAuthorVisibility';
-const COMMENT_KEY = 'forum.commentAuthorVisibility';
+import { STORAGE_KEYS } from '../../common/constants/storageKeys.js';
 
 const normalizeVisibility = (value) => {
  if (value === FORUM_AUTHOR_VISIBILITY.DISPLAY_NAME) return FORUM_AUTHOR_VISIBILITY.DISPLAY_NAME;
@@ -27,8 +25,8 @@ const safeSet = (key, value) => {
 };
 
 export const getForumVisibilitySettings = () => {
- const threadRaw = safeGet(THREAD_KEY);
- const commentRaw = safeGet(COMMENT_KEY);
+ const threadRaw = safeGet(STORAGE_KEYS.FORUM_THREAD_VISIBILITY);
+ const commentRaw = safeGet(STORAGE_KEYS.FORUM_COMMENT_VISIBILITY);
  return {
  threadAuthorVisibility: normalizeVisibility(threadRaw),
  commentAuthorVisibility: normalizeVisibility(commentRaw),
@@ -36,10 +34,10 @@ export const getForumVisibilitySettings = () => {
 };
 
 export const setForumThreadAuthorVisibility = (visibility) => {
- safeSet(THREAD_KEY, normalizeVisibility(visibility));
+ safeSet(STORAGE_KEYS.FORUM_THREAD_VISIBILITY, normalizeVisibility(visibility));
 };
 
 export const setForumCommentAuthorVisibility = (visibility) => {
- safeSet(COMMENT_KEY, normalizeVisibility(visibility));
+ safeSet(STORAGE_KEYS.FORUM_COMMENT_VISIBILITY, normalizeVisibility(visibility));
 };
 

@@ -62,7 +62,7 @@ const MyShowcasesPanel = ({ userId }) => {
       await cancelShowcase(confirmCancelId);
       setConfirmCancelId(null);
     } catch (err) {
-      setLocalError(getErrorMessage(err, 'Cancel failed'));
+      setLocalError(getErrorMessage(err, t('showcase_cancel_failed', 'Vitrin iptal edilemedi.')));
       setConfirmCancelId(null);
     }
   };
@@ -98,7 +98,7 @@ const MyShowcasesPanel = ({ userId }) => {
   const tabs = [
     { id: 'all', label: t('all', 'Tümü'), count: counts.all },
     { id: 'active', label: t('active', 'Aktif'), count: counts.active },
-    { id: 'expired', label: t('expired', 'Süresi Dolan'), count: counts.expired },
+    { id: 'expired', label: t('expired', 'Süresi Doldu'), count: counts.expired },
   ];
 
   return (
@@ -108,16 +108,16 @@ const MyShowcasesPanel = ({ userId }) => {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-base font-semibold text-text-primary tracking-tight">
-              {t('my_showcases', 'Vitrin İlanlarım')}
+              {t('my_showcases', 'Vitrinlerim')}
             </h2>
             <Badge variant="neutral">
-              {counts.active} {t('active', 'aktif')}
+              {counts.active} {t('active', 'Aktif')}
             </Badge>
           </div>
           <p className="mt-0.5 text-sm text-text-tertiary">
             {t(
               'manage_and_track_your_active_listing_pro',
-              'Öne çıkarılan vitrin ilanlarınızı yönetin ve kalan süreleri takip edin.'
+              'Aktif ilan promosyonlarınızı ve görsel öne çıkarmalarınızı yönetin ve takip edin.'
             )}
           </p>
         </div>
@@ -125,7 +125,7 @@ const MyShowcasesPanel = ({ userId }) => {
         {/* ─── Tabs ─── */}
         <Tabs
           variant="segmented"
-          ariaLabel={t('my_showcases', 'Vitrin İlanlarım')}
+          ariaLabel={t('my_showcases', 'Vitrinlerim')}
           items={tabs}
           activeKey={activeTab}
           onChange={setActiveTab}
@@ -150,7 +150,7 @@ const MyShowcasesPanel = ({ userId }) => {
         ) : filteredShowcases.length === 0 ? (
           <EmptyState
             icon={Sparkles}
-            title={t('no_showcases_found', 'Vitrin ilanı bulunamadı')}
+            title={t('no_showcases_found', 'Vitrin Bulunamadı')}
             description={
               activeTab === 'expired'
                 ? t('no_expired_showcases', 'Süresi dolmuş vitrin ilanınız bulunmuyor.')
@@ -163,7 +163,7 @@ const MyShowcasesPanel = ({ userId }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredShowcases.map((showcase) => {
               const thumbUrl = showcase.listing?.imageUrl;
-              const title = showcase.listing?.title || t('promoted_listing', 'Öne Çıkarılan İlan');
+              const title = showcase.listing?.title || t('promoted_listing', 'İlan');
 
               return (
                 <div
@@ -203,13 +203,13 @@ const MyShowcasesPanel = ({ userId }) => {
                           {showcase.isExpired ? (
                             <>
                               <span className="h-1.5 w-1.5 rounded-full bg-text-muted" aria-hidden />
-                              <span className="text-text-muted">{t('expired', 'Süresi doldu')}</span>
+                              <span className="text-text-muted">{t('expired', 'Süresi Doldu')}</span>
                             </>
                           ) : showcase.remaining <= 3 ? (
                             <>
                               <span className="h-1.5 w-1.5 rounded-full bg-status-warning" aria-hidden />
                               <span className="font-medium tabular-nums text-status-warning-text">
-                                {showcase.remaining} {t('days_left', 'gün kaldı (Yakında Bitiyor)')}
+                                {showcase.remaining} {t('days_left_soon', 'gün kaldı (yakında bitiyor)')}
                               </span>
                             </>
                           ) : (
@@ -227,13 +227,13 @@ const MyShowcasesPanel = ({ userId }) => {
                     {/* Metrics Strip */}
                     <div className="mt-3.5 grid grid-cols-2 gap-2 border-y border-border-light py-2.5 text-xs">
                       <div>
-                        <span className="text-text-tertiary block">{t('spent_cost', 'Harcanan')}</span>
+                        <span className="text-text-tertiary block">{t('spent_cost', 'Harcanan Tutar')}</span>
                         <span className="mt-0.5 font-medium tabular-nums text-text-primary block">
                           {formatCurrency(showcase.totalCost, 'TRY')}
                         </span>
                       </div>
                       <div>
-                        <span className="text-text-tertiary block">{t('ended_on', 'Bitiş Tarihi')}</span>
+                        <span className="text-text-tertiary block">{t('ended_on', 'Bitiş Tarihi:')}</span>
                         <span className="mt-0.5 font-medium tabular-nums text-text-secondary block">
                           {formatDate(showcase.endDate)}
                         </span>
@@ -254,7 +254,7 @@ const MyShowcasesPanel = ({ userId }) => {
                         }
                         className="h-8 w-14 rounded border border-border bg-background-primary px-1.5 text-center text-sm font-medium tabular-nums text-text-primary focus:border-border-focus focus:outline-none"
                       />
-                      <span>{t('days', 'gün')}</span>
+                      <span>{t('days', 'gün)')}</span>
                     </div>
 
                     <div className="flex items-center gap-1.5">
@@ -297,7 +297,7 @@ const MyShowcasesPanel = ({ userId }) => {
       <Modal
         isOpen={Boolean(confirmCancelId)}
         onClose={() => setConfirmCancelId(null)}
-        title={t('cancel_boosting', 'Vitrini İptal Et')}
+        title={t('cancel_boosting', 'Öne Çıkarmayı İptal Et?')}
         size="sm"
         footer={
           <>
@@ -305,7 +305,7 @@ const MyShowcasesPanel = ({ userId }) => {
               {t('give_up', 'Vazgeç')}
             </Button>
             <Button variant="danger" onClick={handleCancel}>
-              {t('yes_cancel', 'Evet, İptal Et')}
+              {t('yes_cancel', 'Evet, iptal et')}
             </Button>
           </>
         }
@@ -313,7 +313,7 @@ const MyShowcasesPanel = ({ userId }) => {
         <p className="text-sm text-text-secondary">
           {t(
             'are_you_sure_you_want_to_stop_boosting_t',
-            'Bu ilanın vitrin öne çıkarmasını durdurmak istediğinize emin misiniz?'
+            'Bu ilanı öne çıkarmayı durdurmak istediğinize emin misiniz? Bu, ilanı derhal tüm premium vitrin alanlarından kaldıracaktır.'
           )}
         </p>
       </Modal>

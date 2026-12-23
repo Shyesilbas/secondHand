@@ -27,18 +27,6 @@ export const resolveRgbColor = (cssVarName, fallbackHex, alpha = 1) => {
   return alpha < 1 ? `rgba(${tuple}, ${alpha})` : `rgb(${tuple})`;
 };
 
-/**
- * Resolves the active color scheme ('light' | 'dark') from <meta name="color-scheme"> and OS preference.
- * Returns 'light' when the page only declares light mode.
- */
-export const resolveActiveColorScheme = () => {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return 'light';
-  const meta = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')?.trim().toLowerCase();
-  if (meta === 'dark') return 'dark';
-  if (meta === 'light' || !meta) return 'light';
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-};
-
 export const resolveChartColors = () => ({
   line: resolveRgbColor('--color-text-primary', theme.colors.text.primary),
   areaTop: resolveRgbColor('--color-text-primary', theme.colors.text.primary, 0.14),

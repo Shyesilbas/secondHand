@@ -36,7 +36,7 @@ export const getAccountHubNavGroups = (userId) => {
  { name: 'Coupons', nameKey: 'platform_coupons', route: ROUTES.PLATFORM_COUPONS, icon: Ticket },
  { name: 'Offers', nameKey: 'offers', route: ROUTES.OFFERS, icon: HandCoins },
  { name: 'Favorites', nameKey: 'favorites', route: ROUTES.FAVORITES, icon: Heart },
- { name: 'Lists', nameKey: 'my_lists', route: ROUTES.MY_LISTS, icon: List },
+ { name: 'Lists', nameKey: 'my_lists', route: ROUTES.FAVORITES_LISTS, icon: List },
  { name: 'Buyer analytics', nameKey: 'buyer_analytics', route: ROUTES.BUYER_DASHBOARD, icon: LineChart },
  ];
 

@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '../services/adminApi.js';
+import { ADMIN_QUERY_KEYS } from '../constants/adminQueryKeys.js';
 import { ADMIN_LIVE_REFRESH_MS } from '../hooks/useAdminQueries.js';
-
-const ADMIN_ME_QUERY_KEY = ['admin', 'auth', 'me'];
+import { MINUTE_MS } from '../../common/constants/time.js';
 
 const AdminAuthContext = createContext(null);
 
@@ -15,7 +15,7 @@ export const AdminAuthProvider = ({ children }) => {
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ADMIN_ME_QUERY_KEY,
+    queryKey: ADMIN_QUERY_KEYS.me,
     queryFn: async () => {
       try {
         return await adminApi.getMe();
@@ -24,8 +24,7 @@ export const AdminAuthProvider = ({ children }) => {
       }
     },
     retry: false,
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
+    staleTime: MINUTE_MS,
     // The own counters (routed, in progress) on the dashboard and the task strip follow new routing.
     refetchInterval: ADMIN_LIVE_REFRESH_MS,
   });
@@ -33,7 +32,7 @@ export const AdminAuthProvider = ({ children }) => {
   const login = useCallback(
     async ({ identifier, password }) => {
       const profile = await adminApi.login({ identifier, password });
-      queryClient.setQueryData(ADMIN_ME_QUERY_KEY, profile);
+      queryClient.setQueryData(ADMIN_QUERY_KEYS.me, profile);
       return profile;
     },
     [queryClient]
@@ -43,8 +42,8 @@ export const AdminAuthProvider = ({ children }) => {
     try {
       await adminApi.logout();
     } finally {
-      queryClient.setQueryData(ADMIN_ME_QUERY_KEY, null);
-      queryClient.removeQueries({ queryKey: ['admin'] });
+      queryClient.setQueryData(ADMIN_QUERY_KEYS.me, null);
+      queryClient.removeQueries({ queryKey: ADMIN_QUERY_KEYS.root });
     }
   }, [queryClient]);
 

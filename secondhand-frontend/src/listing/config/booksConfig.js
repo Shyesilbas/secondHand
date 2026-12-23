@@ -1,4 +1,4 @@
-import { BookOpen } from 'lucide-react';
+import i18n from '../../i18n.js';
 import GenericListingDetails from '../components/details/GenericListingDetails.jsx';
 import {booksService} from '../../books/services/booksService.js';
 import {filterConfigs} from '../filters/filterConfigs.js';
@@ -11,10 +11,6 @@ const catalogLocked = (ctx) => hasBookEdition(ctx);
 const hasValue = (key) => (listing) => listing?.[key] != null && listing?.[key] !== '';
 
 export const booksConfig = {
- label: 'Books',
- icon: BookOpen,
- description: 'Books, magazines and printed materials',
-
  detailsComponent: GenericListingDetails,
  detailsSchema: {
  title: 'Books Information',
@@ -116,7 +112,7 @@ export const booksConfig = {
  validate: ({ ctx }) => {
  const errors = {};
  if (ctx.formData?.bookTypeId && ctx.formData?.genreId && ctx.formData?._genreBookTypeId && String(ctx.formData._genreBookTypeId) !== String(ctx.formData.bookTypeId)) {
- errors.genreId = 'Genre does not belong to selected book type';
+ errors.genreId = i18n.t('form_error_genre_type', 'Seçilen tür bu kitap tipine ait değil.');
  }
  return errors;
  },

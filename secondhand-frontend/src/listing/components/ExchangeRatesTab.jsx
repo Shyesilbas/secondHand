@@ -4,8 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { formatCurrency } from '../../common/formatters.js';
 import { fetchExchangeRate } from '../services/listingAddonService.js';
 import { Button, Card, Skeleton } from '../../common/components/ui/index.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { DAY_MS } from '../../common/constants/time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const ExchangeRatesTab = ({
     price,
@@ -16,7 +17,7 @@ const ExchangeRatesTab = ({
     } = useTranslation();
     const [selected, setSelected] = useState(currency === 'USD' ? 'EUR' : 'USD');
     const { data, isLoading, isError, refetch } = useQuery({
-        queryKey: ['exchangeRate', currency, selected],
+        queryKey: QUERY_KEYS.exchangeRate(currency, selected),
         queryFn: () => fetchExchangeRate(currency, selected),
         enabled: currency !== selected,
         staleTime: DAY_MS
@@ -57,7 +58,7 @@ const ExchangeRatesTab = ({
                         </div>
                     ) : isError ? (
                         <div role="alert" className="flex items-center justify-between gap-3">
-                            <p className="text-sm text-status-error-text">{t("unable_to_fetch_live_rates", "Unable to fetch live exchange rates")}</p>
+                            <p className="text-sm text-status-error-text">{t("unable_to_fetch_live_rates", "Canlı döviz kurları alınamadı")}</p>
                             <Button variant="secondary" size="sm" onClick={() => refetch()}>{t("try_again")}</Button>
                         </div>
                     ) : (

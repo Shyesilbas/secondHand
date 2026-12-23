@@ -315,7 +315,7 @@ export const ThreadDetail = ({
         {commentsHasMore && (
           <div className="flex justify-center border-t border-border-light px-6 py-4">
             <Button variant="secondary" size="sm" onClick={onLoadMoreComments} disabled={commentsLoading}>
-              {commentsLoading ? t('loading', 'Yükleniyor...') : t('load_more', 'Daha fazla yükle')}
+              {commentsLoading ? t('loading', 'Yükleniyor') : t('load_more', 'Daha fazla yükle')}
             </Button>
           </div>
         )}

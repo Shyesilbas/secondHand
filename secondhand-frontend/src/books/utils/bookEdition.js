@@ -1,9 +1,3 @@
-// Fields the picked catalog edition fills; the form shows them read-only while an edition is linked and the
-// backend (BooksEditionSnapshotter) copies the same facts again on save.
-export const BOOK_CATALOG_FIELDS = [
-	'author', 'bookTypeId', 'genreId', 'languageId', 'formatId', 'publicationYear', 'pageCount', 'isbn', 'publisher', 'translator',
-];
-
 export const hasBookEdition = (ctx) => Boolean(ctx?.formData?.editionId);
 
 /** Links an edition and copies its facts; an empty title or photo takes the catalog title and cover. */

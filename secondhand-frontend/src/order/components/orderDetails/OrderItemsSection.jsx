@@ -15,7 +15,7 @@ const Adjustment = ({ label, quantity, total, reason, reasonText, toneClass, rea
     <span className={toneClass}>{label} ({quantity}/{total})</span>
     {reason ? (
       <span className="text-text-secondary">
-        {' · '}{reasonLabel}: {getCancelRefundReasonLabel(reason)}
+        {' · '}{reasonLabel}: {reason}
         {reasonText ? ` — "${reasonText}"` : ''}
       </span>
     ) : null}
@@ -92,7 +92,7 @@ const OrderItemRow = ({ item, currency, isSellerView, review, reviewsLoading, ca
             label={item.cancelledQuantity >= item.quantity ? t('od_cancelled', 'İptal edildi') : t('od_partially_cancelled', 'Kısmen iptal edildi')}
             quantity={item.cancelledQuantity}
             total={item.quantity}
-            reason={item.cancelReason}
+            reason={getCancelRefundReasonLabel(t, item.cancelReason)}
             reasonText={item.cancelReasonText}
             reasonLabel={t('od_reason', 'Neden')}
             toneClass="text-status-error-text"
@@ -103,7 +103,7 @@ const OrderItemRow = ({ item, currency, isSellerView, review, reviewsLoading, ca
             label={item.refundedQuantity >= item.quantity ? t('od_refunded', 'İade edildi') : t('od_partially_refunded', 'Kısmen iade edildi')}
             quantity={item.refundedQuantity}
             total={item.quantity}
-            reason={item.refundReason}
+            reason={getCancelRefundReasonLabel(t, item.refundReason)}
             reasonText={item.refundReasonText}
             reasonLabel={t('od_reason', 'Neden')}
             toneClass="text-status-warning-text"

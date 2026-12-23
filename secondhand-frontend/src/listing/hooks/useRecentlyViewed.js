@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
+import { STORAGE_KEYS } from '../../common/constants/storageKeys.js';
+import { logger } from '../../common/utils/logger.js';
 
-const RECENTLY_VIEWED_KEY = 'secondhand_recently_viewed';
 const MAX_RECENTLY_VIEWED = 10;
 
 /**
@@ -8,10 +9,10 @@ const MAX_RECENTLY_VIEWED = 10;
  */
 const getStoredListings = () => {
  try {
- const data = localStorage.getItem(RECENTLY_VIEWED_KEY);
+ const data = localStorage.getItem(STORAGE_KEYS.RECENTLY_VIEWED);
  return data ? JSON.parse(data) : [];
  } catch (err) {
- console.error('Error reading recently viewed listings from localStorage:', err);
+ logger.error('Error reading recently viewed listings from localStorage:', err);
  return [];
  }
 };
@@ -25,7 +26,7 @@ export const useRecentlyViewed = () => {
  // Sync state across browser tabs/windows
  useEffect(() => {
  const handleStorageChange = (e) => {
- if (e.key === RECENTLY_VIEWED_KEY) {
+ if (e.key === STORAGE_KEYS.RECENTLY_VIEWED) {
  setRecentlyViewed(getStoredListings());
  }
  };
@@ -43,7 +44,7 @@ export const useRecentlyViewed = () => {
  // Extract minimal fields to keep localStorage lightweight
  const itemToAdd = {
  id: listing.id,
- title: listing.title || 'Untitled',
+ title: listing.title || '',
  price: listing.price,
  currency: listing.currency || 'TRY',
  city: listing.city || '',
@@ -60,9 +61,9 @@ export const useRecentlyViewed = () => {
  const updated = [itemToAdd, ...filtered].slice(0, MAX_RECENTLY_VIEWED);
 
  try {
- localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(updated));
+ localStorage.setItem(STORAGE_KEYS.RECENTLY_VIEWED, JSON.stringify(updated));
  } catch (err) {
- console.error('Error writing recently viewed listings to localStorage:', err);
+ logger.error('Error writing recently viewed listings to localStorage:', err);
  }
 
  return updated;
@@ -76,9 +77,9 @@ export const useRecentlyViewed = () => {
  setRecentlyViewed((prev) => {
  const updated = prev.filter((item) => item.id !== id);
  try {
- localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(updated));
+ localStorage.setItem(STORAGE_KEYS.RECENTLY_VIEWED, JSON.stringify(updated));
  } catch (err) {
- console.error('Error removing item from recently viewed in localStorage:', err);
+ logger.error('Error removing item from recently viewed in localStorage:', err);
  }
  return updated;
  });
@@ -90,9 +91,9 @@ export const useRecentlyViewed = () => {
  const clearRecentlyViewed = useCallback(() => {
  setRecentlyViewed([]);
  try {
- localStorage.removeItem(RECENTLY_VIEWED_KEY);
+ localStorage.removeItem(STORAGE_KEYS.RECENTLY_VIEWED);
  } catch (err) {
- console.error('Error clearing recently viewed in localStorage:', err);
+ logger.error('Error clearing recently viewed in localStorage:', err);
  }
  }, []);
 

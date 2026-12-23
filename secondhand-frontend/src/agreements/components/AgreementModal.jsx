@@ -105,7 +105,7 @@ const AgreementModal = ({
               <span>
                 {isAccepted
                   ? t('agreement_already_accepted', 'Bu sözleşmeyi onayladınız.')
-                  : t('please_read_carefully_before_accepting', 'Onaylamadan önce metni dikkatle okuyun.')}
+                  : t('please_read_carefully_before_accepting', 'Lütfen kabul etmeden önce dikkatlice okuyun')}
               </span>
             </p>
           )}
@@ -122,8 +122,8 @@ const AgreementModal = ({
                 )}
                 <span>
                   {accepting
-                    ? t('accepting', 'Onaylanıyor...')
-                    : t('i_accept', 'Okudum, onaylıyorum')}
+                    ? t('accepting', 'Kabul ediliyor...')
+                    : t('i_accept', 'Kabul Ediyorum')}
                 </span>
               </Button>
             )}
@@ -138,7 +138,7 @@ const AgreementModal = ({
             {agreement.version && updatedLabel && <span aria-hidden>·</span>}
             {updatedLabel && (
               <span>
-                {t('updated', 'Güncelleme')}: {updatedLabel}
+                {t('updated', 'Güncellendi:')}: {updatedLabel}
               </span>
             )}
           </div>

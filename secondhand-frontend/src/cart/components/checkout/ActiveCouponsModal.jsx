@@ -7,6 +7,8 @@ import { formatCouponDiscount, formatCouponKindLabel } from '../../../coupon/uti
 import { Ticket } from 'lucide-react';
 import { Button, EmptyState, Modal, Skeleton } from '../../../common/components/ui/index.js';
 import { getErrorMessage } from '../../../common/utils/errorUtils.js';
+import { QUERY_KEYS } from '../../../common/constants/queryKeys.js';
+import { MINUTE_MS } from '../../../common/constants/time.js';
 
 const ActiveCouponsModal = ({
   isOpen,
@@ -15,11 +17,11 @@ const ActiveCouponsModal = ({
 }) => {
   const { t } = useTranslation();
   const { data: coupons = [], isLoading, error: queryError, refetch } = useQuery({
-    queryKey: ['activeCoupons'],
+    queryKey: QUERY_KEYS.coupons.active,
     queryFn: () => couponService.active(),
     select: (data) => Array.isArray(data) ? data : [],
     enabled: isOpen,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 5 * MINUTE_MS,
   });
 
   const error = queryError ? getErrorMessage(queryError, 'Kuponlar yüklenemedi.') : null;
@@ -28,7 +30,7 @@ const ActiveCouponsModal = ({
   }, [coupons]);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t("platform_coupons", "Kullanılabilir Kuponlar")} size="lg">
+    <Modal isOpen={isOpen} onClose={onClose} title={t("platform_coupons", "Kuponlar")} size="lg">
       {isLoading ? (
         <div className="space-y-3" aria-busy="true">
           {['a', 'b', 'c'].map((k) => <Skeleton key={k} className="h-20 w-full" />)}
@@ -41,7 +43,7 @@ const ActiveCouponsModal = ({
       ) : sorted.length === 0 ? (
         <EmptyState
           icon={Ticket}
-          title={t("no_active_coupons", "Aktif Kupon Bulunamadı")}
+          title={t("no_active_coupons", "Aktif kupon yok.")}
           description={t("no_active_coupons_desc", "Şu anda sepetinize uygulanabilecek aktif kampanya kuponu bulunmuyor.")}
         />
       ) : (
