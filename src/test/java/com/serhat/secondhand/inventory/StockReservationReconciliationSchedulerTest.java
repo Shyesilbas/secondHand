@@ -12,6 +12,10 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 
 import java.util.Iterator;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -30,6 +34,7 @@ class StockReservationReconciliationSchedulerTest {
     private final StringRedisTemplate redis = mock(StringRedisTemplate.class);
     @SuppressWarnings("unchecked")
     private final ValueOperations<String, String> values = mock(ValueOperations.class);
+    private final Map<String, String> stored = new HashMap<>();
     private final InventoryRepository inventoryRepository = mock(InventoryRepository.class);
     private final InventoryRedisReservationService reservations = mock(InventoryRedisReservationService.class);
     private final StockReservationReconciliationScheduler scheduler =
@@ -38,16 +43,18 @@ class StockReservationReconciliationSchedulerTest {
     @BeforeEach
     void setUp() {
         when(redis.opsForValue()).thenReturn(values);
+        when(values.multiGet(anyCollection())).thenAnswer(i ->
+                i.<Collection<String>>getArgument(0).stream().map(stored::get).toList());
         when(reservations.compareAndSetStock(any(), anyString(), anyInt())).thenReturn(true);
     }
 
     private void givenRedis(String stock, Map<String, String> reservationKeys, Map<String, String> pendingKeys) {
         stubScan("v4:inventory:stock:*", List.of(STOCK_KEY));
-        when(values.get(STOCK_KEY)).thenReturn(stock);
+        stored.put(STOCK_KEY, stock);
         stubScan("v4:inventory:reservation:*", List.copyOf(reservationKeys.keySet()));
-        reservationKeys.forEach((k, v) -> when(values.get(k)).thenReturn(v));
+        stored.putAll(reservationKeys);
         stubScan("v4:inventory:pending:*", List.copyOf(pendingKeys.keySet()));
-        pendingKeys.forEach((k, v) -> when(values.get(k)).thenReturn(v));
+        stored.putAll(pendingKeys);
     }
 
     private void givenDbAvailable(int available) {
@@ -139,5 +146,49 @@ class StockReservationReconciliationSchedulerTest {
 
         verify(reservations).compareAndSetStock(LISTING, "3", 5);
         verify(values, never()).set(anyString(), anyString());
+    }
+
+    @Test
+    void holdBeyondTheFirstBatch_isStillCounted() {
+        Map<String, String> holds = new LinkedHashMap<>();
+        for (int i = 0; i < 500; i++) {
+            holds.put("v4:inventory:reservation:" + i + ":" + UUID.randomUUID(), "1");
+        }
+        stored.put(STOCK_KEY, "3");
+        stored.putAll(holds);
+        String last = "v4:inventory:reservation:9:" + LISTING;
+        stored.put(last, "2");
+        List<String> keys = new ArrayList<>(holds.keySet());
+        keys.add(last);
+        stubScan("v4:inventory:stock:*", List.of(STOCK_KEY));
+        stubScan("v4:inventory:reservation:*", keys);
+        stubScan("v4:inventory:pending:*", List.of());
+        givenDbAvailable(5);
+
+        scheduler.reconcileOrphanedStockReservations();
+
+        verify(reservations, never()).compareAndSetStock(any(), anyString(), anyInt());
+    }
+
+    @Test
+    void holdExpiredBetweenScanAndRead_isIgnored() {
+        givenRedis("3", Map.of("v4:inventory:reservation:9:" + LISTING, "2"), Map.of());
+        stored.remove("v4:inventory:reservation:9:" + LISTING);
+        givenDbAvailable(5);
+
+        scheduler.reconcileOrphanedStockReservations();
+
+        verify(reservations).compareAndSetStock(LISTING, "3", 5);
+    }
+
+    @Test
+    void incompleteRedisRead_changesNothing() {
+        givenRedis("3", Map.of(), Map.of());
+        when(values.multiGet(anyCollection())).thenReturn(null);
+        givenDbAvailable(5);
+
+        scheduler.reconcileOrphanedStockReservations();
+
+        verify(reservations, never()).compareAndSetStock(any(), anyString(), anyInt());
     }
 }

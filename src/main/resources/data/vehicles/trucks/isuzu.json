@@ -1,29 +1,5 @@
 [
-  {
-    "brand": "ISUZU",
-    "type": "TRUCK",
-    "name": "Novo",
-    "supportedBodyTypes": [
-      "BUS"
-    ],
-    "generations": []
-  },
-  {
-    "brand": "ISUZU",
-    "type": "TRUCK",
-    "name": "Turkuaz",
-    "supportedBodyTypes": [
-      "BUS"
-    ],
-    "generations": []
-  },
-  {
-    "brand": "ISUZU",
-    "type": "TRUCK",
-    "name": "Citibus",
-    "supportedBodyTypes": [
-      "BUS"
-    ],
-    "generations": []
-  }
+  { "name": "Novo", "supportedBodyTypes": ["BUS"] },
+  { "name": "Turkuaz", "supportedBodyTypes": ["BUS"] },
+  { "name": "Citibus", "supportedBodyTypes": ["BUS"] }
 ]

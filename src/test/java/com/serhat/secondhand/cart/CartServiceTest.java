@@ -1,6 +1,5 @@
 package com.serhat.secondhand.cart;
 
-import com.serhat.secondhand.cart.application.CartReservationScheduler;
 import com.serhat.secondhand.cart.application.CartService;
 import com.serhat.secondhand.cart.application.CartSocialMetricService;
 import com.serhat.secondhand.cart.config.CartConfig;
@@ -16,7 +15,6 @@ import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.inventory.application.InventoryService;
 import com.serhat.secondhand.listing.application.common.ListingEnrichmentService;
-import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
 import com.serhat.secondhand.listing.domain.dto.response.sports.SportsListingDto;
 import com.serhat.secondhand.listing.domain.entity.SportsListing;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
@@ -28,7 +26,6 @@ import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -39,8 +36,6 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -54,7 +49,6 @@ class CartServiceTest {
     @Mock private IUserService userService;
     @Mock private ListingEnrichmentService enrichmentService;
     @Mock private ListingRepository listingRepository;
-    @Mock private CartReservationScheduler cartReservationScheduler;
     @Mock private InventoryService inventoryService;
     @Mock private CartSocialMetricService cartSocialMetricService;
     @Mock private UserBlockService userBlockService;
@@ -70,7 +64,7 @@ class CartServiceTest {
     @BeforeEach
     void setUp() {
         cartConfig = new CartConfig();
-        cartValidator = new CartValidator(cartConfig, inventoryService);
+        cartValidator = new CartValidator(inventoryService);
         cartService = new CartService(
                 cartRepository,
                 cartMapper,
@@ -79,8 +73,6 @@ class CartServiceTest {
                 enrichmentService,
                 listingRepository,
                 cartConfig,
-                cartReservationScheduler,
-                inventoryService,
                 cartSocialMetricService,
                 userBlockService
         );

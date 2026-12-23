@@ -2,6 +2,7 @@ package com.serhat.secondhand.complaint.queue;
 
 import com.serhat.secondhand.complaint.config.ComplaintModerationProperties;
 import com.serhat.secondhand.complaint.util.ComplaintErrorCodes;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.core.result.Result;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,8 +25,6 @@ import java.util.List;
 @Slf4j
 public class ComplaintRateLimiter {
 
-    public static final String KEY_PREFIX = "v4:rate_limit:complaint:user:";
-
     private static final DefaultRedisScript<Long> WINDOW_SCRIPT = windowScript();
 
     private final StringRedisTemplate redisTemplate;
@@ -35,7 +34,7 @@ public class ComplaintRateLimiter {
     public Result<Void> consume(Long userId) {
         Long count;
         try {
-            count = redisTemplate.execute(WINDOW_SCRIPT, List.of(KEY_PREFIX + userId),
+            count = redisTemplate.execute(WINDOW_SCRIPT, List.of(RedisKeys.complaintRateLimit(userId)),
                     String.valueOf(properties.getDailyLimitWindow().toMillis()));
         } catch (DataAccessException e) {
             log.error("Complaint rate limiter unavailable for user {}", userId, e);

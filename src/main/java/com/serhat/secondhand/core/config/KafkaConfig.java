@@ -1,145 +1,67 @@
 package com.serhat.secondhand.core.config;
 
+import com.serhat.secondhand.escrow.application.EscrowKafkaProducer;
+import com.serhat.secondhand.order.application.OrderKafkaProducer;
+import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.admin.NewTopic;
-import org.apache.kafka.clients.consumer.ConsumerConfig;
-import org.apache.kafka.common.serialization.StringDeserializer;
-import org.springframework.beans.factory.annotation.Value;
+import org.apache.kafka.common.TopicPartition;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.annotation.EnableKafka;
-import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.config.TopicBuilder;
-import org.springframework.kafka.core.ConsumerFactory;
-import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.core.KafkaAdmin;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
-import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
-import org.springframework.kafka.support.serializer.JsonDeserializer;
 import org.springframework.util.backoff.FixedBackOff;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.stream.Stream;
 
+/**
+ * Topics and the retry/dead-letter rule. Producer, consumer and listener factories are Spring Boot's own, set up by
+ * {@code spring.kafka.*} in application-core.yml.
+ */
 @Configuration
 @EnableKafka
+@RequiredArgsConstructor
 public class KafkaConfig {
 
     public static final String PAYMENT_COMPLETED_TOPIC = "payment.completed.v1";
     public static final String PAYMENT_FAILED_TOPIC = "payment.failed.v1";
     public static final String PAYMENT_REFUNDED_TOPIC = "payment.refunded.v1";
     public static final String MAIL_DISPATCH_TOPIC = "mail.dispatch.v1";
+    private static final String DLT_SUFFIX = ".DLT";
 
-    @Value("${spring.kafka.bootstrap-servers:localhost:9092}")
-    private String bootstrapServers;
+    private final KafkaTopicProperties topicProperties;
 
+    /** Picked up by Boot's listener container factory: two retries a second apart, then {@code <topic>.DLT}. */
     @Bean
-    public ConsumerFactory<String, Object> consumerFactory() {
-        Map<String, Object> props = new HashMap<>();
-        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
-
-        JsonDeserializer<Object> jsonDeserializer = new JsonDeserializer<>(Object.class);
-        jsonDeserializer.addTrustedPackages("com.serhat.secondhand.*");
-        jsonDeserializer.setUseTypeHeaders(true);
-
-        ErrorHandlingDeserializer<Object> errorHandlingValueDeserializer =
-                new ErrorHandlingDeserializer<>(jsonDeserializer);
-
-        ErrorHandlingDeserializer<String> errorHandlingKeyDeserializer =
-                new ErrorHandlingDeserializer<>(new StringDeserializer());
-
-        return new DefaultKafkaConsumerFactory<>(
-                props, errorHandlingKeyDeserializer, errorHandlingValueDeserializer);
+    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String, Object> kafkaTemplate) {
+        DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate,
+                (consumed, exception) -> new TopicPartition(consumed.topic() + DLT_SUFFIX, -1));
+        return new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
     }
 
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, Object> kafkaListenerContainerFactory(KafkaTemplate<String, Object> kafkaTemplate) {
-        ConcurrentKafkaListenerContainerFactory<String, Object> factory =
-                new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(consumerFactory());
-        factory.setCommonErrorHandler(new DefaultErrorHandler(new DeadLetterPublishingRecoverer(kafkaTemplate,
-                (r, e) -> new org.apache.kafka.common.TopicPartition(r.topic() + ".DLT", -1)), new FixedBackOff(1000L, 2L)));
-        return factory;
+    public KafkaAdmin.NewTopics topics() {
+        return new KafkaAdmin.NewTopics(Stream.of(
+                        PAYMENT_COMPLETED_TOPIC, PAYMENT_FAILED_TOPIC, PAYMENT_REFUNDED_TOPIC, MAIL_DISPATCH_TOPIC,
+                        EscrowKafkaProducer.ESCROW_RELEASED_TOPIC,
+                        OrderKafkaProducer.ORDER_CANCELLED_TOPIC, OrderKafkaProducer.ORDER_REFUNDED_TOPIC)
+                .map(name -> topic(name, topicProperties.partitions()))
+                .toArray(NewTopic[]::new));
     }
 
-    @Bean
-    public NewTopic paymentCompletedTopic(
-            @Value("${app.kafka.topics.payment-completed-partitions:3}") int partitions,
-            @Value("${app.kafka.topics.payment-completed-replicas:1}") int replicas) {
-        return TopicBuilder.name(PAYMENT_COMPLETED_TOPIC)
-                .partitions(partitions)
-                .replicas(replicas)
-                .build();
-    }
-
-    @Bean
-    public NewTopic paymentFailedTopic(
-            @Value("${app.kafka.topics.payment-failed-partitions:3}") int partitions,
-            @Value("${app.kafka.topics.payment-failed-replicas:1}") int replicas) {
-        return TopicBuilder.name(PAYMENT_FAILED_TOPIC)
-                .partitions(partitions)
-                .replicas(replicas)
-                .build();
-    }
-
-    @Bean
-    public NewTopic paymentRefundedTopic(
-            @Value("${app.kafka.topics.payment-refunded-partitions:3}") int partitions,
-            @Value("${app.kafka.topics.payment-refunded-replicas:1}") int replicas) {
-        return TopicBuilder.name(PAYMENT_REFUNDED_TOPIC)
-                .partitions(partitions)
-                .replicas(replicas)
-                .build();
-    }
-
-    @Bean
-    public NewTopic escrowReleasedTopic(
-            @Value("${app.kafka.topics.escrow-released-partitions:3}") int partitions,
-            @Value("${app.kafka.topics.escrow-released-replicas:1}") int replicas) {
-        return TopicBuilder.name(com.serhat.secondhand.escrow.application.EscrowKafkaProducer.ESCROW_RELEASED_TOPIC)
-                .partitions(partitions)
-                .replicas(replicas)
-                .build();
-    }
-
-    @Bean
-    public NewTopic orderCancelledTopic(
-            @Value("${app.kafka.topics.order-cancelled-partitions:3}") int partitions,
-            @Value("${app.kafka.topics.order-cancelled-replicas:1}") int replicas) {
-        return TopicBuilder.name(com.serhat.secondhand.order.application.OrderKafkaProducer.ORDER_CANCELLED_TOPIC)
-                .partitions(partitions)
-                .replicas(replicas)
-                .build();
-    }
-
-    @Bean
-    public NewTopic orderRefundedTopic(
-            @Value("${app.kafka.topics.order-refunded-partitions:3}") int partitions,
-            @Value("${app.kafka.topics.order-refunded-replicas:1}") int replicas) {
-        return TopicBuilder.name(com.serhat.secondhand.order.application.OrderKafkaProducer.ORDER_REFUNDED_TOPIC)
-                .partitions(partitions)
-                .replicas(replicas)
-                .build();
-    }
-
-    @Bean
-    public NewTopic mailDispatchTopic(
-            @Value("${app.kafka.topics.mail-dispatch-partitions:3}") int partitions,
-            @Value("${app.kafka.topics.mail-dispatch-replicas:1}") int replicas) {
-        return TopicBuilder.name(MAIL_DISPATCH_TOPIC)
-                .partitions(partitions)
-                .replicas(replicas)
-                .build();
-    }
-
-    /** DLTs for every consumed topic; 1 partition matches the -1 partition used by the recoverer. */
+    /** One per consumed topic; the recoverer lets Kafka choose the partition, so one is enough. */
     @Bean
     public KafkaAdmin.NewTopics deadLetterTopics() {
-        return new KafkaAdmin.NewTopics(
-                TopicBuilder.name(PAYMENT_COMPLETED_TOPIC + ".DLT").partitions(1).replicas(1).build(),
-                TopicBuilder.name(com.serhat.secondhand.escrow.application.EscrowKafkaProducer.ESCROW_RELEASED_TOPIC + ".DLT").partitions(1).replicas(1).build(),
-                TopicBuilder.name(MAIL_DISPATCH_TOPIC + ".DLT").partitions(1).replicas(1).build());
+        return new KafkaAdmin.NewTopics(Stream.of(
+                        PAYMENT_COMPLETED_TOPIC, EscrowKafkaProducer.ESCROW_RELEASED_TOPIC, MAIL_DISPATCH_TOPIC)
+                .map(name -> topic(name + DLT_SUFFIX, 1))
+                .toArray(NewTopic[]::new));
+    }
+
+    private NewTopic topic(String name, int partitions) {
+        return TopicBuilder.name(name).partitions(partitions).replicas(topicProperties.replicas()).build();
     }
 }

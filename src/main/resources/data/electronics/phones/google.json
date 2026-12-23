@@ -1,14 +1,8 @@
 [
   {
-    "brand": "GOOGLE",
-    "type": "MOBILE_PHONE",
     "name": "Pixel 8 Pro",
-    "isLegacy": false,
     "releaseYear": 2023,
-    "aliases": [
-      "Google Pixel 8 Pro",
-      "Pixel 8P"
-    ],
+    "aliases": ["Pixel 8P"],
     "specs": {
       "chipset": "Google Tensor G3",
       "operatingSystem": "Android",
@@ -24,61 +18,22 @@
       "wirelessCharging": true
     },
     "variants": [
-      {
-        "name": "12 GB / 128 GB",
-        "ram": 12,
-        "storage": 128,
-        "source": "claude-draft"
-      },
-      {
-        "name": "12 GB / 256 GB",
-        "ram": 12,
-        "storage": 256,
-        "source": "claude-draft"
-      },
-      {
-        "name": "12 GB / 512 GB",
-        "ram": 12,
-        "storage": 512,
-        "source": "claude-draft"
-      },
-      {
-        "name": "12 GB / 1 TB",
-        "ram": 12,
-        "storage": 1024,
-        "source": "claude-draft"
-      }
+      { "name": "12 GB / 128 GB", "ram": 12, "storage": 128 },
+      { "name": "12 GB / 256 GB", "ram": 12, "storage": 256 },
+      { "name": "12 GB / 512 GB", "ram": 12, "storage": 512 },
+      { "name": "12 GB / 1 TB", "ram": 12, "storage": 1024 }
     ],
     "source": "claude-draft",
     "colors": [
-      {
-        "name": "Obsidian",
-        "color": "BLACK"
-      },
-      {
-        "name": "Porcelain",
-        "color": "BEIGE"
-      },
-      {
-        "name": "Bay",
-        "color": "BLUE"
-      },
-      {
-        "name": "Mint",
-        "color": "GREEN"
-      }
+      { "name": "Obsidian", "color": "BLACK" },
+      { "name": "Porcelain", "color": "BEIGE" },
+      { "name": "Bay", "color": "BLUE" },
+      { "name": "Mint", "color": "GREEN" }
     ]
   },
   {
-    "brand": "GOOGLE",
-    "type": "MOBILE_PHONE",
     "name": "Pixel 8",
-    "isLegacy": false,
     "releaseYear": 2023,
-    "aliases": [
-      "Google Pixel 8",
-      "Pixel 8"
-    ],
     "specs": {
       "chipset": "Google Tensor G3",
       "operatingSystem": "Android",
@@ -94,49 +49,21 @@
       "wirelessCharging": true
     },
     "variants": [
-      {
-        "name": "8 GB / 128 GB",
-        "ram": 8,
-        "storage": 128,
-        "source": "claude-draft"
-      },
-      {
-        "name": "8 GB / 256 GB",
-        "ram": 8,
-        "storage": 256,
-        "source": "claude-draft"
-      }
+      { "name": "8 GB / 128 GB", "ram": 8, "storage": 128 },
+      { "name": "8 GB / 256 GB", "ram": 8, "storage": 256 }
     ],
     "source": "claude-draft",
     "colors": [
-      {
-        "name": "Obsidian",
-        "color": "BLACK"
-      },
-      {
-        "name": "Hazel",
-        "color": "GREEN"
-      },
-      {
-        "name": "Rose",
-        "color": "PINK"
-      },
-      {
-        "name": "Mint",
-        "color": "GREEN"
-      }
+      { "name": "Obsidian", "color": "BLACK" },
+      { "name": "Hazel", "color": "GREEN" },
+      { "name": "Rose", "color": "PINK" },
+      { "name": "Mint", "color": "GREEN" }
     ]
   },
   {
-    "brand": "GOOGLE",
-    "type": "MOBILE_PHONE",
     "name": "Pixel 7 Pro",
-    "isLegacy": false,
     "releaseYear": 2022,
-    "aliases": [
-      "Google Pixel 7 Pro",
-      "Pixel 7P"
-    ],
+    "aliases": ["Pixel 7P"],
     "specs": {
       "chipset": "Google Tensor G2",
       "operatingSystem": "Android",
@@ -152,51 +79,20 @@
       "wirelessCharging": true
     },
     "variants": [
-      {
-        "name": "12 GB / 128 GB",
-        "ram": 12,
-        "storage": 128,
-        "source": "claude-draft"
-      },
-      {
-        "name": "12 GB / 256 GB",
-        "ram": 12,
-        "storage": 256,
-        "source": "claude-draft"
-      },
-      {
-        "name": "12 GB / 512 GB",
-        "ram": 12,
-        "storage": 512,
-        "source": "claude-draft"
-      }
+      { "name": "12 GB / 128 GB", "ram": 12, "storage": 128 },
+      { "name": "12 GB / 256 GB", "ram": 12, "storage": 256 },
+      { "name": "12 GB / 512 GB", "ram": 12, "storage": 512 }
     ],
     "source": "claude-draft",
     "colors": [
-      {
-        "name": "Obsidian",
-        "color": "BLACK"
-      },
-      {
-        "name": "Snow",
-        "color": "WHITE"
-      },
-      {
-        "name": "Hazel",
-        "color": "GREEN"
-      }
+      { "name": "Obsidian", "color": "BLACK" },
+      { "name": "Snow", "color": "WHITE" },
+      { "name": "Hazel", "color": "GREEN" }
     ]
   },
   {
-    "brand": "GOOGLE",
-    "type": "MOBILE_PHONE",
     "name": "Pixel 7",
-    "isLegacy": false,
     "releaseYear": 2022,
-    "aliases": [
-      "Google Pixel 7",
-      "Pixel 7"
-    ],
     "specs": {
       "chipset": "Google Tensor G2",
       "operatingSystem": "Android",
@@ -212,45 +108,19 @@
       "wirelessCharging": true
     },
     "variants": [
-      {
-        "name": "8 GB / 128 GB",
-        "ram": 8,
-        "storage": 128,
-        "source": "claude-draft"
-      },
-      {
-        "name": "8 GB / 256 GB",
-        "ram": 8,
-        "storage": 256,
-        "source": "claude-draft"
-      }
+      { "name": "8 GB / 128 GB", "ram": 8, "storage": 128 },
+      { "name": "8 GB / 256 GB", "ram": 8, "storage": 256 }
     ],
     "source": "claude-draft",
     "colors": [
-      {
-        "name": "Obsidian",
-        "color": "BLACK"
-      },
-      {
-        "name": "Snow",
-        "color": "WHITE"
-      },
-      {
-        "name": "Lemongrass",
-        "color": "GREEN"
-      }
+      { "name": "Obsidian", "color": "BLACK" },
+      { "name": "Snow", "color": "WHITE" },
+      { "name": "Lemongrass", "color": "GREEN" }
     ]
   },
   {
-    "brand": "GOOGLE",
-    "type": "MOBILE_PHONE",
     "name": "Pixel 7a",
-    "isLegacy": false,
     "releaseYear": 2023,
-    "aliases": [
-      "Google Pixel 7a",
-      "Pixel 7a"
-    ],
     "specs": {
       "chipset": "Google Tensor G2",
       "operatingSystem": "Android",
@@ -267,42 +137,20 @@
       "wirelessCharging": true
     },
     "variants": [
-      {
-        "name": "8 GB / 128 GB",
-        "ram": 8,
-        "storage": 128,
-        "source": "claude-draft"
-      }
+      { "name": "8 GB / 128 GB", "ram": 8, "storage": 128 }
     ],
     "source": "claude-draft",
     "colors": [
-      {
-        "name": "Charcoal",
-        "color": "BLACK"
-      },
-      {
-        "name": "Snow",
-        "color": "WHITE"
-      },
-      {
-        "name": "Sea",
-        "color": "BLUE"
-      },
-      {
-        "name": "Coral",
-        "color": "ORANGE"
-      }
+      { "name": "Charcoal", "color": "BLACK" },
+      { "name": "Snow", "color": "WHITE" },
+      { "name": "Sea", "color": "BLUE" },
+      { "name": "Coral", "color": "ORANGE" }
     ]
   },
   {
-    "brand": "GOOGLE",
-    "type": "MOBILE_PHONE",
     "name": "Pixel 6 Pro",
     "isLegacy": true,
     "releaseYear": 2021,
-    "aliases": [
-      "Pixel 6 Pro"
-    ],
     "specs": {
       "chipset": "Google Tensor",
       "operatingSystem": "Android",
@@ -318,50 +166,21 @@
       "wirelessCharging": true
     },
     "variants": [
-      {
-        "name": "12 GB / 128 GB",
-        "ram": 12,
-        "storage": 128,
-        "source": "claude-draft"
-      },
-      {
-        "name": "12 GB / 256 GB",
-        "ram": 12,
-        "storage": 256,
-        "source": "claude-draft"
-      },
-      {
-        "name": "12 GB / 512 GB",
-        "ram": 12,
-        "storage": 512,
-        "source": "claude-draft"
-      }
+      { "name": "12 GB / 128 GB", "ram": 12, "storage": 128 },
+      { "name": "12 GB / 256 GB", "ram": 12, "storage": 256 },
+      { "name": "12 GB / 512 GB", "ram": 12, "storage": 512 }
     ],
     "source": "claude-draft",
     "colors": [
-      {
-        "name": "Stormy Black",
-        "color": "BLACK"
-      },
-      {
-        "name": "Cloudy White",
-        "color": "WHITE"
-      },
-      {
-        "name": "Sorta Sunny",
-        "color": "YELLOW"
-      }
+      { "name": "Stormy Black", "color": "BLACK" },
+      { "name": "Cloudy White", "color": "WHITE" },
+      { "name": "Sorta Sunny", "color": "YELLOW" }
     ]
   },
   {
-    "brand": "GOOGLE",
-    "type": "MOBILE_PHONE",
     "name": "Pixel 6",
     "isLegacy": true,
     "releaseYear": 2021,
-    "aliases": [
-      "Pixel 6"
-    ],
     "specs": {
       "chipset": "Google Tensor",
       "operatingSystem": "Android",
@@ -378,33 +197,14 @@
       "wirelessCharging": true
     },
     "variants": [
-      {
-        "name": "8 GB / 128 GB",
-        "ram": 8,
-        "storage": 128,
-        "source": "claude-draft"
-      },
-      {
-        "name": "8 GB / 256 GB",
-        "ram": 8,
-        "storage": 256,
-        "source": "claude-draft"
-      }
+      { "name": "8 GB / 128 GB", "ram": 8, "storage": 128 },
+      { "name": "8 GB / 256 GB", "ram": 8, "storage": 256 }
     ],
     "source": "claude-draft",
     "colors": [
-      {
-        "name": "Stormy Black",
-        "color": "BLACK"
-      },
-      {
-        "name": "Sorta Seafoam",
-        "color": "GREEN"
-      },
-      {
-        "name": "Kinda Coral",
-        "color": "ORANGE"
-      }
+      { "name": "Stormy Black", "color": "BLACK" },
+      { "name": "Sorta Seafoam", "color": "GREEN" },
+      { "name": "Kinda Coral", "color": "ORANGE" }
     ]
   }
 ]

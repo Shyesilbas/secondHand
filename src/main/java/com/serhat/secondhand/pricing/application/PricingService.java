@@ -112,16 +112,4 @@ public class PricingService implements IPricingService {
         boolean noDiscount = couponPricing.getCouponDiscount() == null || couponPricing.getCouponDiscount().signum() <= 0;
         return new PricingOutcome(couponPricing, noDiscount ? Result.error(CouponErrorCodes.COUPON_NOT_APPLICABLE) : null);
     }
-
-    private BigDecimal calculatePreliminarySubtotal(List<Cart> cartItems) {
-        BigDecimal subtotal = BigDecimal.ZERO;
-        for (Cart item : cartItems) {
-            if (item.getListing() != null) {
-                int quantity = item.getQuantity() != null ? item.getQuantity() : 1;
-                BigDecimal lineTotal = item.getListing().getPrice().multiply(BigDecimal.valueOf(quantity));
-                subtotal = subtotal.add(lineTotal);
-            }
-        }
-        return subtotal;
-    }
 }

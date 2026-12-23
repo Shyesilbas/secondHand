@@ -88,20 +88,4 @@ public final class ResultResponses {
     public static ResultFailureException fail(ErrorCode errorCode) {
         return ResultFailureException.of(errorCode);
     }
-
-    /**
-     * @deprecated Use {@link #ofWithErrorStatus(Result, HttpStatus, HttpStatus)} with explicit statuses.
-     */
-    @Deprecated(since = "1.1", forRemoval = true)
-    public static <T> ResponseEntity<T> okOrError(Result<T> result, HttpStatus errorStatus) {
-        return ofWithErrorStatus(result, HttpStatus.OK, errorStatus);
-    }
-
-    /**
-     * @deprecated Use {@link #ofWithErrorStatus(Result, HttpStatus, HttpStatus)} with explicit statuses.
-     */
-    @Deprecated(since = "1.1", forRemoval = true)
-    public static <T> ResponseEntity<T> okOrError(Result<T> result, HttpStatus errorStatus, HttpStatus successStatus) {
-        return ofWithErrorStatus(result, successStatus, errorStatus);
-    }
 }

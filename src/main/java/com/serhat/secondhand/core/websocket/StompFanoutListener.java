@@ -1,6 +1,7 @@
 package com.serhat.secondhand.core.websocket;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.Message;
@@ -9,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 
-/** Receives {@link StompFanoutPublisher#CHANNEL} messages and delivers them to clients on this instance. */
+/** Receives {@link RedisKeys#WEBSOCKET_FANOUT_CHANNEL} messages and delivers them to clients on this instance. */
 @Component
 @RequiredArgsConstructor
 @Slf4j

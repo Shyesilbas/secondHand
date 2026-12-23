@@ -31,9 +31,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
            "ORDER BY u.name ASC, u.id ASC", nativeQuery = true)
     List<User> searchUsers(@Param("query") String query, Pageable pageable);
 
-    @Query("SELECT u.id FROM User u")
-    List<Long> findAllUserIds();
-
     @Query("SELECT COUNT(u) FROM User u WHERE NOT EXISTS "
             + "(SELECT 1 FROM Order o WHERE o.user = u AND o.paymentStatus = :completed)")
     long countUsersNeverCompletedPaidOrder(@Param("completed") PaymentStatus completed);
@@ -54,40 +51,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     long countByAccountVerifiedTrue();
 
-    @Query("SELECT u FROM User u WHERE u.plan = 'PREMIUM' AND u.expirationDate < :now")
-    List<User> findExpiredPremiumUsers(@Param("now") java.time.LocalDateTime now);
-
     @Query("SELECT u.id FROM User u WHERE u.plan = 'PREMIUM' AND u.expirationDate < :now")
     List<Long> findExpiredPremiumUserIds(@Param("now") java.time.LocalDateTime now);
-
-    @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            UPDATE User u
-               SET u.aiListingQuota = CASE
-                   WHEN u.plan = com.serhat.secondhand.user.domain.entity.enums.MembershipPlan.PREMIUM
-                        AND u.expirationDate IS NOT NULL
-                        AND u.expirationDate >= :now
-                   THEN :premiumQuota
-                   ELSE :freeQuota
-               END
-             WHERE u.aiListingQuota <> CASE
-                   WHEN u.plan = com.serhat.secondhand.user.domain.entity.enums.MembershipPlan.PREMIUM
-                        AND u.expirationDate IS NOT NULL
-                        AND u.expirationDate >= :now
-                   THEN :premiumQuota
-                   ELSE :freeQuota
-               END
-            """)
-    int resetMonthlyAiListingQuotas(@Param("now") java.time.LocalDateTime now,
-                                    @Param("premiumQuota") int premiumQuota,
-                                    @Param("freeQuota") int freeQuota);
-
-    @Query("SELECT u FROM User u WHERE u.plan = 'PREMIUM' AND u.expirationDate >= :now")
-    List<User> findActivePremiumUsers(@Param("now") java.time.LocalDateTime now);
-
-    @Query("SELECT u FROM User u WHERE u.plan = 'PREMIUM' AND u.expirationDate BETWEEN :now AND :soon")
-    List<User> findExpiringSoonUsers(@Param("now") java.time.LocalDateTime now, @Param("soon") java.time.LocalDateTime soon);
-
 
     /** Atomically takes one Aura slot for today; returns 0 when today's limit is already used up. */
     @Modifying(clearAutomatically = true, flushAutomatically = true)

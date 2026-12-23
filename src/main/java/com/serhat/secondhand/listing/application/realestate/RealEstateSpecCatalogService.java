@@ -110,14 +110,6 @@ public class RealEstateSpecCatalogService {
                 .findFirst();
     }
 
-    public Optional<SpecDto> findZoningStatus(String key) {
-        if (key == null || key.isBlank()) return Optional.empty();
-        String normalized = key.trim();
-        return zoningStatuses.stream()
-                .filter(z -> z.getKey().equalsIgnoreCase(normalized))
-                .findFirst();
-    }
-
     // ── Validation Helpers ──────────────────────────────────────────────
 
     public boolean isValidRoomConfig(String key) {

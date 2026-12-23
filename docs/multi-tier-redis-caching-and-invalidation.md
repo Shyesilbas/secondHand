@@ -7,7 +7,7 @@ Bu doküman, **secondHand** backend'indeki Spring Cache + Redis yapısını (TTL
 ## 1. Tasarım Özeti
 
 * **Tek, simetrik serializer:** `GenericJackson2JsonRedisSerializer` + izole `ObjectMapper`; `DefaultTyping.EVERYTHING` ve `As.PROPERTY` ile root, nested ve final tipler (`CachedPage` record, `UUID`, enum) dahil her değere `@class` yazılır. Böylece okuma sırasında `LinkedHashMap cannot be cast` türü hatalar oluşmaz. `@JsonTypeInfo` taşıyan DTO'larda (`ListingDto`, `ListingFilterDto`) Jackson'ın kendi discriminator'ı önceliklidir.
-* **Key versioning:** Prefix `CACHE_VERSION + ":" + cacheName + ":"` biçimindedir (tek `:`). Örnek: `v4:user:profile:105`. Serializer/DTO formatı uyumsuz değişirse `CACHE_VERSION` artırılır; eski key'ler okunmaz ve TTL ile kendiliğinden silinir.
+* **Key versioning:** Prefix `CACHE_VERSION + ":" + cacheName + ":"` biçimindedir (tek `:`). Örnek: `v4:user:profile:105`. Serializer/DTO formatı uyumsuz değişirse `CACHE_VERSION` artırılır; eski key'ler okunmaz ve TTL ile kendiliğinden silinir. Kodun doğrudan yazdığı key'ler (stok, idempotency, oturum, limitler) [`RedisKeys`](../src/main/java/com/serhat/secondhand/core/redis/RedisKeys.java) içindedir ve `CACHE_VERSION` ile birlikte **değişmez**: adı değişen bir key, arkasındaki canlı kaydı (ayrılmış stok, iptal edilmiş oturum) kaybettirir.
 * **Null cache'lenmez** (`disableCachingNullValues`). TTL'i tanımsız bir cache adı için varsayılan TTL **30 dakika**dır.
 * **`allEntries` eviction `SCAN` ile yapılır** (`BatchStrategies.scan(1000)`), `KEYS` kullanılmaz; Redis bloklanmaz.
 * **Transaction-aware:** `RedisCacheManager.builder(...).transactionAware()`; transaction içindeki put ve evict'ler commit sonrasına ertelenir. Commit'ten önce yapılan bir evict, eşzamanlı bir okumanın eski satırı TTL boyunca tekrar cache'lemesine izin verirdi.
@@ -49,8 +49,7 @@ Bu doküman, **secondHand** backend'indeki Spring Cache + Redis yapısını (TTL
 | Moderasyon ile ilan kaldırma | `ListingModerationService` (2 metot) | `user:profile`, `listing:userListings` (all entries) |
 | İlan oluştur/güncelle/sil | `AbstractListingService` (3 metot) | `listing:userListings` (all entries) |
 | Kampanya oluştur/güncelle/sil | `CampaignService` (3 metot) | `listing:userListings` (all entries). Planlı başlangıç/bitiş eviction tetiklemez; 10 dk TTL ile yenilenir. |
-| Seed çalıştı | `CatalogSeedStartupRunner.evictCatalogCaches` | `catalog:*` adı ile başlayan tüm cache'ler `clear()` |
-| Vehicle / attribute initializer | `VehicleDataInitializer`, `ListingAttributeDataInitializer` | `catalog:vehicle`, `catalog:attributeDefinitions` |
+| Seed çalıştı (hata verse de) | `CatalogSeedStartupRunner.evictCatalogCaches` | `catalog:*` adı ile başlayan tüm cache'ler `clear()` |
 
 Eviction olmayan (yalnızca TTL ile yenilenen) cache'ler: `order:completed`, `listing:views:*`, `catalog:*` (seed dışında), `listing:userListings` için satıcı dışı değişiklikler.
 
@@ -64,7 +63,7 @@ Eviction olmayan (yalnızca TTL ile yenilenen) cache'ler: `order:completed`, `li
 * **PUT hatası:** cache doldurulamaz, sonraki istek tekrar DB'ye gider.
 * **EVICT/CLEAR hatası:** yutulur. Redis geri geldiğinde ilgili key **TTL dolana kadar bayat** kalabilir; bu bilinen bir trade-off'tur.
 
-[`CacheStartupCleaner`](../src/main/java/com/serhat/secondhand/core/config/CacheStartupCleaner.java) tamamen yorum satırındadır; **açılışta cache veya Redis DB flush edilmez**. Format değişikliklerinde çözüm `CACHE_VERSION`'ı artırmaktır.
+**Açılışta cache veya Redis DB flush edilmez.** Format değişikliklerinde çözüm `CACHE_VERSION`'ı artırmaktır.
 
 ---
 
@@ -75,4 +74,4 @@ Eviction olmayan (yalnızca TTL ile yenilenen) cache'ler: `order:completed`, `li
 3. Veriyi değiştiren her yola `@CacheEvict` ekle. Kullanıcı bazlı bir cache'i `allEntries` ile temizleme; key'i sonlu bir kümeden üret ki etkilenen kullanıcının key'leri tek tek silinebilsin (ör. `PaymentStatsCacheEvictor`). Hızlı değişen sayaçları (badge, bekleyen sipariş) cache'leme. JPA entity cache'leme; DTO cache'le.
 4. Public bir proxy çağrısı gerekir: aynı sınıf içi (self-call) çağrılarda Spring Cache devreye girmez.
 5. Serialization formatı kırıcı değişirse `CACHE_VERSION`'ı artır.
-6. Cache adı, doğrudan yazılan Redis key'leriyle (`v4:inventory:stock:`, `v4:payment:idempotency:` vb.) aynı prefix'i paylaşmamalı; aksi halde `allEntries` eviction bu key'leri de siler. `RedisKeyNamespaceTest` çakışmayı yakalar; çözüm cache adını değiştirmektir, canlı key'i değil.
+6. Cache adı, doğrudan yazılan Redis key'leriyle (`v4:inventory:stock:`, `v4:payment:idempotency:` vb.) aynı prefix'i paylaşmamalı; aksi halde `allEntries` eviction bu key'leri de siler. `RedisKeyNamespaceTest` çakışmayı ve `RedisKeys` dışında yazılmış key'leri yakalar; çözüm cache adını değiştirmektir, canlı key'i değil.

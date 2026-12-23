@@ -27,7 +27,7 @@ public class InventoryKafkaConsumer {
 
     @KafkaListener(
             topics = KafkaConfig.PAYMENT_COMPLETED_TOPIC,
-            groupId = "${app.kafka.consumer.inventory-group:inventory-sync-consumers}"
+            groupId = "${app.kafka.consumer.inventory-group}"
     )
     @Transactional
     // Stock and SOLD status change here, outside ListingCommandService: the seller's cached My Listings pages

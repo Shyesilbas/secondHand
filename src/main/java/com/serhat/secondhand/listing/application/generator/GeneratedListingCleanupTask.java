@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.generator;
 
+import com.serhat.secondhand.core.seed.SeedGroup;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.seed.SeedTask;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +38,11 @@ class GeneratedListingCleanupTask implements SeedTask {
     @Override
     public String key() {
         return "listings-clean";
+    }
+
+    @Override
+    public SeedGroup group() {
+        return SeedGroup.EXPLICIT_ONLY;
     }
 
     @Override

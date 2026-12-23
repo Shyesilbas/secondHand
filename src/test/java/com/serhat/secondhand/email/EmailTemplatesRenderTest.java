@@ -1,13 +1,18 @@
 package com.serhat.secondhand.email;
 
+import com.serhat.secondhand.complaint.ViolationCategory;
+import com.serhat.secondhand.email.application.EmailTemplate;
+import com.serhat.secondhand.email.application.EmailTemplateService;
+import com.serhat.secondhand.email.application.EmailTexts;
+import com.serhat.secondhand.order.application.event.OrderCancellationCause;
+import com.serhat.secondhand.order.entity.enums.DeliveryMethod;
+import com.serhat.secondhand.payment.entity.PaymentTransactionType;
+import com.serhat.secondhand.user.domain.entity.enums.RestrictedAction;
+import com.serhat.secondhand.user.domain.entity.enums.SanctionReasonCategory;
+import org.junit.jupiter.params.provider.EnumSource;
+import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.thymeleaf.TemplateEngine;
-import org.thymeleaf.context.Context;
-import org.thymeleaf.spring6.SpringTemplateEngine;
-import org.thymeleaf.templatemode.TemplateMode;
-import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -36,95 +41,89 @@ class EmailTemplatesRenderTest {
     private static final Pattern HREF = Pattern.compile("href=\"([^\"]*)\"");
     private static final Pattern EMPTY_VALUE_CELL = Pattern.compile("<td class=\"value\">\\s*</td>");
 
-    private static final TemplateEngine ENGINE = engine();
+    /** Thymeleaf prints a missing text key as {@code ??key_locale??}. */
+    private static final String MISSING_TEXT = "??";
+    private static final EmailTemplateService RENDERER = EmailTestSupport.renderer();
 
-    private static TemplateEngine engine() {
-        ClassLoaderTemplateResolver resolver = new ClassLoaderTemplateResolver();
-        resolver.setPrefix("templates/");
-        resolver.setTemplateMode(TemplateMode.HTML);
-        resolver.setCharacterEncoding("UTF-8");
-        SpringTemplateEngine engine = new SpringTemplateEngine();
-        engine.setTemplateResolver(resolver);
-        return engine;
+    private static String render(EmailTemplate template, Map<String, Object> vars) {
+        return RENDERER.render(template, vars);
     }
 
-    static Stream<String> templates() throws IOException, URISyntaxException {
-        Path root = Path.of(EmailTemplatesRenderTest.class.getResource("/templates/emails").toURI());
-        try (Stream<Path> files = Files.walk(root)) {
-            return files.filter(p -> p.toString().endsWith(".html"))
-                    .filter(p -> !p.getParent().equals(root))
-                    .map(p -> root.relativize(p).toString().replace('\\', '/'))
-                    .sorted()
-                    .toList()
-                    .stream();
-        }
-    }
-
-    private static String render(String template, Map<String, Object> vars) {
-        Context context = new Context();
-        context.setVariables(vars);
-        return ENGINE.process("emails/" + template, context);
-    }
-
+    /** What every sender always fills in; everything else may be null. */
     private static Map<String, Object> minimalVariables() {
         Map<String, Object> vars = new HashMap<>();
         vars.put("userName", "Ayse");
+        vars.put("code", "123456");
+        vars.put("expiryMinutes", 3);
         vars.put("complaintId", "c-123");
         vars.put("approved", false);
         vars.put("penaltyReversed", false);
         vars.put("quantity", 1);
+        vars.put("listingTitle", "Bisiklet");
+        vars.put("totalPrice", "900,00 TRY");
+        vars.put("amount", "1.000,00 TRY");
+        vars.put("transactionType", "ITEM_PURCHASE");
+        vars.put("transactionDate", "15.11.2026 14:22");
+        vars.put("orderName", "#ORD-1");
+        vars.put("cause", "PARTICIPANT_REQUEST");
+        vars.put("requester", true);
+        vars.put("buyer", true);
+        vars.put("automatic", false);
+        vars.put("reason", "SPAM");
+        vars.put("deviceKnown", false);
+        vars.put("localAddress", false);
+        vars.put("failedAttempt", true);
+        vars.put("occurredAt", "15 Kasım 2026, 14:22");
+        vars.put("listingId", "42");
         return vars;
     }
 
     private static Map<String, Object> fullVariables() {
         Map<String, Object> vars = minimalVariables();
-        vars.put("headerTitle", "Baslik");
-        vars.put("message", "Mesaj metni");
-        vars.put("actionUrl", "/listings/42");
-        vars.put("actionText", "Git");
-        vars.put("listingUrl", "/listings/42");
-        vars.put("amount", "1.000,00");
-        vars.put("amountLabel", "Yuklenen Tutar");
-        vars.put("currency", "TRY");
-        vars.put("typeLabel", "Tur");
-        vars.put("listingTitle", "Bisiklet");
-        vars.put("paymentMethod", "E-Cuzdan");
-        vars.put("transactionDate", "15.11.2026 14:22");
-        vars.put("transactionNumber", "A1B2C3D4");
-        vars.put("verificationCode", "123456");
-        vars.put("codeHint", "Kod 15 dakika gecerlidir.");
-        vars.put("totalPrice", "900,00 TRY");
+        List<Map<String, Object>> items = List.of(Map.of("title", "Bisiklet", "quantity", 2, "price", "900,00 TRY"));
+        vars.put("sellerName", "Mehmet Demir");
+        vars.put("listingPrice", "900,00 TRY");
+        vars.put("listingCity", "Istanbul");
+        vars.put("oldPrice", "1000");
+        vars.put("newPrice", "900");
+        vars.put("paymentMethod", "EWALLET");
+        vars.put("reference", "A1B2C3D4");
+        vars.put("payment", Map.of("transactionType", "ITEM_PURCHASE", "items", items, "couponCode", "YAZ10",
+                "couponDiscount", "10,00 TRY", "campaignDiscount", "5,00 TRY", "listingTitle", "Bisiklet",
+                "showcaseDays", 7, "total", "900,00 TRY", "date", "15.11.2026 14:22"));
         vars.put("unitPrice", "450,00 TRY");
         vars.put("quantity", 2);
         vars.put("expiresAt", "16.11.2026 14:00");
-        vars.put("nextStep", "Odemeyi tamamlayin.");
         vars.put("totalAmount", "900,00 TRY");
-        vars.put("orderNumber", "#ORD-1");
         vars.put("orderDate", "15.11.2026 14:22");
         vars.put("deliveryMethod", "SAFE_MEETUP");
         vars.put("meetupLocation", "Kadikoy");
         vars.put("meetupVerificationCode", "654321");
         vars.put("notes", "Not");
-        vars.put("items", List.of(Map.of(
-                "listing", Map.of("title", "Bisiklet"), "quantity", 2, "totalPrice", 900, "currency", "TRY")));
-        vars.put("listingPrice", "900,00 TRY");
-        vars.put("listingCity", "Istanbul");
+        vars.put("items", items);
         vars.put("date", "15.11.2026 14:22");
         vars.put("expiryDate", "15.12.2026 14:22");
         vars.put("paymentId", "A1B2C3D4");
         vars.put("benefits", List.of("Gunluk 8 Aura AI mesaji"));
+        vars.put("effectiveFrom", "15.11.2026");
+        vars.put("bands", List.of(Map.of("min", "0,00", "max", "4.999,99", "rate", "5"), Map.of("min", "5.000,00", "rate", "3")));
+        vars.put("listingFee", "59,00");
+        vars.put("shippingFee", "49,90");
+        vars.put("freeShippingThreshold", "1.000,00");
         vars.put("adminNotes", "Aura note");
-        vars.put("violationLabel", "Taciz");
+        vars.put("violation", "HARASSMENT");
         vars.put("appealDeadline", "20.11.2026 18:30");
         vars.put("sanctionNo", "SNC-2026-0001");
         vars.put("accountBlock", false);
-        vars.put("blockedActions", List.of("Mesaj gönderme", "İlan verme"));
-        vars.put("reasonLabel", "Spam");
+        vars.put("blockedActions", List.of("SEND_MESSAGE", "CREATE_LISTING"));
         vars.put("userMessage", "Toplu mesaj gönderdiniz.");
         vars.put("startsAt", "27.11.2026 10:00");
         vars.put("endsAt", "30.11.2026 10:00");
         vars.put("liftMessage", "Kısıtlama kaldırıldı.");
         vars.put("appealViaSupport", true);
+        vars.put("deviceKnown", true);
+        vars.put("browser", "Firefox");
+        vars.put("ipAddress", "1.2.3.4");
         return vars;
     }
 
@@ -139,22 +138,22 @@ class EmailTemplatesRenderTest {
     }
 
     @ParameterizedTest
-    @MethodSource("templates")
-    void rendersInsideSharedLayoutWithOnlyRequiredVariables(String template) {
+    @EnumSource(EmailTemplate.class)
+    void rendersInsideSharedLayoutWithOnlyRequiredVariables(EmailTemplate template) {
         String html = render(template, minimalVariables());
 
-        assertThat(html).contains("class=\"container\"").contains("class=\"footer\"");
+        assertThat(html).contains("class=\"container\"").contains("class=\"footer\"").doesNotContain(MISSING_TEXT);
         assertThat(EMPTY_VALUE_CELL.matcher(html).find()).as("empty detail row").isFalse();
         assertThat(html).doesNotContain("href=\"\"");
         assertLinksPointToKnownRoutes(html);
     }
 
     @ParameterizedTest
-    @MethodSource("templates")
-    void rendersWithEveryVariableSet(String template) {
+    @EnumSource(EmailTemplate.class)
+    void rendersWithEveryVariableSet(EmailTemplate template) {
         String html = render(template, fullVariables());
 
-        assertThat(html).contains("class=\"container\"");
+        assertThat(html).contains("class=\"container\"").doesNotContain(MISSING_TEXT);
         assertThat(EMPTY_VALUE_CELL.matcher(html).find()).as("empty detail row").isFalse();
         assertLinksPointToKnownRoutes(html);
     }
@@ -162,24 +161,85 @@ class EmailTemplatesRenderTest {
     @Test
     void receiptOmitsRowsThatHaveNoValue() {
         Map<String, Object> vars = minimalVariables();
-        vars.put("amount", "1.000.000,00");
-        vars.put("amountLabel", "Yuklenen Tutar");
-        vars.put("typeLabel", "Cuzdana Para Yukleme");
-        vars.put("transactionNumber", "");
+        vars.remove("listingTitle");
+        vars.put("transactionType", "EWALLET_DEPOSIT");
 
-        String html = render("payments/receipt.html", vars);
+        String html = render(EmailTemplate.PAYMENT_RECEIPT, vars);
 
-        assertThat(html).contains("Yuklenen Tutar").contains("1.000.000,00 TRY");
-        assertThat(html).doesNotContain("İlan").doesNotContain("İşlem Referansı").doesNotContain("Ödeme Yöntemi");
+        assertThat(html).contains("Yüklenen Tutar").contains("1.000,00 TRY").contains("href=\"/payment-methods\"");
+        assertThat(html).doesNotContain(">İlan<").doesNotContain("İşlem Referansı").doesNotContain("Ödeme Yöntemi");
+    }
+
+    /** The membership payment has its own email, every other type gets a receipt. */
+    @ParameterizedTest
+    @EnumSource(value = PaymentTransactionType.class, names = "MEMBERSHIP_PAYMENT", mode = EnumSource.Mode.EXCLUDE)
+    void everyPaymentTypeHasReceiptWording(PaymentTransactionType type) {
+        Map<String, Object> vars = minimalVariables();
+        vars.put("transactionType", type.name());
+        String html = render(EmailTemplate.PAYMENT_RECEIPT, vars);
+        assertThat(html).doesNotContain(MISSING_TEXT);
+        assertLinksPointToKnownRoutes(html);
+    }
+
+    @ParameterizedTest
+    @EnumSource(OrderCancellationCause.class)
+    void everyCancellationCauseIsWordedForBothSides(OrderCancellationCause cause) {
+        Map<String, Object> vars = minimalVariables();
+        vars.put("cause", cause.name());
+        vars.put("shipDeadlineHours", 72);
+        vars.put("meetupExpiryDays", 7);
+        for (boolean requester : new boolean[]{true, false}) {
+            vars.put("requester", requester);
+            assertThat(render(EmailTemplate.ORDER_CANCELLED, vars)).contains("#ORD-1").contains("iptal edil");
+        }
+    }
+
+    /** The delivery methods come from the enum: a renamed constant must not silently hide the address. */
+    @Test
+    void cargoOrderShowsTheEscapedShippingAddressToBothSides() {
+        Map<String, Object> vars = fullVariables();
+        vars.put("deliveryMethod", DeliveryMethod.CARGO.name());
+        vars.put("shippingAddress", List.of("Moda Cad. <b>1</b>", "Istanbul"));
+        for (EmailTemplate template : List.of(EmailTemplate.ORDER_CONFIRMATION, EmailTemplate.SALE_NOTIFICATION)) {
+            assertThat(render(template, vars)).contains("Moda Cad. &lt;b&gt;1&lt;/b&gt;").doesNotContain("Buluşma Noktası");
+        }
+    }
+
+    @Test
+    void everyLabelledEnumValueHasAText() {
+        EmailTexts texts = EmailTestSupport.texts();
+        Map<String, Enum<?>[]> groups = Map.of(
+                "transaction", PaymentTransactionType.values(),
+                "violation", ViolationCategory.values(),
+                "sanction-reason", SanctionReasonCategory.values(),
+                "restricted-action", RestrictedAction.values());
+        groups.forEach((group, values) -> {
+            for (Enum<?> value : values) {
+                assertThat(texts.label(group, value)).as("%s.%s", group, value).isNotBlank();
+            }
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(EmailTemplate.class)
+    void everyEmailHasASubject(EmailTemplate template) {
+        assertThat(EmailTestSupport.texts().subject(template, "Bisiklet")).isNotBlank().doesNotContain("{0}");
+    }
+
+    @Test
+    void everyTemplateFileBelongsToAnEmail() throws IOException, URISyntaxException {
+        Path root = Path.of(EmailTemplatesRenderTest.class.getResource("/templates/emails").toURI());
+        try (Stream<Path> files = Files.walk(root)) {
+            List<String> onDisk = files.filter(p -> p.toString().endsWith(".html") && !p.getParent().equals(root))
+                    .map(p -> root.relativize(p).toString().replace('\\', '/')).toList();
+            assertThat(onDisk).containsExactlyInAnyOrderElementsOf(
+                    Arrays.stream(EmailTemplate.values()).map(EmailTemplate::path).distinct().toList());
+        }
     }
 
     @Test
     void verificationCodeIsRenderedOnce() {
-        Map<String, Object> vars = minimalVariables();
-        vars.put("verificationCode", "123456");
-
-        String html = render("notifications/verification-code.html", vars);
-
+        String html = render(EmailTemplate.VERIFICATION_CODE, minimalVariables());
         assertThat(html.split("123456", -1)).hasSize(2);
     }
 }

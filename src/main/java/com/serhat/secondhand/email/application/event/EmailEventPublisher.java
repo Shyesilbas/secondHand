@@ -2,12 +2,15 @@ package com.serhat.secondhand.email.application.event;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.serhat.secondhand.email.application.EmailTexts;
 import com.serhat.secondhand.email.application.kafka.EmailKafkaProducer;
 import com.serhat.secondhand.email.contract.MailDispatchKafkaEvent;
+import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -19,40 +22,26 @@ public class EmailEventPublisher {
 
     private final EmailKafkaProducer emailKafkaProducer;
     private final ObjectMapper objectMapper;
+    private final EmailTexts emailTexts;
 
-    public <T> void publish(EmailEvent<T> event) {
-        if (event == null || event.getRecipient() == null) {
-            log.warn("Attempted to publish null or recipient-less EmailEvent, skipping.");
+    /** Every template can use {@code userName}, the recipient's first name. */
+    public void publish(EmailEvent event) {
+        User recipient = event.recipient();
+        if (recipient == null) {
+            log.warn("Skipping {} email: no recipient", event.template());
             return;
         }
+        Map<String, Object> variables =
+                new HashMap<>(objectMapper.convertValue(event.data(), new TypeReference<Map<String, Object>>() {}));
+        variables.put("userName", recipient.getName());
 
-        Map<String, Object> templateVariables = new HashMap<>();
-        if (event.getData() != null) {
-            try {
-                templateVariables = objectMapper.convertValue(event.getData(), new TypeReference<Map<String, Object>>() {});
-            } catch (Exception e) {
-                log.error("Failed to map event data to template variables for event: {}", event.getClass().getSimpleName(), e);
-            }
-        }
-
-        if (!templateVariables.containsKey("userName") && event.getRecipient().getName() != null) {
-            templateVariables.put("userName", event.getRecipient().getName());
-        }
-
-        MailDispatchKafkaEvent kafkaEvent = new MailDispatchKafkaEvent(
+        emailKafkaProducer.sendMailDispatch(new MailDispatchKafkaEvent(
                 UUID.randomUUID(),
-                event.getRecipient().getId(),
-                event.getRecipient().getEmail(),
-                event.getRecipient().getName(),
-                event.getSubject(),
-                event.getType(),
-                event.getPriority(),
-                event.getTemplatePath(),
-                templateVariables,
-                null,
-                event.getCreatedAt()
-        );
-
-        emailKafkaProducer.sendMailDispatch(kafkaEvent);
+                recipient.getId(),
+                recipient.getEmail(),
+                emailTexts.subject(event.template(), event.subjectArgs().toArray()),
+                event.template(),
+                variables,
+                LocalDateTime.now()));
     }
 }

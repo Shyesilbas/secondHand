@@ -2,6 +2,7 @@ package com.serhat.secondhand.payment.application;
 
 import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.redis.ExpiringCounter;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.verification.CodeType;
 import com.serhat.secondhand.core.verification.IVerificationService;
@@ -30,7 +31,6 @@ public class PaymentVerificationService implements IPaymentVerificationService {
     static final int MAX_FAILED_ATTEMPTS = 3;
     /** Outlives the code itself (app.verification.expiry-minutes), so the counter cannot expire mid-code. */
     static final Duration FAILED_ATTEMPT_WINDOW = Duration.ofMinutes(15);
-    static final String FAILED_ATTEMPT_KEY_PREFIX = "v4:payment:otp_fail:";
     /** Transaction resource holding the code this transaction already consumed for a user. */
     private static final String CONSUMED_CODE_RESOURCE_PREFIX = PaymentVerificationService.class.getName() + ".consumed:";
 
@@ -59,7 +59,7 @@ public class PaymentVerificationService implements IPaymentVerificationService {
         PaymentTransactionType type = (req != null && req.getTransactionType() != null)
                 ? req.getTransactionType() : PaymentTransactionType.ITEM_PURCHASE;
 
-        String details = paymentVerificationMessageBuilder.buildPaymentDetails(user, type, req);
+        var details = paymentVerificationMessageBuilder.buildPaymentDetails(user, type, req);
 
         try {
             paymentNotificationService.sendPaymentVerificationNotification(user, code, details);
@@ -140,6 +140,6 @@ public class PaymentVerificationService implements IPaymentVerificationService {
     }
 
     private static String failedAttemptKey(User user) {
-        return FAILED_ATTEMPT_KEY_PREFIX + user.getId();
+        return RedisKeys.paymentOtpFailures(user.getId());
     }
 }

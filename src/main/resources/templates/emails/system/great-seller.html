@@ -1,4 +1,0 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{emails/layout.html :: page(title=(${headerTitle} ?: 'Harika Satıcı Rozeti Kazandınız'), body=~{emails/message-body.html :: body}, actionUrl=(${actionUrl} ?: '/profile'), actionText=(${actionText} ?: 'Profilimi Görüntüle'))}">
-</html>

@@ -29,6 +29,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDateTime;
+import com.serhat.secondhand.offer.entity.Offer;
+import com.serhat.secondhand.offer.entity.OfferStatus;
+import com.serhat.secondhand.chat.dto.ChatMessageDto;
+import com.serhat.secondhand.chat.entity.Message;
+import org.springframework.data.domain.PageImpl;
+import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -51,11 +58,13 @@ class ChatServiceConversationTest {
     private final ListingRepository listingRepository = mock(ListingRepository.class);
     private final ChatAuthorizationService authorization = mock(ChatAuthorizationService.class);
     private final ChatRoomHideRepository hideRepository = mock(ChatRoomHideRepository.class);
+    private final ChatMessageMapper messageMapper = mock(ChatMessageMapper.class);
+    private final OfferRepository offerRepository = mock(OfferRepository.class);
     private final ChatService chatService = new ChatService(
             com.serhat.secondhand.user.RestrictionTestSupport.allowAll(), roomRepository, messageRepository,
-            listingRepository, mock(IUserService.class), new ChatRoomMapper(), mock(ChatMessageMapper.class),
+            listingRepository, mock(IUserService.class), new ChatRoomMapper(), messageMapper,
             mock(ChatRoomEnricher.class), mock(ChatNotificationService.class), mock(ChatRoomUpdater.class),
-            authorization, mock(IOfferService.class), mock(OfferRepository.class), mock(UserBlockService.class),
+            authorization, mock(IOfferService.class), offerRepository, mock(UserBlockService.class),
             hideRepository);
 
     @Test
@@ -178,5 +187,39 @@ class ChatServiceConversationTest {
     @Test
     void directChatWithSelfIsRejected() {
         assertCode(() -> chatService.createOrGetDirectChat(USER, USER), ChatErrorCodes.CHAT_WITH_SELF);
+    }
+
+    @Test
+    void messagePageLoadsAllOffersWithOneQuery() {
+        UUID firstOffer = UUID.randomUUID();
+        UUID secondOffer = UUID.randomUUID();
+        Message first = new Message();
+        Message second = new Message();
+        Message plain = new Message();
+        ChatMessageDto firstDto = new ChatMessageDto();
+        firstDto.setOfferId(firstOffer);
+        ChatMessageDto secondDto = new ChatMessageDto();
+        secondDto.setOfferId(secondOffer);
+        ChatMessageDto plainDto = new ChatMessageDto();
+        when(messageMapper.toDto(same(first))).thenReturn(firstDto);
+        when(messageMapper.toDto(same(second))).thenReturn(secondDto);
+        when(messageMapper.toDto(same(plain))).thenReturn(plainDto);
+        when(authorization.validateRoomParticipant(3L, USER)).thenReturn(Result.success());
+        when(hideRepository.findByChatRoomIdAndUserId(3L, USER)).thenReturn(Optional.empty());
+        PageRequest page = PageRequest.of(0, 20);
+        when(messageRepository.findByChatRoomIdOrderByCreatedAtDesc(3L, page))
+                .thenReturn(new PageImpl<>(List.of(first, second, plain), page, 3));
+        when(offerRepository.findWithListingByIdIn(Set.of(firstOffer, secondOffer))).thenReturn(List.of(
+                Offer.builder().id(firstOffer).quantity(2).status(OfferStatus.ACCEPTED).build(),
+                Offer.builder().id(secondOffer).quantity(5).status(OfferStatus.PENDING).build()));
+
+        chatService.getChatMessages(3L, USER, page);
+
+        assertThat(firstDto.getOfferQuantity()).isEqualTo(2);
+        assertThat(firstDto.getOfferStatus()).isEqualTo("ACCEPTED");
+        assertThat(secondDto.getOfferQuantity()).isEqualTo(5);
+        assertThat(plainDto.getOfferStatus()).isNull();
+        verify(offerRepository, times(1)).findWithListingByIdIn(any());
+        verify(offerRepository, never()).findById(any());
     }
 }

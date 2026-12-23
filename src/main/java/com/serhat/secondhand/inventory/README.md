@@ -13,7 +13,7 @@ Manages listing stock (`inventory` table) and high-concurrency reservations usin
 - **Zero Over-Selling without DB Row Locks:** Stock checks and holds run as single-threaded Redis Lua scripts rather than `SELECT ... FOR UPDATE`.
 - **Anti-Hoarding TTL:** Checkout holds (`v4:inventory:reservation:{userId}:{listingId}`) expire after `DEFAULT_RESERVATION_TTL_SECONDS` (900s / 15m, `app.checkout.reservation-ttl-seconds`).
 - **Idempotent Async DB Deduction (`ITEM_PURCHASE` Only):** `InventoryKafkaConsumer` consumes `payment.completed.v1`, deduplicates via `ProcessedKafkaEventRepository` (`processed_kafka_events`), deducts PostgreSQL stock only when `transactionType == ITEM_PURCHASE` (listing/showcase fee payments never touch stock), clears the `v4:inventory:pending:` marker after commit, and flips the listing to `ListingStatus.SOLD` when stock reaches `0`.
-- **Compare-And-Set Drift Healing:** `StockReservationReconciliationScheduler` computes expected Redis stock (`PostgreSQL availableQuantity - active reservations - pending purchases`) after observing the current stock key first, then writes via `compare_and_set_stock.lua` so concurrent reservations made during the scan are never overwritten.
+- **Compare-And-Set Drift Healing:** `StockReservationReconciliationScheduler` (`app.inventory.reconciliation.interval`) reads keys with `SCAN` and values with `MGET` batches (an incomplete batch stops the run), computes expected Redis stock (`PostgreSQL availableQuantity - active reservations - pending purchases`) after observing the current stock key first, then writes via `compare_and_set_stock.lua` so concurrent reservations made during the scan are never overwritten.
 
 ## Redis, Lua Scripts & Kafka
 - **Redis Keys:**

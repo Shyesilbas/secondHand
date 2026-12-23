@@ -1,72 +1,25 @@
 [
   {
-    "brand": "VOLVO",
-    "type": "TRUCK",
     "name": "FH",
-    "supportedBodyTypes": [
-      "TRACTOR",
-      "TRUCK"
-    ],
+    "supportedBodyTypes": ["TRACTOR", "TRUCK"],
     "generations": [
       {
         "name": "FH (2020–, facelift)",
-        "startYear": 2020,
+        "facelift": true,
         "versions": [
-          {
-            "name": "FH 460",
-            "fuelType": "DIESEL",
-            "horsePower": 460,
-            "source": "claude-draft"
-          },
-          {
-            "name": "FH 500",
-            "fuelType": "DIESEL",
-            "horsePower": 500,
-            "source": "claude-draft"
-          }
-        ],
-        "facelift": true
+          { "name": "FH 460", "fuelType": "DIESEL", "horsePower": 460 },
+          { "name": "FH 500", "fuelType": "DIESEL", "horsePower": 500 }
+        ]
       },
       {
         "name": "FH (2012–2020)",
-        "startYear": 2012,
         "versions": [
-          {
-            "name": "FH 460",
-            "fuelType": "DIESEL",
-            "horsePower": 460,
-            "source": "claude-draft"
-          },
-          {
-            "name": "FH 500",
-            "fuelType": "DIESEL",
-            "horsePower": 500,
-            "source": "claude-draft"
-          }
-        ],
-        "endYear": 2020
+          { "name": "FH 460", "fuelType": "DIESEL", "horsePower": 460 },
+          { "name": "FH 500", "fuelType": "DIESEL", "horsePower": 500 }
+        ]
       }
     ]
   },
-  {
-    "brand": "VOLVO",
-    "type": "TRUCK",
-    "name": "FM",
-    "supportedBodyTypes": [
-      "TRACTOR",
-      "TRUCK",
-      "TIPPER"
-    ],
-    "generations": []
-  },
-  {
-    "brand": "VOLVO",
-    "type": "TRUCK",
-    "name": "FMX",
-    "supportedBodyTypes": [
-      "TIPPER",
-      "TRUCK"
-    ],
-    "generations": []
-  }
+  { "name": "FM", "supportedBodyTypes": ["TRACTOR", "TRUCK", "TIPPER"] },
+  { "name": "FMX", "supportedBodyTypes": ["TIPPER", "TRUCK"] }
 ]

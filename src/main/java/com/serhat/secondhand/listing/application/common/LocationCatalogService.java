@@ -2,6 +2,7 @@ package com.serhat.secondhand.listing.application.common;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import jakarta.annotation.PostConstruct;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -36,9 +37,6 @@ import java.util.*;
 public class LocationCatalogService {
 
     private static final String CATALOG_PATH = "data/common/locations.json";
-    private static final String CITIES_KEY = "v6:catalog:locations:cities";
-    private static final String DISTRICTS_HASH_KEY = "v6:catalog:locations:districts";
-    private static final String NEIGHBORHOODS_HASH_KEY = "v6:catalog:locations:neighborhoods";
     private static final Duration CATALOG_TTL = Duration.ofDays(7);
 
     private final ObjectMapper objectMapper;
@@ -65,12 +63,12 @@ public class LocationCatalogService {
     @SuppressWarnings("unchecked")
     public List<CityDto> getCities() {
         try {
-            Object cached = redisTemplate.opsForValue().get(CITIES_KEY);
+            Object cached = redisTemplate.opsForValue().get(RedisKeys.LOCATION_CITIES);
             if (cached instanceof List<?>) {
                 return (List<CityDto>) cached;
             }
             reloadCatalog();
-            cached = redisTemplate.opsForValue().get(CITIES_KEY);
+            cached = redisTemplate.opsForValue().get(RedisKeys.LOCATION_CITIES);
             return cached instanceof List<?> ? (List<CityDto>) cached : Collections.emptyList();
         } catch (Exception e) {
             log.warn("[LocationCatalog] getCities Redis okuma hatası, JSON fallback devreye giriyor: {}", e.getMessage());
@@ -83,7 +81,7 @@ public class LocationCatalogService {
         if (cityKey == null || cityKey.isBlank()) return Collections.emptyList();
         String normalizedKey = cityKey.trim().toUpperCase(Locale.ENGLISH);
         try {
-            Object cached = readHashField(DISTRICTS_HASH_KEY, normalizedKey);
+            Object cached = readHashField(RedisKeys.LOCATION_DISTRICTS, normalizedKey);
             return cached instanceof List<?> ? (List<DistrictDto>) cached : Collections.emptyList();
         } catch (Exception e) {
             log.warn("[LocationCatalog] getDistricts Redis okuma hatası: {} | {}", normalizedKey, e.getMessage());
@@ -97,7 +95,7 @@ public class LocationCatalogService {
         String normalizedKey = districtKey.trim().toUpperCase(Locale.ENGLISH);
         List<NeighborhoodDto> result;
         try {
-            Object cached = readHashField(NEIGHBORHOODS_HASH_KEY, normalizedKey);
+            Object cached = readHashField(RedisKeys.LOCATION_NEIGHBORHOODS, normalizedKey);
             result = cached instanceof List<?> ? (List<NeighborhoodDto>) cached : Collections.emptyList();
         } catch (Exception e) {
             log.warn("[LocationCatalog] getNeighborhoods Redis okuma hatası: {} | {}", normalizedKey, e.getMessage());
@@ -120,9 +118,9 @@ public class LocationCatalogService {
     }
 
     private boolean catalogPresent() {
-        return Boolean.TRUE.equals(redisTemplate.hasKey(CITIES_KEY))
-                && Boolean.TRUE.equals(redisTemplate.hasKey(DISTRICTS_HASH_KEY))
-                && Boolean.TRUE.equals(redisTemplate.hasKey(NEIGHBORHOODS_HASH_KEY));
+        return Boolean.TRUE.equals(redisTemplate.hasKey(RedisKeys.LOCATION_CITIES))
+                && Boolean.TRUE.equals(redisTemplate.hasKey(RedisKeys.LOCATION_DISTRICTS))
+                && Boolean.TRUE.equals(redisTemplate.hasKey(RedisKeys.LOCATION_NEIGHBORHOODS));
     }
 
     private synchronized void reloadCatalog() {
@@ -210,14 +208,14 @@ public class LocationCatalogService {
                 districtsMap.put(cityKey, districts);
             }
 
-            redisTemplate.opsForValue().set(CITIES_KEY, cities, CATALOG_TTL);
+            redisTemplate.opsForValue().set(RedisKeys.LOCATION_CITIES, cities, CATALOG_TTL);
             if (!districtsMap.isEmpty()) {
-                redisTemplate.opsForHash().putAll(DISTRICTS_HASH_KEY, districtsMap);
-                redisTemplate.expire(DISTRICTS_HASH_KEY, CATALOG_TTL);
+                redisTemplate.opsForHash().putAll(RedisKeys.LOCATION_DISTRICTS, districtsMap);
+                redisTemplate.expire(RedisKeys.LOCATION_DISTRICTS, CATALOG_TTL);
             }
             if (!neighborhoodsMap.isEmpty()) {
-                redisTemplate.opsForHash().putAll(NEIGHBORHOODS_HASH_KEY, neighborhoodsMap);
-                redisTemplate.expire(NEIGHBORHOODS_HASH_KEY, CATALOG_TTL);
+                redisTemplate.opsForHash().putAll(RedisKeys.LOCATION_NEIGHBORHOODS, neighborhoodsMap);
+                redisTemplate.expire(RedisKeys.LOCATION_NEIGHBORHOODS, CATALOG_TTL);
             }
             log.info("[LocationCatalog] Redis Hash populated: {} cities, {} districts, {} neighborhood groups.",
                     cities.size(), districtsMap.size(), neighborhoodsMap.size());

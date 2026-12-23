@@ -25,7 +25,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -167,23 +166,6 @@ public class LoginService {
 
         log.info("Tokens rotated successfully for user: {}", username);
         return new LoginResponse("Refresh successful", user.getId(), user.getEmail(), tokens.accessToken(), tokens.refreshToken(), oldRefreshToken.isRememberMe()).withPlan(user);
-    }
-
-    public Map<String, Object> validateToken(Authentication authentication) {
-        return Map.of(
-            "valid", true,
-            "username", authentication.getName(),
-            "authorities", authentication.getAuthorities(),
-            "message", "Token is valid"
-        );
-    }
-
-    private String extractTokenFromHeader(HttpServletRequest request) {
-        String authorizationHeader = request.getHeader("Authorization");
-        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-            return authorizationHeader.substring(7);
-        }
-        return null;
     }
 
     public AuthMessageResponse logout(Authentication authentication, String refreshToken) {

@@ -45,18 +45,34 @@ mvn spring-boot:run -Dspring-boot.run.arguments=--app.seed=vehicle,electronics
 APP_SEED=all mvn spring-boot:run
 ```
 
-| Key | Görev | Not |
+| Grup (`SeedGroup`) | Key'ler | Nasıl çağrılır |
 | :--- | :--- | :--- |
-| `vehicle`, `electronics`, `clothing`, `books`, `sports`, `realestate`, `attributes` | Kategori katalogları (`*DataInitializer`, `ListingAttributeDataInitializer`) | `listing` grubu bu yedisini birlikte çalıştırır |
-| `agreements` | `AgreementDataInitializer` | |
-| `listings-generate`, `listings-clean` | `ListingGeneratorSeedTask`, `GeneratedListingCleanupTask` | Katalog dışı veri yazar; `all` içinde **çalışmaz**, yalnızca adıyla çağrılır |
+| `LISTING_CATALOG` | `attributes`, `books`, `clothing`, `electronics`, `realestate`, `sports`, `vehicle` | Tek tek, `listing` veya `all` |
+| `PLATFORM` | `agreements` | Tek başına veya `all` |
+| `EXPLICIT_ONLY` | `listings-generate`, `listings-clean` | Yalnızca adıyla. Katalog değil ilan verisi yazar; `local` profilinde vardır |
 
-`all`, explicit-only olanlar dışındaki tüm key'leri çalıştırır. Bilinmeyen bir key `IllegalArgumentException` ile açılışı durdurur ve mevcut key'leri listeler.
+Bir grup içindeki seed'ler key sırasıyla çalışır, yani sıra her açılışta aynıdır. Bilinmeyen bir key ya da aynı key'i kullanan iki seed açılışı durdurur; hata mesajı mevcut key'leri listeler. Her seed'in süresi loglanır.
+
+### Kim ne yapar
+| Sınıf (`core/seed`, `listing/application/...`) | Görev |
+| :--- | :--- |
+| `SeedTask` | Tek bir seed: `key()`, `group()`, `run()`. Bean olması yeterlidir, ayrıca kayıt gerekmez. |
+| `CatalogSeedStartupRunner` | Key'leri çözer, seed'leri sırayla ve ayrı transaction'larda çalıştırır, sonunda cache'i temizler. |
+| `SeedJsonReader`, `SeedValues` | JSON okuma ve ortak değer kuralları (zorunlu metin, büyük harfe çevirme, `source` kontrolü). |
+| `LookupSeeder` (`LookupRow`, `SeedableLookup`) | `name` + `label` taşıyan sözlük tablolarının upsert'i. Tabloyu bir kez okur, satırı önce ada sonra id'ye göre eşler. |
+| `CatalogLegacyPruner` | JSON'dan çıkarılan sözlük satırlarını siler. |
+| `*DataInitializer` | Kategorinin kendi akışı. Araç üçe ayrılır: `VehicleDataInitializer` (sıra), `VehicleModelSeeder` (model, nesil, versiyon), `VehicleCatalogPruner` (silme). |
+| `BookCatalogSeeder`, `BookGenreRemapper` | Kitap eser/baskı kataloğu ve adı değişen türlere bağlı ilanların taşınması. |
+
+Yeni bir kategori seed'i eklemek için adımlar `catalog-vertical-playbook` skill'indedir.
 
 ### Seeding yaşam döngüsü
-1. **Transaction:** Her `SeedTask` kendi transaction'ında çalışır. Hata `Result`'ı veya exception rollback yapar ve açılış `IllegalStateException` ile durur; yarım kalmış referans taşıma olmaz.
-2. **Upsert + prune:** Seed'ler upsert yapar. JSON'dan çıkarılan satırlar yalnızca hiçbir foreign key onları göstermiyorsa silinir: vehicle, clothing, books, sports ve realestate için [`CatalogLegacyPruner`](../src/main/java/com/serhat/secondhand/core/seed/CatalogLegacyPruner.java), electronics model varyantları için `deleteStaleUnreferenced`, attribute tanımları için `ListingAttributeDataInitializer`. Hâlâ referans edilen eski satır korunur; tekrarlayan satırları birleştirip ilan FK'larını taşımak yalnızca `app.seed.merge-legacy-duplicates=true` ile yapılır.
-3. **Cache invalidation:** Tüm seed'ler bittikten sonra runner `catalog:` ile başlayan Spring cache'lerini temizler. Lokasyon kataloğu bu akışın dışındadır: `LocationCatalogService` açılışta (`@PostConstruct`) `v6:catalog:locations:*` Redis anahtarlarını kontrol eder, yoksa `data/common/locations.json`'dan yükler.
+1. **Transaction:** Her `SeedTask` kendi transaction'ında çalışır. Hata `Result`'ı veya exception rollback yapar ve açılış `Catalog seed failed [key]` ile durur; yarım kalmış referans taşıma olmaz.
+2. **Upsert + prune:** JSON'dan çıkarılan satırlar yalnızca hiçbir foreign key onları göstermiyorsa silinir: sözlük tabloları için [`CatalogLegacyPruner`](../src/main/java/com/serhat/secondhand/core/seed/CatalogLegacyPruner.java), araç nesil, versiyon ve donanım paketleri için `VehicleCatalogPruner`, elektronik model ve varyantları için `ElectronicDataInitializer`, attribute tanımları için `ListingAttributeDataInitializer`. Hâlâ referans edilen eski satır korunur; tekrarlayan satırları birleştirip ilan FK'larını taşımak yalnızca `app.seed.merge-legacy-duplicates=true` ile yapılır. Hangi eski satırın hangi yenisine taşınacağı ilgili `*DataInitializer` içindeki `RETIRED_*` eşlemesindedir (spor ekipmanı, ısıtma tipi); eşlemesi olmayan satır taşınmaz.
+3. **Cache invalidation:** Runner, bir seed hata verse bile `catalog:` ile başlayan Spring cache'lerini temizler; seed sınıfları kendileri cache silmez. Lokasyon kataloğu bu akışın dışındadır: `LocationCatalogService` açılışta (`@PostConstruct`) `v6:catalog:locations:*` Redis anahtarlarını kontrol eder, yoksa `data/common/locations.json`'dan yükler.
+
+### Geliştirme ilanları
+`listings-generate` sentetik ilan üretir ve id'lerini `generated_listings` tablosuna yazar; `listings-clean` yalnızca bu kayıtları siler. Adetler ve rastgelelik tohumu [`application-local.yml`](../src/main/resources/application-local.yml) içindeki `app.listing-generator.*` altındadır (`vehicles`, `electronics`, `real-estate`, `books`, `clothing`, `seed`); `0` o kategoriyi atlar. Sistem hesabı satıcı olarak seçilmez.
 
 ---
 

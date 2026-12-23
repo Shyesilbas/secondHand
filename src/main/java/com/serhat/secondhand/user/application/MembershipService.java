@@ -77,7 +77,6 @@ public class MembershipService {
         user.setPurchaseDate(LocalDateTime.now());
         user.setPrice(premiumPrice);
         user.setAutoRenew(true);
-        user.setAiListingQuota(MembershipPlan.PREMIUM.getMonthlyAiListingQuota());
         userRepository.save(user);
 
         return MembershipStatusDto.from(user);
@@ -143,14 +142,12 @@ public class MembershipService {
             user.setPurchaseDate(LocalDateTime.now());
             user.setPrice(premiumPrice);
             user.setAutoRenew(true);
-            user.setAiListingQuota(MembershipPlan.PREMIUM.getMonthlyAiListingQuota());
             userRepository.save(user);
             log.info("Kullanıcı {} Premium üyeliği otomatik yenilendi.", user.getId());
             return true;
         } else {
             user.setPlan(MembershipPlan.FREE);
             user.setAutoRenew(false);
-            user.setAiListingQuota(MembershipPlan.FREE.getMonthlyAiListingQuota());
             userRepository.save(user);
             log.warn("Kullanıcı {} Premium üyeliği otomatik yenileme ödemesi başarısız oldu, FREE'ye düşürüldü. Hata: {}", user.getId(), paymentResult.getMessage());
             return false;

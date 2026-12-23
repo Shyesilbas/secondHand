@@ -2,6 +2,7 @@ package com.serhat.secondhand.ai.application;
 
 import com.serhat.secondhand.ai.util.PromptSanitizer;
 import com.serhat.secondhand.core.exception.BusinessException;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.core.security.ClientIpResolver;
 import com.serhat.secondhand.review.entity.Review;
 import com.serhat.secondhand.review.repository.ReviewRepository;
@@ -120,7 +121,7 @@ public class AiSummaryService {
             return emptyMessage;
         }
 
-        String cooldownKey = "v4:ai:summary:cooldown:" + targetType + ":" + targetId;
+        String cooldownKey = RedisKeys.aiSummaryCooldown(targetType, targetId);
         if (budgetGuard != null && budgetGuard.isInCooldown(cooldownKey)) {
             log.debug("Skipping AI {} summary generation during negative-cache cooldown for id={}", logContext, targetId);
             return SUMMARY_UNAVAILABLE_MESSAGE;
@@ -166,7 +167,7 @@ public class AiSummaryService {
             return true;
         }
         return budgetGuard.tryConsumeWindow(
-                "v4:ai:summary:ip:" + clientIp,
+                RedisKeys.aiSummaryIpLimit(clientIp),
                 ipHourlyLimit,
                 Duration.ofHours(1)
         );

@@ -14,8 +14,6 @@ import lombok.NoArgsConstructor;
 
 import java.util.UUID;
 
-import org.springframework.data.domain.Persistable;
-import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "electronic_models",
@@ -26,27 +24,10 @@ import jakarta.persistence.Transient;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ElectronicModel implements Persistable<UUID> {
+public class ElectronicModel {
 
     @Id
     private UUID id;
-
-    @Transient
-    private boolean isNew = true;
-
-    @Override
-    public UUID getId() {
-        return id;
-    }
-
-    @Override
-    public boolean isNew() {
-        return isNew;
-    }
-
-    public void setNew(boolean isNew) {
-        this.isNew = isNew;
-    }
 
     @Column(nullable = false, length = 150)
     private String name;

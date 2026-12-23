@@ -31,9 +31,6 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
     @Query("SELECT COALESCE(AVG(CAST(r.rating AS double)), 0.0) FROM Review r WHERE r.reviewedUser.id = :userId")
     Double getUserAverageRating(@Param("userId") Long userId);
 
-    @Query("SELECT COUNT(DISTINCT r.reviewer.id) FROM Review r WHERE r.reviewedUser.id = :userId")
-    long countDistinctReviewersByReviewedUserId(@Param("userId") Long userId);
-
     @Query("""
             SELECT COUNT(DISTINCT r.reviewer.id) AS distinctReviewerCount,
                    COALESCE(AVG(CAST(r.rating AS double)), 0.0) AS averageRating
@@ -73,8 +70,6 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
             "WHERE l.id IN :listingIds " +
             "GROUP BY l.id")
     List<ListingReviewStatsProjection> getListingReviewStats(@Param("listingIds") List<UUID> listingIds);
-
-    boolean existsByReviewerIdAndOrderItemId(Long reviewerId, Long orderItemId);
 
     @EntityGraph(attributePaths = {"reviewer", "reviewedUser", "orderItem", "orderItem.listing"})
     @Query("SELECT r FROM Review r WHERE r.orderItem.listing.id = :listingId ORDER BY r.createdAt DESC")

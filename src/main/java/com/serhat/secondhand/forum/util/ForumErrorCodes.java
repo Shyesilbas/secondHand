@@ -3,8 +3,6 @@ package com.serhat.secondhand.forum.util;
 import com.serhat.secondhand.core.exception.ErrorCode;
 import org.springframework.http.HttpStatus;
 
-import java.util.Arrays;
-import java.util.Optional;
 
 public enum ForumErrorCodes implements ErrorCode {
     THREAD_NOT_FOUND("FORUM_THREAD_NOT_FOUND", "Thread not found", HttpStatus.NOT_FOUND),
@@ -37,11 +35,6 @@ public enum ForumErrorCodes implements ErrorCode {
     @Override
     public HttpStatus getHttpStatus() {
         return httpStatus;
-    }
-
-    public static Optional<ForumErrorCodes> fromCode(String code) {
-        if (code == null || code.isBlank()) return Optional.empty();
-        return Arrays.stream(values()).filter(e -> e.code.equals(code)).findFirst();
     }
 }
 

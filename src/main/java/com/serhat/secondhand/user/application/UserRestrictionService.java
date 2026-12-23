@@ -1,6 +1,7 @@
 package com.serhat.secondhand.user.application;
 
 import com.serhat.secondhand.core.exception.BusinessException;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.user.domain.entity.UserSanction;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
@@ -29,7 +30,7 @@ import java.util.Objects;
 
 /**
  * Moderation restrictions on the hot path. PostgreSQL is the source of truth: the ACTIVE rows of
- * {@code user_sanctions} plus a {@code BLOCKED} account status. {@link #KEY_PREFIX} caches each user's
+ * {@code user_sanctions} plus a {@code BLOCKED} account status. {@link RedisKeys#userRestriction} caches each user's
  * state: a restricted entry lives until its earliest end, an unrestricted one (or a block) for
  * {@link #UNRESTRICTED_TTL}. {@code UserSanctionService} calls {@link #invalidate} after every change.
  * A cache miss or a Redis outage reads PostgreSQL, so a lost key never lifts a ban.
@@ -42,7 +43,6 @@ import java.util.Objects;
 @Slf4j
 public class UserRestrictionService {
 
-    public static final String KEY_PREFIX = "v4:user:restriction:";
     static final Duration UNRESTRICTED_TTL = Duration.ofMinutes(10);
     static final String UNRESTRICTED = "none";
     private static final RestrictedAction[] ACTIONS = RestrictedAction.values();
@@ -125,7 +125,7 @@ public class UserRestrictionService {
     /** Drops the cached state; call after a sanction or reversal commits. */
     public void invalidate(Long userId) {
         try {
-            redisTemplate.delete(KEY_PREFIX + userId);
+            redisTemplate.delete(RedisKeys.userRestriction(userId));
         } catch (DataAccessException e) {
             // Worst case the old unrestricted entry stays for UNRESTRICTED_TTL.
             log.error("Failed to invalidate restriction cache for user {}", userId, e);
@@ -133,7 +133,7 @@ public class UserRestrictionService {
     }
 
     Restriction current(Long userId) {
-        String key = KEY_PREFIX + userId;
+        String key = RedisKeys.userRestriction(userId);
         try {
             String cached = redisTemplate.opsForValue().get(key);
             if (cached != null) {

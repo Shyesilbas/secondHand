@@ -14,15 +14,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -111,72 +106,5 @@ public class UserAgreementService {
         );
     }
 
-
-    @Transactional
-    public void acceptRequiredAgreementsForAllUsers() {
-        log.info("Starting to accept required agreements for all existing users");
-
-        List<User> allUsers = userService.getAllUsers();
-        int processedCount = 0;
-        int updatedCount = 0;
-        List<AgreementType> requiredTypes = agreementRequirementService.getAllRequiredAgreementTypes();
-        Map<AgreementType, Agreement> agreementsByType = agreementService.getAgreementsByTypes(requiredTypes).stream()
-                .collect(Collectors.toMap(Agreement::getAgreementType, agreement -> agreement));
-        Map<Long, User> usersById = allUsers.stream().collect(Collectors.toMap(User::getId, user -> user));
-        List<Long> userIds = allUsers.stream().map(User::getId).toList();
-        List<UserAgreement> existingAgreements = userAgreementRepository
-                .findByUser_IdInAndAgreement_AgreementTypeIn(userIds, requiredTypes);
-        Map<String, UserAgreement> existingByUserAndType = mapByUserAndType(existingAgreements);
-        List<UserAgreement> batchToSave = new java.util.ArrayList<>();
-        LocalDate now = LocalDate.now();
-
-        for (User user : allUsers) {
-            try {
-                processedCount++;
-                for (AgreementType type : requiredTypes) {
-                    Agreement agreement = agreementsByType.get(type);
-                    if (agreement == null) {
-                        continue;
-                    }
-                    String key = buildUserTypeKey(user.getId(), type);
-                    UserAgreement userAgreement = existingByUserAndType.get(key);
-                    if (userAgreement == null) {
-                        userAgreement = UserAgreement.builder()
-                                .user(usersById.get(user.getId()))
-                                .agreement(agreement)
-                                .build();
-                        existingByUserAndType.put(key, userAgreement);
-                    }
-                    userAgreement.setAcceptedTheLastVersion(true);
-                    userAgreement.setAcceptedVersion(agreement.getVersion());
-                    userAgreement.setAcceptedDate(now);
-                    batchToSave.add(userAgreement);
-                    updatedCount++;
-                }
-            } catch (Exception e) {
-                log.error("Failed to process user {}: {}", user.getEmail(), e.getMessage());
-            }
-        }
-
-        if (!batchToSave.isEmpty()) {
-            userAgreementRepository.saveAll(batchToSave);
-        }
-        log.info("Completed processing all users. Processed users: {}, Updated agreements: {}", processedCount, updatedCount);
-    }
-
-    private Map<String, UserAgreement> mapByUserAndType(Collection<UserAgreement> agreements) {
-        Map<String, UserAgreement> result = new HashMap<>();
-        for (UserAgreement agreement : agreements) {
-            if (agreement.getUser() == null || agreement.getAgreement() == null || agreement.getAgreement().getAgreementType() == null) {
-                continue;
-            }
-            result.put(buildUserTypeKey(agreement.getUser().getId(), agreement.getAgreement().getAgreementType()), agreement);
-        }
-        return result;
-    }
-
-    private String buildUserTypeKey(Long userId, AgreementType type) {
-        return userId + ":" + type.name();
-    }
 
 }

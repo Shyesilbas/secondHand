@@ -20,7 +20,7 @@ public class EmailKafkaProducer {
         String key = event.recipientEmail() != null ? event.recipientEmail() : event.eventId().toString();
 
         log.info("Publishing MailDispatchKafkaEvent to Kafka topic: {} for recipient: {}, type: {}",
-                KafkaConfig.MAIL_DISPATCH_TOPIC, event.recipientEmail(), event.emailType());
+                KafkaConfig.MAIL_DISPATCH_TOPIC, event.recipientEmail(), event.template());
 
         return kafkaTemplate.send(KafkaConfig.MAIL_DISPATCH_TOPIC, key, event)
                 .thenAccept(result -> log.info("Successfully published MailDispatchKafkaEvent: eventId={}, offset={}",

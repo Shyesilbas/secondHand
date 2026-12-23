@@ -64,7 +64,7 @@ class SchedulerLockCoverageTest {
         }
 
         assertThat(scheduledCount).isGreaterThanOrEqualTo(18);
-        assertThat(lockNames).hasSize(17);
+        assertThat(lockNames).hasSize(15);
         assertThat(unlocked).isEmpty();
     }
 

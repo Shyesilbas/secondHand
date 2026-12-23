@@ -1,7 +1,7 @@
 # Sohbet Moderasyonu, Kısıtlama UI Kilidi, Karşılıklı Engelleme ve Mesajlaşma Ayarları
 
 > [!NOTE]
-> **Durum: Uygulandı (V54, kontrol: 2026-11-14); modül kuralları `user/README.md` ve `chat/README.md` içindedir.** Bu doküman; moderasyon sonrası sohbet mesajlarının gizlenmesi (tombstone), yaptırım (`UserRestrictionService`) altındaki kullanıcılar için frontend aksiyon kilidi, karşılıklı kullanıcı engelleme ve hem kullanıcı (`User`) hem de ilan (`Listing`) bazında `canSendMessage` tercihinin yönetilmesini tanımlar. Güncel çalışan moderasyon kuralları için [`complaint/README.md`](../src/main/java/com/serhat/secondhand/complaint/README.md) ve [`aura-trust-safety-and-complaint-moderation.md`](aura-trust-safety-and-complaint-moderation.md) dosyalarına bakınız.
+> **Durum: Uygulandı (V54, kontrol: 2026-11-14); modül kuralları `user/README.md` ve `chat/README.md` içindedir.** Bu doküman; moderasyon sonrası sohbet mesajlarının gizlenmesi (tombstone), yaptırım (`UserRestrictionService`) altındaki kullanıcılar için frontend aksiyon kilidi, karşılıklı kullanıcı engelleme ve hem kullanıcı (`User`) hem de ilan (`Listing`) bazında `canSendMessage` tercihinin yönetilmesini anlatır. Güncel çalışan moderasyon kuralları için [`complaint/README.md`](../src/main/java/com/serhat/secondhand/complaint/README.md) ve [`aura-trust-safety-and-complaint-moderation.md`](aura-trust-safety-and-complaint-moderation.md) dosyalarına bakınız.
 
 ---
 
@@ -11,7 +11,7 @@
 2. **Karşılıklı Engelleme ve Karşı-Engelleme:** Bir kullanıcı diğerini engellediğinde engelleme **çift yönlü tam görünmezlik** uygular; iki taraf da birbirinin ilanlarını (vitrin, arama, kategori, kullanıcı profili, detay) veya profil bilgilerini göremez; sohbet, teklif ve yeni sipariş akışları kapatılır. Ancak engellenen kullanıcı, kendisini engelleyenin `/users/:userId` profil sayfasını açtığında yalnızca *"Bu kullanıcı sizi engelledi."* uyarısını ve **kendisini engelleyen kişiyi de engelleyebilmesi** için **"Bu Kullanıcıyı Engelle"** aksiyonunu görür (karşı engelleme yapmışsa *"Engeli Kaldır"* butonu sunulur).
 3. **`canSendMessage` Sonradan Kapatıldığında Mevcut Sohbetler:** Satıcı bir ilanın `canSendMessage` ayarını sonradan `false` yaparsa (veya direkt profil sohbeti için global `canSendMessage = false` ise) **hiç kimse artık mesaj gönderemez** — önceden açılmış mevcut sohbet odaları da kilitlenir.
 4. **Devam Eden Aktif Siparişler:** Engelleme anında iki taraf arasında henüz tamamlanmamış aktif bir sipariş (`CONFIRMED`, `PROCESSING`, `SHIPPED`, `DELIVERED`, `MEETUP_PENDING`, `HANDOVER_CONFIRMED` / aktif `Escrow`) varsa mevcut sipariş süreci etkilenmeden tamamlanır; yeni sipariş, teklif ve mesajlaşma kapatılır.
-5. **Profil Ayarları ve Engellenen Kullanıcılar Endpoint'leri:** Backend'de `GET/PATCH /api/v1/users/me/settings` (global `canSendMessage` yönetimi) ve `GET /api/v1/users/me/blocked-users` (engellenen kullanıcılar listesi) endpoint'leri eklenerek [`ProfilePage`](../secondhand-frontend/src/user/pages/ProfilePage.jsx) arayüzüne bağlanır.
+5. **Profil Ayarları ve Engellenen Kullanıcılar Endpoint'leri:** Backend'de `GET/PATCH /api/v1/users/me/settings` (global `canSendMessage` yönetimi) ve `GET /api/v1/users/me/blocked-users` (engellenen kullanıcılar listesi) endpoint'leri [`ProfilePage`](../secondhand-frontend/src/user/pages/ProfilePage.jsx) arayüzünü besler.
 
 ---
 
@@ -28,8 +28,8 @@ ALTER TABLE messages
     ADD COLUMN IF NOT EXISTS removed_at TIMESTAMP NULL;
 ```
 
-* [`Message`](../src/main/java/com/serhat/secondhand/chat/entity/Message.java): `removedByModeration` (`boolean`, varsayılan `false`) ve `removedAt` (`LocalDateTime`) alanları eklenir.
-* [`ChatMessageDto`](../src/main/java/com/serhat/secondhand/chat/dto/ChatMessageDto.java): `removedByModeration` (`boolean`) alanı eklenir.
+* [`Message`](../src/main/java/com/serhat/secondhand/chat/entity/Message.java): `removedByModeration` (`boolean`, varsayılan `false`) ve `removedAt` (`LocalDateTime`) alanları.
+* [`ChatMessageDto`](../src/main/java/com/serhat/secondhand/chat/dto/ChatMessageDto.java): `removedByModeration` (`boolean`) alanı.
 * [`ChatMessageMapper`](../src/main/java/com/serhat/secondhand/chat/mapper/ChatMessageMapper.java): `message.isRemovedByModeration()` `true` ise `dto.setRemovedByModeration(true)` atanır ve **`dto.setContent(null)`** yapılır; ihlal içeren ham metin ağ üzerinden frontend'e gönderilmez.
 
 ### 1.2. Yaptırım ve İtiraz Akışı (`SanctionExecutor`)
@@ -69,7 +69,7 @@ flowchart TD
     B --> F["Aktif Siparişler (CONFIRMED/SHIPPED/Escrow): Etkilenmeden Tamamlanır"]
 ```
 
-### 3.1. Veritabanı Şeması ve Yeni Bileşenler
+### 3.1. Veritabanı Şeması ve Bileşenler
 
 ```sql
 -- V54__chat_moderation_user_blocks_and_message_preferences.sql
@@ -86,21 +86,21 @@ CREATE INDEX IF NOT EXISTS idx_user_blocks_blocker ON user_blocks (blocker_id);
 CREATE INDEX IF NOT EXISTS idx_user_blocks_blocked ON user_blocks (blocked_id);
 ```
 
-`user` modülü altına eklenecek bileşenler (henüz oluşturulmadı):
-* **UserBlock** entity ve **UserBlockRepository**.
-* **UserBlockService**:
+`user` modülündeki bileşenler:
+* `UserBlock` entity ve `UserBlockRepository`.
+* `UserBlockService`:
   * `blockUser(blockerId, blockedId)`: Kendini engellemeyi reddeder, idempotent kayıt oluşturur ve varsa iki yönlü [`SellerFollow`](../src/main/java/com/serhat/secondhand/follow/entity/SellerFollow.java) ilişkisini kaldırır.
   * `unblockUser(blockerId, blockedId)`: Kullanıcının kendi engelleme kaydını siler (karşı tarafın ayrıca attığı engel varsa bağımsız olarak kalır).
-  * `getBlockStatus(viewerId, targetUserId)`: `blockedByMe`, `blockedMe` ve `eitherBlocked` alanlarını içeren **BlockStatusDto** döner.
-  * `getBlockedUsers(blockerId)`: Kullanıcının engellediği hesapları (`id`, `name`, `surname`, `profileImageUrl`, `blockedAt`) **BlockedUserDto** listesi olarak döner.
+  * `getBlockStatus(viewerId, targetUserId)`: `blockedByMe`, `blockedMe` ve `eitherBlocked` alanlarını içeren `BlockStatusDto` döner.
+  * `getBlockedUsers(blockerId)`: Kullanıcının engellediği hesapları (`id`, `name`, `surname`, `profileImageUrl`, `blockedAt`) `BlockedUserDto` listesi olarak döner.
   * `getMutuallyHiddenUserIds(viewerId)`: Kullanıcının engellediği ve kullanıcıyı engelleyen tüm satıcı/alıcı ID'lerini birleştirerek sorgu filtrelerine verir.
 
 ### 3.2. API Uçları (`UserController`)
 
 * `POST /api/v1/users/{userId}/block` — Kullanıcıyı engelle.
 * `DELETE /api/v1/users/{userId}/block` — Engeli kaldır.
-* `GET /api/v1/users/{userId}/block-status` — İki yönlü engel durumunu (**BlockStatusDto**) döner.
-* `GET /api/v1/users/me/blocked-users` — Engellediğim kullanıcılar listesini (**BlockedUserDto**) döner.
+* `GET /api/v1/users/{userId}/block-status` — İki yönlü engel durumunu (`BlockStatusDto`) döner.
+* `GET /api/v1/users/me/blocked-users` — Engellediğim kullanıcılar listesini (`BlockedUserDto`) döner.
 
 ### 3.3. Görünürlük, İletişim ve Aktif Sipariş Kuralları
 
@@ -116,9 +116,9 @@ CREATE INDEX IF NOT EXISTS idx_user_blocks_blocked ON user_blocks (blocked_id);
   * **Engellenen kullanıcı (`blockedMe === true`) ziyaret ederse:** Ekranda yalnızca sade bir kart içinde *"Bu kullanıcı sizi engelledi."* mesajı gösterilir; ayrıca kullanıcının kendisini engelleyeni de engelleyebilmesi için **"Bu Kullanıcıyı Engelle"** butonu (zaten karşılıklı engellemişse **"Engeli Kaldır"**) sunulur.
   * **Sadece engelleyen (`blockedByMe === true && !blockedMe`) ziyaret ederse:** *"Bu kullanıcıyı engellediniz."* bilgisi ve *"Engeli Kaldır"* butonu gösterilir.
 * [`ProfilePage`](../secondhand-frontend/src/user/pages/ProfilePage.jsx):
-  * **"Engellediğim Kullanıcılar (`blocked`)"** sekmesi ve **BlockedUsersList** bileşeni eklenir; `GET /api/v1/users/me/blocked-users` listesini gösterip tek tıkla engel kaldırma aksiyonu sunar.
+  * **"Engellediğim Kullanıcılar (`blocked`)"** sekmesi ve `BlockedUsersList` bileşeni `GET /api/v1/users/me/blocked-users` listesini gösterir ve tek tıkla engel kaldırma sunar.
 * [`UserProfileHeader`](../secondhand-frontend/src/user/components/UserProfileHeader.jsx) ve [`ChatHeader`](../secondhand-frontend/src/chat/components/ChatHeader.jsx):
-  * *"Kullanıcıyı Engelle"* aksiyonu eklenir; engelleme sonrası ilgili odada [`ChatInput`](../secondhand-frontend/src/chat/components/ChatInput.jsx) kilitlenir.
+  * *"Kullanıcıyı Engelle"* aksiyonu bulunur; engelleme sonrası ilgili odada [`ChatInput`](../secondhand-frontend/src/chat/components/ChatInput.jsx) kilitlenir.
 
 ---
 

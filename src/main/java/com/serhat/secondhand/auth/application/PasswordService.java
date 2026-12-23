@@ -5,6 +5,7 @@ import com.serhat.secondhand.auth.domain.dto.request.ForgotPasswordRequest;
 import com.serhat.secondhand.auth.domain.dto.request.ResetPasswordRequest;
 import com.serhat.secondhand.auth.util.AuthErrorCodes;
 import com.serhat.secondhand.core.redis.ExpiringCounter;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.verification.CodeType;
 import com.serhat.secondhand.core.verification.IVerificationService;
@@ -41,7 +42,6 @@ public class PasswordService {
     /** Reset codes one email may receive per window; each code has its own 3 attempts. */
     static final int MAX_RESET_CODES_PER_WINDOW = 3;
     static final Duration RESET_CODE_WINDOW = Duration.ofHours(1);
-    static final String RESET_REQUEST_KEY_PREFIX = "auth:pwreset:requests:";
 
     private Result<User> getActiveUser(String email) {
         Result<User> userResult = userService.findByEmail(email);
@@ -108,7 +108,7 @@ public class PasswordService {
     }
 
     private boolean tryConsumeResetRequest(String email) {
-        String key = RESET_REQUEST_KEY_PREFIX + sha256Hex(email == null ? "" : email.trim().toLowerCase(Locale.ROOT));
+        String key = RedisKeys.passwordResetRequests(sha256Hex(email == null ? "" : email.trim().toLowerCase(Locale.ROOT)));
         return expiringCounter.increment(key, RESET_CODE_WINDOW) <= MAX_RESET_CODES_PER_WINDOW;
     }
 

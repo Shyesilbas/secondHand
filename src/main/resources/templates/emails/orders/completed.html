@@ -1,4 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{emails/layout.html :: page(title=(${headerTitle} ?: 'Sipariş Tamamlandı'), body=~{emails/message-body.html :: body}, actionUrl=(${actionUrl} ?: '/profile/orders'), actionText=(${actionText} ?: 'Siparişlerimi Gör'))}">
+      th:replace="~{emails/layout.html :: page(title='Sipariş Tamamlandı', body=~{::section}, actionUrl='/profile/orders', actionText='Siparişlerimi Gör')}">
+<body>
+<section>
+    <p>Siparişiniz ([[${orderName}]]) [[${automatic} ? 'otomatik olarak tamamlandı' : 'tamamlandı']].</p>
+</section>
+</body>
 </html>

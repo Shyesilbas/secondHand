@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ModerationAppealOutcomeEmailData {
-    private String userName;
     private String complaintId;
     private boolean approved;
     private boolean penaltyReversed;

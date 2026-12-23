@@ -1,23 +1,13 @@
 [
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Clio",
-    "supportedBodyTypes": [
-      "HATCHBACK"
-    ],
+    "supportedBodyTypes": ["HATCHBACK"],
     "generations": [
       {
         "name": "Clio (2025–, Clio 6)",
-        "startYear": 2025,
         "bodyType": "HATCHBACK",
         "doors": "FIVE",
         "seatCount": "FIVE",
-        "trims": [
-          "evolution",
-          "techno",
-          "esprit Alpine"
-        ],
         "versions": [
           {
             "name": "1.2 TCe 115 EDC",
@@ -30,18 +20,11 @@
             "startYear": 2026,
             "source": "verified"
           }
-        ]
+        ],
+        "trims": ["evolution", "techno", "esprit Alpine"]
       },
       {
         "name": "Clio (2019–, Clio 5)",
-        "trims": [
-          "Joy",
-          "Touch",
-          "Icon",
-          "Equilibre",
-          "Techno",
-          "RS Line"
-        ],
         "startYear": 2019,
         "endYear": 2025,
         "bodyType": "HATCHBACK",
@@ -66,8 +49,7 @@
             "horsePower": 90,
             "torqueNm": 160,
             "gearbox": "MANUAL",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.0 TCe 90 X-Tronic",
@@ -76,8 +58,7 @@
             "horsePower": 90,
             "torqueNm": 142,
             "gearbox": "CVT",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.0 TCe 100",
@@ -86,8 +67,7 @@
             "horsePower": 100,
             "torqueNm": 160,
             "gearbox": "MANUAL",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.3 TCe 130 EDC",
@@ -107,8 +87,7 @@
             "horsePower": 85,
             "torqueNm": 220,
             "gearbox": "MANUAL",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 Blue dCi 100",
@@ -117,8 +96,7 @@
             "horsePower": 100,
             "torqueNm": 260,
             "gearbox": "MANUAL",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 Blue dCi 115",
@@ -127,8 +105,7 @@
             "horsePower": 115,
             "torqueNm": 260,
             "gearbox": "MANUAL",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.6 E-Tech Hybrid 140",
@@ -136,8 +113,7 @@
             "engineCapacity": 1598,
             "horsePower": 140,
             "gearbox": "AUTOMATIC",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.6 E-Tech Full Hybrid 145",
@@ -145,24 +121,16 @@
             "engineCapacity": 1598,
             "horsePower": 145,
             "gearbox": "AUTOMATIC",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           }
-        ]
+        ],
+        "trims": ["Joy", "Touch", "Icon", "Equilibre", "Techno", "RS Line"]
       },
       {
         "name": "Clio (2012–2019, Clio 4)",
-        "trims": [
-          "Joy",
-          "Touch",
-          "Icon",
-          "GT Line"
-        ],
         "bodyType": "HATCHBACK",
         "doors": "FIVE",
         "seatCount": "FIVE",
-        "startYear": 2012,
-        "endYear": 2019,
         "versions": [
           {
             "name": "1.2 16V 75",
@@ -171,8 +139,7 @@
             "horsePower": 75,
             "gearbox": "MANUAL",
             "gearCount": 5,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "0.9 TCe 90",
@@ -181,8 +148,7 @@
             "horsePower": 90,
             "gearbox": "MANUAL",
             "gearCount": 5,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.2 TCe 120 EDC",
@@ -192,8 +158,7 @@
             "torqueNm": 190,
             "gearbox": "AUTOMATIC",
             "gearCount": 6,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 dCi 75",
@@ -202,8 +167,7 @@
             "horsePower": 75,
             "gearbox": "MANUAL",
             "gearCount": 5,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 dCi 90",
@@ -213,8 +177,7 @@
             "torqueNm": 220,
             "gearbox": "MANUAL",
             "gearCount": 5,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 dCi 90 EDC",
@@ -224,126 +187,58 @@
             "torqueNm": 220,
             "gearbox": "AUTOMATIC",
             "gearCount": 6,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
-          {
-            "name": "Clio RS",
-            "fuelType": "GASOLINE",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
-          }
-        ]
+          { "name": "Clio RS", "fuelType": "GASOLINE", "drivetrain": "FWD" }
+        ],
+        "trims": ["Joy", "Touch", "Icon", "GT Line"]
       },
       {
         "name": "Clio (2005–2012, Clio 3)",
-        "engines": [
-          {
-            "name": "1.2 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.4 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.2 16V", "fuelType": "GASOLINE" },
+          { "name": "1.4 16V", "fuelType": "GASOLINE" },
+          { "name": "1.6 16V", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Authentique",
-          "Expression",
-          "Dynamique",
-          "Extreme",
-          "Grand Tour"
-        ]
+        "trims": ["Authentique", "Expression", "Dynamique", "Extreme", "Grand Tour"]
       },
       {
         "name": "Clio (1998–2005, Clio 2)",
-        "engines": [
-          {
-            "name": "1.4 8V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.4 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.4 8V", "fuelType": "GASOLINE" },
+          { "name": "1.4 16V", "fuelType": "GASOLINE" },
+          { "name": "1.6 16V", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "RTA",
-          "RTE",
-          "RXT",
-          "Alize",
-          "Authentique"
-        ]
+        "trims": ["RTA", "RTE", "RXT", "Alize", "Authentique"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Clio Sport Tourer",
-    "supportedBodyTypes": [
-      "WAGON"
-    ],
+    "supportedBodyTypes": ["WAGON"],
     "generations": [
       {
         "name": "Clio Sport Tourer (2013–2019, Clio 4)",
-        "engines": [
-          {
-            "name": "0.9 TCe",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.2 TCe",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "0.9 TCe", "fuelType": "GASOLINE" },
+          { "name": "1.2 TCe", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Joy",
-          "Touch",
-          "Icon"
-        ]
+        "trims": ["Joy", "Touch", "Icon"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Symbol",
-    "supportedBodyTypes": [
-      "SEDAN"
-    ],
+    "supportedBodyTypes": ["SEDAN"],
     "generations": [
       {
         "name": "Symbol (2013–2021, Symbol 3)",
-        "trims": [
-          "Joy",
-          "Touch"
-        ],
         "bodyType": "SEDAN",
         "doors": "FOUR",
         "seatCount": "FIVE",
-        "startYear": 2013,
-        "endYear": 2021,
         "versions": [
           {
             "name": "1.2 16V 75",
@@ -352,8 +247,7 @@
             "horsePower": 75,
             "gearbox": "MANUAL",
             "gearCount": 5,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "0.9 TCe 90",
@@ -362,8 +256,7 @@
             "horsePower": 90,
             "gearbox": "MANUAL",
             "gearCount": 5,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 dCi 75",
@@ -373,8 +266,7 @@
             "torqueNm": 200,
             "gearbox": "MANUAL",
             "gearCount": 5,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 dCi 90",
@@ -384,8 +276,7 @@
             "torqueNm": 220,
             "gearbox": "MANUAL",
             "gearCount": 5,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 dCi 90 Easy-R",
@@ -398,78 +289,39 @@
             "drivetrain": "FWD",
             "source": "verified"
           }
-        ]
+        ],
+        "trims": ["Joy", "Touch"]
       },
       {
         "name": "Symbol (2008–2012, Symbol 2)",
-        "engines": [
-          {
-            "name": "1.4 8V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.4 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.4 8V", "fuelType": "GASOLINE" },
+          { "name": "1.4 16V", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Authentique",
-          "Expression"
-        ]
+        "trims": ["Authentique", "Expression"]
       },
       {
         "name": "Symbol (1999–2008, Symbol 1)",
-        "engines": [
-          {
-            "name": "1.4",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.4", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Alize",
-          "Expression",
-          "Dynamique"
-        ]
+        "trims": ["Alize", "Expression", "Dynamique"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Megane Hatchback",
-    "supportedBodyTypes": [
-      "HATCHBACK"
-    ],
+    "supportedBodyTypes": ["HATCHBACK"],
     "generations": [
       {
         "name": "Megane Hatchback (2016–2024, Megane 4)",
-        "trims": [
-          "Joy",
-          "Touch",
-          "Icon",
-          "GT Line",
-          "RS Line"
-        ],
         "bodyType": "HATCHBACK",
         "doors": "FIVE",
         "seatCount": "FIVE",
-        "startYear": 2016,
-        "endYear": 2024,
         "versions": [
-          {
-            "name": "1.2 TCe",
-            "fuelType": "GASOLINE",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
-          },
+          { "name": "1.2 TCe", "fuelType": "GASOLINE", "drivetrain": "FWD" },
           {
             "name": "1.3 TCe 140 EDC",
             "fuelType": "GASOLINE",
@@ -488,8 +340,7 @@
             "horsePower": 110,
             "gearbox": "AUTOMATIC",
             "gearCount": 6,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 Blue dCi 115 EDC",
@@ -499,93 +350,40 @@
             "torqueNm": 260,
             "gearbox": "AUTOMATIC",
             "gearCount": 7,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
-          {
-            "name": "1.6 dCi",
-            "fuelType": "DIESEL",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
-          },
-          {
-            "name": "Megane RS",
-            "fuelType": "GASOLINE",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
-          }
-        ]
+          { "name": "1.6 dCi", "fuelType": "DIESEL", "drivetrain": "FWD" },
+          { "name": "Megane RS", "fuelType": "GASOLINE", "drivetrain": "FWD" }
+        ],
+        "trims": ["Joy", "Touch", "Icon", "GT Line", "RS Line"]
       },
       {
         "name": "Megane Hatchback (2009–2016, Megane 3)",
-        "engines": [
-          {
-            "name": "1.4 TCe",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "Megane RS",
-            "fuelType": "GASOLINE"
-          }
+        "versions": [
+          { "name": "1.4 TCe", "fuelType": "GASOLINE" },
+          { "name": "1.6 16V", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" },
+          { "name": "Megane RS", "fuelType": "GASOLINE" }
         ],
-        "trims": [
-          "Joy",
-          "Touch",
-          "Icon",
-          "GT Line"
-        ]
+        "trims": ["Joy", "Touch", "Icon", "GT Line"]
       },
       {
         "name": "Megane Hatchback (2002–2009, Megane 2)",
-        "engines": [
-          {
-            "name": "1.4 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.4 16V", "fuelType": "GASOLINE" },
+          { "name": "1.6 16V", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Authentique",
-          "Expression",
-          "Dynamique",
-          "Privilege"
-        ]
+        "trims": ["Authentique", "Expression", "Dynamique", "Privilege"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Megane Sedan",
-    "supportedBodyTypes": [
-      "SEDAN"
-    ],
+    "supportedBodyTypes": ["SEDAN"],
     "generations": [
       {
         "name": "Megane Sedan (2016–2024, Megane 4)",
-        "trims": [
-          "Joy",
-          "Joy Plus",
-          "Touch",
-          "Touch Plus",
-          "Icon",
-          "Icon Plus"
-        ],
         "startYear": 2016,
         "bodyType": "SEDAN",
         "doors": "FOUR",
@@ -598,8 +396,7 @@
             "horsePower": 115,
             "torqueNm": 156,
             "gearbox": "CVT",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 dCi 110",
@@ -609,8 +406,7 @@
             "torqueNm": 250,
             "gearbox": "MANUAL",
             "gearCount": 6,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 dCi 110 EDC",
@@ -620,8 +416,7 @@
             "torqueNm": 250,
             "gearbox": "AUTOMATIC",
             "gearCount": 6,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.3 TCe 140",
@@ -653,8 +448,7 @@
             "torqueNm": 260,
             "gearbox": "MANUAL",
             "gearCount": 6,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 Blue dCi 115 EDC",
@@ -663,24 +457,16 @@
             "horsePower": 115,
             "torqueNm": 260,
             "gearbox": "AUTOMATIC",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           }
-        ]
+        ],
+        "trims": ["Joy", "Joy Plus", "Touch", "Touch Plus", "Icon", "Icon Plus"]
       },
       {
         "name": "Megane Sedan (2009–2016, Megane 3)",
-        "trims": [
-          "Expression",
-          "Dynamique",
-          "Business",
-          "Privilege"
-        ],
         "bodyType": "SEDAN",
         "doors": "FOUR",
         "seatCount": "FIVE",
-        "startYear": 2009,
-        "endYear": 2016,
         "versions": [
           {
             "name": "1.6 16V 110",
@@ -690,15 +476,9 @@
             "torqueNm": 151,
             "gearbox": "MANUAL",
             "gearCount": 5,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
-          },
+          { "name": "1.5 dCi", "fuelType": "DIESEL", "drivetrain": "FWD" },
           {
             "name": "1.5 dCi 110 EDC",
             "fuelType": "DIESEL",
@@ -710,110 +490,52 @@
             "drivetrain": "FWD",
             "source": "verified"
           },
-          {
-            "name": "2.0",
-            "fuelType": "GASOLINE",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
-          }
-        ]
+          { "name": "2.0", "fuelType": "GASOLINE", "drivetrain": "FWD" }
+        ],
+        "trims": ["Expression", "Dynamique", "Business", "Privilege"]
       },
       {
         "name": "Megane Sedan (2004–2009, Megane 2)",
-        "engines": [
-          {
-            "name": "1.4 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "2.0 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.4 16V", "fuelType": "GASOLINE" },
+          { "name": "1.6 16V", "fuelType": "GASOLINE" },
+          { "name": "2.0 16V", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Authentique",
-          "Expression",
-          "Dynamique",
-          "Extreme",
-          "Privilege"
-        ]
+        "trims": ["Authentique", "Expression", "Dynamique", "Extreme", "Privilege"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Megane Sport Tourer",
-    "supportedBodyTypes": [
-      "WAGON"
-    ],
+    "supportedBodyTypes": ["WAGON"],
     "generations": [
       {
         "name": "Megane Sport Tourer (2016–2024, Megane 4)",
-        "engines": [
-          {
-            "name": "1.3 TCe ST",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi ST",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.3 TCe ST", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi ST", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Touch",
-          "Icon",
-          "GT Line"
-        ]
+        "trims": ["Touch", "Icon", "GT Line"]
       },
       {
         "name": "Megane Sport Tourer (2009–2016, Megane 3)",
-        "engines": [
-          {
-            "name": "1.5 dCi ST",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.5 dCi ST", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Expression",
-          "Dynamique",
-          "Privilege"
-        ]
+        "trims": ["Expression", "Dynamique", "Privilege"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Fluence",
-    "supportedBodyTypes": [
-      "SEDAN"
-    ],
+    "supportedBodyTypes": ["SEDAN"],
     "generations": [
       {
         "name": "Fluence (2009–2016, Fluence)",
-        "trims": [
-          "Authentique",
-          "Extreme",
-          "Expression",
-          "Touch",
-          "Icon",
-          "Business",
-          "Privilege"
-        ],
         "bodyType": "SEDAN",
         "doors": "FOUR",
         "seatCount": "FIVE",
-        "startYear": 2009,
-        "endYear": 2016,
         "versions": [
           {
             "name": "1.6 16V 110",
@@ -833,8 +555,7 @@
             "horsePower": 90,
             "torqueNm": 200,
             "gearbox": "MANUAL",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 dCi 110",
@@ -844,8 +565,7 @@
             "torqueNm": 240,
             "gearbox": "MANUAL",
             "gearCount": 6,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 dCi 110 EDC",
@@ -858,164 +578,81 @@
             "drivetrain": "FWD",
             "source": "verified"
           },
-          {
-            "name": "1.6 dCi",
-            "fuelType": "DIESEL",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
-          }
-        ]
+          { "name": "1.6 dCi", "fuelType": "DIESEL", "drivetrain": "FWD" }
+        ],
+        "trims": ["Authentique", "Extreme", "Expression", "Touch", "Icon", "Business", "Privilege"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Talisman",
-    "supportedBodyTypes": [
-      "SEDAN",
-      "WAGON"
-    ],
+    "supportedBodyTypes": ["SEDAN", "WAGON"],
     "generations": [
       {
         "name": "Talisman Sedan (2015–2022, Talisman)",
-        "engines": [
-          {
-            "name": "1.3 TCe",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 dCi",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "2.0 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.3 TCe", "fuelType": "GASOLINE" },
+          { "name": "1.6 dCi", "fuelType": "DIESEL" },
+          { "name": "2.0 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Touch",
-          "Icon",
-          "Signature"
-        ]
+        "trims": ["Touch", "Icon", "Signature"]
       },
       {
         "name": "Talisman Sport Tourer (2015–2022, Talisman)",
-        "engines": [
-          {
-            "name": "1.6 dCi ST",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.6 dCi ST", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Icon"
-        ]
+        "trims": ["Icon"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Laguna",
-    "supportedBodyTypes": [
-      "SEDAN",
-      "WAGON"
-    ],
+    "supportedBodyTypes": ["SEDAN", "WAGON"],
     "generations": [
       {
         "name": "Laguna (2007–2015, Laguna 3)",
-        "engines": [
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "2.0 dCi",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "2.0 T",
-            "fuelType": "GASOLINE"
-          }
+        "versions": [
+          { "name": "1.5 dCi", "fuelType": "DIESEL" },
+          { "name": "2.0 dCi", "fuelType": "DIESEL" },
+          { "name": "2.0 T", "fuelType": "GASOLINE" }
         ],
-        "trims": [
-          "Expression",
-          "Dynamique",
-          "Privilege"
-        ]
+        "trims": ["Expression", "Dynamique", "Privilege"]
       },
       {
         "name": "Laguna (2001–2007, Laguna 2)",
-        "engines": [
-          {
-            "name": "1.6 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "2.0 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.9 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.6 16V", "fuelType": "GASOLINE" },
+          { "name": "2.0 16V", "fuelType": "GASOLINE" },
+          { "name": "1.9 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Authentique",
-          "Expression",
-          "Dynamique",
-          "Privilege"
-        ]
+        "trims": ["Authentique", "Expression", "Dynamique", "Privilege"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Latitude",
-    "supportedBodyTypes": [
-      "SEDAN"
-    ],
+    "supportedBodyTypes": ["SEDAN"],
     "generations": [
       {
         "name": "Latitude (2011–2015, Latitude)",
-        "engines": [
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "2.0 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.5 dCi", "fuelType": "DIESEL" },
+          { "name": "2.0 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Expression",
-          "Privilege",
-          "Executive"
-        ]
+        "trims": ["Expression", "Privilege", "Executive"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Captur",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Captur (2019–, Captur 2)",
-        "trims": [
-          "Touch",
-          "Icon",
-          "RS Line"
-        ],
         "bodyType": "SUV",
         "doors": "FIVE",
         "seatCount": "FIVE",
-        "startYear": 2019,
         "versions": [
           {
             "name": "1.0 TCe 100",
@@ -1024,8 +661,7 @@
             "horsePower": 100,
             "gearbox": "MANUAL",
             "gearCount": 5,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.3 TCe 130 EDC",
@@ -1034,8 +670,7 @@
             "horsePower": 130,
             "gearbox": "AUTOMATIC",
             "gearCount": 7,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.3 TCe 155 EDC",
@@ -1044,8 +679,7 @@
             "horsePower": 155,
             "gearbox": "AUTOMATIC",
             "gearCount": 7,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.3 Mild Hybrid 160 EDC",
@@ -1054,8 +688,7 @@
             "horsePower": 160,
             "gearbox": "AUTOMATIC",
             "gearCount": 7,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.6 E-Tech Full Hybrid 145",
@@ -1063,398 +696,208 @@
             "engineCapacity": 1598,
             "horsePower": 145,
             "gearbox": "AUTOMATIC",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           }
-        ]
+        ],
+        "trims": ["Touch", "Icon", "RS Line"]
       },
       {
         "name": "Captur (2013–2019, Captur 1)",
-        "engines": [
-          {
-            "name": "0.9 TCe",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.2 TCe",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "0.9 TCe", "fuelType": "GASOLINE" },
+          { "name": "1.2 TCe", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Joy",
-          "Touch",
-          "Icon"
-        ]
+        "trims": ["Joy", "Touch", "Icon"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Kadjar",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Kadjar (2015–2022, Kadjar)",
-        "engines": [
-          {
-            "name": "1.2 TCe",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.3 TCe",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "1.6 dCi 4WD",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.2 TCe", "fuelType": "GASOLINE" },
+          { "name": "1.3 TCe", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" },
+          { "name": "1.6 dCi 4WD", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Touch",
-          "Icon",
-          "GT Line"
-        ]
+        "trims": ["Touch", "Icon", "GT Line"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Austral",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Austral (2022–, Austral)",
-        "engines": [
-          {
-            "name": "1.3 TCe Mild Hybrid",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.2 E-Tech Full Hybrid",
-            "fuelType": "HYBRID"
-          }
+        "versions": [
+          { "name": "1.3 TCe Mild Hybrid", "fuelType": "GASOLINE" },
+          { "name": "1.2 E-Tech Full Hybrid", "fuelType": "HYBRID" }
         ],
-        "trims": [
-          "Techno",
-          "Esprit Alpine"
-        ]
+        "trims": ["Techno", "Esprit Alpine"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Arkana",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Arkana (2021–, Arkana)",
-        "engines": [
-          {
-            "name": "1.3 TCe Mild Hybrid",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 E-Tech Full Hybrid",
-            "fuelType": "HYBRID"
-          }
+        "versions": [
+          { "name": "1.3 TCe Mild Hybrid", "fuelType": "GASOLINE" },
+          { "name": "1.6 E-Tech Full Hybrid", "fuelType": "HYBRID" }
         ],
-        "trims": [
-          "Techno",
-          "Esprit Alpine"
-        ]
+        "trims": ["Techno", "Esprit Alpine"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Koleos",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Koleos (2016–2023, Koleos 2)",
-        "engines": [
-          {
-            "name": "1.6 dCi",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "2.0 dCi 4WD",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.6 dCi", "fuelType": "DIESEL" },
+          { "name": "2.0 dCi 4WD", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Touch",
-          "Icon"
-        ]
+        "trims": ["Touch", "Icon"]
       },
       {
         "name": "Koleos (2008–2016, Koleos 1)",
-        "engines": [
-          {
-            "name": "2.0 dCi 4WD",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "2.0 dCi 4WD", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Expression",
-          "Privilege"
-        ]
+        "trims": ["Expression", "Privilege"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Scenic",
-    "supportedBodyTypes": [
-      "MPV"
-    ],
+    "supportedBodyTypes": ["MPV"],
     "generations": [
       {
         "name": "Scenic (2016–2022, Scenic 4)",
-        "engines": [
-          {
-            "name": "1.2 TCe",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.2 TCe", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Touch",
-          "Icon"
-        ]
+        "trims": ["Touch", "Icon"]
       },
       {
         "name": "Scenic (2009–2016, Scenic 3)",
-        "engines": [
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "1.6 16V",
-            "fuelType": "GASOLINE"
-          }
+        "versions": [
+          { "name": "1.5 dCi", "fuelType": "DIESEL" },
+          { "name": "1.6 16V", "fuelType": "GASOLINE" }
         ],
-        "trims": [
-          "Expression",
-          "Privilege"
-        ]
+        "trims": ["Expression", "Privilege"]
       },
       {
         "name": "Scenic (2003–2009, Scenic 2)",
-        "engines": [
-          {
-            "name": "1.6 16V",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.6 16V", "fuelType": "GASOLINE" },
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Authentique",
-          "Expression",
-          "Privilege"
-        ]
+        "trims": ["Authentique", "Expression", "Privilege"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Grand Scenic",
-    "supportedBodyTypes": [
-      "MPV"
-    ],
+    "supportedBodyTypes": ["MPV"],
     "generations": [
       {
         "name": "Grand Scenic (2016–2022, Grand Scenic 4)",
-        "engines": [
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Icon"
-        ]
+        "trims": ["Icon"]
       },
       {
         "name": "Grand Scenic (2009–2016, Grand Scenic 3)",
-        "engines": [
-          {
-            "name": "1.5 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.5 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Privilege"
-        ]
+        "trims": ["Privilege"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Espace",
-    "supportedBodyTypes": [
-      "MPV"
-    ],
+    "supportedBodyTypes": ["MPV"],
     "generations": [
       {
         "name": "Espace (2015–2023, Espace 5)",
-        "engines": [
-          {
-            "name": "1.6 dCi",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "2.0 dCi",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "1.8 TCe",
-            "fuelType": "GASOLINE"
-          }
+        "versions": [
+          { "name": "1.6 dCi", "fuelType": "DIESEL" },
+          { "name": "2.0 dCi", "fuelType": "DIESEL" },
+          { "name": "1.8 TCe", "fuelType": "GASOLINE" }
         ],
-        "trims": [
-          "Icon",
-          "Initiale Paris"
-        ]
+        "trims": ["Icon", "Initiale Paris"]
       },
       {
         "name": "Espace (2002–2014, Espace 4)",
-        "engines": [
-          {
-            "name": "2.0 dCi",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "2.0 dCi", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Expression",
-          "Privilege"
-        ]
+        "trims": ["Expression", "Privilege"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Zoe",
-    "supportedBodyTypes": [
-      "HATCHBACK"
-    ],
+    "supportedBodyTypes": ["HATCHBACK"],
     "generations": [
       {
         "name": "Zoe (2012–2024, Zoe)",
-        "engines": [
-          {
-            "name": "Zoe 80 kW",
-            "fuelType": "ELECTRIC"
-          },
-          {
-            "name": "Zoe 100 kW",
-            "fuelType": "ELECTRIC"
-          }
+        "versions": [
+          { "name": "Zoe 80 kW", "fuelType": "ELECTRIC" },
+          { "name": "Zoe 100 kW", "fuelType": "ELECTRIC" }
         ],
-        "trims": [
-          "Zen",
-          "Intens"
-        ]
+        "trims": ["Zen", "Intens"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Megane E-Tech Electric",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Megane E-Tech Electric (2022–, Megane E-Tech)",
-        "engines": [
-          {
-            "name": "Megane 160 kW",
-            "fuelType": "ELECTRIC"
-          }
+        "versions": [
+          { "name": "Megane 160 kW", "fuelType": "ELECTRIC" }
         ],
-        "trims": [
-          "Iconic",
-          "Techno"
-        ]
+        "trims": ["Iconic", "Techno"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Scenic E-Tech Electric",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Scenic E-Tech Electric (2024–, Scenic E-Tech)",
-        "engines": [
-          {
-            "name": "Scenic 160 kW",
-            "fuelType": "ELECTRIC"
-          }
+        "versions": [
+          { "name": "Scenic 160 kW", "fuelType": "ELECTRIC" }
         ],
-        "trims": [
-          "Techno",
-          "Esprit Alpine"
-        ]
+        "trims": ["Techno", "Esprit Alpine"]
       }
     ]
   },
   {
-    "brand": "RENAULT",
-    "type": "CAR",
     "name": "Duster",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Duster (2024–, 3. nesil)",
-        "startYear": 2024,
         "bodyType": "SUV",
         "doors": "FIVE",
         "seatCount": "FIVE",
-        "trims": [
-          "Evolution",
-          "Techno",
-          "Journey",
-          "Extreme"
-        ],
         "versions": [
           {
             "name": "1.3 TCe 130 Mild Hybrid 4x4",
@@ -1464,8 +907,7 @@
             "torqueNm": 230,
             "gearbox": "MANUAL",
             "gearCount": 6,
-            "drivetrain": "FOUR_X_FOUR",
-            "source": "claude-draft"
+            "drivetrain": "FOUR_X_FOUR"
           },
           {
             "name": "1.3 TCe EDC",
@@ -1474,7 +916,6 @@
             "gearbox": "AUTOMATIC",
             "gearCount": 7,
             "drivetrain": "FWD",
-            "source": "claude-draft",
             "horsePower": 145
           },
           {
@@ -1482,19 +923,12 @@
             "fuelType": "HYBRID",
             "gearbox": "AUTOMATIC",
             "drivetrain": "FWD",
-            "source": "claude-draft",
             "engineCapacity": 1798,
             "horsePower": 160
           },
-          {
-            "name": "1.2 TCe Eco-G",
-            "fuelType": "LPG",
-            "engineCapacity": 1199,
-            "gearbox": "MANUAL",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
-          }
-        ]
+          { "name": "1.2 TCe Eco-G", "fuelType": "LPG", "engineCapacity": 1199, "gearbox": "MANUAL", "drivetrain": "FWD" }
+        ],
+        "trims": ["Evolution", "Techno", "Journey", "Extreme"]
       }
     ]
   }

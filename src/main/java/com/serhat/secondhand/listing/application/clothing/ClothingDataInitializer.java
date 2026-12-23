@@ -1,56 +1,45 @@
 package com.serhat.secondhand.listing.application.clothing;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.seed.CatalogLegacyPruner;
-import com.serhat.secondhand.core.seed.SeedKeyNormalizer;
+import com.serhat.secondhand.core.seed.SeedGroup;
+import com.serhat.secondhand.core.seed.SeedJsonReader;
 import com.serhat.secondhand.core.seed.SeedTask;
-import com.serhat.secondhand.listing.domain.entity.enums.clothing.ClothingBrand;
+import com.serhat.secondhand.core.seed.SeedValues;
+import com.serhat.secondhand.listing.application.seed.LookupRow;
+import com.serhat.secondhand.listing.application.seed.LookupSeeder;
 import com.serhat.secondhand.listing.application.size.SizeSystemCatalog;
 import com.serhat.secondhand.listing.domain.entity.enums.clothing.BrandSegment;
 import com.serhat.secondhand.listing.domain.entity.enums.clothing.ClothingAudience;
+import com.serhat.secondhand.listing.domain.entity.enums.clothing.ClothingBrand;
 import com.serhat.secondhand.listing.domain.entity.enums.clothing.ClothingGroup;
 import com.serhat.secondhand.listing.domain.entity.enums.clothing.ClothingType;
 import com.serhat.secondhand.listing.domain.entity.enums.common.SpecFieldRule;
-import com.serhat.secondhand.listing.domain.repository.clothing.ClothingBrandRepository;
-import com.serhat.secondhand.listing.domain.repository.clothing.ClothingTypeRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
-import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
 
 /**
  * Seeds clothing brands (with price segment) and types (group, picker order, size systems per audience, field
- * rules) from {@code data/clothing/brands.json} and {@code types.json}. Upsert by key; rows the files no longer
- * name are pruned. Fails on an unknown group, segment, audience, size system or field rule.
+ * rules) from {@code data/clothing/brands.json} and {@code types.json}. Rows the files no longer name are pruned.
+ * Fails on an unknown group, segment, audience, size system or field rule.
  */
 @Component
 @RequiredArgsConstructor
-@Slf4j
 public class ClothingDataInitializer implements SeedTask {
 
     private static final String BRANDS_PATH = "data/clothing/brands.json";
     private static final String TYPES_PATH = "data/clothing/types.json";
 
-    private final ClothingBrandRepository brandRepository;
-    private final ClothingTypeRepository typeRepository;
-    private final ObjectMapper objectMapper;
+    private final SeedJsonReader json;
+    private final LookupSeeder lookupSeeder;
     private final CatalogLegacyPruner legacyPruner;
     private final SizeSystemCatalog sizeCatalog;
-
-    private final Set<String> seenBrands = new HashSet<>();
-    private final Set<String> seenTypes = new HashSet<>();
 
     @Override
     public String key() {
@@ -58,132 +47,70 @@ public class ClothingDataInitializer implements SeedTask {
     }
 
     @Override
+    public SeedGroup group() {
+        return SeedGroup.LISTING_CATALOG;
+    }
+
+    @Override
     public Result<Void> run() {
-        try {
-            seenBrands.clear();
-            seenTypes.clear();
-            seedBrands(loadJson(BRANDS_PATH));
-            seedTypes(loadJson(TYPES_PATH));
-            legacyPruner.prune("clothing_brands", seenBrands);
-            legacyPruner.prune("clothing_types", seenTypes);
-            log.info("Clothing seed completed successfully");
-            return Result.success();
-        } catch (Exception e) {
-            log.error("Clothing seed failed", e);
-            return Result.error("Clothing seed failed: " + e.getMessage(), "SEED_FAILED");
-        }
+        Map<String, ClothingBrand> brands = lookupSeeder.upsert(ClothingBrand.class, ClothingBrand::new, brandRows());
+        Map<String, ClothingType> types = lookupSeeder.upsert(ClothingType.class, ClothingType::new, typeRows());
+        legacyPruner.prune("clothing_brands", brands.keySet());
+        legacyPruner.prune("clothing_types", types.keySet());
+        return Result.success();
     }
 
-    // ── JSON Loading ────────────────────────────────────────────────────
-
-    private JsonNode loadJson(String path) throws Exception {
-        try (InputStream is = new ClassPathResource(path).getInputStream()) {
-            return objectMapper.readTree(is);
+    private List<LookupRow<ClothingBrand>> brandRows() {
+        List<LookupRow<ClothingBrand>> rows = new ArrayList<>();
+        for (JsonNode node : json.tree(BRANDS_PATH)) {
+            String key = node.path("key").asText();
+            BrandSegment segment = SeedValues.requiredEnum(BrandSegment.class, node.path("segment").asText(),
+                    "segment", BRANDS_PATH + " / " + key);
+            rows.add(LookupRow.of("clothing-brand:", key, node.path("label").asText(), brand -> brand.setSegment(segment)));
         }
+        return rows;
     }
 
-    // ── Brand Seeding ───────────────────────────────────────────────────
-
-    private void seedBrands(JsonNode brandsNode) {
-        if (brandsNode == null || !brandsNode.isArray()) return;
-        for (JsonNode node : brandsNode) {
-            String segment = node.path("segment").asText(null);
-            if (segment == null) {
-                throw new IllegalStateException(BRANDS_PATH + ": brand " + node.get("key").asText() + " has no segment");
-            }
-            upsertBrand(node.get("key").asText(), node.get("label").asText(), BrandSegment.valueOf(segment));
+    private List<LookupRow<ClothingType>> typeRows() {
+        List<LookupRow<ClothingType>> rows = new ArrayList<>();
+        for (JsonNode node : json.tree(TYPES_PATH)) {
+            String key = node.path("key").asText();
+            String where = TYPES_PATH + " / " + key;
+            ClothingGroup group = SeedValues.requiredEnum(ClothingGroup.class, node.path("group").asText(), "group", where);
+            Map<String, List<String>> sizeRules = sizeRules(node.path("sizes"), where);
+            Map<String, SpecFieldRule> fieldRules = new LinkedHashMap<>();
+            node.path("fields").properties().forEach(e -> fieldRules.put(e.getKey(),
+                    SeedValues.requiredEnum(SpecFieldRule.class, e.getValue().asText(), e.getKey(), where)));
+            rows.add(LookupRow.of("clothing-type:", key, node.path("label").asText(), type -> {
+                type.setGroup(group);
+                type.setSortOrder(node.path("sortOrder").asInt(0));
+                type.setSizeRules(sizeRules);
+                type.setFieldRules(fieldRules);
+            }));
         }
+        return rows;
     }
 
-    private java.util.UUID generateStableUuid(String key) {
-        return java.util.UUID.nameUUIDFromBytes(key.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-    }
-
-    private void upsertBrand(String key, String label, BrandSegment segment) {
-        String normalizedKey = SeedKeyNormalizer.toKey(key);
-        seenBrands.add(normalizedKey);
-        Optional<ClothingBrand> existing = brandRepository.findByNameIgnoreCase(normalizedKey);
-        ClothingBrand brand;
-        if (existing.isPresent()) {
-            brand = existing.get();
-            brand.setNew(false);
-        } else {
-            brand = new ClothingBrand();
-            brand.setId(generateStableUuid("clothing-brand:" + normalizedKey));
-            brand.setName(normalizedKey);
-        }
-        // Old rows may carry a label-style name ("Nike"); the key is the name everything else matches on.
-        if (brand.isNew() || !normalizedKey.equals(brand.getName()) || !Objects.equals(brand.getLabel(), label)
-                || brand.getSegment() != segment) {
-            brand.setName(normalizedKey);
-            brand.setLabel(label);
-            brand.setSegment(segment);
-            brandRepository.save(brand);
-        }
-    }
-
-    // ── Type Seeding ────────────────────────────────────────────────────
-
-    private void seedTypes(JsonNode typesNode) {
-        if (typesNode == null || !typesNode.isArray()) return;
-        for (JsonNode node : typesNode) {
-            String key = node.get("key").asText();
-            upsertType(key, node.get("label").asText(), ClothingGroup.valueOf(node.get("group").asText()),
-                    node.path("sortOrder").asInt(0), sizeRules(key, node.get("sizes")), fieldRules(node.get("fields")));
-        }
-    }
-
-    private Map<String, List<String>> sizeRules(String typeKey, JsonNode sizes) {
-        if (sizes == null || !sizes.isObject() || sizes.isEmpty()) {
-            throw new IllegalStateException(TYPES_PATH + ": type " + typeKey + " has no sizes");
+    /** Size systems per audience; every named audience needs at least one system that sizes.json defines. */
+    private Map<String, List<String>> sizeRules(JsonNode sizes, String where) {
+        if (sizes.isEmpty()) {
+            throw new IllegalStateException(where + ": type has no sizes");
         }
         Map<String, List<String>> rules = new LinkedHashMap<>();
-        sizes.fields().forEachRemaining(e -> {
-            ClothingAudience.valueOf(e.getKey());
+        sizes.properties().forEach(e -> {
+            SeedValues.requiredEnum(ClothingAudience.class, e.getKey(), "audience", where);
             List<String> systems = new ArrayList<>();
             for (JsonNode system : e.getValue()) {
                 if (!sizeCatalog.contains(system.asText())) {
-                    throw new IllegalStateException(TYPES_PATH + ": type " + typeKey + " uses unknown size system "
-                            + system.asText());
+                    throw new IllegalStateException(where + ": unknown size system " + system.asText());
                 }
                 systems.add(system.asText());
             }
             if (systems.isEmpty()) {
-                throw new IllegalStateException(TYPES_PATH + ": type " + typeKey + " has no size system for " + e.getKey());
+                throw new IllegalStateException(where + ": no size system for " + e.getKey());
             }
             rules.put(e.getKey(), systems);
         });
         return rules;
-    }
-
-    private Map<String, SpecFieldRule> fieldRules(JsonNode fields) {
-        Map<String, SpecFieldRule> rules = new LinkedHashMap<>();
-        if (fields != null) {
-            fields.fields().forEachRemaining(e -> rules.put(e.getKey(), SpecFieldRule.valueOf(e.getValue().asText())));
-        }
-        return rules;
-    }
-
-    private void upsertType(String key, String label, ClothingGroup group, int sortOrder,
-                            Map<String, List<String>> sizeRules, Map<String, SpecFieldRule> fieldRules) {
-        String normalizedKey = SeedKeyNormalizer.toKey(key);
-        seenTypes.add(normalizedKey);
-        Optional<ClothingType> existing = typeRepository.findByNameIgnoreCase(normalizedKey);
-        ClothingType type;
-        if (existing.isPresent()) {
-            type = existing.get();
-            type.setNew(false);
-        } else {
-            type = new ClothingType();
-            type.setId(generateStableUuid("clothing-type:" + normalizedKey));
-            type.setName(normalizedKey);
-        }
-        type.setName(normalizedKey);
-        type.setLabel(label);
-        type.setGroup(group);
-        type.setSortOrder(sortOrder);
-        type.setSizeRules(sizeRules);
-        type.setFieldRules(fieldRules);
-        typeRepository.save(type);
     }
 }

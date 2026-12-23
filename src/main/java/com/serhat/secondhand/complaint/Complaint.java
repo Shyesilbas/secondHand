@@ -122,7 +122,7 @@ public class Complaint {
     @Column(name = "appeal_decision_notes", length = 1000)
     private String appealDecisionNotes;
 
-    /** Aura found the complaint itself malicious and the complainer was sanctioned (proposal section 5.3). */
+    /** Aura found the complaint itself malicious and the complainer was sanctioned (trust and safety doc, section 5.3). */
     @Column(name = "is_bad_faith_report", nullable = false)
     @Builder.Default
     private boolean badFaithReport = false;

@@ -1,5 +1,6 @@
 package com.serhat.secondhand.inventory.application;
 
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.inventory.domain.entity.Inventory;
 import com.serhat.secondhand.inventory.domain.repository.InventoryRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,9 +21,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import static com.serhat.secondhand.inventory.application.InventoryRedisReservationService.PENDING_PURCHASE_KEY_PREFIX;
-import static com.serhat.secondhand.inventory.application.InventoryRedisReservationService.RESERVATION_KEY_PREFIX;
-import static com.serhat.secondhand.inventory.application.InventoryRedisReservationService.STOCK_KEY_PREFIX;
 
 @Service
 @RequiredArgsConstructor
@@ -30,13 +28,14 @@ import static com.serhat.secondhand.inventory.application.InventoryRedisReservat
 public class StockReservationReconciliationScheduler {
 
     private static final int INVENTORY_BATCH_SIZE = 500;
+    private static final int REDIS_BATCH_SIZE = 500;
 
     private final StringRedisTemplate redisTemplate;
     private final InventoryRepository inventoryRepository;
     private final InventoryRedisReservationService redisReservationService;
 
     /**
-     * Periodic sweeper (every 5 minutes) that heals drift between Redis stock and PostgreSQL inventory,
+     * Periodic sweeper ({@code app.inventory.reconciliation.interval}) that heals drift between Redis stock and PostgreSQL inventory,
      * mainly the units of reservations whose TTL expired without a purchase or a cancellation.
      * <p>
      * Expected Redis stock = PostgreSQL available quantity − active reservations − pending purchases
@@ -47,23 +46,19 @@ public class StockReservationReconciliationScheduler {
      * fixed on the next run), never missed. The write is a Lua compare-and-set against the observed value,
      * so a reservation, cancellation or release made during the run is never overwritten.
      */
-    @Scheduled(fixedDelayString = "${app.inventory.reconciliation.fixed-delay-ms:300000}", initialDelay = 60000)
+    @Scheduled(fixedDelayString = "${app.inventory.reconciliation.interval}", initialDelayString = "PT1M")
     @SchedulerLock(name = "stockReservationReconciliationScheduler", lockAtMostFor = "PT4M30S", lockAtLeastFor = "PT30S")
     public void reconcileOrphanedStockReservations() {
         try {
             // SCAN instead of KEYS (KEYS blocks Redis)
             Map<String, String> observedStock = new LinkedHashMap<>();
-            for (String stockKey : scan(STOCK_KEY_PREFIX + "*")) {
-                String value = redisTemplate.opsForValue().get(stockKey);
-                if (value != null) {
-                    observedStock.put(stockKey.substring(STOCK_KEY_PREFIX.length()), value);
-                }
-            }
+            readValues(scan(RedisKeys.STOCK_PREFIX + "*")).forEach((stockKey, value) ->
+                    observedStock.put(stockKey.substring(RedisKeys.STOCK_PREFIX.length()), value));
 
             Map<String, Integer> heldByListing = new HashMap<>();
             Set<String> unreadableListings = new HashSet<>();
-            sumByListing(scan(RESERVATION_KEY_PREFIX + "*"), heldByListing, unreadableListings);
-            sumByListing(scan(PENDING_PURCHASE_KEY_PREFIX + "*"), heldByListing, unreadableListings);
+            sumByListing(scan(RedisKeys.STOCK_RESERVATION_PREFIX + "*"), heldByListing, unreadableListings);
+            sumByListing(scan(RedisKeys.STOCK_PENDING_PURCHASE_PREFIX + "*"), heldByListing, unreadableListings);
 
             Map<UUID, Inventory> inventoryByListing = loadInventories(observedStock.keySet());
             observedStock.forEach((listingIdStr, observed) -> {
@@ -133,18 +128,33 @@ public class StockReservationReconciliationScheduler {
 
     // Reservation and pending-purchase keys both end with ":{listingId}" and hold a quantity
     private void sumByListing(List<String> keys, Map<String, Integer> heldByListing, Set<String> unreadableListings) {
-        for (String key : keys) {
-            String value = redisTemplate.opsForValue().get(key);
-            if (value == null) {
-                continue; // expired between SCAN and GET
-            }
+        readValues(keys).forEach((key, value) -> {
             String listingIdStr = key.substring(key.lastIndexOf(':') + 1);
             try {
                 heldByListing.merge(listingIdStr, Integer.parseInt(value), Integer::sum);
             } catch (NumberFormatException ex) {
                 unreadableListings.add(listingIdStr);
             }
+        });
+    }
+
+    // One MGET per batch instead of one GET per key; keys that expired between SCAN and MGET are left out.
+    private Map<String, String> readValues(List<String> keys) {
+        Map<String, String> result = new LinkedHashMap<>();
+        for (int from = 0; from < keys.size(); from += REDIS_BATCH_SIZE) {
+            List<String> batch = keys.subList(from, Math.min(from + REDIS_BATCH_SIZE, keys.size()));
+            List<String> values = redisTemplate.opsForValue().multiGet(batch);
+            if (values == null || values.size() != batch.size()) {
+                // An incomplete read would miss holds and hand out reserved units; stop this run instead
+                throw new IllegalStateException("MGET returned an incomplete result for " + batch.size() + " keys");
+            }
+            for (int i = 0; i < batch.size(); i++) {
+                if (values.get(i) != null) {
+                    result.put(batch.get(i), values.get(i));
+                }
+            }
         }
+        return result;
     }
 
     private List<String> scan(String pattern) {

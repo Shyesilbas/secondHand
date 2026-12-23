@@ -13,7 +13,6 @@ public record VehicleUpdateRequest(
     Optional<UUID> brandId,
     Optional<UUID> vehicleModelId,
     Optional<UUID> vehicleGenerationId,
-    Optional<UUID> vehicleEngineId,
     Optional<UUID> vehicleTrimId,
     Optional<UUID> vehicleVersionId,
     Optional<Integer> year,

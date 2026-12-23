@@ -25,10 +25,6 @@ public interface SellerFollowRepository extends JpaRepository<SellerFollow, Long
 
     Page<SellerFollow> findByFollowedOrderByCreatedAtDesc(User followed, Pageable pageable);
 
-    long countByFollowed(User followed);
-
-    long countByFollower(User follower);
-
     List<SellerFollow> findByFollowedAndNotifyOnNewListingTrue(User followed);
 
     @Query("SELECT sf FROM SellerFollow sf WHERE sf.follower.id = :followerId")
@@ -45,8 +41,6 @@ public interface SellerFollowRepository extends JpaRepository<SellerFollow, Long
 
     @Query("SELECT CASE WHEN COUNT(sf) > 0 THEN true ELSE false END FROM SellerFollow sf WHERE sf.follower.id = :followerId AND sf.followed.id = :followedId")
     boolean isFollowing(@Param("followerId") Long followerId, @Param("followedId") Long followedId);
-
-    void deleteByFollowerAndFollowed(User follower, User followed);
 
     @Query(value = "SELECT * FROM seller_follows sf WHERE sf.follower_id = :followerId AND sf.followed_id = :followedId LIMIT 1", nativeQuery = true)
     Optional<SellerFollow> findAnyByFollowerAndFollowed(@Param("followerId") Long followerId, @Param("followedId") Long followedId);

@@ -1,5 +1,7 @@
 package com.serhat.secondhand.payment.outbox;
 
+import org.springframework.scheduling.annotation.Scheduled;
+import com.serhat.secondhand.core.outbox.OutboxProperties;
 import com.serhat.secondhand.payment.application.PaymentKafkaProducer;
 import com.serhat.secondhand.payment.entity.Payment;
 import com.serhat.secondhand.payment.repository.PaymentRepository;
@@ -8,7 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,25 +29,19 @@ public class PaymentOutboxWorker {
     private final PaymentOutboxRepository paymentOutboxRepository;
     private final PaymentRepository paymentRepository;
     private final PaymentKafkaProducer paymentKafkaProducer;
-
-    /** Upper bound for waiting on a broker acknowledgement; a timeout counts as a failed attempt. */
-    @Value("${app.outbox.publish-timeout-seconds:15}")
-    private long publishTimeoutSeconds;
+    private final OutboxProperties outboxProperties;
 
     @Lazy
     @Autowired
     private PaymentOutboxWorker self;
 
-    @org.springframework.scheduling.annotation.Scheduled(
-            fixedDelayString = "${app.payment.outbox.fixed-delay-ms:5000}",
-            initialDelayString = "${app.payment.outbox.initial-delay-ms:5000}"
-    )
+    @Scheduled(fixedDelayString = "${app.outbox.poll-delay}", initialDelayString = "${app.outbox.poll-delay}")
     public void processPendingEvents() {
         List<PaymentOutboxEvent> events = paymentOutboxRepository
                 .findByStatusInAndNextAttemptAtLessThanEqualOrderByCreatedAtAsc(
                         List.of(OutboxStatus.PENDING),
                         LocalDateTime.now(),
-                        PageRequest.of(0, 50)
+                        PageRequest.of(0, outboxProperties.batchSize())
                 );
 
         for (PaymentOutboxEvent event : events) {
@@ -70,7 +65,7 @@ public class PaymentOutboxWorker {
 
             UUID paymentId = UUID.fromString(event.getPayload());
             Payment payment = paymentRepository.findById(paymentId).orElseThrow();
-            paymentKafkaProducer.sendPaymentCompleted(payment).get(publishTimeoutSeconds, TimeUnit.SECONDS);
+            paymentKafkaProducer.sendPaymentCompleted(payment).get(outboxProperties.publishTimeout().toMillis(), TimeUnit.MILLISECONDS);
 
             event.setStatus(OutboxStatus.PROCESSED);
             event.setProcessedAt(LocalDateTime.now());

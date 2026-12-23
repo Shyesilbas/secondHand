@@ -1,6 +1,9 @@
 # İş kuralları: app.* (e-posta hariç — application-email.yml)
 app:
+  # Catalog seeds to run at startup: task keys, "listing" or "all"; empty runs none.
+  seed: ${APP_SEED:}
   auth:
+    token-cleanup-interval: ${AUTH_TOKEN_CLEANUP_INTERVAL:PT5M}
     cookie:
       domain: ${COOKIE_DOMAIN:localhost}
       secure: ${COOKIE_SECURE:false}
@@ -32,14 +35,8 @@ app:
     allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
     max-age: ${CORS_MAX_AGE:3600}
   cart:
-    zone-id: ${CART_ZONE_ID:Europe/Istanbul}
-    reservation:
-      enabled: ${CART_RESERVATION_ENABLED:true}
-      timeout-minutes: ${CART_RESERVATION_TIMEOUT_MINUTES:15}
     defaults:
       quantity: ${CART_DEFAULT_QUANTITY:1}
-    scheduler:
-      cleanup-fixed-rate-ms: ${CART_SCHEDULER_CLEANUP_FIXED_RATE_MS:60000}
   platform:
     system-account-email: ${SYSTEM_ACCOUNT_EMAIL:system@secondhand.internal}
     commission:
@@ -86,11 +83,39 @@ app:
     active-list-default-size: ${SHOWCASE_ACTIVE_LIST_DEFAULT_SIZE:12}
     scheduler:
       expire-cron: ${SHOWCASE_EXPIRE_CRON:0 0 * * * ?}
-  payment:
-    outbox:
-      fixed-delay-ms: ${PAYMENT_OUTBOX_FIXED_DELAY_MS:5000}
-      initial-delay-ms: ${PAYMENT_OUTBOX_INITIAL_DELAY_MS:5000}
+  checkout:
+    # How long a checkout holds stock for the buyer.
+    reservation-ttl-seconds: ${CHECKOUT_RESERVATION_TTL_SECONDS:900}
+  inventory:
+    reconciliation:
+      interval: ${INVENTORY_RECONCILIATION_INTERVAL:PT5M}
+  # Order, payment and escrow outbox workers.
+  outbox:
+    poll-delay: ${OUTBOX_POLL_DELAY:PT5S}
+    batch-size: ${OUTBOX_BATCH_SIZE:50}
+    # Longest wait for a broker ack; keep it below spring.kafka.producer delivery.timeout.ms.
+    publish-timeout: ${OUTBOX_PUBLISH_TIMEOUT:15s}
+    cleanup:
+      cron: ${OUTBOX_CLEANUP_CRON:0 0 3 * * ?}
+      retention-days: ${OUTBOX_RETENTION_DAYS:3}
+  kafka:
+    topics:
+      partitions: ${KAFKA_TOPIC_PARTITIONS:3}
+      replicas: ${KAFKA_TOPIC_REPLICAS:1}
+    # Renaming a group makes it re-read its topic from the start (auto-offset-reset: earliest).
+    consumer:
+      payment-completed-group: payment-completed-consumers
+      inventory-group: inventory-sync-consumers
+      escrow-released-group: escrow-released-consumers
+      mail-group: mail-dispatch-consumers
+  agreements:
+    update-check-interval: ${AGREEMENT_UPDATE_CHECK_INTERVAL:PT30M}
   admin:
+    # First admin account, created only while the admins table is empty. Blank credentials skip it.
+    bootstrap:
+      email: ${ADMIN_BOOTSTRAP_EMAIL:admin@secondhand.local}
+      password: ${ADMIN_BOOTSTRAP_PASSWORD:AdminPass123!}
+      full-name: ${ADMIN_BOOTSTRAP_FULL_NAME:Platform Admin}
     assignment:
       # Unclosed tasks (routed + claimed) an AVAILABLE admin may hold before auto-routing skips them.
       max-active-tasks-per-admin: ${ADMIN_MAX_ACTIVE_TASKS:5}
@@ -105,6 +130,7 @@ app:
       # Earlier sanctions inside this window raise the policy's escalation level.
       repeat-window: ${ADMIN_SANCTION_REPEAT_WINDOW:180d}
   moderation:
+    sanction-expiry-interval: ${SANCTION_EXPIRY_INTERVAL:PT1M}
     worker:
       enabled: ${MODERATION_WORKER_ENABLED:true}
       cron: ${MODERATION_WORKER_CRON:0 0 * * * *}

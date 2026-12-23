@@ -49,8 +49,8 @@ Bu dizin, modül README'lerinin ötesine geçen, birden fazla modülü kesen mim
 | Doküman | Kapsam |
 | :--- | :--- |
 | **[catalog-and-category-polymorphism.md](catalog-and-category-polymorphism.md)** | 6 vertical'da JPA polymorphism, `AbstractListingService` (Template Method), `ListingValidationEngine`, 317 dosyalık JSON katalog verisi ve kategoriye özel katalog kurallarına linkler. |
-| **[database-migration-and-seeding-guide.md](database-migration-and-seeding-guide.md)** | Flyway versiyonlama ve DDL kuralları, `--app.seed` key'leri, upsert + prune yaşam döngüsü. |
-| **[ci-cd-and-deployment-guide.md](ci-cd-and-deployment-guide.md)** | Docker Compose servisleri (Postgres, Redis, Kafka KRaft), environment variable'lar (`.env`), Prod Security Guard ve Actuator/Prometheus. |
+| **[database-migration-and-seeding-guide.md](database-migration-and-seeding-guide.md)** | Flyway versiyonlama ve DDL kuralları, `--app.seed` key'leri ve grupları, seed sınıflarının görevleri, upsert + prune yaşam döngüsü. |
+| **[ci-cd-and-deployment-guide.md](ci-cd-and-deployment-guide.md)** | Docker Compose servisleri (Postgres, Redis, Kafka, Prometheus, Grafana), environment variable'lar (`.env`), merkezi ayar tablosu, Prod Security Guard ve Actuator/Prometheus. |
 | **[frontend-architecture-and-state-management.md](frontend-architecture-and-state-management.md)** | React 19 SPA mimarisi, React Query v5 server-state yönetimi, Axios 401 sessiz refresh kuyruğu (*mutex queue*), client depolama güvenliği, Apple/Spotify tier tasarım tokens ve dual-sync WebSocket. |
 | **[error-handling-and-contract-architecture.md](error-handling-and-contract-architecture.md)** | Dual-track hata modeli (`ProblemDetail` + `ResultResponses`), HTTP durum haritalaması (`ErrorCodeStatuses`), frontend güvenli hata çözme (`errorUtils`) ve Axios katmanı. |
 | **[operations-runbook.md](operations-runbook.md)** | Arıza müdahale prosedürleri: `FAILED` outbox event'lerini yeniden kuyruğa alma, DLT inceleme, Redis/PostgreSQL stok farkı, Flyway checksum, prod başlangıç hatası ve scheduler'lar. |

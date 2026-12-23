@@ -47,8 +47,6 @@ public interface SupportRequestRepository extends JpaRepository<SupportRequest, 
     @Query("SELECT r FROM SupportRequest r LEFT JOIN FETCH r.user LEFT JOIN FETCH r.order WHERE r.id IN :ids")
     List<SupportRequest> findAllWithUserAndOrder(@Param("ids") Collection<Long> ids);
 
-    long countByStatusIn(Collection<SupportRequestStatus> statuses);
-
     long countByUser_IdAndStatusIn(Long userId, Collection<SupportRequestStatus> statuses);
 
     @Query("SELECT oi FROM OrderItem oi LEFT JOIN FETCH oi.listing LEFT JOIN FETCH oi.seller WHERE oi.id IN :ids")

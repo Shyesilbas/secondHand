@@ -1,4 +1,23 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{emails/layout.html :: page(title=(${headerTitle} ?: 'Ödeme Doğrulama'), body=~{emails/message-body.html :: body}, actionUrl=${null}, actionText=${null})}">
+      th:replace="~{emails/layout.html :: page(title='Ödeme Doğrulama', body=~{::section}, actionUrl=${null}, actionText=${null})}">
+<body>
+<section>
+    <div class="code">
+        <div class="code-label">Ödeme doğrulama kodunuz</div>
+        <div class="code-value" th:text="${code}">123456</div>
+        <div class="code-hint">Kod [[${expiryMinutes}]] dakika geçerlidir. Kimseyle paylaşmayın.</div>
+    </div>
+    <table class="details" role="presentation" th:if="${payment != null}">
+        <tr><td class="label">İşlem</td><td class="value" th:text="#{${'label.transaction.' + payment.transactionType}}">Ürün Satın Alma</td></tr>
+        <tr th:each="item : ${payment.items}"><td class="label">[[${item['title']} ?: 'Ürün']][[${item['quantity'] > 1 ? ' x' + item['quantity'] : ''}]]</td><td class="value" th:text="${item['price']}">0,00 TRY</td></tr>
+        <tr th:if="${payment.couponDiscount != null}"><td class="label">Kupon İndirimi[[${payment.couponCode == null ? '' : ' (' + payment.couponCode + ')'}]]</td><td class="value" th:text="'-' + ${payment.couponDiscount}">0,00 TRY</td></tr>
+        <tr th:if="${payment.campaignDiscount != null}"><td class="label">Kampanya İndirimi</td><td class="value" th:text="'-' + ${payment.campaignDiscount}">0,00 TRY</td></tr>
+        <tr th:if="${payment.listingTitle != null}"><td class="label">İlan</td><td class="value" th:text="${payment.listingTitle}">İlan başlığı</td></tr>
+        <tr th:if="${payment.showcaseDays != null}"><td class="label">Süre</td><td class="value">[[${payment.showcaseDays}]] Gün</td></tr>
+        <tr class="total" th:if="${payment.total != null}"><td class="label">Ödenecek Toplam</td><td class="value" th:text="${payment.total}">0,00 TRY</td></tr>
+        <tr><td class="label">Tarih</td><td class="value" th:text="${payment.date}">24.08.2026 17:00</td></tr>
+    </table>
+</section>
+</body>
 </html>

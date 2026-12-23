@@ -1,37 +1,32 @@
 package com.serhat.secondhand.email.application.event.model;
 
-import lombok.AllArgsConstructor;
+import com.serhat.secondhand.order.entity.enums.DeliveryMethod;
 import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Data
+/** Buyer confirmation and seller sale emails. Amounts and dates are preformatted. */
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class OrderConfirmationEmailData {
-    private String userName;
-    private String orderNumber;
-    private String status;
-    private String paymentStatus;
-    private String totalAmount;
-    private List<?> items;
-    private String deliveryMethod;
-    private String meetupLocation;
-    private String meetupVerificationCode;
-    private String shippingAddress;
-    private String orderDate;
-    private String paymentMethod;
-    private String notes;
-    /** Seller sale mail breakdown; all null when no platform coupon was used. */
-    private String couponCode;
-    private String listingAmount;
-    private String couponDiscountAmount;
-    private String paidAmount;
-    private String payoutAmount;
-    private String commissionAmount;
-    private String shippingDeductionAmount;
-    private String commissionRate;
+public record OrderConfirmationEmailData(
+        String orderName,
+        String totalAmount,
+        List<EmailLineItem> items,
+        DeliveryMethod deliveryMethod,
+        String meetupLocation,
+        /** Only the buyer's email carries the code. */
+        String meetupVerificationCode,
+        List<String> shippingAddress,
+        String orderDate,
+        String paymentMethod,
+        String notes,
+        // Seller email breakdown; null when the payout equals what the buyer paid.
+        String couponCode,
+        String listingAmount,
+        String couponDiscountAmount,
+        String paidAmount,
+        String payoutAmount,
+        String commissionAmount,
+        String shippingDeductionAmount,
+        String commissionRate
+) {
 }

@@ -3,16 +3,7 @@
     "type": "CAR",
     "label": "Otomobil",
     "sortOrder": 1,
-    "bodyTypes": [
-      "SEDAN",
-      "HATCHBACK",
-      "SUV",
-      "COUPE",
-      "CONVERTIBLE",
-      "WAGON",
-      "MPV",
-      "OTHER"
-    ],
+    "bodyTypes": ["SEDAN", "HATCHBACK", "SUV", "COUPE", "CONVERTIBLE", "WAGON", "MPV", "OTHER"],
     "fields": {
       "mileage": "REQUIRED",
       "fuelType": "REQUIRED",
@@ -34,14 +25,7 @@
     "type": "COMMERCIAL",
     "label": "Hafif Ticari",
     "sortOrder": 2,
-    "bodyTypes": [
-      "VAN",
-      "COMBI",
-      "MINIBUS",
-      "PICKUP",
-      "LIGHT_TRUCK",
-      "OTHER"
-    ],
+    "bodyTypes": ["VAN", "COMBI", "MINIBUS", "PICKUP", "LIGHT_TRUCK", "OTHER"],
     "fields": {
       "mileage": "REQUIRED",
       "fuelType": "REQUIRED",
@@ -63,13 +47,7 @@
     "type": "TRUCK",
     "label": "Ağır Vasıta",
     "sortOrder": 3,
-    "bodyTypes": [
-      "TRUCK",
-      "TRACTOR",
-      "TIPPER",
-      "BUS",
-      "OTHER"
-    ],
+    "bodyTypes": ["TRUCK", "TRACTOR", "TIPPER", "BUS", "OTHER"],
     "fields": {
       "mileage": "REQUIRED",
       "fuelType": "REQUIRED",
@@ -91,16 +69,7 @@
     "type": "MOTORCYCLE",
     "label": "Motosiklet",
     "sortOrder": 4,
-    "bodyTypes": [
-      "SPORTBIKE",
-      "NAKED",
-      "SCOOTER",
-      "ADVENTURE",
-      "ENDURO",
-      "TOURING",
-      "CRUISER",
-      "OTHER"
-    ],
+    "bodyTypes": ["SPORTBIKE", "NAKED", "SCOOTER", "ADVENTURE", "ENDURO", "TOURING", "CRUISER", "OTHER"],
     "fields": {
       "mileage": "OPTIONAL",
       "fuelType": "REQUIRED",

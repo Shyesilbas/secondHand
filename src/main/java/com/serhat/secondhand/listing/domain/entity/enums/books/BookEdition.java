@@ -8,11 +8,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Index;
-import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.data.domain.Persistable;
 
 import java.util.UUID;
 
@@ -28,13 +26,10 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-public class BookEdition implements Persistable<UUID> {
+public class BookEdition {
 
     @Id
     private UUID id;
-
-    @Transient
-    private boolean isNew = true;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "work_id")
@@ -69,13 +64,4 @@ public class BookEdition implements Persistable<UUID> {
 
     @Column(nullable = false, length = 20)
     private String source;
-
-    @Override
-    public boolean isNew() {
-        return isNew;
-    }
-
-    public void setNew(boolean isNew) {
-        this.isNew = isNew;
-    }
 }

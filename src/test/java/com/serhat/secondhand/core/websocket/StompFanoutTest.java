@@ -1,5 +1,6 @@
 package com.serhat.secondhand.core.websocket;
 
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -28,10 +29,10 @@ class StompFanoutTest {
         publisher.send("/topic/chat/9", Map.of("content", "hi"));
 
         ArgumentCaptor<String> envelope = ArgumentCaptor.forClass(String.class);
-        verify(redis).convertAndSend(eq(StompFanoutPublisher.CHANNEL), envelope.capture());
+        verify(redis).convertAndSend(eq(RedisKeys.WEBSOCKET_FANOUT_CHANNEL), envelope.capture());
         verifyNoInteractions(local);
 
-        listener.onMessage(new DefaultMessage(StompFanoutPublisher.CHANNEL.getBytes(StandardCharsets.UTF_8),
+        listener.onMessage(new DefaultMessage(RedisKeys.WEBSOCKET_FANOUT_CHANNEL.getBytes(StandardCharsets.UTF_8),
                 envelope.getValue().getBytes(StandardCharsets.UTF_8)), null);
 
         verify(local).deliver("/topic/chat/9", "{\"content\":\"hi\"}");
@@ -51,6 +52,6 @@ class StompFanoutTest {
         listener.onMessage(new DefaultMessage(new byte[0], "{}".getBytes(StandardCharsets.UTF_8)), null);
 
         verifyNoInteractions(local);
-        assertThat(StompFanoutPublisher.CHANNEL).startsWith("v4:");
+        assertThat(RedisKeys.WEBSOCKET_FANOUT_CHANNEL).startsWith("v4:");
     }
 }

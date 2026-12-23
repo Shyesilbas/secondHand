@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
   Shared shell for every email. A template passes its title, its body markup and an optional
-  call-to-action; all styling lives here so the templates carry content only.
+  call-to-action; all styling lives here so the templates carry content only. Subjects, enum labels and
+  wording picked by a case (offer, receipt and security mails) are in texts.properties next to this file.
 -->
 <html xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, body, actionUrl, actionText)">
 <head>
@@ -169,14 +170,14 @@
             <h1 th:text="${title}">Bildirim</h1>
         </div>
         <div class="content">
-            <p class="greeting" th:text="#{email.body.hello(${userName})}">Merhaba,</p>
+            <p class="greeting">Merhaba [[${userName}]],</p>
             <th:block th:replace="${body}" />
             <p th:if="${actionUrl != null}">
                 <a class="button" th:href="${actionUrl}" th:text="${actionText}">Detayları Gör</a>
             </p>
-            <p class="signoff" th:utext="#{email.body.team}">Saygılarımızla,<br><strong>SecondHand Ekibi</strong></p>
+            <p class="signoff">Saygılarımızla,<br><strong>SecondHand Ekibi</strong></p>
         </div>
-        <div class="footer" th:text="#{email.footer.copyright}">SecondHand Pazaryeri</div>
+        <div class="footer">© 2026 SecondHand Pazaryeri. Tüm hakları saklıdır.</div>
     </div>
 </body>
 </html>

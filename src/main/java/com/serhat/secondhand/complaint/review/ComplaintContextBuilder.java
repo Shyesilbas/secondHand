@@ -20,7 +20,7 @@ import java.util.Set;
 import java.util.List;
 import java.util.Optional;
 
-/** Collects the review context (proposal section 4.1). Must run inside a transaction. */
+/** Collects the review context (trust and safety doc, section 4.1). Must run inside a transaction. */
 @Component
 @RequiredArgsConstructor
 public class ComplaintContextBuilder {

@@ -16,15 +16,11 @@ public interface ComplaintRepository extends JpaRepository<Complaint, String> {
     long countByAppealStatus(com.serhat.secondhand.complaint.AppealStatus appealStatus);
 
 
-    List<Complaint> findByComplainer(User complainer);
-
     @Query("SELECT c FROM Complaint c " +
            "JOIN FETCH c.complainer " +
            "JOIN FETCH c.complainedUser " +
            "WHERE c.complainer = :user")
     List<Complaint> findByComplainerWithDetails(@Param("user") User user);
-
-    List<Complaint> findByComplainedUser(User complainedUser);
 
     @Query("SELECT c FROM Complaint c " +
            "JOIN FETCH c.complainer " +
@@ -39,21 +35,8 @@ public interface ComplaintRepository extends JpaRepository<Complaint, String> {
     List<Complaint> findByStatus(ComplaintStatus status);
 
 
-    List<Complaint> findByComplainerAndComplainedUser(User complainer, User complainedUser);
 
 
-    @Query("SELECT COUNT(c) FROM Complaint c WHERE c.complainer.id = :userId")
-    Long countComplaintsByComplainer(@Param("userId") Long userId);
-
-
-    @Query("SELECT COUNT(c) FROM Complaint c WHERE c.complainedUser.id = :userId")
-    Long countComplaintsByComplainedUser(@Param("userId") Long userId);
-
-
-    @Query("SELECT c FROM Complaint c WHERE c.status IN ('PENDING', 'INVESTIGATING') ORDER BY c.createdAt ASC")
-    List<Complaint> findPendingComplaints();
-
-    boolean existsByComplainerAndComplainedUser(User complainer, User complainedUser);
 
     interface QueuedComplaint {
         String getId();

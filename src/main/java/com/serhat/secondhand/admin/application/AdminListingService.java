@@ -1,5 +1,8 @@
 package com.serhat.secondhand.admin.application;
 
+import com.serhat.secondhand.email.application.event.EmailEvent;
+import com.serhat.secondhand.email.application.EmailTemplate;
+import com.serhat.secondhand.email.application.EmailFormats;
 import com.serhat.secondhand.admin.dto.AdminListingSummaryDto;
 import com.serhat.secondhand.admin.entity.AdminAccount;
 import com.serhat.secondhand.complaint.AppealStatus;
@@ -15,7 +18,6 @@ import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.admin.util.AdminErrorCodes;
 import com.serhat.secondhand.admin.mapper.AdminViewMapper;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
-import com.serhat.secondhand.email.application.event.impl.ModerationSanctionEmailEvent;
 import com.serhat.secondhand.email.application.event.model.ModerationSanctionEmailData;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
@@ -37,7 +39,6 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -50,7 +51,6 @@ import java.util.UUID;
 @Slf4j
 public class AdminListingService {
 
-    private static final DateTimeFormatter DEADLINE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     private final ListingRepository listingRepository;
     private final ComplaintRepository complaintRepository;
@@ -148,19 +148,14 @@ public class AdminListingService {
             String listingLabel = (listing.getListingNo() != null ? "#" + listing.getListingNo() + " - " : "")
                     + (listing.getTitle() != null ? listing.getTitle() : "");
             ModerationSanctionEmailData emailData = ModerationSanctionEmailData.builder()
-                    .userName(seller.getName())
                     .complaintId(savedRecord.getId())
-                    .violationLabel("Yönetici İlan Moderasyonu")
+                    .violation("ADMIN_MODERATION")
                     .adminNotes(trimmedReason)
                     .listingTitle(listingLabel)
-                    .appealDeadline(appealDeadline.format(DEADLINE_FMT))
+                    .appealDeadline(EmailFormats.dateTime(appealDeadline))
                     .build();
-            ModerationSanctionEmailEvent emailEvent = ModerationSanctionEmailEvent.listingSuspended(
-                    seller,
-                    "İlanınız yayından kaldırıldı: " + listingLabel,
-                    emailData
-            );
-            publishEmailAfterCommit(emailEvent);
+            publishEmailAfterCommit(EmailEvent.of(
+                    EmailTemplate.LISTING_DEACTIVATED_BY_ADMIN, seller, emailData, listingLabel));
         }
 
         auditLogService.logAdminAction(
@@ -181,7 +176,7 @@ public class AdminListingService {
         return counts;
     }
 
-    private void publishEmailAfterCommit(ModerationSanctionEmailEvent emailEvent) {
+    private void publishEmailAfterCommit(EmailEvent emailEvent) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override

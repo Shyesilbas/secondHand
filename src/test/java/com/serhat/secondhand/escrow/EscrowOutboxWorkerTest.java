@@ -1,5 +1,7 @@
 package com.serhat.secondhand.escrow;
 
+import com.serhat.secondhand.core.outbox.OutboxProperties;
+import java.time.Duration;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.escrow.application.EscrowKafkaProducer;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxEvent;
@@ -20,7 +22,8 @@ class EscrowOutboxWorkerTest {
 
     private final EscrowOutboxRepository repo = mock(EscrowOutboxRepository.class);
     private final EscrowKafkaProducer producer = mock(EscrowKafkaProducer.class);
-    private final EscrowOutboxWorker worker = new EscrowOutboxWorker(repo, producer, new ObjectMapper().findAndRegisterModules());
+    private final EscrowOutboxWorker worker = new EscrowOutboxWorker(repo, producer, new ObjectMapper().findAndRegisterModules(),
+            new OutboxProperties(50, Duration.ofSeconds(1), new OutboxProperties.Cleanup(3)));
 
     private EscrowOutboxEvent pending() {
         UUID id = UUID.randomUUID();

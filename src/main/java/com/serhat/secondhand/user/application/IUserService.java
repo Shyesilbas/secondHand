@@ -38,8 +38,6 @@ public interface IUserService {
     /** Public profile of another user: no contact or personal data. */
     Result<PublicUserProfileDto> getPublicProfile(Long id);
     
-    List<User> getAllUsers();
-    
     List<PublicUserProfileDto> searchUsers(String query, int limit);
     
     List<User> findAllByIds(List<Long> ids);

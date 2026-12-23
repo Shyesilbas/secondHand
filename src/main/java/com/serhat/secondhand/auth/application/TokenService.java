@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -49,28 +48,6 @@ public class TokenService {
         Token savedToken = tokenRepository.save(token);
         log.info("Token saved - Type: {}, User: {}", tokenType, user.getUsername());
         return savedToken;
-    }
-
-    public List<Token> findActiveTokensByUser(User user) {
-        return tokenRepository.findByUserAndTokenStatus(user, TokenStatus.ACTIVE);
-    }
-
-    public Optional<Token> findActiveRefreshTokenByUser(User user) {
-        return tokenRepository.findByUserAndTokenTypeAndTokenStatus(user, TokenType.REFRESH_TOKEN, TokenStatus.ACTIVE)
-                .stream().findFirst();
-    }
-
-    @Transactional
-    public void revokeUserRefreshTokens(User user) {
-        int revokedCount = tokenRepository.bulkUpdateUserTokensByTypeAndStatus(
-                user,
-                TokenType.REFRESH_TOKEN,
-                TokenStatus.ACTIVE,
-                TokenStatus.REVOKED
-        );
-        if (revokedCount > 0) {
-            log.info("Revoked {} active refresh tokens for user: {}", revokedCount, user.getUsername());
-        }
     }
 
     @Transactional
@@ -148,11 +125,6 @@ public class TokenService {
 
     public Optional<Token> findByToken(String tokenValue) {
         return tokenRepository.findByToken(hash(tokenValue));
-    }
-
-    public Optional<Token> findByUserAndType(User user, TokenType tokenType) {
-        return tokenRepository.findByUserAndTokenTypeAndTokenStatus(user, tokenType, TokenStatus.ACTIVE)
-                .stream().findFirst();
     }
 
 

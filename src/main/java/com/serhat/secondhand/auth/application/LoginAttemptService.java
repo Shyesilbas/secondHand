@@ -2,6 +2,7 @@ package com.serhat.secondhand.auth.application;
 
 import lombok.RequiredArgsConstructor;
 import com.serhat.secondhand.core.redis.ExpiringCounter;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -23,8 +24,6 @@ public class LoginAttemptService {
     static final int MAX_FAILURES_PER_ACCOUNT_AND_IP = 5;
     static final int MAX_FAILURES_PER_IP = 20;
     static final Duration WINDOW = Duration.ofMinutes(15);
-    static final String ACCOUNT_KEY_PREFIX = "auth:login-fail:account:";
-    static final String IP_KEY_PREFIX = "auth:login-fail:ip:";
 
     private final StringRedisTemplate redisTemplate;
     private final ExpiringCounter expiringCounter;
@@ -58,11 +57,11 @@ public class LoginAttemptService {
     // Case/whitespace variants of the same account share one counter.
     private static String accountKey(String email, String clientIp) {
         String normalized = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
-        return ACCOUNT_KEY_PREFIX + normalized + ":" + ip(clientIp);
+        return RedisKeys.loginFailuresByAccount(normalized, ip(clientIp));
     }
 
     private static String ipKey(String clientIp) {
-        return IP_KEY_PREFIX + ip(clientIp);
+        return RedisKeys.loginFailuresByIp(ip(clientIp));
     }
 
     private static String ip(String clientIp) {

@@ -13,7 +13,8 @@ public class ListingAttributeSeedFileDto {
 
     @Data
     public static class Definition {
-        private String scope;
+        /** Types or groups the definition applies to; left out = every one of the listing type. */
+        private List<String> scopes;
         private String key;
         private String label;
         private String unit;

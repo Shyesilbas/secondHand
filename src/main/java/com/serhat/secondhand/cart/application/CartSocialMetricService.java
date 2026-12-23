@@ -1,5 +1,6 @@
 package com.serhat.secondhand.cart.application;
 
+import com.serhat.secondhand.core.redis.RedisKeys;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -25,11 +26,10 @@ public class CartSocialMetricService {
 
     private final StringRedisTemplate redisTemplate;
 
-    private static final String KEY_PREFIX = "v4:cart:in_cart_users:";
     private static final Duration KEY_TTL = Duration.ofDays(7);
 
     private String getKey(UUID listingId) {
-        return KEY_PREFIX + listingId;
+        return RedisKeys.listingInCartUsers(listingId);
     }
 
     /**

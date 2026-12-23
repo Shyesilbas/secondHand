@@ -1,97 +1,114 @@
 package com.serhat.secondhand.core.seed;
 
 import com.serhat.secondhand.core.result.Result;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.TreeMap;
+import java.util.stream.Stream;
 
 /**
- * Runs catalog seeds only when explicitly requested.
- *
- * <p>Examples:
- * <pre>
- *   mvn spring-boot:run -Dspring-boot.run.arguments=--app.seed=vehicle,electronics
- *   APP_SEED=all mvn spring-boot:run
- * </pre>
+ * Runs the {@link SeedTask}s named in {@code app.seed} (env {@code APP_SEED}) at startup; an empty value runs none.
+ * Besides task keys it accepts {@code listing} (every {@link SeedGroup#LISTING_CATALOG} seed) and {@code all}
+ * (every seed except {@link SeedGroup#EXPLICIT_ONLY}). A failed seed is rolled back and stops startup.
  */
 @Component
-@RequiredArgsConstructor
 @Slf4j
 public class CatalogSeedStartupRunner implements ApplicationRunner {
 
     private static final String ALL = "all";
     private static final String LISTING = "listing";
-    private static final Set<String> LISTING_SEEDS = Set.of(
-            "vehicle",
-            "electronics",
-            "clothing",
-            "books",
-            "sports",
-            "realestate",
-            "attributes"
-    );
+    private static final String CATALOG_CACHE_PREFIX = "catalog:";
 
-    /** Seeds that write non-catalog data; they run only when named, never through `all`. */
-    private static final Set<String> EXPLICIT_ONLY = Set.of("listings-generate", "listings-clean");
-
-    private final List<SeedTask> seedTasks;
+    private final Map<String, SeedTask> tasksByKey = new TreeMap<>();
     private final CacheManager cacheManager;
     private final PlatformTransactionManager transactionManager;
+    private final List<String> requestedSeeds;
 
-    @Value("${app.seed:${APP_SEED:}}")
-    private String requestedSeeds;
+    public CatalogSeedStartupRunner(List<SeedTask> seedTasks, CacheManager cacheManager,
+                                    PlatformTransactionManager transactionManager,
+                                    @Value("${app.seed}") List<String> requestedSeeds) {
+        for (SeedTask task : seedTasks) {
+            if (tasksByKey.put(normalize(task.key()), task) != null) {
+                throw new IllegalStateException("Two seed tasks share the key '" + task.key() + "'");
+            }
+        }
+        this.cacheManager = cacheManager;
+        this.transactionManager = transactionManager;
+        this.requestedSeeds = requestedSeeds;
+    }
 
     @Override
     public void run(ApplicationArguments args) {
-        Set<String> requested = parseRequestedSeeds(requestedSeeds);
-        if (requested.isEmpty()) {
-            log.info("Catalog seed startup runner skipped. Set --app.seed=<key[,key]> or APP_SEED=all to run seeds.");
+        Set<String> keys = resolve(requestedSeeds);
+        if (keys.isEmpty()) {
+            log.info("No seeds requested; set --app.seed=<key[,key]|listing|all> to run some. Available: {}", tasksByKey.keySet());
             return;
         }
-
-        Map<String, SeedTask> tasksByKey = seedTasks.stream()
-                .collect(Collectors.toMap(
-                        task -> normalize(task.key()),
-                        task -> task,
-                        (left, right) -> left,
-                        LinkedHashMap::new
-                ));
-
-        requested = expandGroups(requested, tasksByKey.keySet());
-
-        Set<String> unknown = requested.stream()
-                .filter(key -> !tasksByKey.containsKey(key))
-                .collect(Collectors.toCollection(java.util.LinkedHashSet::new));
-        if (!unknown.isEmpty()) {
-            throw new IllegalArgumentException("Unknown seed key(s): " + unknown + ". Available seeds: " + tasksByKey.keySet());
+        try {
+            keys.forEach(this::runSeed);
+        } finally {
+            evictCatalogCaches();
         }
+    }
 
-        for (String key : requested) {
-            SeedTask task = tasksByKey.get(key);
-            log.info("Running catalog seed: {}", key);
-            Result<Void> result = runInTransaction(task);
-            if (result == null || result.isError()) {
-                String message = result != null ? result.getMessage() : "Seed returned null result";
-                String code = result != null ? result.getErrorCode() : "SEED_RESULT_MISSING";
-                throw new IllegalStateException("Catalog seed failed [" + key + "/" + code + "]: " + message);
+    /** Expands group names; seeds run group by group ({@link SeedGroup} order), then by key. */
+    private Set<String> resolve(List<String> requested) {
+        Set<String> keys = new LinkedHashSet<>();
+        for (String raw : requested) {
+            String name = normalize(raw);
+            switch (name) {
+                case "" -> { }
+                case ALL -> keysOf(SeedGroup.LISTING_CATALOG, SeedGroup.PLATFORM).forEach(keys::add);
+                case LISTING -> keysOf(SeedGroup.LISTING_CATALOG).forEach(keys::add);
+                default -> {
+                    if (!tasksByKey.containsKey(name)) {
+                        throw new IllegalArgumentException("Unknown seed key '" + name + "'. Available seeds: "
+                                + tasksByKey.keySet() + " and the groups " + List.of(LISTING, ALL));
+                    }
+                    keys.add(name);
+                }
             }
-            log.info("Catalog seed completed: {}", key);
         }
-        evictCatalogCaches();
+        return keys;
+    }
+
+    private Stream<String> keysOf(SeedGroup... groups) {
+        Set<SeedGroup> wanted = Set.of(groups);
+        return tasksByKey.entrySet().stream()
+                .filter(e -> wanted.contains(e.getValue().group()))
+                .sorted(Comparator.comparing(e -> e.getValue().group()))
+                .map(Map.Entry::getKey);
+    }
+
+    private void runSeed(String key) {
+        log.info("Running catalog seed: {}", key);
+        long start = System.nanoTime();
+        Result<Void> result;
+        try {
+            result = runInTransaction(tasksByKey.get(key));
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("Catalog seed failed [" + key + "]: " + e.getMessage(), e);
+        }
+        if (result == null || result.isError()) {
+            throw new IllegalStateException("Catalog seed failed [" + key + "]: "
+                    + (result == null ? "no result" : result.getErrorCode() + ": " + result.getMessage()));
+        }
+        log.info("Catalog seed completed: {} ({} ms)", key, (System.nanoTime() - start) / 1_000_000);
     }
 
     /**
@@ -108,41 +125,16 @@ public class CatalogSeedStartupRunner implements ApplicationRunner {
         });
     }
 
-    /** Seeds read cached lookups (findAll) before writing; drop them so /enums/all serves the fresh catalog. */
+    /** Also after a failed seed, because the seeds before it are already committed. */
     private void evictCatalogCaches() {
         cacheManager.getCacheNames().stream()
-                .filter(name -> name.startsWith("catalog:"))
-                .forEach(name -> {
-                    var cache = cacheManager.getCache(name);
-                    if (cache != null) cache.clear();
-                });
+                .filter(name -> name.startsWith(CATALOG_CACHE_PREFIX))
+                .map(cacheManager::getCache)
+                .filter(Objects::nonNull)
+                .forEach(Cache::clear);
     }
 
-    private Set<String> parseRequestedSeeds(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return Set.of();
-        }
-        return Arrays.stream(raw.split(","))
-                .map(this::normalize)
-                .filter(value -> !value.isBlank())
-                .collect(Collectors.toCollection(java.util.LinkedHashSet::new));
-    }
-
-    private String normalize(String value) {
-        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
-    }
-
-    private Set<String> expandGroups(Set<String> requested, Set<String> availableSeeds) {
-        java.util.LinkedHashSet<String> expanded = new java.util.LinkedHashSet<>();
-        for (String seed : requested) {
-            if (ALL.equals(seed)) {
-                availableSeeds.stream().filter(key -> !EXPLICIT_ONLY.contains(key)).forEach(expanded::add);
-            } else if (LISTING.equals(seed)) {
-                expanded.addAll(LISTING_SEEDS);
-            } else {
-                expanded.add(seed);
-            }
-        }
-        return expanded;
+    private static String normalize(String value) {
+        return value.trim().toLowerCase(Locale.ROOT);
     }
 }

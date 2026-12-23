@@ -104,29 +104,6 @@ public class GeminiAiService {
         releaseAuraSlot(userId, reservedOn);
     }
 
-    // Not @Transactional for the same reason as askQuestion.
-    public AiResponse askAgentQuestion(
-            Long userId,
-            UserQuestionRequest request,
-            String memoryData,
-            String domainContext,
-            AgentUiContextRequest uiContext,
-            String liveSearchResults
-    ) {
-        if (userId == null) {
-            return AiResponse.error("userId is required");
-        }
-        if (request == null || request.question() == null || request.question().isBlank()) {
-            return AiResponse.error("Question cannot be empty");
-        }
-
-        // Reserved outside the try: a reached daily limit must reach the client as a 403
-        // AURA_LIMIT_EXCEEDED error, not as a failed answer with HTTP 200.
-        User user = loadUserOrThrow(userId);
-        LocalDate reservedOn = reserveAuraSlot(user);
-        return answerAgentWithReservedSlot(user, reservedOn, request, memoryData, domainContext, uiContext, liveSearchResults);
-    }
-
     public AiResponse askAgentQuestionWithReservedSlot(
             Long userId,
             LocalDate reservedOn,

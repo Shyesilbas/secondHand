@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import org.springframework.data.domain.Persistable;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -29,33 +28,10 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-public class VehicleVersion implements Labelable, Persistable<UUID> {
+public class VehicleVersion implements Labelable {
 
     @Id
     private UUID id;
-
-    @Transient
-    private boolean isNew = true;
-
-    @Override
-    public UUID getId() {
-        return id;
-    }
-
-    @Override
-    public boolean isNew() {
-        return isNew;
-    }
-
-    public void setNew(boolean isNew) {
-        this.isNew = isNew;
-    }
-
-    @PostLoad
-    @PostPersist
-    void markNotNew() {
-        this.isNew = false;
-    }
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "vehicle_generation_id", nullable = false)

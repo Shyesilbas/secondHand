@@ -136,7 +136,7 @@ Kargo ücreti (`Order.shippingFee`, `SHIPPING_FEE` ödemesi) kalem iptalinde iad
 | **İade Penceresi Dışında İade** | Teslimden 48 saat sonra `REFUND_TIME_EXPIRED`. |
 | **Aynı Kalemi İki Kez İptal/İade** | Planner `ORDER_ITEM_ALREADY_CANCELLED` / `ORDER_ITEM_ALREADY_REFUNDED` döner; ayrıca escrow katmanında `ESCROW_NOT_FOUND` / `ESCROW_STATUS_INVALID` kontrolü vardır. |
 | **Escrow Refund Hatası** | Transaction rollback-only yapılır (stok ve `OrderItemCancel`/`OrderItemRefund` kayıtları da geri alınır), `REFUND_FAILED` döner. |
-| **Dual-Write Olay Kaybı** | İptal/iade event'leri Kafka'ya doğrudan değil `order_outbox_events` üzerinden gider; `OrderOutboxWorker` satırları `SKIP LOCKED` ile alır ve broker onayını `app.outbox.publish-timeout-seconds` (15 sn) bekler. |
+| **Dual-Write Olay Kaybı** | İptal/iade event'leri Kafka'ya doğrudan değil `order_outbox_events` üzerinden gider; `OrderOutboxWorker` her event'i kendi transaction'ında `SKIP LOCKED` ile alır ve broker onayını `app.outbox.publish-timeout` (15 sn) bekler. |
 | **Satıcı Banı Sırasında Restart** | Async listener yarıda kalırsa scheduler'ın banlı satıcı taraması (`findIdsOfRestrictedSellerOrders`) kalan siparişleri iptal eder. |
 | **Aynı Anda İptal ve Onay** | `EscrowRepository.findByOrderItemIdInForUpdate` / `findByOrderIdAndStatusForUpdate` ile satır düzeyinde `PESSIMISTIC_WRITE` lock alınır; ikinci işlem escrow'u `ESCROW` durumunda bulamaz. |
 | **Escrow Release Hatası (Scheduler)** | Sipariş `COMPLETED` yapılmaz, sonraki çalışmada yeniden denenir. Manuel onayda `ORDER_COMPLETION_ESCROW_RELEASE_FAILED` döner. |

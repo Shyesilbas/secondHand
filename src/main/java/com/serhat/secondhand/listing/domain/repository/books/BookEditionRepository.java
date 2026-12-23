@@ -29,6 +29,4 @@ public interface BookEditionRepository extends JpaRepository<BookEdition, UUID> 
             ORDER BY w.title, e.publicationYear DESC
             """)
     List<BookEdition> search(@Param("q") String q, Pageable pageable);
-
-    List<BookEdition> findByWork_Id(UUID workId);
 }

@@ -15,8 +15,6 @@ import com.serhat.secondhand.listing.domain.dto.request.vehicle.VehicleCreateReq
 import com.serhat.secondhand.listing.domain.dto.request.vehicle.VehicleUpdateRequest;
 import com.serhat.secondhand.listing.domain.dto.response.books.BooksListingDto;
 import com.serhat.secondhand.listing.domain.dto.response.clothing.ClothingListingDto;
-import com.serhat.secondhand.listing.domain.dto.response.common.BookGenreDto;
-import com.serhat.secondhand.listing.domain.dto.response.common.LookupDto;
 import com.serhat.secondhand.listing.domain.dto.response.common.ModelDto;
 import com.serhat.secondhand.listing.domain.dto.response.electronics.ElectronicListingDto;
 import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
@@ -24,8 +22,6 @@ import com.serhat.secondhand.listing.domain.dto.response.realestate.RealEstateLi
 import com.serhat.secondhand.listing.domain.dto.response.sports.SportsListingDto;
 import com.serhat.secondhand.listing.domain.dto.response.vehicle.VehicleListingDto;
 import com.serhat.secondhand.listing.domain.entity.*;
-import com.serhat.secondhand.listing.domain.entity.enums.books.BookGenre;
-import com.serhat.secondhand.listing.domain.entity.enums.common.Labelable;
 import com.serhat.secondhand.listing.domain.entity.enums.electronic.ElectronicModel;
 import com.serhat.secondhand.listing.domain.entity.enums.vehicle.VehicleModel;
 import lombok.extern.slf4j.Slf4j;
@@ -54,13 +50,9 @@ public abstract class ListingMapper {
     //  MapStruct auto-discovers these for nested fields
     // ──────────────────────────────────────────────
 
-    public abstract LookupDto toLookupDto(Labelable entity);
-
     public abstract ModelDto toVehicleModelDto(VehicleModel model);
 
     public abstract ModelDto toElectronicModelDto(ElectronicModel model);
-
-    public abstract BookGenreDto toBookGenreDto(BookGenre genre);
 
     // ──────────────────────────────────────────────
     //  Entity → Listing DTO mappings

@@ -240,6 +240,19 @@ _SPEL = {
 }
 
 
+def spring_dur(v):
+    """`PT5M` veya `15s` / `500ms` bicimindeki Spring Duration degerini saniyeye cevirir."""
+    m = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", str(v))
+    if m and any(m.groups()):
+        h, mi, se = (int(g or 0) for g in m.groups())
+        return h * 3600 + mi * 60 + se
+    m = re.fullmatch(r"(\d+)(ms|s|m|h|d)", str(v))
+    if not m:
+        raise ValueError(f"taninmayan sure: {v}")
+    n = int(m.group(1)) * {"ms": 0.001, "s": 1, "m": 60, "h": 3600, "d": 86400}[m.group(2)]
+    return int(n) if n == int(n) else n
+
+
 def _trigger(args, rel):
     args = " ".join(args.split())
     m = re.search(r'(cron|fixedDelayString|fixedRateString|fixedDelay|fixedRate)\s*=\s*("([^"]*)"|[^,)]+)', args)
@@ -248,14 +261,18 @@ def _trigger(args, rel):
     if val in _SPEL:
         kind, fn = _SPEL[val]
         val = fn()
-    pm = re.fullmatch(r"\$\{[^:}]+:([^}]*)\}", str(val))
+    pm = re.fullmatch(r"\$\{([^:}]+)(?::([^}]*))?\}", str(val))
     if pm:
-        val = pm.group(1)
+        val = CFG[pm.group(1)] if pm.group(1) in CFG else pm.group(2)
+        if val is None:
+            raise KeyError(f"{rel}: {pm.group(1)} yml'de ve kodda yok")
     kind = kind.replace("String", "")
     if kind in ("fixedDelay", "fixedRate"):
         val = str(val)
         if "OrderBusinessConstants.STATUS_UPDATE_INTERVAL_MINUTES" in val:
             val = STATUS_INTERVAL_MIN * 60 * 1000
+        elif re.fullmatch(r"PT\w+", val):
+            val = spring_dur(val) * 1000
         elif re.fullmatch(r"[A-Z_]+", val):
             val = int(jconst(rel, val))
         else:
@@ -280,7 +297,7 @@ def scan_jobs():
 
 JOBS = scan_jobs()
 LOCKED_JOBS = [j for j in JOBS if j["lock"]]
-LOCK_PREFIX = jconst("core/config/SchedulerLockConfig.java", "LOCK_KEY_PREFIX")
+LOCK_PREFIX = jconst("core/redis/RedisKeys.java", "SCHEDULER_LOCK_PREFIX")
 LOCK_DEFAULT_MOST = iso_dur(re.search(r'defaultLockAtMostFor\s*=\s*"(\w+)"', jread("core/config/SchedulerLockConfig.java")).group(1))
 
 # ---- Kafka ---------------------------------------------------------------------------------------
@@ -291,26 +308,27 @@ for _name, _file in (("PAYMENT_COMPLETED_TOPIC", None), ("PAYMENT_FAILED_TOPIC",
 TOPICS["ESCROW_RELEASED_TOPIC"] = jconst("escrow/application/EscrowKafkaProducer.java", "ESCROW_RELEASED_TOPIC")
 TOPICS["ORDER_CANCELLED_TOPIC"] = jconst("order/application/OrderKafkaProducer.java", "ORDER_CANCELLED_TOPIC")
 TOPICS["ORDER_REFUNDED_TOPIC"] = jconst("order/application/OrderKafkaProducer.java", "ORDER_REFUNDED_TOPIC")
-TOPIC_PARTITIONS = {m.group(1): (int(m.group(2)), int(m.group(3))) for m in re.finditer(
-    r"topics\.([a-z-]+)-partitions:(\d+)\}\"\) int partitions,\s*@Value\(\"\$\{app\.kafka\.topics\.[a-z-]+-replicas:(\d+)\}", _kc)} if False else {}
-for _m in re.finditer(r"topics\.([a-z-]+)-partitions:(\d+)\}\"\)\s*int partitions,\s*@Value\(\"\$\{app\.kafka\.topics\.[a-z-]+-replicas:(\d+)", _kc):
-    TOPIC_PARTITIONS[_m.group(1)] = (int(_m.group(2)), int(_m.group(3)))
-DLT_TOPICS = re.findall(r'TopicBuilder\.name\(([^)]*?)\s*\+\s*"\.DLT"\)', _kc)
-DLT_PARTITIONS = re.findall(r'\.DLT"\)\.partitions\((\d+)\)', _kc)
+TOPIC_PARTITIONS, TOPIC_REPLICAS = cfg("app.kafka.topics.partitions"), cfg("app.kafka.topics.replicas")
+_topics_bean = re.search(r"NewTopics topics\(\).*?\.map", _kc, re.S).group(0)
+DECLARED_TOPICS = re.findall(r"\b([A-Z_]+_TOPIC)\b", _topics_bean)
+_dlt_bean = re.search(r"NewTopics deadLetterTopics\(\).*?toArray", _kc, re.S).group(0)
+DLT_TOPICS = re.findall(r"\b([A-Z_]+_TOPIC)\b", _dlt_bean)
+DLT_PARTITIONS = int(re.search(r"DLT_SUFFIX,\s*(\d+)\)", _dlt_bean).group(1))
 BACKOFF = re.search(r"new FixedBackOff\((\d+)L,\s*(\d+)L\)", _kc)
 BACKOFF_MS, BACKOFF_RETRIES = int(BACKOFF.group(1)), int(BACKOFF.group(2))
 CONSUMERS = []
 for _p in all_java():
     _t = _p.read_text()
-    for _m in re.finditer(r"@KafkaListener\(\s*topics\s*=\s*([\w.]+),\s*groupId\s*=\s*\"\$\{[^:}]+:([^}]+)\}\"", _t):
-        CONSUMERS.append((_p.stem, _m.group(1), _m.group(2)))
+    for _m in re.finditer(r"@KafkaListener\(\s*topics\s*=\s*([\w.]+),\s*groupId\s*=\s*\"\$\{([^:}]+)\}\"", _t):
+        CONSUMERS.append((_p.stem, _m.group(1), cfg(_m.group(2))))
 OUTBOX_MAX_ATTEMPTS = {}
 for _n, _f in (("payment", "payment/outbox/PaymentOutboxEvent.java"), ("order", "order/outbox/OrderOutboxEvent.java"), ("escrow", "escrow/outbox/EscrowOutboxEvent.java")):
     OUTBOX_MAX_ATTEMPTS[_n] = int(re.search(r"maxAttempts\s*=\s*(\d+)", jread(_f)).group(1))
-OUTBOX_PUBLISH_TIMEOUT = int(re.search(r"app\.outbox\.publish-timeout-seconds:(\d+)", jread("escrow/outbox/EscrowOutboxWorker.java")).group(1))
-OUTBOX_BATCH = int(re.search(r"PageRequest\.of\(0,\s*(\d+)\)", jread("escrow/outbox/EscrowOutboxWorker.java")).group(1))
-OUTBOX_RETENTION = int(re.search(r"retention-days:(\d+)", jread("core/outbox/OutboxHousekeepingScheduler.java")).group(1))
-OUTBOX_CLEAN_CRON = re.search(r"app\.outbox\.cleanup\.cron:([^}]+)\}", jread("core/outbox/OutboxHousekeepingScheduler.java")).group(1)
+OUTBOX_PUBLISH_TIMEOUT = spring_dur(cfg("app.outbox.publish-timeout"))
+OUTBOX_POLL = spring_dur(cfg("app.outbox.poll-delay"))
+OUTBOX_BATCH = cfg("app.outbox.batch-size")
+OUTBOX_RETENTION = cfg("app.outbox.cleanup.retention-days")
+OUTBOX_CLEAN_CRON = cfg("app.outbox.cleanup.cron")
 _pw = jread("payment/outbox/PaymentOutboxWorker.java")
 _ow = jread("order/outbox/OrderOutboxWorker.java")
 _ew = jread("escrow/outbox/EscrowOutboxWorker.java")
@@ -349,11 +367,10 @@ for _p in sorted((RES / "scripts").glob("*.lua")):
 
 # ---- Redis anahtarlari ---------------------------------------------------------------------------
 _all_java_text = "\n".join(p.read_text() for p in all_java())
-REDIS_KEYS = sorted(set(re.findall(r'"(v4:[A-Za-z0-9_:.-]*)"', _all_java_text)))
-STOCK_KEY = jconst("inventory/application/InventoryRedisReservationService.java", "STOCK_KEY_PREFIX") if re.search(r"STOCK_KEY_PREFIX\s*=", jread("inventory/application/InventoryRedisReservationService.java")) else None
-RESERVATION_TTL = int(re.search(r"DEFAULT_RESERVATION_TTL_SECONDS\s*=\s*(\d+)", jread("inventory/application/InventoryRedisReservationService.java")).group(1))
+REDIS_KEYS = sorted(set(re.findall(r'"(v4:[A-Za-z0-9_:.-]*)"', jread("core/redis/RedisKeys.java"))))
+RESERVATION_TTL = cfg("app.checkout.reservation-ttl-seconds")
 PENDING_TTL_H = int(re.search(r"PENDING_PURCHASE_TTL\s*=\s*Duration\.ofHours\((\d+)\)", jread("inventory/application/InventoryRedisReservationService.java")).group(1))
-RECON_DELAY = int(re.search(r"reconciliation\.fixed-delay-ms:(\d+)", jread("inventory/application/StockReservationReconciliationScheduler.java")).group(1)) / 1000
+RECON_DELAY = spring_dur(cfg("app.inventory.reconciliation.interval"))
 RECON_SCAN = int(re.search(r"count\((\d+)\)", jread("inventory/application/StockReservationReconciliationScheduler.java")).group(1))
 
 # ---- Migration ve sema istatistikleri ----------------------------------------------------------
@@ -510,6 +527,8 @@ def c(s):
 # ---------------------------------------------------------------------------------------------
 _compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text())["services"]
 _PG_IMG, _REDIS_IMG, _KAFKA_IMG = (_compose[k]["image"] for k in ("postgres", "redis", "kafka"))
+_MONITORING = [k for k, v in _compose.items() if "monitoring" in v.get("profiles", [])]
+check(sorted(_MONITORING) == ["grafana", "prometheus", "redis-exporter"] and len(_compose) == 6, "docker-compose servisleri degisti: bolum 2 gozden gecirilmeli")
 _PG_PORT = _compose["postgres"]["ports"][0]
 _KAFKA_PARTS = _compose["kafka"]["environment"]["KAFKA_NUM_PARTITIONS"]
 _POM = (ROOT / "pom.xml").read_text()
@@ -580,8 +599,9 @@ def overview():
 def infra():
     s = [H2N("Altyapı, Yapılandırma ve Çalışma Profilleri")]
     s.append(para(
-        "Yerel geliştirme altyapısı docker-compose ile üç servisten oluşur. Hepsi adlandırılmış volume kullanır ve "
-        "<i>restart: unless-stopped</i> ile ayağa kalkar. Prometheus ve Grafana compose'da yoktur; metrikler uygulamadan dışarı verilir."))
+        "Yerel geliştirme altyapısı docker-compose ile üç temel servisten oluşur. Hepsi adlandırılmış volume kullanır ve "
+        "<i>restart: unless-stopped</i> ile ayağa kalkar. Prometheus, Grafana ve redis-exporter <i>monitoring</i> profilindedir; "
+        "varsayılan olarak kapalıdır, <i>start_all.sh --monitoring</i> ile açılır."))
     s += table([
         ["Servis", "İmaj", "Port (ana:konteyner)", "Not"],
         ["PostgreSQL", _PG_IMG, _PG_PORT, "Veritabanı adı secondhand; DB_USER ve DB_PASSWORD verilmezse postgres/postgres"],
@@ -600,7 +620,7 @@ def infra():
         ["Özellik", "local", "prod"],
         ["Flyway", f"açık, baseline-on-migrate, out-of-order: {'açık' if LOCAL['spring.flyway.out-of-order'] else 'kapalı'}", "açık, baseline-on-migrate, out-of-order kapalı"],
         ["Actuator exposure", LOCAL["management.endpoints.web.exposure.include"], PROD["management.endpoints.web.exposure.include"]],
-        ["Yönetim portu", "uygulama portu (8080)", f"ayrı port, varsayılan {PROD['management.server.port']}"],
+        ["Yönetim portu", f"ayrı port, varsayılan {LOCAL['management.server.port']}", f"ayrı port, varsayılan {PROD['management.server.port']}"],
         ["E-cüzdan başlangıç bakiyesi", f"{money(cfg('app.e-wallet.default-balance'))} TRY (demo)", f"{money(PROD['app.e-wallet.default-balance'])} TRY"],
         ["Swagger / OpenAPI", "açık (/swagger-ui.html, /v3/api-docs)", "kapalı"],
     ], [4.6, 6.0, 5.8])
@@ -739,7 +759,8 @@ def redis_section():
         "v4:rate_limit:complaint:user:": "Kullanıcı başına günlük şikayet sayacı",
         "v4:rate_limit:aura_search:user:": "Aura arama istek sınırı",
         "v4:user:restriction:": "Kullanıcının aktif yaptırımı (önbellek)",
-        "v4:listing:active_viewers:": "İlanı şu an görüntüleyenler",
+        "v4:listing:active_viewers:": "İlanı son 24 saatte inceleyenler",
+        "v4:ws:fanout": "Pub/Sub kanalı: STOMP push'larını tüm uygulama örneklerine yayar",
         "v4:listing:view:dedup:": "Tekil görüntülenme tekrar koruması",
         "v4:listing:showcase:active:": "Aktif vitrin ilanı işareti",
         "v4:cart:in_cart_users:": "İlanı sepetinde tutan kullanıcılar",
@@ -812,14 +833,10 @@ def kafka_section():
         "PAYMENT_REFUNDED_TOPIC": ("Ödeme iade (yalnızca topic tanımı)", "yok", "yok"),
     }
     rows = [["Topic", "Anlam", "Yayıncı", "Tüketici grupları", "Partition / replika"]]
-    pkey = {"PAYMENT_COMPLETED_TOPIC": "payment-completed", "PAYMENT_FAILED_TOPIC": "payment-failed", "PAYMENT_REFUNDED_TOPIC": "payment-refunded",
-            "ESCROW_RELEASED_TOPIC": "escrow-released", "ORDER_CANCELLED_TOPIC": "order-cancelled", "ORDER_REFUNDED_TOPIC": "order-refunded",
-            "MAIL_DISPATCH_TOPIC": "mail-dispatch"}
     for k, v in TOPICS.items():
         d = topic_doc[k]
-        part = TOPIC_PARTITIONS[pkey[k]]
-        rows.append([c(v), d[0], d[1], d[2], f"{part[0]} / {part[1]}"])
-    check(len(TOPIC_PARTITIONS) == len(TOPICS), "Topic partition tanimi eksik")
+        rows.append([c(v), d[0], d[1], d[2], f"{TOPIC_PARTITIONS} / {TOPIC_REPLICAS}"])
+    check(sorted(DECLARED_TOPICS) == sorted(TOPICS), "KafkaConfig topic listesi degisti")
     s += table(rows, [3.7, 3.8, 2.9, 3.9, 2.1])
     consumers_by_topic = {}
     for cls, topic, grp in CONSUMERS:
@@ -857,8 +874,8 @@ def kafka_section():
     s.append(Paragraph("Dead letter topic'leri", H3))
     s.append(para(
         f"Bir mesaj ilk denemede ve {BACKOFF_RETRIES} yeniden denemede (toplam {BACKOFF_RETRIES + 1} deneme, {ms_s(BACKOFF_MS)} arayla) işlenemezse "
-        f"özgün topic adının sonuna .DLT eklenmiş topic'e gönderilir. DLT topic'leri tek partition ve tek replika ile tanımlıdır "
-        f"({', '.join(DLT_PARTITIONS)} partition). Yalnızca tüketilen topic'ler için DLT vardır; kodda {len(DLT_TOPICS)} DLT tanımlıdır: "
+        f"özgün topic adının sonuna .DLT eklenmiş topic'e gönderilir. DLT topic'leri {DLT_PARTITIONS} partition ve "
+        f"{TOPIC_REPLICAS} replika ile tanımlıdır. Yalnızca tüketilen topic'ler için DLT vardır; kodda {len(DLT_TOPICS)} DLT tanımlıdır: "
         f"payment.completed.v1, escrow.released.v1, mail.dispatch.v1. DLT'den otomatik geri okuma yoktur; yeniden işleme elle yapılır."))
     check(len(DLT_TOPICS) == 3, "DLT sayisi degisti")
     s.append(Paragraph("Tüketici idempotency'si", H3))
@@ -880,15 +897,15 @@ def outbox_section():
     s.append(Paragraph("Üç outbox", H3))
     s += table([
         ["Outbox", "Tablo", "Topic", "Aralık", "Toplu", "Maks. deneme", "Bekleme (backoff) formülü"],
-        ["Ödeme", "payment_outbox_events", "payment.completed.v1", "5 sn", str(OUTBOX_BATCH), str(OUTBOX_MAX_ATTEMPTS["payment"]),
+        ["Ödeme", "payment_outbox_events", "payment.completed.v1", f"{OUTBOX_POLL} sn", str(OUTBOX_BATCH), str(OUTBOX_MAX_ATTEMPTS["payment"]),
          f"min({PAY_BACKOFF_CAP}, deneme x {PAY_BACKOFF_STEP}) sn"],
-        ["Escrow", "escrow_outbox_events", "escrow.released.v1", "5 sn", str(OUTBOX_BATCH), str(OUTBOX_MAX_ATTEMPTS["escrow"]),
+        ["Escrow", "escrow_outbox_events", "escrow.released.v1", f"{OUTBOX_POLL} sn", str(OUTBOX_BATCH), str(OUTBOX_MAX_ATTEMPTS["escrow"]),
          f"min({ESC_BACKOFF_CAP}, 2^deneme x {ESC_BACKOFF_MUL}) sn"],
-        ["Sipariş", "order_outbox_events", "order.cancelled.v1, order.refunded.v1", "5 sn", str(OUTBOX_BATCH), str(OUTBOX_MAX_ATTEMPTS["order"]),
+        ["Sipariş", "order_outbox_events", "order.cancelled.v1, order.refunded.v1", f"{OUTBOX_POLL} sn", str(OUTBOX_BATCH), str(OUTBOX_MAX_ATTEMPTS["order"]),
          "2^deneme sn (üst sınır yok)"],
     ], [1.6, 3.3, 3.5, 1.2, 1.1, 1.6, 4.1])
     s.append(para(
-        f"Her işçi {OUTBOX_BATCH} satırlık gruplarla çalışır ve her satırı en fazla {OUTBOX_PUBLISH_TIMEOUT} sn (app.outbox.publish-timeout-seconds) broker "
+        f"Her işçi {OUTBOX_BATCH} satırlık gruplarla çalışır ve her satırı en fazla {OUTBOX_PUBLISH_TIMEOUT} sn (app.outbox.publish-timeout) broker "
         f"onayını bekleyerek gönderir; zaman aşımı başarısız deneme sayılır. Bekleme formüllerinin üçünün farklı olması gerçek bir tutarsızlıktır: ödeme "
         f"doğrusal ({PAY_BACKOFF_STEP} sn adım), escrow üstel ama {ESC_BACKOFF_CAP} sn ile sınırlı, sipariş üstel ve sınırsızdır. Sipariş için 10. denemede "
         f"bekleme {2 ** 10} sn'yi (yaklaşık {2 ** 10 // 60} dk) aşar."))
@@ -976,8 +993,6 @@ def stock_section():
 # ---------------------------------------------------------------------------------------------
 # Bolumler 8-14: checkout, odeme, escrow, siparis, guvenli bulusma, teklif, fiyatlandirma
 # ---------------------------------------------------------------------------------------------
-CART_TIMEOUT_MIN = cfg("app.cart.reservation.timeout-minutes")
-CART_CLEANUP_MS = cfg("app.cart.scheduler.cleanup-fixed-rate-ms")
 OFFER_EXPIRE_H = cfg("app.offer.expiration-hours")
 OFFER_PAY_H = cfg("app.offer.accepted-payment-hours")
 LISTING_FEE = cfg("app.listing.creation.fee")
@@ -992,7 +1007,7 @@ WALLET_WARN = cfg("app.e-wallet.spending-warning-threshold")
 VERIF_EXPIRY_MIN = int(jfield("core/config/VerificationConfig.java", "expiryMinutes"))
 VERIF_ATTEMPTS = int(re.search(r"setVerificationAttemptLeft\((\d+)\)", jread("core/verification/VerificationService.java")).group(1))
 SCHEDULER_BATCH = int(re.search(r"BATCH_SIZE\s*=\s*(\d+)", jread("order/application/OrderCompletionScheduler.java")).group(1))
-STALE_MEETUP_DAYS = int(re.search(r"minusDays\((\d+)\)", jread("order/application/OrderCompletionScheduler.java")).group(1))
+STALE_MEETUP_DAYS = jconst("order/util/OrderBusinessConstants.java", "MEETUP_STALE_DAYS")
 check(STALE_MEETUP_DAYS == 7, "Bayat buluşma suresi (7 gun) degisti")
 MEETUP_REGEN_S = int(re.search(r"minusSeconds\((\d+)\)|plusSeconds\((\d+)\)", jread("order/application/OrderCompletionService.java") + jread("order/entity/Order.java")).group(1) or 30) if False else 30
 check("30" in jread("order/application/OrderCompletionService.java") or "30" in jread("order/entity/Order.java"), "Kod yenileme siniri (30 sn) kodda bulunamadi")
@@ -1052,7 +1067,7 @@ def checkout_section():
         "Ön kontrol (PaymentPreCheckService): kullanıcı, kabul edilmiş sözleşmeler ve gerekirse OTP doğrulaması (PAYMENT_VERIFICATION_REQUIRED, HTTP 428) denetlenir.",
         "IDOR koruması: teslimat ve fatura adresinin alıcıya ait olduğu doğrulanır; uç nokta yalnızca giriş yapmış kullanıcıya açıktır.",
         f"Hız sınırı: checkout yolu PAYMENT kategorisinde sayılır (dakikada {RL['payment']} istek).",
-        f"Sepet rezervasyonu: sepette tutulan ürünler {CART_TIMEOUT_MIN} dk sonra (timeout-minutes) serbest kalır; temizlik işi {human(CART_CLEANUP_MS / 1000)} aralıkla çalışır.",
+        "Sepette tutulan ürün stok ayırmaz ve süresi dolmaz; stok yalnızca checkout başında ayrılır.",
     ])
     s.append(Paragraph("Checkout durum özeti", H3))
     s += table([
@@ -1153,7 +1168,7 @@ def escrow_section():
     s.append(Paragraph("Serbest bırakma (release)", H3))
     s += bullets([
         "release, escrow satırlarını PESSIMISTIC_WRITE ile kilitler (findByOrderIdAndStatusForUpdate), kaydı COMPLETED yapar, releasedAt yazar ve aynı transaction'da escrow_outbox_events'e ESCROW_RELEASED olayını ekler.",
-        f"EscrowOutboxWorker olayı 5 sn aralıkla ({OUTBOX_BATCH}'lik gruplar) escrow.released.v1 topic'ine gönderir.",
+        f"EscrowOutboxWorker olayı {OUTBOX_POLL} sn aralıkla ({OUTBOX_BATCH}'lik gruplar) escrow.released.v1 topic'ine gönderir.",
         "EscrowKafkaConsumer mesajı tüketir; escrow:release:{escrowId} anahtarını processed_kafka_events'e INSERT ... ON CONFLICT DO NOTHING ile yazar. Mükerrerse atlanır.",
         "Satıcı cüzdanına kredi yazılır. Dedupe kaydı ve kredi aynı transaction'dadır; hata olursa ikisi de geri alınır.",
     ])
@@ -1250,7 +1265,7 @@ def order_section():
         ["CONFIRMED / PROCESSING (CARGO) -> CANCELLED", f"Oluşturmadan {SHIP_DEADLINE_H} saat", "cancelUnshippedOrder: stok ve escrow iadesi"],
         ["DELIVERED -> COMPLETED", f"Tesliminden {AUTO_COMPLETE_H} saat", "escrow release, ardından tamamlama"],
         ["HANDOVER_CONFIRMED -> COMPLETED", f"Doğrulamadan {MEETUP_AUTO_H} saat", "escrow release"],
-        ["MEETUP_PENDING -> CANCELLED", f"Oluşturmadan {STALE_MEETUP_DAYS} gün", "escrow iptali; OrderItemCancel, stok geri alma ve outbox olayı yoktur"],
+        ["MEETUP_PENDING -> CANCELLED", f"Oluşturmadan {STALE_MEETUP_DAYS} gün", "cancelStaleMeetupOrder: iptal kaydı, stok ve escrow iadesi, outbox olayı"],
     ], [5.4, 5.0, 6.0])
     s.append(para("PROCESSING -> SHIPPED zamanla değil, satıcının ship uç noktasını çağırmasıyla olur. Escrow release hata verirse sipariş COMPLETED yapılmaz ve sonraki turda yeniden denenir."))
     s.append(Paragraph("Eşzamanlılık güvenceleri", H3))
@@ -1443,7 +1458,7 @@ def chat_notification_section():
     s = [H2N("Sohbet, Bildirim ve E-posta")]
     s.append(Paragraph("Gerçek zamanlı sohbet (STOMP / WebSocket)", H3))
     s += bullets([
-        "Uç nokta /ws; broker JVM-yerel basit broker'dır (harici relay yoktur). Bu yüzden birden fazla uygulama örneğinde mesajlar yalnızca bağlı olunan örneğin kullanıcılarına dağılır; yatay ölçekleme için harici broker gerekir.",
+        "Uç nokta /ws; broker JVM-yerel basit broker'dır (harici relay yoktur). Her push Redis Pub/Sub kanalı v4:ws:fanout ile tüm uygulama örneklerine yayılır; Redis'e yazılamazsa yalnızca yerel istemcilere gider.",
         "Abonelik allowlist'i vardır; istemci yalnızca izinli hedeflere abone olabilir. SEND yalnızca /app/ önekine yapılabilir.",
         "Her STOMP çerçevesinde token iptal kontrolü yapılır; çıkış yapılmış ya da yasaklanmış kullanıcının açık bağlantısı bir sonraki çerçevede düşer.",
         "Mesaj geçmişi PostgreSQL'dedir; yeni mesaj bildirimi ChatNotificationService ile gönderilir.",
@@ -1456,7 +1471,7 @@ def chat_notification_section():
     s.append(para(
         f"{len(EMAIL_TYPES)} e-posta türü tanımlıdır. Gerçek SMTP gönderimi yoktur: e-postalar uygulama içi gelen kutusuna yazılır. Dağıtım mail.dispatch.v1 topic'i "
         "üzerinden mail-dispatch-consumers grubuyla yapılır ve topic'in DLT'si vardır. Mail üreticisi outbox kullanmaz; broker erişilemezse mail kaybolur."))
-    check(len(NOTIF_TYPES) == 24 and len(EMAIL_TYPES) == 46, "Bildirim/e-posta tur sayisi degisti")
+    check(len(NOTIF_TYPES) == 27 and len(EMAIL_TYPES) == 50, "Bildirim/e-posta tur sayisi degisti")
     return s
 
 
@@ -1520,8 +1535,7 @@ def plans_section():
         ["Fiyat", "-", f"{money(PREMIUM_PRICE)} TRY / {PREMIUM_DAYS} gün"],
     ], [6.4, 4.0, 6.0])
     s.append(para(
-        "Üyelik yenilemesi her gün 00:01'de ShedLock'lu bir işle yapılır; otomatik yenileme açıksa ücret cüzdandan çekilir, bakiye yetersizse plan düşer. "
-        "Aylık AI ilan kotasını sıfırlayan iş ayın 1'inde çalışır; kota iki planda da 0 olduğundan fiilen etkisizdir."))
+        "Üyelik yenilemesi her gün 00:01'de ShedLock'lu bir işle yapılır; otomatik yenileme açıksa ücret cüzdandan çekilir, bakiye yetersizse plan düşer."))
     s.append(Paragraph("İlan ve arama limitleri", H3))
     s += table([
         ["Limit", "Değer"],
@@ -1531,7 +1545,7 @@ def plans_section():
         ["Genel arama", "en çok 50 sayfa, 200 karakter, 8 token"],
         ["Toplu kimlik sorgusu", "en çok 100 kimlik"],
         ["Favori listesi", "kullanıcı başına 20 liste, liste başına 100 öğe"],
-        ["Sepet rezervasyonu", f"{CART_TIMEOUT_MIN} dk; temizlik {human(CART_CLEANUP_MS / 1000)} aralıkla"],
+        ["Checkout stok rezervasyonu", f"{RESERVATION_TTL // 60} dk; sepetteki ürün stok ayırmaz"],
         ["Sayfa boyutu üst sınırı", "100"],
         ["Dosya yükleme", "10 MB (multipart)"],
     ], [6.0, 10.4])
@@ -1549,7 +1563,7 @@ def jobs_section():
         lock = f"{j['lock']} ({human(j['at_most'])} / {human(j['at_least'])})" if j["lock"] else "yok"
         rows.append([j["cls"], j["mod"], j["trigger"], lock])
     s += table(rows, [4.6, 2.4, 4.4, 5.0])
-    check(len(JOBS) == 16 and len(LOCKED_JOBS) == 12, "Zamanlanmis is sayisi degisti")
+    check(len(JOBS) == 19 and len(LOCKED_JOBS) == 15, "Zamanlanmis is sayisi degisti")
     return s
 
 
@@ -1606,23 +1620,8 @@ def ops_section():
 
 
 def drift_section():
-    s = [H2N("Bilinen Farklar: Doküman ve Kod")]
-    s.append(para("Aşağıdaki maddelerde doküman ile kod çelişiyor. Raporun geri kalanı koda göre yazılmıştır."))
-    s += table([
-        ["#", "Doküman", "Kod"],
-        ["1", "Stok ve sipariş dokümanları mutabakat işinde ShedLock olmadığını söyler", f"Mutabakat işi ShedLock'ludur; kilitli iş sayısı {len(LOCKED_JOBS)}"],
-        ["2", "core README: outbox temizliği 7 gün", f"Kod: {OUTBOX_RETENTION} gün; yalnızca PROCESSED satırlar silinir, FAILED kalır"],
-        ["3", "user ve vitrin README'leri BASIC/PLUS/PRO planlarından söz eder", "Kod: FREE ve PREMIUM"],
-        ["4", "agreements README 6 sözleşme türü sayar", f"Kod: {len(AGREEMENT_TYPES)} tür"],
-        ["5", "docs/README şikayet moderasyonu için 'kodda yok' der", "Moderasyon uygulanmıştır"],
-        ["6", "Hız sınırı dokümanları PAYMENT kategorisinin para yazan yollarını anmaz", "Kod: checkout, e-cüzdan yatırma/çekme, üyelik yükseltme, vitrin ve ilan ücreti PAYMENT sayılır"],
-        ["7", "core README anahtar biçimi ratelimit:{kat}:ip:{ip}:...", "Kod: ratelimit:{kat}:{ip}:{pencere}"],
-        ["8", "CI dokümanı ProdSecurityGuard için 5 kontrol sayar", f"Kod: {GUARD_ERRORS} hata mesajı, 7 grup"],
-        ["9", "Üyelik README Aura hakkının günlük sıfırlandığını söyler", "Zamanlayıcı aylıktır ve aylık kota 0 olduğundan etkisizdir"],
-        ["10", "Bir doküman Aura arama limitini JVM-yerel sayar", "Kod: Redis tabanlı"],
-        ["11", "Stok dokümanı tek örnek için yazıldığını söyler", "Kodda ShedLock vardır; stok işleri çok örnekte güvenlidir"],
-    ], [0.8, 7.6, 8.0])
-    s.append(Paragraph("Dokümanda değil, kodda görülen tutarsızlıklar", H3))
+    s = [H2N("Bilinen Tutarsızlıklar")]
+    s.append(para("Doküman ile kod farkları burada listelenmez; scripts/check_docs.py ile denetlenip dokümanda düzeltilir. Aşağıdakiler kodun kendi içindeki açık noktalarıdır."))
     s += bullets([
         "payment.failed.v1 ve payment.refunded.v1 topic'leri tanımlıdır ama kullanılmaz; order.cancelled.v1 ve order.refunded.v1'in uygulama içi dinleyicisi yoktur.",
         f"Üç outbox işçisi üç farklı geri çekilme formülü kullanır (ödeme doğrusal, escrow üstel ve {ESC_BACKOFF_CAP} sn üst sınırlı, sipariş üstel ve sınırsız).",

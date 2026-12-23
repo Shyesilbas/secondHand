@@ -360,56 +360,6 @@ public class PriceCalculationEngine {
     }
 
     /**
-     * Allocates coupon discount proportionally across sellers.
-     */
-    public Map<Long, BigDecimal> allocateDiscountAcrossSellers(
-            Map<Long, BigDecimal> sellerSubtotalsAfterCampaign,
-            BigDecimal couponDiscount) {
-
-        Map<Long, BigDecimal> payable = new HashMap<>();
-        if (sellerSubtotalsAfterCampaign == null || sellerSubtotalsAfterCampaign.isEmpty()) {
-            return payable;
-        }
-
-        BigDecimal totalSubtotal = sellerSubtotalsAfterCampaign.values().stream()
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        totalSubtotal = PricingUtil.scale(totalSubtotal);
-
-        if (couponDiscount == null || couponDiscount.compareTo(BigDecimal.ZERO) <= 0 || totalSubtotal.compareTo(BigDecimal.ZERO) <= 0) {
-            for (var e : sellerSubtotalsAfterCampaign.entrySet()) {
-                payable.put(e.getKey(), PricingUtil.scale(e.getValue()));
-            }
-            return payable;
-        }
-
-        List<Long> sellerIds = new ArrayList<>(sellerSubtotalsAfterCampaign.keySet());
-        sellerIds.sort(Long::compareTo);
-
-        BigDecimal remaining = PricingUtil.scale(couponDiscount);
-        for (int i = 0; i < sellerIds.size(); i++) {
-            Long sellerId = sellerIds.get(i);
-            BigDecimal sellerSubtotal = PricingUtil.scale(sellerSubtotalsAfterCampaign.getOrDefault(sellerId, BigDecimal.ZERO));
-            BigDecimal share;
-            if (i == sellerIds.size() - 1) {
-                share = remaining;
-            } else {
-                share = PricingUtil.scale(couponDiscount.multiply(sellerSubtotal).divide(totalSubtotal, 2, RoundingMode.HALF_UP));
-                if (share.compareTo(remaining) > 0) {
-                    share = remaining;
-                }
-            }
-            remaining = PricingUtil.scale(remaining.subtract(share));
-            BigDecimal sellerPayable = PricingUtil.scale(sellerSubtotal.subtract(share));
-            if (sellerPayable.compareTo(BigDecimal.ZERO) < 0) {
-                sellerPayable = BigDecimal.ZERO;
-            }
-            payable.put(sellerId, sellerPayable);
-        }
-
-        return payable;
-    }
-
-    /**
      * Extracts discountable listing types from cart items (see DiscountEligibility).
      */
     public Set<ListingType> extractCartTypes(List<Cart> cartItems) {

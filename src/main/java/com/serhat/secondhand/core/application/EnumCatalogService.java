@@ -66,7 +66,7 @@ public class EnumCatalogService {
         Map<String, Object> catalogBundle = enumReadService.getCatalogEnumBundle();
         putCatalogEntries(allEnums, catalogBundle,
                 "carBrands", "vehicleTypes", "vehicleModels", "vehicleGenerations",
-                "vehicleEngines", "vehicleTrims");
+                "vehicleVersions", "vehicleTrims");
 
         allEnums.put("fuelTypes", enumOptions(FuelType.values(), FuelType::getLabel));
         allEnums.put("colors", enumOptions(Color.values(), Color::getLabel));

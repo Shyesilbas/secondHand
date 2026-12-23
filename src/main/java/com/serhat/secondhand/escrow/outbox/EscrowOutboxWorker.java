@@ -1,5 +1,6 @@
 package com.serhat.secondhand.escrow.outbox;
 
+import com.serhat.secondhand.core.outbox.OutboxProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.escrow.application.EscrowKafkaProducer;
@@ -11,7 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,25 +31,19 @@ public class EscrowOutboxWorker {
     private final EscrowOutboxRepository escrowOutboxRepository;
     private final EscrowKafkaProducer escrowKafkaProducer;
     private final ObjectMapper objectMapper;
-
-    /** Upper bound for waiting on a broker acknowledgement; a timeout counts as a failed attempt. */
-    @Value("${app.outbox.publish-timeout-seconds:15}")
-    private long publishTimeoutSeconds;
+    private final OutboxProperties outboxProperties;
 
     @Lazy
     @Autowired
     private EscrowOutboxWorker self;
 
-    @Scheduled(
-            fixedDelayString = "${app.escrow.outbox.fixed-delay-ms:5000}",
-            initialDelayString = "${app.escrow.outbox.initial-delay-ms:5000}"
-    )
+    @Scheduled(fixedDelayString = "${app.outbox.poll-delay}", initialDelayString = "${app.outbox.poll-delay}")
     public void processPendingEvents() {
         List<EscrowOutboxEvent> events = escrowOutboxRepository
                 .findByStatusInAndNextAttemptAtLessThanEqualOrderByCreatedAtAsc(
                         List.of(OutboxStatus.PENDING),
                         LocalDateTime.now(),
-                        PageRequest.of(0, 50)
+                        PageRequest.of(0, outboxProperties.batchSize())
                 );
 
         for (EscrowOutboxEvent event : events) {
@@ -72,7 +66,7 @@ public class EscrowOutboxWorker {
             escrowOutboxRepository.save(event);
 
             EscrowReleasedKafkaEvent releasedEvent = objectMapper.readValue(event.getPayload(), EscrowReleasedKafkaEvent.class);
-            escrowKafkaProducer.sendEscrowReleased(releasedEvent).get(publishTimeoutSeconds, TimeUnit.SECONDS);
+            escrowKafkaProducer.sendEscrowReleased(releasedEvent).get(outboxProperties.publishTimeout().toMillis(), TimeUnit.MILLISECONDS);
 
             event.setStatus(OutboxStatus.PROCESSED);
             event.setProcessedAt(LocalDateTime.now());

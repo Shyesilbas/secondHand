@@ -16,10 +16,6 @@ import java.util.Optional;
 public interface FavoriteListRepository extends JpaRepository<FavoriteList, Long> {
 
 
-    Page<FavoriteList> findByOwnerOrderByCreatedAtDesc(User owner, Pageable pageable);
-
-    Page<FavoriteList> findByOwnerIdAndIsPublicTrueOrderByCreatedAtDesc(Long ownerId, Pageable pageable);
-
     @Query("SELECT COUNT(fl) FROM FavoriteList fl WHERE fl.owner = :owner")
     long countByOwner(@Param("owner") User owner);
 

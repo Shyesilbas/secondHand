@@ -17,14 +17,12 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j
 public class AgreementUpdateWatcher {
-    private static final long CHECK_INTERVAL_MS = 30L * 60L * 1000L;
-
     private final AgreementRequirementService agreementRequirementService;
     private final AgreementService agreementService;
     private final AgreementUpdateEventRepository agreementUpdateEventRepository;
     private final AgreementEmailNotificationService agreementEmailNotificationService;
 
-    @Scheduled(fixedDelay = CHECK_INTERVAL_MS)
+    @Scheduled(fixedDelayString = "${app.agreements.update-check-interval}")
     @SchedulerLock(name = "agreementUpdateWatcher", lockAtMostFor = "PT25M", lockAtLeastFor = "PT1M")
     public void checkAndNotifyAgreementUpdates() {
         List<AgreementType> requiredTypes = agreementRequirementService.getAllRequiredAgreementTypes();

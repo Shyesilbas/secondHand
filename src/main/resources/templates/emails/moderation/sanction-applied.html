@@ -7,8 +7,8 @@
     <p th:unless="${accountBlock}">Hesabınızda bazı işlemler yönetim ekibimiz tarafından geçici olarak kısıtlandı.</p>
     <table class="details" role="presentation">
         <tr th:if="${sanctionNo != null}"><td class="label">Kısıtlama No</td><td class="value" th:text="${sanctionNo}">-</td></tr>
-        <tr th:if="${reasonLabel != null}"><td class="label">Gerekçe</td><td class="value" th:text="${reasonLabel}">-</td></tr>
-        <tr th:if="${accountBlock != true and blockedActions != null and !#lists.isEmpty(blockedActions)}"><td class="label">Kısıtlanan işlemler</td><td class="value" th:text="${#strings.listJoin(blockedActions, ', ')}">-</td></tr>
+        <tr><td class="label">Gerekçe</td><td class="value" th:text="#{${'label.sanction-reason.' + reason}}">-</td></tr>
+        <tr th:replace="~{emails/fragments.html :: restrictedActions('Kısıtlanan işlemler')}"></tr>
         <tr th:if="${startsAt != null}"><td class="label">Başlangıç</td><td class="value" th:text="${startsAt}">-</td></tr>
         <tr><td class="label">Bitiş</td><td class="value" th:text="${endsAt != null} ? ${endsAt} : 'Süresiz'">-</td></tr>
     </table>

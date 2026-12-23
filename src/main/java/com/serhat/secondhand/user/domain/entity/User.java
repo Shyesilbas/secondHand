@@ -151,10 +151,6 @@ public class User implements UserDetails {
     @Column(name = "price")
     private java.math.BigDecimal price;
 
-    @Column(name = "ai_listing_quota", nullable = false)
-    @Builder.Default
-    private Integer aiListingQuota = 1;
-
     @Column(name = "daily_aura_usage", nullable = false)
     @Builder.Default
     private Integer dailyAuraUsage = 0;

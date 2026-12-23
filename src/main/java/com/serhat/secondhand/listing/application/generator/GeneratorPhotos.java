@@ -1,13 +1,11 @@
 package com.serhat.secondhand.listing.application.generator;
 
+import com.serhat.secondhand.core.seed.SeedJsonReader;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.listing.domain.entity.enums.common.Color;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
@@ -31,20 +29,15 @@ final class GeneratorPhotos {
 
     private final Pool pool;
 
-    GeneratorPhotos(ObjectMapper objectMapper) {
-        ClassPathResource resource = new ClassPathResource(FILE);
-        if (!resource.exists()) {
+    GeneratorPhotos(SeedJsonReader json) {
+        if (!new ClassPathResource(FILE).exists()) {
             log.warn("{} not found; generated listings will have no photos", FILE);
             this.pool = new Pool(Map.of(), Map.of());
             return;
         }
-        try (InputStream is = resource.getInputStream()) {
-            Pool read = objectMapper.readValue(is, Pool.class);
-            this.pool = new Pool(read.vehicles() == null ? Map.of() : read.vehicles(),
-                    read.electronics() == null ? Map.of() : read.electronics());
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot read " + FILE, e);
-        }
+        Pool read = json.read(FILE, Pool.class);
+        this.pool = new Pool(read.vehicles() == null ? Map.of() : read.vehicles(),
+                read.electronics() == null ? Map.of() : read.electronics());
         pool.vehicles().forEach(GeneratorPhotos::check);
         pool.electronics().forEach(GeneratorPhotos::check);
     }

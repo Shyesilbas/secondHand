@@ -14,7 +14,7 @@ An enterprise-grade, high-concurrency C2C second-hand marketplace platform featu
 | **Frontend** | React 19, Vite 5, Tailwind CSS 3, React Query (@tanstack), Axios |
 | **Real-Time** | Spring WebSocket, STOMP protocol, simple broker fanned out across instances via Redis Pub/Sub |
 | **AI & External** | Google Gemini API (Aura AI), Cloudinary CDN, ExchangeRate-API, Google OAuth2 |
-| **Observability** | Spring Boot Actuator, Prometheus Metrics endpoint (`/actuator/prometheus`) |
+| **Observability** | Spring Boot Actuator, Prometheus and Grafana (`docker-compose.yml`, `monitoring/`) |
 
 > **AI Agents & Contributors:** Start with [`AGENTS.md`](AGENTS.md) for cross-cutting standards, testing rules, and skill mappings.
 
@@ -137,6 +137,9 @@ Run the automated bootstrap script to spin up Docker services, compile the backe
 | **PostgreSQL** | `localhost:5433` | `5433` | Database: `secondhand` |
 | **Redis** | `localhost:6379` | `6379` | Redis 7 standalone |
 | **Kafka (KRaft)** | `localhost:9092` | `9092` | Event broker |
+| **Actuator** | `http://localhost:8081/actuator/health` | `8081` | Separate management port (`9090` in `prod`) |
+| **Prometheus** | `http://localhost:9090` | `9090` | Scrapes the backend and Redis; only with `--monitoring` |
+| **Grafana** | `http://localhost:3000` | `3000` | `secondhand-overview` dashboard; only with `--monitoring` |
 
 ---
 
@@ -145,7 +148,7 @@ Run the automated bootstrap script to spin up Docker services, compile the backe
 If you prefer running services independently:
 
 ```bash
-# 1. Start Infrastructure
+# 1. Start Infrastructure (add "--profile monitoring" before "up" for Prometheus and Grafana)
 docker compose up -d
 
 # 2. Run Backend (Flyway runs automatically on startup)
@@ -172,7 +175,7 @@ Supported seed keys: `vehicle`, `electronics`, `clothing`, `books`, `sports`, `r
 
 ## Security & Concurrency Highlights
 
-- **Stateless Authentication:** Access tokens (15m) and Refresh tokens (7d) transmitted exclusively via `HttpOnly`, `SameSite=Strict`, `Secure` cookies. Token family tracking revokes stolen session trees immediately.
+- **Stateless Authentication:** Access tokens (15m) and Refresh tokens (7d) transmitted exclusively via `HttpOnly`, `SameSite` cookies (`Secure` is mandatory in `prod`). Token family tracking revokes stolen session trees immediately.
 - **CSRF & Rate Limiting:** Double-submit cookie pattern (`CsrfCookieFilter`). Distributed Redis Lua fixed-window limiter (`RateLimitingFilter`) guards public and sensitive auth endpoints against brute force and DDoS.
 - **Zero Over-Selling:** Stock is atomically checked and decremented in Redis via Lua scripts (`reserve_stock_with_ttl.lua`) during checkout with a 15-minute auto-release TTL. Database stock is deducted asynchronously via Kafka events.
 - **ACID Transactional Outbox:** Events are enqueued in dedicated outbox tables (`payment_outbox_events`, `order_outbox_events`, `escrow_outbox_events`) within the core business transaction and dispatched to Kafka via scheduled polling workers.
@@ -198,7 +201,7 @@ mvn test -Pintegration-tests -Dtest=ConcurrentStockAndPaymentIntegrationTest
 # Frontend lint and build
 cd secondhand-frontend && npm run lint && npm run build
 
-# Repo consistency: docs drift, API route parity, zero-emoji scan, frontend lint
+# Repo consistency: docs drift, API route parity, translation dictionaries, zero-emoji scan, frontend lint
 ./scripts/verify.sh
 ```
 

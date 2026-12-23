@@ -6,7 +6,6 @@ import com.serhat.secondhand.listing.util.ListingErrorCodes;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
-import com.serhat.secondhand.cart.config.CartConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -17,7 +16,6 @@ import com.serhat.secondhand.inventory.application.InventoryService;
 @RequiredArgsConstructor
 public class CartValidator {
 
-    private final CartConfig cartConfig;
     private final InventoryService inventoryService;
 
     public Result<Void> validateListingExists(Listing listing) {
@@ -49,12 +47,7 @@ public class CartValidator {
         return Result.success();
     }
 
-    public Result<Void> validateReservationPossible(
-            Listing listing,
-            int requestedTotalQty,
-            int currentInCartQty,
-            int activeReservationQty
-    ) {
+    public Result<Void> validateStock(Listing listing, int requestedTotalQty) {
         Integer invQty = inventoryService.getAvailableQuantity(listing.getId());
         int actualStock = Optional.ofNullable(invQty).orElse(0);
 

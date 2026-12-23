@@ -1,21 +1,10 @@
 [
   {
-    "brand": "CHERY",
-    "type": "CAR",
     "name": "Tiggo 8 Pro",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Tiggo 8 Pro (2022–)",
-        "startYear": 2022,
-        "endYear": null,
-        "trims": [
-          "Luxury",
-          "Excellent",
-          "Avantgarde"
-        ],
         "bodyType": "SUV",
         "doors": "FIVE",
         "seatCount": "SEVEN",
@@ -31,28 +20,17 @@
             "drivetrain": "FWD",
             "source": "verified"
           }
-        ]
+        ],
+        "trims": ["Luxury", "Excellent", "Avantgarde"]
       }
     ]
   },
   {
-    "brand": "CHERY",
-    "type": "CAR",
     "name": "Tiggo 7 Pro",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Tiggo 7 Pro (2022–)",
-        "startYear": 2022,
-        "endYear": null,
-        "trims": [
-          "Comfort",
-          "Luxury",
-          "Excellent",
-          "Avantgarde"
-        ],
         "bodyType": "SUV",
         "doors": "FIVE",
         "seatCount": "FIVE",
@@ -68,41 +46,22 @@
             "drivetrain": "FWD",
             "source": "verified"
           }
-        ]
+        ],
+        "trims": ["Comfort", "Luxury", "Excellent", "Avantgarde"]
       }
     ]
   },
   {
-    "brand": "CHERY",
-    "type": "CAR",
     "name": "Omoda 5",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Omoda 5 (2022–)",
-        "startYear": 2022,
-        "endYear": null,
-        "engines": [
-          {
-            "name": "1.6 TGDI (183 hp)",
-            "fuelType": "GASOLINE",
-            "horsePower": 183,
-            "engineCapacity": 1598
-          },
-          {
-            "name": "EV (204 hp)",
-            "fuelType": "ELECTRIC",
-            "horsePower": 204,
-            "engineCapacity": 0
-          }
+        "versions": [
+          { "name": "1.6 TGDI (183 hp)", "fuelType": "GASOLINE", "horsePower": 183, "engineCapacity": 1598 },
+          { "name": "EV (204 hp)", "fuelType": "ELECTRIC", "horsePower": 204, "engineCapacity": 0 }
         ],
-        "trims": [
-          "Comfort",
-          "Luxury",
-          "Excellent"
-        ]
+        "trims": ["Comfort", "Luxury", "Excellent"]
       }
     ]
   }

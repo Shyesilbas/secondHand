@@ -1,24 +1,4 @@
 [
-  {
-    "brand": "NOTHING",
-    "type": "SMARTWATCH",
-    "name": "CMF Watch Pro 2",
-    "releaseYear": 2024,
-    "isLegacy": false,
-    "aliases": [
-      "Nothing CMF Watch Pro 2",
-      "Watch Pro 2"
-    ]
-  },
-  {
-    "brand": "NOTHING",
-    "type": "SMARTWATCH",
-    "name": "CMF Watch Pro",
-    "releaseYear": 2023,
-    "isLegacy": false,
-    "aliases": [
-      "Nothing CMF Watch Pro",
-      "Watch Pro"
-    ]
-  }
+  { "name": "CMF Watch Pro 2", "releaseYear": 2024, "aliases": ["Watch Pro 2"] },
+  { "name": "CMF Watch Pro", "releaseYear": 2023, "aliases": ["Watch Pro"] }
 ]

@@ -44,7 +44,7 @@ Platform genelinde tek tip bir hız sınırlayıcı yerine, tehlike modeline ve 
 ## 2. Katman 1: Global HTTP Rate Limiting (`RateLimitingFilter`)
 
 ### 2.1 Konum ve Filtre Önceliği
-`RateLimitingFilter`, Spring Security zincirinin en başında, `SecurityContextHolderFilter` sınıfından bile önce çalışır ([`SecurityConfig.java`](../src/main/java/com/serhat/secondhand/core/config/SecurityConfig.java#L114)):
+`RateLimitingFilter`, Spring Security zincirinin en başında, `SecurityContextHolderFilter` sınıfından bile önce çalışır ([`SecurityConfig.java`](../src/main/java/com/serhat/secondhand/core/config/SecurityConfig.java)):
 
 ```java
 @Component
@@ -55,7 +55,7 @@ public class RateLimitingFilter extends OncePerRequestFilter { ... }
 Bu öncelik sayesinde yetkisiz veya kötü niyetli istekler henüz JWT doğrulaması, veritabanı kullanıcı sorgusu veya CSRF kontrolü yapılmadan en erken aşamada kesilir; böylece veritabanı bağlantı havuzu (connection pool) ve CPU kaynakları korunur.
 
 ### 2.2 İstisna / Bypass Edilen İstekler (`shouldNotFilter`)
-Aşağıdaki istek tipleri rate limiting filtresinden muaf tutulur ([`RateLimitingFilter.java`](../src/main/java/com/serhat/secondhand/core/security/RateLimitingFilter.java#L57-L73)):
+Aşağıdaki istek tipleri rate limiting filtresinden muaf tutulur ([`RateLimitingFilter.java`](../src/main/java/com/serhat/secondhand/core/security/RateLimitingFilter.java)):
 1. `app.rate-limit.enabled=false` ise tüm istekler.
 2. `OPTIONS` HTTP metodu (CORS preflight istekleri tarayıcı tarafından otomatik atıldığı için sınırlandırılmaz).
 3. Swagger / OpenAPI dokümantasyonu: `/swagger-ui/**`, `/api-docs/**`, `/v3/api-docs/**`.
@@ -80,11 +80,11 @@ return count
 - **PEXPIRE:** İlk artışta pencere süresi (`windowMillis`) kadar milisaniye TTL atanır.
 
 ### 2.4 Kategori Matrisi ve Varsayılan Limitler
-İstek URI'sine göre 4 kategoriye ayrılır ([`RateLimitingFilter.java`](../src/main/java/com/serhat/secondhand/core/security/RateLimitingFilter.java#L128-L140)):
+İstek URI'sine göre 4 kategoriye ayrılır ([`RateLimitingFilter.java`](../src/main/java/com/serhat/secondhand/core/security/RateLimitingFilter.java)):
 
 | Kategori | Hedef URI Örüntüsü | Varsayılan Pencere Limiti | 60 sn Pencere Başına Maksimum İstek |
 | :--- | :--- | :--- | :--- |
-| **`PAYMENT`** | `/api/payment/**`, `/api/v1/payments/**`, `/api/v1/test/rate-limits/payment` | 10 istek / 60 sn (`RATE_LIMIT_PAYMENT`) | 10 istek / 60 sn |
+| **`PAYMENT`** | `/api/payment/**`, `/api/v1/payments/**`, `/api/v1/test/rate-limits/payment`; ayrıca para hareketi yapan yazma istekleri (`GET` dışı): checkout, eWallet yatırma/çekme, üyelik yükseltme, vitrin, ilan ücreti (`RateLimitingFilter.MONEY_WRITE_PREFIXES`) | 10 istek / 60 sn (`RATE_LIMIT_PAYMENT`) | 10 istek / 60 sn |
 | **`AUTH`** | `/api/auth/**`, `/api/v1/auth/**` | 20 istek / 60 sn (`RATE_LIMIT_AUTH`) | 20 istek / 60 sn |
 | **`AI`** | `/api/ai/**`, `/api/v1/ai/**` | 15 istek / 60 sn (`RATE_LIMIT_AI`) | 15 istek / 60 sn |
 | **`GENERAL`** | Yukarıdakiler dışındaki tüm API endpoint'leri | 150 istek / 60 sn (`RATE_LIMIT_GENERAL`) | 150 istek / 60 sn |
@@ -190,7 +190,7 @@ Giriş Denemesi Başarısız Oldu
    - **Credential Spraying Koruması:** Tek bir IP'den 20 farklı kullanıcı hesabına birer kez şifre denense dahi, global IP limiti tetiklenir ve o IP tüm hesaplar için 15 dakika engellenir.
 
 ### 4.2 TTL Güvencesi ve Başarılı Giriş Davranışı
-- **Atomik Sayaç Başlatma:** Redis'te süresiz anahtar birikmesini önlemek için önce `opsForValue().setIfAbsent(key, "0", Duration.ofMinutes(15))` çağrılır, ardından `increment(key)` yapılır.
+- **Atomik Sayaç:** Sayaç artırma ve TTL atama `ExpiringCounter` ile tek Lua çağrısında yapılır; TTL'siz anahtar kalmaz.
 - **Başarılı Girişte Kısmi Temizlik:** Kullanıcı doğru şifreyle giriş yaptığında (`loginSucceeded`), yalnızca `accountKey` silinir. Saldırganın geçerli bir test hesabı açarak IP sayacını sıfırlamasını engellemek için **`ipKey` ASLA silinmez**.
 - **Normalizasyon:** E-posta adresleri büyük/küçük harf ve boşluk farklarından etkilenmeyecek şekilde normalize edilir (`email.trim().toLowerCase(Locale.ROOT)`).
 
@@ -200,7 +200,7 @@ Giriş Denemesi Başarısız Oldu
 
 ### 5.1 Safe Meetup OTP Kod Yenileme Sınırı (`OrderCompletionService`)
 Alıcı ve satıcının yüz yüze teslimatında kullanılan 6 haneli teslimat kodunun sürekli yeniden üretilmesini engellemek için:
-- **Kod Yenileme Cooldown Sınırı:** [`OrderCompletionService.java`](../src/main/java/com/serhat/secondhand/order/application/OrderCompletionService.java#L185-L190) üzerinde kod yenileme istekleri arasında en az **30 saniye** beklenmesi zorunludur:
+- **Kod Yenileme Cooldown Sınırı:** [`OrderCompletionService.java`](../src/main/java/com/serhat/secondhand/order/application/OrderCompletionService.java) üzerinde kod yenileme istekleri arasında en az **30 saniye** beklenmesi zorunludur:
   ```java
   if (order.getMeetupVerificationCodeGeneratedAt().isAfter(LocalDateTime.now().minusSeconds(30))) {
       return Result.error("Please wait at least 30 seconds between code regenerations", "RATE_LIMIT_EXCEEDED");
@@ -221,7 +221,7 @@ Aura sohbeti sırasında kullanıcının canlı ilan arama motorunu aşırı yü
 - **Limit Aşımı:** İstek reddedilmez; arama adımı atlanarak (`AgentSearchAugmentation.rateLimited()`) sohbet akışı kesintisiz sürdürülür.
 
 ### 5.4 Kullanıcı Günlük Aura AI Kotası (`UserRepository.reserveAuraSlot`)
-Kullanıcıların üyelik planlarına göre günlük AI soru sorma limitleri veritabanı seviyesinde atomik koşullu güncelleme ile kontrol edilir ([`UserRepository.java`](../src/main/java/com/serhat/secondhand/user/domain/repository/UserRepository.java#L76-L86)):
+Kullanıcıların üyelik planlarına göre günlük AI soru sorma limitleri veritabanı seviyesinde atomik koşullu güncelleme ile kontrol edilir ([`UserRepository.java`](../src/main/java/com/serhat/secondhand/user/domain/repository/UserRepository.java)):
 
 ```sql
 UPDATE users
@@ -244,7 +244,7 @@ UPDATE users
 
 ## 6. Üretim Ortamı Güvenlik Koruması (`ProdSecurityGuard`)
 
-Uygulama `prod` profiliyle başlatıldığında [`ProdSecurityGuard.java`](../src/main/java/com/serhat/secondhand/core/config/ProdSecurityGuard.java#L49-L51) açılış anında devreye girer:
+Uygulama `prod` profiliyle başlatıldığında [`ProdSecurityGuard.java`](../src/main/java/com/serhat/secondhand/core/config/ProdSecurityGuard.java) açılış anında devreye girer:
 
 ```java
 if (!rateLimitConfig.isEnabled()) {

@@ -170,7 +170,7 @@ public class ListingFocusAgentContextAdapter implements AgentContextAdapter {
     }
 
     private static String vehicleSummary(VehicleListingDto v) {
-        return ("vehicleType=%s, brand=%s, model=%s, generation=%s, engine=%s, trim=%s, version=%s, "
+        return ("vehicleType=%s, brand=%s, model=%s, generation=%s, trim=%s, version=%s, "
                 + "year=%s, mileageKm=%s, fuelType=%s, gearbox=%s, horsePower=%s, engineCapacityCc=%s, "
                 + "drivetrain=%s, bodyType=%s, doors=%s, seats=%s, color=%s, accidentHistory=%s, accidentDetails=%s, "
                 + "swap=%s, inspectionValidUntil=%s")
@@ -179,7 +179,6 @@ public class ListingFocusAgentContextAdapter implements AgentContextAdapter {
                         lookupLabel(v.getBrand()),
                         modelLabel(v.getModel()),
                         lookupLabel(v.getGeneration()),
-                        lookupLabel(v.getEngine()),
                         lookupLabel(v.getTrim()),
                         lookupLabel(v.getVehicleVersion()),
                         intOrDash(v.getYear()),

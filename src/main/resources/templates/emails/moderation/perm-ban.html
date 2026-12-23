@@ -6,7 +6,7 @@
     <p>Ağır bir topluluk kuralları ihlali nedeniyle hesabınız kalıcı olarak kapatıldı ve tüm oturumlarınız sonlandırıldı.</p>
     <table class="details" role="presentation">
         <tr><td class="label">Şikayet No</td><td class="value" th:text="${complaintId}">-</td></tr>
-        <tr th:if="${violationLabel != null}"><td class="label">İhlal</td><td class="value" th:text="${violationLabel}">-</td></tr>
+        <tr th:replace="~{emails/fragments.html :: violation}"></tr>
     </table>
     <div class="note" th:if="${adminNotes != null}"><div class="note-title">Aura Güvenlik Raporu</div><span th:text="${adminNotes}">-</span></div>
     <p>Yayındaki tüm ilanlarınız kaldırıldı; ödenmiş ilan ve vitrin ücretleri iade edilmez. Satışlarınızdan doğan hak edişler ve cüzdan bakiyeniz korunur.</p>

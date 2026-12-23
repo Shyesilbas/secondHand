@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
- * Aura's second look at an appeal (proposal section 5.6), in the same three steps as a complaint review:
+ * Aura's second look at an appeal (trust and safety doc, section 5.6), in the same three steps as a complaint review:
  * read the context, ask Gemini outside any transaction, apply the decision. Only a confident approval
  * reverses the penalty; a doubtful one leaves the decision in place (REJECTED). Exclusive processing is
  * guaranteed by the worker lock; the decision step re-checks that the appeal is still PENDING.

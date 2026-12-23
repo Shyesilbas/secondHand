@@ -20,7 +20,7 @@ public class UserSanctionExpiryScheduler {
 
     private final UserSanctionService userSanctionService;
 
-    @Scheduled(fixedDelayString = "${app.moderation.sanction-expiry-interval:PT1M}")
+    @Scheduled(fixedDelayString = "${app.moderation.sanction-expiry-interval}")
     @SchedulerLock(name = "userSanctionExpiry", lockAtMostFor = "PT50S", lockAtLeastFor = "PT10S")
     public void expireDue() {
         try {

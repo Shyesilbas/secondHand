@@ -87,10 +87,6 @@ public class VehicleListing extends Listing {
     private VehicleGeneration generation;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "vehicle_engine_id")
-    private VehicleEngine engine;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehicle_trim_id")
     private VehicleTrim trim;
 

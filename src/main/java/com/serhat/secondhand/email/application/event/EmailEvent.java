@@ -1,29 +1,24 @@
 package com.serhat.secondhand.email.application.event;
 
-import com.serhat.secondhand.email.domain.entity.enums.EmailPriority;
-import com.serhat.secondhand.email.domain.entity.enums.EmailType;
+import com.serhat.secondhand.email.application.EmailTemplate;
 import com.serhat.secondhand.user.domain.entity.User;
-import lombok.Getter;
 
-import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
-@Getter
-public abstract class EmailEvent<T> {
-    private final User recipient;
-    private final String subject;
-    private final EmailType type;
-    private final EmailPriority priority;
-    private final LocalDateTime createdAt;
-    private final T data;
+/**
+ * An email to send.
+ *
+ * @param data        what the template shows: a class in {@code event.model} or a map
+ * @param subjectArgs values for the {@code {0}} placeholders of the subject, if it has any
+ */
+public record EmailEvent(EmailTemplate template, User recipient, Object data, List<Object> subjectArgs) {
 
-    protected EmailEvent(User recipient, String subject, EmailType type, EmailPriority priority, T data) {
-        this.recipient = recipient;
-        this.subject = subject;
-        this.type = type;
-        this.priority = priority;
-        this.data = data;
-        this.createdAt = LocalDateTime.now();
+    public static EmailEvent of(EmailTemplate template, User recipient) {
+        return of(template, recipient, Map.of());
     }
 
-    public abstract String getTemplatePath();
+    public static EmailEvent of(EmailTemplate template, User recipient, Object data, Object... subjectArgs) {
+        return new EmailEvent(template, recipient, data, List.of(subjectArgs));
+    }
 }

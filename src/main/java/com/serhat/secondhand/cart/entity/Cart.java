@@ -24,8 +24,6 @@ import java.time.LocalDateTime;
     },
     indexes = {
         @Index(name = "idx_cart_listing", columnList = "listing_id"),
-        @Index(name = "idx_cart_reservation_end", columnList = "reservation_end_time"),
-        @Index(name = "idx_cart_reserved", columnList = "is_reserved"),
         @Index(name = "idx_cart_user", columnList = "user_id")
     })
 @EntityListeners(AuditingEntityListener.class)
@@ -61,14 +59,4 @@ public class Cart {
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-
-    @Column(name = "reserved_at")
-    private LocalDateTime reservedAt;
-
-    @Column(name = "reservation_end_time")
-    private LocalDateTime reservationEndTime;
-
-    @Column(name = "is_reserved", nullable = false)
-    @Builder.Default
-    private Boolean isReserved = false;
 }

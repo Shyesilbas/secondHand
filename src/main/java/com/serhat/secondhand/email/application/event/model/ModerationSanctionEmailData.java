@@ -10,9 +10,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ModerationSanctionEmailData {
-    private String userName;
     private String complaintId;
-    private String violationLabel;
+    /** Name of a {@code label.violation} key in the email text file. */
+    private String violation;
     private String adminNotes;
     private String listingTitle;
     private String bannedUntil;

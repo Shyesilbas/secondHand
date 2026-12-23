@@ -1,10 +1,11 @@
 package com.serhat.secondhand.follow.application;
 
+import com.serhat.secondhand.email.application.event.EmailEvent;
+import com.serhat.secondhand.email.application.EmailTemplate;
+import com.serhat.secondhand.email.application.EmailFormats;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
-import com.serhat.secondhand.email.application.event.impl.NewListingEmailEvent;
 import com.serhat.secondhand.email.application.event.model.NewListingEmailData;
-import com.serhat.secondhand.email.config.EmailConfig;
 import com.serhat.secondhand.follow.dto.FollowStatsDto;
 import com.serhat.secondhand.notification.application.NotificationEventPublisher;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
@@ -37,7 +38,6 @@ public class SellerFollowService {
     private final UserRepository userRepository;
     private final SellerFollowMapper sellerFollowMapper;
     private final EmailEventPublisher emailEventPublisher;
-    private final EmailConfig emailConfig;
     private final NotificationEventPublisher notificationEventPublisher;
     private final NotificationTemplateCatalog notificationTemplateCatalog;
 
@@ -198,36 +198,25 @@ public class SellerFollowService {
         log.info("Notifying {} followers about new listing {} by user {}",
                 followers.size(), listing.getId(), seller.getId());
 
-        String subject = String.format(
-                emailConfig.getFollow().getNewListingSubjectFormat(),
-                seller.getName(),
-                seller.getSurname());
+        String sellerFullName = ((seller.getName() == null ? "" : seller.getName()) + " "
+                + (seller.getSurname() == null ? "" : seller.getSurname())).trim();
+        String currency = listing.getCurrency() != null ? listing.getCurrency().name() : "TRY";
+        var emailData = NewListingEmailData.builder()
+                .sellerName(sellerFullName)
+                .listingId(listing.getId())
+                .listingTitle(listing.getTitle())
+                .listingPrice(EmailFormats.money(listing.getPrice(), currency))
+                .listingCity(listing.getCity())
+                .listingImage(listing.getImageUrl())
+                .build();
 
         for (SellerFollow follow : followers) {
             try {
-                var data = NewListingEmailData.builder()
-                        .userName(follow.getFollower().getName())
-                        .headerTitle("Yeni Bir İlan Eklendi")
-                        .introText("Takip ettiğiniz satıcı " + seller.getName() + " " + seller.getSurname()
-                                + " yeni bir ilan ekledi:")
-                        .listingTitle(listing.getTitle())
-                        .listingPrice(String.format(java.util.Locale.forLanguageTag("tr-TR"), "%,.2f %s",
-                                listing.getPrice() != null ? listing.getPrice() : java.math.BigDecimal.ZERO,
-                                listing.getCurrency() != null ? listing.getCurrency().name() : "TRY"))
-                        .listingCity(listing.getCity())
-                        .listingUrl(com.serhat.secondhand.email.application.EmailLinks.listing(listing.getId()))
-                        .manageNotificationText(
-                                "Bu bildirimleri kapatmak için satıcı profilinden bildirim ayarlarınızı güncelleyebilirsiniz.")
-                        .listingImage(listing.getImageUrl())
-                        .build();
-
-                emailEventPublisher.publish(new NewListingEmailEvent(follow.getFollower(), subject, data));
+                emailEventPublisher.publish(
+                        EmailEvent.of(EmailTemplate.NEW_LISTING, follow.getFollower(), emailData, sellerFullName));
                 log.debug("Sent new listing notification to user {}", follow.getFollower().getId());
 
-                String sellerFullName = ((seller.getName() == null ? "" : seller.getName()) + " "
-                        + (seller.getSurname() == null ? "" : seller.getSurname())).trim();
                 String amountText = listing.getPrice() != null ? listing.getPrice().toPlainString() : null;
-                String currency = listing.getCurrency() != null ? listing.getCurrency().name() : "TRY";
                 var request = notificationTemplateCatalog.listingNewFromFollowed(
                         follow.getFollower().getId(),
                         listing.getId(),

@@ -1,11 +1,10 @@
 package com.serhat.secondhand.offer.email;
 
+import com.serhat.secondhand.email.application.EmailTemplate;
+import com.serhat.secondhand.email.application.EmailFormats;
 import com.serhat.secondhand.email.application.event.EmailEvent;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
-import com.serhat.secondhand.email.application.event.impl.*;
 import com.serhat.secondhand.email.application.event.model.OfferEmailData;
-import com.serhat.secondhand.email.config.EmailConfig;
-import com.serhat.secondhand.email.domain.entity.enums.EmailType;
 import com.serhat.secondhand.notification.application.NotificationEventPublisher;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
 import com.serhat.secondhand.offer.entity.Offer;
@@ -18,14 +17,19 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.EnumSet;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class OfferEmailNotificationService {
 
+    /** Emails about an offer that can still be answered or paid; only these show the expiry. */
+    private static final Set<EmailTemplate> OPEN_OFFER_EMAILS = EnumSet.of(
+            EmailTemplate.OFFER_RECEIVED, EmailTemplate.OFFER_COUNTERED, EmailTemplate.OFFER_ACCEPTED);
+
     private final EmailEventPublisher emailEventPublisher;
-    private final EmailConfig emailConfig;
     private final NotificationEventPublisher notificationEventPublisher;
     private final NotificationTemplateCatalog notificationTemplateCatalog;
 
@@ -35,8 +39,7 @@ public class OfferEmailNotificationService {
         if (recipient == null) {
             return;
         }
-        sendOfferTemplate(recipient, emailConfig.getOffer().getReceivedSubject(), "Yeni Bir Teklif Aldınız", offer,
-                EmailType.OFFER_RECEIVED, null);
+        sendOfferEmail(EmailTemplate.OFFER_RECEIVED, recipient, offer);
 
         var request = notificationTemplateCatalog.offerReceived(
                 recipient.getId(), offer.getId(), offer.getListing().getId(),
@@ -52,8 +55,7 @@ public class OfferEmailNotificationService {
         User recipient = getCounterRecipient(offer);
         if (recipient == null)
             return;
-        sendOfferTemplate(recipient, emailConfig.getOffer().getCounterReceivedSubject(), "Karşı Teklif Aldınız", offer,
-                EmailType.OFFER_COUNTER_RECEIVED, null);
+        sendOfferEmail(EmailTemplate.OFFER_COUNTERED, recipient, offer);
 
         var request = notificationTemplateCatalog.offerCountered(
                 recipient.getId(), offer.getId(), offer.getListing().getId(),
@@ -69,8 +71,7 @@ public class OfferEmailNotificationService {
         User recipient = getCreator(offer);
         if (recipient == null)
             return;
-        sendOfferTemplate(recipient, emailConfig.getOffer().getAcceptedSubject(), "Teklifiniz Kabul Edildi", offer,
-                EmailType.OFFER_ACCEPTED, "Satın almayı tamamlamak için Tekliflerim sayfasından ödemeye geçin.");
+        sendOfferEmail(EmailTemplate.OFFER_ACCEPTED, recipient, offer);
 
         var request = notificationTemplateCatalog.offerAccepted(
                 recipient.getId(), offer.getId(), offer.getListing().getId(),
@@ -86,8 +87,7 @@ public class OfferEmailNotificationService {
         User recipient = getCreator(offer);
         if (recipient == null)
             return;
-        sendOfferTemplate(recipient, emailConfig.getOffer().getRejectedSubject(), "Teklifiniz Reddedildi", offer,
-                EmailType.OFFER_REJECTED, null);
+        sendOfferEmail(EmailTemplate.OFFER_REJECTED, recipient, offer);
 
         var request = notificationTemplateCatalog.offerRejected(
                 recipient.getId(), offer.getId(), offer.getListing().getId(),
@@ -104,8 +104,7 @@ public class OfferEmailNotificationService {
             return;
         String offerAmount = offer.getTotalPrice() != null ? offer.getTotalPrice().toPlainString() : null;
         if (offer.getBuyer() != null) {
-            sendOfferTemplate(offer.getBuyer(), emailConfig.getOffer().getExpiredSubject(), "Teklifinizin Süresi Doldu",
-                    offer, EmailType.OFFER_EXPIRED, null);
+            sendOfferEmail(EmailTemplate.OFFER_EXPIRED_FOR_BUYER, offer.getBuyer(), offer);
             var buyerRequest = notificationTemplateCatalog.offerExpired(
                     offer.getBuyer().getId(), offer.getId(), offer.getListing().getId(),
                     offer.getListing() != null ? offer.getListing().getTitle() : null, true,
@@ -114,8 +113,7 @@ public class OfferEmailNotificationService {
                     "offer-expired:" + offer.getBuyer().getId() + ":" + offer.getId() + ":buyer");
         }
         if (offer.getSeller() != null) {
-            sendOfferTemplate(offer.getSeller(), emailConfig.getOffer().getExpiredSubject(),
-                    "Bir Teklifin Süresi Doldu", offer, EmailType.OFFER_EXPIRED, null);
+            sendOfferEmail(EmailTemplate.OFFER_EXPIRED_FOR_SELLER, offer.getSeller(), offer);
             var sellerRequest = notificationTemplateCatalog.offerExpired(
                     offer.getSeller().getId(), offer.getId(), offer.getListing().getId(),
                     offer.getListing() != null ? offer.getListing().getTitle() : null, false,
@@ -125,58 +123,15 @@ public class OfferEmailNotificationService {
         }
     }
 
-    @Async("notificationExecutor")
-    public void notifyCompletedToBoth(Offer offer) {
-        if (offer == null)
-            return;
-        if (offer.getBuyer() != null) {
-            sendOfferTemplate(offer.getBuyer(), emailConfig.getOffer().getCompletedSubject(),
-                    "Teklif İşlemi Tamamlandı", offer, EmailType.OFFER_COMPLETED, null);
-        }
-        if (offer.getSeller() != null) {
-            sendOfferTemplate(offer.getSeller(), emailConfig.getOffer().getCompletedSubject(),
-                    "Teklif İşlemi Tamamlandı", offer, EmailType.OFFER_COMPLETED, null);
-        }
-    }
-
-    private void sendOfferTemplate(User recipient, String subject, String headline, Offer offer, EmailType type,
-            String nextStep) {
-        String unitPrice = "";
-        if (offer.getTotalPrice() != null && offer.getQuantity() != null && offer.getQuantity() > 0) {
-            BigDecimal unit = offer.getTotalPrice().divide(BigDecimal.valueOf(offer.getQuantity()), 2,
-                    RoundingMode.HALF_UP);
-            unitPrice = formatMoney(unit);
-        }
-
-        var data = OfferEmailData.builder()
-                .userName(recipient.getName())
-                .headerTitle(headline)
-                .listingTitle(offer.getListing() != null ? offer.getListing().getTitle() : "Bilinmeyen İlan")
-                .quantity(offer.getQuantity() != null ? offer.getQuantity() : 0)
-                .totalPrice(offer.getTotalPrice() != null ? formatMoney(offer.getTotalPrice()) : "")
-                .unitPrice(unitPrice)
-                .expiresAt(offer.getExpiresAt() != null ? EXPIRY_FORMAT.format(offer.getExpiresAt()) : "")
-                .nextStep(nextStep)
-                .build();
-
-        EmailEvent<OfferEmailData> event = switch (type) {
-            case OFFER_RECEIVED -> new OfferReceivedEmailEvent(recipient, subject, data);
-            case OFFER_COUNTER_RECEIVED -> new OfferCounterReceivedEmailEvent(recipient, subject, data);
-            case OFFER_ACCEPTED -> new OfferAcceptedEmailEvent(recipient, subject, data);
-            case OFFER_REJECTED -> new OfferRejectedEmailEvent(recipient, subject, data);
-            case OFFER_EXPIRED -> new OfferExpiredEmailEvent(recipient, subject, data);
-            case OFFER_COMPLETED -> new OfferCompletedEmailEvent(recipient, subject, data);
-            default -> throw new IllegalArgumentException("Unsupported offer email type: " + type);
-        };
-
-        emailEventPublisher.publish(event);
-    }
-
-    private static final java.time.format.DateTimeFormatter EXPIRY_FORMAT =
-            java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
-
-    private String formatMoney(BigDecimal amount) {
-        return String.format(java.util.Locale.forLanguageTag("tr-TR"), "%,.2f TRY", amount);
+    private void sendOfferEmail(EmailTemplate template, User recipient, Offer offer) {
+        BigDecimal unitPrice = offer.getTotalPrice().divide(BigDecimal.valueOf(offer.getQuantity()), 2, RoundingMode.HALF_UP);
+        emailEventPublisher.publish(EmailEvent.of(template, recipient, OfferEmailData.builder()
+                .listingTitle(offer.getListing().getTitle())
+                .quantity(offer.getQuantity())
+                .totalPrice(EmailFormats.money(offer.getTotalPrice()))
+                .unitPrice(EmailFormats.money(unitPrice))
+                .expiresAt(OPEN_OFFER_EMAILS.contains(template) ? EmailFormats.dateTime(offer.getExpiresAt()) : null)
+                .build()));
     }
 
     private User getCreator(Offer offer) {

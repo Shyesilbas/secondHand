@@ -8,7 +8,6 @@ import com.serhat.secondhand.payment.outbox.PaymentOutboxRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,14 +28,13 @@ public class OutboxHousekeepingScheduler {
     private final OrderOutboxRepository orderOutboxRepository;
     private final EscrowOutboxRepository escrowOutboxRepository;
     private final ProcessedKafkaEventRepository processedKafkaEventRepository;
+    private final OutboxProperties outboxProperties;
 
-    @Value("${app.outbox.cleanup.retention-days:3}")
-    private int retentionDays;
-
-    @Scheduled(cron = "${app.outbox.cleanup.cron:0 0 3 * * ?}")
+    @Scheduled(cron = "${app.outbox.cleanup.cron}")
     @SchedulerLock(name = "outboxHousekeepingScheduler", lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
     @Transactional
     public void purgeProcessedOutboxEvents() {
+        int retentionDays = outboxProperties.cleanup().retentionDays();
         LocalDateTime cutoff = LocalDateTime.now().minusDays(retentionDays);
         log.info("Starting Outbox & Idempotency Housekeeping purge for records older than {} days (cutoff: {})...", retentionDays, cutoff);
 

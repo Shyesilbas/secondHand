@@ -1,5 +1,6 @@
 package com.serhat.secondhand.showcase.application;
 
+import com.serhat.secondhand.core.redis.RedisKeys;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -14,8 +15,6 @@ import java.util.UUID;
 @Slf4j
 public class ShowcaseRedisManagerService {
 
-    private static final String SHOWCASE_ACTIVE_KEY_PREFIX = "v4:listing:showcase:active:";
-
     private final StringRedisTemplate redisTemplate;
 
     public void registerActiveShowcase(UUID showcaseId, UUID listingId, LocalDateTime endDate) {
@@ -24,7 +23,7 @@ public class ShowcaseRedisManagerService {
         Duration ttl = Duration.between(LocalDateTime.now(), endDate);
         if (ttl.isNegative() || ttl.isZero()) return;
 
-        String key = SHOWCASE_ACTIVE_KEY_PREFIX + listingId;
+        String key = RedisKeys.listingShowcaseActive(listingId);
         try {
             redisTemplate.opsForValue().set(key, showcaseId.toString(), ttl);
             log.info("Registered active showcase in Redis for listing: {} (TTL: {} mins)", listingId, ttl.toMinutes());
@@ -33,18 +32,8 @@ public class ShowcaseRedisManagerService {
         }
     }
 
-    public boolean isShowcaseActive(UUID listingId) {
-        String key = SHOWCASE_ACTIVE_KEY_PREFIX + listingId;
-        try {
-            return Boolean.TRUE.equals(redisTemplate.hasKey(key));
-        } catch (Exception e) {
-            log.error("Failed to check active showcase in Redis for listing: {}", listingId, e);
-            return false;
-        }
-    }
-
     public void removeShowcase(UUID listingId) {
-        String key = SHOWCASE_ACTIVE_KEY_PREFIX + listingId;
+        String key = RedisKeys.listingShowcaseActive(listingId);
         try {
             redisTemplate.delete(key);
             log.info("Removed active showcase from Redis for listing: {}", listingId);

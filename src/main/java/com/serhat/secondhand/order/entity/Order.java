@@ -236,14 +236,6 @@ public class Order {
         this.status = OrderStatus.CANCELLED;
     }
 
-    public void markAsPaid(String reference) {
-        this.paymentStatus = PaymentStatus.COMPLETED;
-        this.paymentReference = reference;
-        if (this.status == OrderStatus.PENDING) {
-            this.status = OrderStatus.CONFIRMED;
-        }
-    }
-
     public void updateAddress(Address shippingAddress, Address billingAddress) {
         if (!this.status.isModifiable()) {
             throw new IllegalStateException("Order is not modifiable in status " + this.status);

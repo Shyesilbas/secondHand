@@ -26,13 +26,13 @@ public class AdminBootstrapRunner {
     private final AdminAccountRepository adminAccountRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${app.admin.bootstrap.email:admin@secondhand.local}")
+    @Value("${app.admin.bootstrap.email}")
     private String bootstrapEmail;
 
-    @Value("${app.admin.bootstrap.password:AdminPass123!}")
+    @Value("${app.admin.bootstrap.password}")
     private String bootstrapPassword;
 
-    @Value("${app.admin.bootstrap.full-name:Platform Admin}")
+    @Value("${app.admin.bootstrap.full-name}")
     private String bootstrapFullName;
 
     @EventListener(ApplicationReadyEvent.class)

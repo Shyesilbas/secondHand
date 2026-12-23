@@ -29,7 +29,6 @@ import com.serhat.secondhand.listing.domain.repository.sports.SportConditionRepo
 import com.serhat.secondhand.listing.domain.repository.sports.SportDisciplineRepository;
 import com.serhat.secondhand.listing.domain.repository.sports.SportEquipmentTypeRepository;
 import com.serhat.secondhand.listing.domain.repository.vehicle.CarBrandRepository;
-import com.serhat.secondhand.listing.domain.repository.vehicle.VehicleEngineRepository;
 import com.serhat.secondhand.listing.domain.repository.vehicle.VehicleGenerationRepository;
 import com.serhat.secondhand.listing.domain.repository.vehicle.VehicleModelRepository;
 import com.serhat.secondhand.listing.domain.repository.vehicle.VehicleTrimRepository;
@@ -78,7 +77,6 @@ public class EnumReadService {
     private final VehicleTypeRepository vehicleTypeRepository;
     private final VehicleModelRepository vehicleModelRepository;
     private final VehicleGenerationRepository vehicleGenerationRepository;
-    private final VehicleEngineRepository vehicleEngineRepository;
     private final VehicleTrimRepository vehicleTrimRepository;
     private final VehicleVersionRepository vehicleVersionRepository;
     private final SportDisciplineRepository sportDisciplineRepository;
@@ -99,7 +97,7 @@ public class EnumReadService {
         bundle.put("vehicleTypes", buildVehicleTypes());
         bundle.put("vehicleModels", buildVehicleModels());
         bundle.put("vehicleGenerations", buildVehicleGenerations());
-        bundle.put("vehicleEngines", buildVehicleEngines());
+        bundle.put("vehicleVersions", buildVehicleVersions());
         bundle.put("vehicleTrims", buildVehicleTrims());
         bundle.put("electronicTypes", buildElectronicTypes());
         bundle.put("electronicBrands", buildElectronicBrands());
@@ -254,14 +252,11 @@ public class EnumReadService {
         return buildVehicleGenerations();
     }
 
-    /**
-     * Engines carry the catalog facts of their version (same id): the listing form copies them and sends the id
-     * as {@code vehicleVersionId}. {@code versionId} is null for an engine without a version row.
-     */
+    /** Versions carry the catalog facts a listing copies from them (VehicleSpecSnapshotter). */
     @Transactional(readOnly = true)
-    @Cacheable(value = CACHE_NAME, key = "'vehicleEngines'")
-    public List<Map<String, Object>> getVehicleEngines() {
-        return buildVehicleEngines();
+    @Cacheable(value = CACHE_NAME, key = "'vehicleVersions'")
+    public List<Map<String, Object>> getVehicleVersions() {
+        return buildVehicleVersions();
     }
 
     @Transactional(readOnly = true)
@@ -579,32 +574,24 @@ public class EnumReadService {
         });
     }
 
-    private List<Map<String, Object>> buildVehicleEngines() {
-        Map<UUID, VehicleVersion> versions = new HashMap<>();
-        vehicleVersionRepository.findAll().forEach(v -> versions.put(v.getId(), v));
-        List<Map<String, Object>> raw = vehicleEngineRepository.findAll().stream()
-                .sorted(Comparator.comparing(e -> Optional.ofNullable(e.getName()).orElse(""), String.CASE_INSENSITIVE_ORDER))
-                .map(eng -> {
+    private List<Map<String, Object>> buildVehicleVersions() {
+        List<Map<String, Object>> raw = vehicleVersionRepository.findAll().stream()
+                .sorted(Comparator.comparing(v -> Optional.ofNullable(v.getName()).orElse(""), String.CASE_INSENSITIVE_ORDER))
+                .map(version -> {
                     Map<String, Object> map = new LinkedHashMap<>();
-                    map.put("id", eng.getId());
-                    map.put("name", eng.getName());
-                    map.put("generationId", eng.getGeneration() != null ? eng.getGeneration().getId() : null);
-                    map.put("fuelType", eng.getFuelType() != null ? eng.getFuelType().name() : null);
-                    map.put("horsePower", eng.getHorsePower());
-                    map.put("engineCapacity", eng.getEngineCapacity());
-                    VehicleVersion version = versions.get(eng.getId());
-                    map.put("versionId", version != null ? version.getId() : null);
-                    if (version != null) {
-                        if (version.getHorsePower() != null) map.put("horsePower", version.getHorsePower());
-                        if (version.getEngineCapacity() != null) map.put("engineCapacity", version.getEngineCapacity());
-                        map.put("torqueNm", version.getTorqueNm());
-                        map.put("gearbox", version.getGearbox() != null ? version.getGearbox().name() : null);
-                        map.put("gearCount", version.getGearCount());
-                        map.put("drivetrain", version.getDrivetrain() != null ? version.getDrivetrain().name() : null);
-                        map.put("startYear", version.getStartYear());
-                        map.put("endYear", version.getEndYear());
-                        map.put("source", version.getSource());
-                    }
+                    map.put("id", version.getId());
+                    map.put("name", version.getName());
+                    map.put("generationId", version.getGeneration() != null ? version.getGeneration().getId() : null);
+                    map.put("fuelType", version.getFuelType() != null ? version.getFuelType().name() : null);
+                    map.put("horsePower", version.getHorsePower());
+                    map.put("engineCapacity", version.getEngineCapacity());
+                    map.put("torqueNm", version.getTorqueNm());
+                    map.put("gearbox", version.getGearbox() != null ? version.getGearbox().name() : null);
+                    map.put("gearCount", version.getGearCount());
+                    map.put("drivetrain", version.getDrivetrain() != null ? version.getDrivetrain().name() : null);
+                    map.put("startYear", version.getStartYear());
+                    map.put("endYear", version.getEndYear());
+                    map.put("source", version.getSource());
                     return map;
                 })
                 .collect(Collectors.toCollection(ArrayList::new));

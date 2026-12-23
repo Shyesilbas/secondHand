@@ -6,7 +6,7 @@
     <p>Topluluk kuralları ihlali nedeniyle hesabınız geçici olarak kısıtlandı.</p>
     <table class="details" role="presentation">
         <tr><td class="label">Şikayet No</td><td class="value" th:text="${complaintId}">-</td></tr>
-        <tr th:if="${violationLabel != null}"><td class="label">İhlal</td><td class="value" th:text="${violationLabel}">-</td></tr>
+        <tr th:replace="~{emails/fragments.html :: violation}"></tr>
         <tr th:if="${bannedUntil != null}"><td class="label">Kısıtlama Bitişi</td><td class="value" th:text="${bannedUntil}">-</td></tr>
     </table>
     <div class="note" th:if="${adminNotes != null}"><div class="note-title">Aura Güvenlik Raporu</div><span th:text="${adminNotes}">-</span></div>

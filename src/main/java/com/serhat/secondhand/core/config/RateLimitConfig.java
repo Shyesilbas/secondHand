@@ -48,12 +48,5 @@ public class RateLimitConfig {
             }
             return defaultLimit;
         }
-
-        public int getRequestsPerSecond() {
-            if (requestsPerSecond != null && requestsPerSecond > 0) {
-                return requestsPerSecond;
-            }
-            return limit != null ? limit : 0;
-        }
     }
 }

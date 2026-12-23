@@ -1,14 +1,8 @@
 [
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Pro 16 (M4 Max)",
     "releaseYear": 2024,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Pro M4 Max 16",
-      "MBP 16 M4 Max"
-    ],
+    "aliases": ["MacBook Pro M4 Max 16", "MBP 16 M4 Max"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -18,14 +12,8 @@
       "refreshRateHz": 120
     },
     "colors": [
-      {
-        "name": "Space Black",
-        "color": "BLACK"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Space Black", "color": "BLACK" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -35,7 +23,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "32-core GPU"
       },
       {
@@ -45,7 +32,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "32-core GPU"
       },
       {
@@ -55,7 +41,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "32-core GPU"
       },
       {
@@ -65,7 +50,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "32-core GPU"
       },
       {
@@ -75,7 +59,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -85,7 +68,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -95,7 +77,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -105,7 +86,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -115,7 +95,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -125,7 +104,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -135,7 +113,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -145,7 +122,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -155,7 +131,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -165,7 +140,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -175,7 +149,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -185,22 +158,15 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Pro 16 (M4 Pro)",
     "releaseYear": 2024,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Pro M4 Pro 16",
-      "MBP 16 M4 Pro"
-    ],
+    "aliases": ["MacBook Pro M4 Pro 16", "MBP 16 M4 Pro"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -210,14 +176,8 @@
       "refreshRateHz": 120
     },
     "colors": [
-      {
-        "name": "Space Black",
-        "color": "BLACK"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Space Black", "color": "BLACK" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -227,7 +187,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -237,7 +196,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -247,7 +205,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -257,7 +214,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -267,7 +223,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -277,7 +232,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -287,7 +241,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -297,22 +250,15 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Pro 14 (M4 Max)",
     "releaseYear": 2024,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Pro M4 Max 14",
-      "MBP 14 M4 Max"
-    ],
+    "aliases": ["MacBook Pro M4 Max 14", "MBP 14 M4 Max"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -322,14 +268,8 @@
       "refreshRateHz": 120
     },
     "colors": [
-      {
-        "name": "Space Black",
-        "color": "BLACK"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Space Black", "color": "BLACK" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -339,7 +279,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "32-core GPU"
       },
       {
@@ -349,7 +288,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "32-core GPU"
       },
       {
@@ -359,7 +297,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "32-core GPU"
       },
       {
@@ -369,7 +306,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "32-core GPU"
       },
       {
@@ -379,7 +315,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -389,7 +324,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -399,7 +333,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -409,7 +342,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -419,7 +351,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -429,7 +360,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -439,7 +369,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -449,7 +378,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -459,7 +387,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -469,7 +396,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -479,7 +405,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -489,22 +414,15 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Pro 14 (M4 Pro)",
     "releaseYear": 2024,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Pro M4 Pro 14",
-      "MBP 14 M4 Pro"
-    ],
+    "aliases": ["MacBook Pro M4 Pro 14", "MBP 14 M4 Pro"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -514,14 +432,8 @@
       "refreshRateHz": 120
     },
     "colors": [
-      {
-        "name": "Space Black",
-        "color": "BLACK"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Space Black", "color": "BLACK" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -531,7 +443,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "16-core GPU"
       },
       {
@@ -541,7 +452,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "16-core GPU"
       },
       {
@@ -551,7 +461,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "16-core GPU"
       },
       {
@@ -561,7 +470,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "16-core GPU"
       },
       {
@@ -571,7 +479,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "16-core GPU"
       },
       {
@@ -581,7 +488,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "16-core GPU"
       },
       {
@@ -591,7 +497,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "16-core GPU"
       },
       {
@@ -601,7 +506,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "16-core GPU"
       },
       {
@@ -611,7 +515,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -621,7 +524,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -631,7 +533,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -641,7 +542,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -651,7 +551,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -661,7 +560,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -671,7 +569,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       },
       {
@@ -681,22 +578,15 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4 Pro 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "20-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Pro 14 (M4)",
     "releaseYear": 2024,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Pro M4 14",
-      "MBP 14 M4"
-    ],
+    "aliases": ["MacBook Pro M4 14", "MBP 14 M4"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -706,14 +596,8 @@
       "refreshRateHz": 120
     },
     "colors": [
-      {
-        "name": "Space Black",
-        "color": "BLACK"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Space Black", "color": "BLACK" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -723,7 +607,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -733,7 +616,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -743,7 +625,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -753,7 +634,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -763,7 +643,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -773,7 +652,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -783,7 +661,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -793,7 +670,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -803,21 +679,15 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M4",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Pro 16 (M3 Max)",
     "releaseYear": 2023,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Pro M3 Max 16"
-    ],
+    "aliases": ["MacBook Pro M3 Max 16"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -827,14 +697,8 @@
       "refreshRateHz": 120
     },
     "colors": [
-      {
-        "name": "Space Black",
-        "color": "BLACK"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Space Black", "color": "BLACK" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -844,7 +708,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -854,7 +717,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -864,7 +726,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -874,7 +735,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -884,7 +744,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -894,7 +753,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -904,7 +762,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -914,7 +771,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -924,7 +780,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -934,7 +789,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -944,7 +798,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -954,7 +807,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -964,7 +816,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -974,7 +825,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -984,7 +834,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -994,7 +843,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1004,7 +852,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1014,7 +861,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1024,7 +870,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1034,21 +879,15 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Pro 16 (M3 Pro)",
     "releaseYear": 2023,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Pro M3 Pro 16"
-    ],
+    "aliases": ["MacBook Pro M3 Pro 16"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -1058,14 +897,8 @@
       "refreshRateHz": 120
     },
     "colors": [
-      {
-        "name": "Space Black",
-        "color": "BLACK"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Space Black", "color": "BLACK" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -1075,7 +908,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1085,7 +917,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1095,7 +926,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1105,7 +935,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1115,7 +944,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1125,7 +953,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1135,7 +962,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1145,21 +971,15 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Pro 14 (M3 Max)",
     "releaseYear": 2023,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Pro M3 Max 14"
-    ],
+    "aliases": ["MacBook Pro M3 Max 14"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -1169,14 +989,8 @@
       "refreshRateHz": 120
     },
     "colors": [
-      {
-        "name": "Space Black",
-        "color": "BLACK"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Space Black", "color": "BLACK" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -1186,7 +1000,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -1196,7 +1009,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -1206,7 +1018,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -1216,7 +1027,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -1226,7 +1036,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -1236,7 +1045,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -1246,7 +1054,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -1256,7 +1063,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 14-core CPU",
-        "source": "claude-draft",
         "gpuModel": "30-core GPU"
       },
       {
@@ -1266,7 +1072,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1276,7 +1081,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1286,7 +1090,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1296,7 +1099,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1306,7 +1108,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1316,7 +1117,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1326,7 +1126,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1336,7 +1135,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1346,7 +1144,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1356,7 +1153,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1366,7 +1162,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       },
       {
@@ -1376,21 +1171,15 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Max 16-core CPU",
-        "source": "claude-draft",
         "gpuModel": "40-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Pro 14 (M3 Pro)",
     "releaseYear": 2023,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Pro M3 Pro 14"
-    ],
+    "aliases": ["MacBook Pro M3 Pro 14"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -1400,14 +1189,8 @@
       "refreshRateHz": 120
     },
     "colors": [
-      {
-        "name": "Space Black",
-        "color": "BLACK"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Space Black", "color": "BLACK" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -1417,7 +1200,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 11-core CPU",
-        "source": "claude-draft",
         "gpuModel": "14-core GPU"
       },
       {
@@ -1427,7 +1209,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 11-core CPU",
-        "source": "claude-draft",
         "gpuModel": "14-core GPU"
       },
       {
@@ -1437,7 +1218,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 11-core CPU",
-        "source": "claude-draft",
         "gpuModel": "14-core GPU"
       },
       {
@@ -1447,7 +1227,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 11-core CPU",
-        "source": "claude-draft",
         "gpuModel": "14-core GPU"
       },
       {
@@ -1457,7 +1236,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 11-core CPU",
-        "source": "claude-draft",
         "gpuModel": "14-core GPU"
       },
       {
@@ -1467,7 +1245,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 11-core CPU",
-        "source": "claude-draft",
         "gpuModel": "14-core GPU"
       },
       {
@@ -1477,7 +1254,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 11-core CPU",
-        "source": "claude-draft",
         "gpuModel": "14-core GPU"
       },
       {
@@ -1487,7 +1263,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 11-core CPU",
-        "source": "claude-draft",
         "gpuModel": "14-core GPU"
       },
       {
@@ -1497,7 +1272,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1507,7 +1281,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1517,7 +1290,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1527,7 +1299,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1537,7 +1308,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1547,7 +1317,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1557,7 +1326,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       },
       {
@@ -1567,21 +1335,15 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3 Pro 12-core CPU",
-        "source": "claude-draft",
         "gpuModel": "18-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Pro 14 (M3)",
     "releaseYear": 2023,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Pro M3 14"
-    ],
+    "aliases": ["MacBook Pro M3 14"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -1591,14 +1353,8 @@
       "refreshRateHz": 120
     },
     "colors": [
-      {
-        "name": "Space Gray",
-        "color": "GRAY"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Space Gray", "color": "GRAY" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -1608,7 +1364,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1618,7 +1373,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1628,7 +1382,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1638,7 +1391,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1648,7 +1400,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1658,7 +1409,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1668,7 +1418,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1678,7 +1427,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1688,21 +1436,15 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Air 15 (M3)",
     "releaseYear": 2024,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Air M3 15"
-    ],
+    "aliases": ["MacBook Air M3 15"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -1712,22 +1454,10 @@
       "refreshRateHz": 60
     },
     "colors": [
-      {
-        "name": "Midnight",
-        "color": "MIDNIGHT_BLUE"
-      },
-      {
-        "name": "Starlight",
-        "color": "WHITE"
-      },
-      {
-        "name": "Space Gray",
-        "color": "GRAY"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Midnight", "color": "MIDNIGHT_BLUE" },
+      { "name": "Starlight", "color": "WHITE" },
+      { "name": "Space Gray", "color": "GRAY" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -1737,7 +1467,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1747,7 +1476,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1757,7 +1485,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1767,7 +1494,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1777,7 +1503,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1787,7 +1512,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1797,7 +1521,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1807,7 +1530,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1817,7 +1539,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1827,7 +1548,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1837,7 +1557,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -1847,21 +1566,15 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M3",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Air 13 (M3)",
     "releaseYear": 2024,
-    "isLegacy": false,
-    "aliases": [
-      "MacBook Air M3 13"
-    ],
+    "aliases": ["MacBook Air M3 13"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -1871,22 +1584,10 @@
       "refreshRateHz": 60
     },
     "colors": [
-      {
-        "name": "Midnight",
-        "color": "MIDNIGHT_BLUE"
-      },
-      {
-        "name": "Starlight",
-        "color": "WHITE"
-      },
-      {
-        "name": "Space Gray",
-        "color": "GRAY"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Midnight", "color": "MIDNIGHT_BLUE" },
+      { "name": "Starlight", "color": "WHITE" },
+      { "name": "Space Gray", "color": "GRAY" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -1895,8 +1596,7 @@
         "storage": 256,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       },
       {
         "name": "Apple M3 · 8 GB / 512 GB",
@@ -1904,8 +1604,7 @@
         "storage": 512,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       },
       {
         "name": "Apple M3 · 8 GB / 1 TB",
@@ -1913,8 +1612,7 @@
         "storage": 1024,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       },
       {
         "name": "Apple M3 · 8 GB / 2 TB",
@@ -1922,8 +1620,7 @@
         "storage": 2048,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       },
       {
         "name": "Apple M3 · 16 GB / 256 GB",
@@ -1931,8 +1628,7 @@
         "storage": 256,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       },
       {
         "name": "Apple M3 · 16 GB / 512 GB",
@@ -1940,8 +1636,7 @@
         "storage": 512,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       },
       {
         "name": "Apple M3 · 16 GB / 1 TB",
@@ -1949,8 +1644,7 @@
         "storage": 1024,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       },
       {
         "name": "Apple M3 · 16 GB / 2 TB",
@@ -1958,8 +1652,7 @@
         "storage": 2048,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       },
       {
         "name": "Apple M3 · 24 GB / 256 GB",
@@ -1967,8 +1660,7 @@
         "storage": 256,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       },
       {
         "name": "Apple M3 · 24 GB / 512 GB",
@@ -1976,8 +1668,7 @@
         "storage": 512,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       },
       {
         "name": "Apple M3 · 24 GB / 1 TB",
@@ -1985,8 +1676,7 @@
         "storage": 1024,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       },
       {
         "name": "Apple M3 · 24 GB / 2 TB",
@@ -1994,21 +1684,16 @@
         "storage": 2048,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M3",
-        "source": "claude-draft"
+        "chipset": "Apple M3"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Air 15 (M2)",
     "releaseYear": 2023,
     "isLegacy": true,
-    "aliases": [
-      "MacBook Air M2 15"
-    ],
+    "aliases": ["MacBook Air M2 15"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -2018,22 +1703,10 @@
       "refreshRateHz": 60
     },
     "colors": [
-      {
-        "name": "Midnight",
-        "color": "MIDNIGHT_BLUE"
-      },
-      {
-        "name": "Starlight",
-        "color": "WHITE"
-      },
-      {
-        "name": "Space Gray",
-        "color": "GRAY"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Midnight", "color": "MIDNIGHT_BLUE" },
+      { "name": "Starlight", "color": "WHITE" },
+      { "name": "Space Gray", "color": "GRAY" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -2043,7 +1716,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -2053,7 +1725,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -2063,7 +1734,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -2073,7 +1743,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -2083,7 +1752,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -2093,7 +1761,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -2103,7 +1770,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -2113,7 +1779,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -2123,7 +1788,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -2133,7 +1797,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -2143,7 +1806,6 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       },
       {
@@ -2153,21 +1815,16 @@
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
         "chipset": "Apple M2",
-        "source": "claude-draft",
         "gpuModel": "10-core GPU"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Air 13 (M2)",
     "releaseYear": 2022,
     "isLegacy": true,
-    "aliases": [
-      "MacBook Air M2 13"
-    ],
+    "aliases": ["MacBook Air M2 13"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -2177,22 +1834,10 @@
       "refreshRateHz": 60
     },
     "colors": [
-      {
-        "name": "Midnight",
-        "color": "MIDNIGHT_BLUE"
-      },
-      {
-        "name": "Starlight",
-        "color": "WHITE"
-      },
-      {
-        "name": "Space Gray",
-        "color": "GRAY"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Midnight", "color": "MIDNIGHT_BLUE" },
+      { "name": "Starlight", "color": "WHITE" },
+      { "name": "Space Gray", "color": "GRAY" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -2201,8 +1846,7 @@
         "storage": 256,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       },
       {
         "name": "Apple M2 · 8 GB / 512 GB",
@@ -2210,8 +1854,7 @@
         "storage": 512,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       },
       {
         "name": "Apple M2 · 8 GB / 1 TB",
@@ -2219,8 +1862,7 @@
         "storage": 1024,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       },
       {
         "name": "Apple M2 · 8 GB / 2 TB",
@@ -2228,8 +1870,7 @@
         "storage": 2048,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       },
       {
         "name": "Apple M2 · 16 GB / 256 GB",
@@ -2237,8 +1878,7 @@
         "storage": 256,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       },
       {
         "name": "Apple M2 · 16 GB / 512 GB",
@@ -2246,8 +1886,7 @@
         "storage": 512,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       },
       {
         "name": "Apple M2 · 16 GB / 1 TB",
@@ -2255,8 +1894,7 @@
         "storage": 1024,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       },
       {
         "name": "Apple M2 · 16 GB / 2 TB",
@@ -2264,8 +1902,7 @@
         "storage": 2048,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       },
       {
         "name": "Apple M2 · 24 GB / 256 GB",
@@ -2273,8 +1910,7 @@
         "storage": 256,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       },
       {
         "name": "Apple M2 · 24 GB / 512 GB",
@@ -2282,8 +1918,7 @@
         "storage": 512,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       },
       {
         "name": "Apple M2 · 24 GB / 1 TB",
@@ -2291,8 +1926,7 @@
         "storage": 1024,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       },
       {
         "name": "Apple M2 · 24 GB / 2 TB",
@@ -2300,21 +1934,16 @@
         "storage": 2048,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M2",
-        "source": "claude-draft"
+        "chipset": "Apple M2"
       }
     ],
     "source": "claude-draft"
   },
   {
-    "brand": "APPLE",
-    "type": "LAPTOP",
     "name": "MacBook Air 13 (M1)",
     "releaseYear": 2020,
     "isLegacy": true,
-    "aliases": [
-      "MacBook Air M1"
-    ],
+    "aliases": ["MacBook Air M1"],
     "specs": {
       "processor": "APPLE_SILICON",
       "operatingSystem": "macOS",
@@ -2324,18 +1953,9 @@
       "refreshRateHz": 60
     },
     "colors": [
-      {
-        "name": "Space Gray",
-        "color": "GRAY"
-      },
-      {
-        "name": "Gold",
-        "color": "GOLD"
-      },
-      {
-        "name": "Silver",
-        "color": "SILVER"
-      }
+      { "name": "Space Gray", "color": "GRAY" },
+      { "name": "Gold", "color": "GOLD" },
+      { "name": "Silver", "color": "SILVER" }
     ],
     "variants": [
       {
@@ -2344,8 +1964,7 @@
         "storage": 256,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M1",
-        "source": "claude-draft"
+        "chipset": "Apple M1"
       },
       {
         "name": "Apple M1 · 8 GB / 512 GB",
@@ -2353,8 +1972,7 @@
         "storage": 512,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M1",
-        "source": "claude-draft"
+        "chipset": "Apple M1"
       },
       {
         "name": "Apple M1 · 8 GB / 1 TB",
@@ -2362,8 +1980,7 @@
         "storage": 1024,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M1",
-        "source": "claude-draft"
+        "chipset": "Apple M1"
       },
       {
         "name": "Apple M1 · 8 GB / 2 TB",
@@ -2371,8 +1988,7 @@
         "storage": 2048,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M1",
-        "source": "claude-draft"
+        "chipset": "Apple M1"
       },
       {
         "name": "Apple M1 · 16 GB / 256 GB",
@@ -2380,8 +1996,7 @@
         "storage": 256,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M1",
-        "source": "claude-draft"
+        "chipset": "Apple M1"
       },
       {
         "name": "Apple M1 · 16 GB / 512 GB",
@@ -2389,8 +2004,7 @@
         "storage": 512,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M1",
-        "source": "claude-draft"
+        "chipset": "Apple M1"
       },
       {
         "name": "Apple M1 · 16 GB / 1 TB",
@@ -2398,8 +2012,7 @@
         "storage": 1024,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M1",
-        "source": "claude-draft"
+        "chipset": "Apple M1"
       },
       {
         "name": "Apple M1 · 16 GB / 2 TB",
@@ -2407,8 +2020,7 @@
         "storage": 2048,
         "storageType": "SSD",
         "processor": "APPLE_SILICON",
-        "chipset": "Apple M1",
-        "source": "claude-draft"
+        "chipset": "Apple M1"
       }
     ],
     "source": "claude-draft"

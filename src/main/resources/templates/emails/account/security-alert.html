@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{emails/layout.html :: page(title=#{${'email.' + mail + '.subject'}}, body=~{::section}, actionUrl='/security', actionText='Güvenlik Ayarlarını İncele')}">
+<body>
+<section>
+    <p th:text="#{${'email.' + mail + '.description'}}">Hesabınızda bir güvenlik olayı tespit edildi.</p>
+    <table class="details" role="presentation">
+        <tr><td class="label">İşlem</td><td class="value" th:text="#{${'email.' + mail + '.event'}}">Şifre Değişikliği</td></tr>
+        <tr><td class="label">IP Adresi</td><td class="value" th:text="${localAddress} ? '127.0.0.1 (Yerel Sunucu)' : (${ipAddress} ?: 'Bilinmiyor')">1.2.3.4</td></tr>
+        <tr>
+            <td class="label">Cihaz / Tarayıcı</td>
+            <td class="value" th:if="${deviceKnown}">[[${browser} ?: 'Tarayıcı']] ([[${operatingSystem} ?: 'Bilinmeyen İşletim Sistemi']])</td>
+            <td class="value" th:unless="${deviceKnown}">Bilinmeyen Cihaz / Tarayıcı</td>
+        </tr>
+        <tr><td class="label">Tarih ve Saat</td><td class="value" th:text="${occurredAt}">01 Ocak 2026, 10:00</td></tr>
+    </table>
+    <div class="note" th:with="note=${#messages.msgOrNull('email.' + mail + '.note')}" th:if="${#messages.msgOrNull('email.' + mail + '.note') != null}" th:classappend="${failedAttempt} ? 'note-warning'">
+        <div class="note-title">Güvenlik Notu</div><span th:text="${note}">-</span>
+    </div>
+</section>
+</body>
+</html>

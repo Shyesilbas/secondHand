@@ -12,7 +12,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MembershipUpgradeEmailData {
-    private String userName;
     private String amount;
     private String paymentId;
     private String date;

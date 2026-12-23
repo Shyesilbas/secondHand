@@ -1,7 +1,7 @@
 # Listing Architecture Patterns & Optimizations
 
 ## Purpose
-Documents the specific design patterns (CQRS, Hexagonal, Strategy, Template Method) and performance optimizations (N+1 solutions, Caching) used within the Listing domain.
+Documents the specific design patterns (CQRS, Hexagonal, Template Method) and performance optimizations (N+1 solutions, Caching) used within the Listing domain.
 
 ## When to Load
 - When undertaking structural refactoring of the Listing domain.
@@ -16,7 +16,6 @@ Documents the specific design patterns (CQRS, Hexagonal, Strategy, Template Meth
 
 ## Design Patterns
 - **Template Method Pattern:** `AbstractListingService` provides the base flow for creating/updating listings.
-- **Strategy Pattern:** `ListingDetailService` generates text based on specific category strategies.
 - **Chain of Responsibility:** `ListingValidationEngine` validates step-by-step.
 - **Hexagonal Architecture (Ports & Adapters):** `ListingFeePaymentPort` connects to `PaymentModuleAdapter`.
 - **CQRS:** `ListingCommandService` handles writes; `ListingQueryService` and `ListingSearchService` handle reads.
@@ -24,7 +23,7 @@ Documents the specific design patterns (CQRS, Hexagonal, Strategy, Template Meth
 
 ## Performance Optimizations
 - **N+1 Prevention:** `@EntityGraph(attributePaths = {"seller"})` used aggressively on Repositories.
-- **Caching:** `@Cacheable` used on lookup repositories (brands, types, genres).
+- **Caching:** `@Cacheable` sits on catalog services and caches DTOs, never on repositories (they return JPA entities).
 - **Query Optimization:** Single CTE queries for View Statistics (`getViewStatisticsWithDailyBreakdown`).
 - **Pagination:** Mandatory `Pageable` on all list endpoints.
 

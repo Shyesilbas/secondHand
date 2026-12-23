@@ -1,17 +1,13 @@
 package com.serhat.secondhand.listing.application.generator;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.serhat.secondhand.core.seed.SeedJsonReader;
 import com.serhat.secondhand.listing.application.realestate.RealEstateListingService;
 import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingCreateRequest;
 import com.serhat.secondhand.listing.domain.dto.request.realestate.RealEstateCreateRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -85,16 +81,11 @@ class RealEstateListingGenerator {
             "Rezidans", "Vadi Konutları", "Panorama Sitesi", "Life");
 
     private final JdbcTemplate jdbcTemplate;
-    private final ObjectMapper objectMapper;
+    private final SeedJsonReader json;
     private final RealEstateListingService realEstateListingService;
 
     Prices loadPrices() {
-        Prices prices;
-        try (InputStream is = new ClassPathResource(PRICES).getInputStream()) {
-            prices = objectMapper.copy().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).readValue(is, Prices.class);
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot read " + PRICES, e);
-        }
+        Prices prices = json.read(PRICES, Prices.class);
         if (prices.cities() == null || prices.cities().isEmpty()) {
             throw new IllegalStateException(PRICES + " has no cities");
         }

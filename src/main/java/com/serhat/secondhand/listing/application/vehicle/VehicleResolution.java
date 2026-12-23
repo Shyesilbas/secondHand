@@ -7,7 +7,6 @@ public record VehicleResolution(
         CarBrand brand,
         VehicleModel model,
         VehicleGeneration generation,
-        VehicleEngine engine,
         VehicleTrim trim,
         VehicleVersion version
 ) {}

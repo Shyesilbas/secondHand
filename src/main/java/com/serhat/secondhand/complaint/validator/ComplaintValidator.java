@@ -36,7 +36,7 @@ public class ComplaintValidator {
     private final ComplaintModerationProperties moderationProperties;
 
     /**
-     * Proposal section 5.6: only the penalized user, only an appealable penalty, only once and only
+     * Trust and safety doc, section 5.6: only the penalized user, only an appealable penalty, only once and only
      * within {@code app.moderation.review.appeal-window} of the decision.
      */
     public Result<Void> validateAppeal(Complaint complaint, Long userId, LocalDateTime now) {

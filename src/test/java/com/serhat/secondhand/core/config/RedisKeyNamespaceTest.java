@@ -25,14 +25,28 @@ import static org.mockito.Mockito.mock;
  */
 class RedisKeyNamespaceTest {
 
-    private static final Pattern DIRECT_KEY_LITERAL = Pattern.compile("\"(" + Pattern.quote(CacheConfig.CACHE_VERSION) + ":[^\"]*)\"");
+    private static final Path SOURCES = Path.of("src/main/java");
+    private static final Path KEYS_FILE = SOURCES.resolve("com/serhat/secondhand/core/redis/RedisKeys.java");
+    private static final Pattern DIRECT_KEY_LITERAL =
+            Pattern.compile("\"((?:v\\d+|ratelimit|auth):[^\"\\s]*)\"");
+
+    @Test
+    void directRedisKeysAreWrittenOnlyInRedisKeys() throws IOException {
+        List<String> strays = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(SOURCES)) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java") && !f.equals(KEYS_FILE)).toList()) {
+                literals(file).forEach(key -> strays.add(file.getFileName() + " " + key));
+            }
+        }
+        assertThat(strays).as("Redis keys outside RedisKeys").isEmpty();
+    }
 
     @Test
     void cachePrefixesDoNotOverlapDirectRedisKeys() throws IOException {
         RedisCacheManager cacheManager = (RedisCacheManager) new CacheConfig().cacheManager(mock(RedisConnectionFactory.class));
         cacheManager.initializeCaches();
         Set<String> cacheNames = Set.copyOf(cacheManager.getCacheNames());
-        Set<String> directKeys = directKeyLiterals();
+        Set<String> directKeys = literals(KEYS_FILE);
         assertThat(cacheNames).isNotEmpty();
         assertThat(directKeys).contains("v4:inventory:stock:", "v4:payment:idempotency:");
 
@@ -48,16 +62,11 @@ class RedisKeyNamespaceTest {
         assertThat(overlaps).as("cache names overlapping direct Redis keys").isEmpty();
     }
 
-    private static Set<String> directKeyLiterals() throws IOException {
+    private static Set<String> literals(Path file) throws IOException {
         Set<String> keys = new TreeSet<>();
-        try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
-            for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
-                if (file.endsWith("CacheConfig.java")) continue;
-                Matcher matcher = DIRECT_KEY_LITERAL.matcher(Files.readString(file));
-                while (matcher.find()) {
-                    keys.add(matcher.group(1));
-                }
-            }
+        Matcher matcher = DIRECT_KEY_LITERAL.matcher(Files.readString(file));
+        while (matcher.find()) {
+            keys.add(matcher.group(1));
         }
         return keys;
     }

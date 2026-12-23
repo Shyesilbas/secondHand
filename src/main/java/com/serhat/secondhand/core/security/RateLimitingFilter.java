@@ -1,6 +1,7 @@
 package com.serhat.secondhand.core.security;
 
 import com.serhat.secondhand.core.config.RateLimitConfig;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -34,8 +35,6 @@ import java.util.List;
 @Slf4j
 @RequiredArgsConstructor
 public class RateLimitingFilter extends OncePerRequestFilter {
-
-    private static final String KEY_PREFIX = "ratelimit:";
 
     private final RateLimitConfig rateLimitConfig;
     private final ClientIpResolver clientIpResolver;
@@ -94,7 +93,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         long now = System.currentTimeMillis();
         long windowIndex = now / windowMillis;
         long resetAt = (windowIndex + 1) * windowMillis;
-        String key = KEY_PREFIX + category.name + ":" + clientIp + ":" + windowIndex;
+        String key = RedisKeys.requestRateLimit(category.name, clientIp, windowIndex);
 
         long count;
         try {

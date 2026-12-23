@@ -17,12 +17,12 @@ Bu doküman stoğun Redis'te nasıl rezerve edildiğini, ödeme sonrası Postgre
 
 ## 2. Redis key'leri
 
-Sabitler [`InventoryRedisReservationService`](../src/main/java/com/serhat/secondhand/inventory/application/InventoryRedisReservationService.java) içindedir:
+Key adları [`RedisKeys`](../src/main/java/com/serhat/secondhand/core/redis/RedisKeys.java), süre [`InventoryRedisReservationService`](../src/main/java/com/serhat/secondhand/inventory/application/InventoryRedisReservationService.java) içindedir:
 
 ```java
-public static final String STOCK_KEY_PREFIX = "v4:inventory:stock:";
-public static final String RESERVATION_KEY_PREFIX = "v4:inventory:reservation:";
-public static final String PENDING_PURCHASE_KEY_PREFIX = "v4:inventory:pending:";
+public static final String STOCK_PREFIX = "v4:inventory:stock:";
+public static final String STOCK_RESERVATION_PREFIX = "v4:inventory:reservation:";
+public static final String STOCK_PENDING_PURCHASE_PREFIX = "v4:inventory:pending:";
 static final Duration PENDING_PURCHASE_TTL = Duration.ofHours(24);
 ```
 
@@ -157,7 +157,7 @@ Sipariş iptal/iade edildiğinde stok senkron geri alınır: PostgreSQL'de `Inve
 
 ## 4. Reconciliation job'u
 
-[`StockReservationReconciliationScheduler`](../src/main/java/com/serhat/secondhand/inventory/application/StockReservationReconciliationScheduler.java) varsayılan olarak 5 dakikada bir çalışır (`app.inventory.reconciliation.fixed-delay-ms`, ilk çalışma açılıştan 60 sn sonra).
+[`StockReservationReconciliationScheduler`](../src/main/java/com/serhat/secondhand/inventory/application/StockReservationReconciliationScheduler.java) varsayılan olarak 5 dakikada bir çalışır (`app.inventory.reconciliation.interval`, ilk çalışma açılıştan 60 sn sonra).
 
 **Kural:**
 
@@ -186,7 +186,8 @@ boolean written = redisReservationService.compareAndSetStock(listingId, observed
 
 Dikkat edilen noktalar:
 
-- **`KEYS` kullanılmaz.** Key'ler `SCAN` ile (count 500) gezilir; Redis bloklanmaz.
+- **`KEYS` kullanılmaz.** Key'ler `SCAN` ile (count 500) gezilir, değerler 500'lük `MGET` batch'leriyle okunur; Redis bloklanmaz ve key başına ağ turu yapılmaz.
+- **Eksik okuma turu durdurur.** Bir `MGET` istenen sayıda değer dönmezse tur iptal edilir; eksik sayılmış rezervasyonlarla stok yükseltilmez.
 - **Okuma sırası:** önce stok değeri, sonra rezervasyonlar, sonra pending işaretleri, en son PostgreSQL. Bu okumalar arasında yer değiştiren bir adet en kötü ihtimalle iki kez sayılır (düzeltme eksik kalır, sonraki turda tamamlanır); hiç sayılmaması mümkün değildir.
 - **Yazma compare-and-set'tir.** [`compare_and_set_stock.lua`](../src/main/resources/scripts/compare_and_set_stock.lua) değeri yalnızca job'un okuduğu değer hâlâ duruyorsa yazar. Job çalışırken yapılan bir rezervasyon ya da iptal ezilmez:
   ```lua
@@ -217,5 +218,5 @@ Dikkat edilen noktalar:
 ## 6. Bilinen sınırlar
 
 - Job Redis tabanlı ShedLock ile tek instance'ta çalışır (`@SchedulerLock(name = "stockReservationReconciliationScheduler")`, `lockAtMostFor` 4 dk 30 sn). Kilit süresi dolup iki tur çakışsa bile compare-and-set sayesinde yanlış değer yazılmaz, yalnızca iş tekrarlanır.
-- `reserve_stock.lua` (TTL'siz rezervasyon) ve `syncStockToRedis` serviste tanımlıdır; checkout akışı bunları kullanmaz.
+- `reserve_stock.lua` (TTL'siz rezervasyon) serviste tanımlıdır; checkout akışı kullanmaz.
 - `POST /api/checkout/initiate` hata durumunda da `ResultResponses` zarfıyla döner; frontend rezervasyon alınamazsa checkout'u durdurur (`CheckoutPage`).

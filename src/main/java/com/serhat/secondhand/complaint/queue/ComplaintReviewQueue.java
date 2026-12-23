@@ -1,5 +1,6 @@
 package com.serhat.secondhand.complaint.queue;
 
+import com.serhat.secondhand.core.redis.RedisKeys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
@@ -18,49 +19,45 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class ComplaintReviewQueue {
 
-    public static final String QUEUE_KEY = "v4:complaints:delayed_queue";
-    /** Appeals scored by admin-review SLA expiry (submittedAt + 2h); due appeals fall back to Aura AI. */
-    public static final String APPEAL_QUEUE_KEY = "v4:complaints:appeal_queue";
-
     private final StringRedisTemplate redisTemplate;
 
     /** Adds or moves the complaint to {@code eligibleAt}. */
     public void schedule(String complaintId, LocalDateTime eligibleAt) {
-        redisTemplate.opsForZSet().add(QUEUE_KEY, complaintId, score(eligibleAt));
+        redisTemplate.opsForZSet().add(RedisKeys.COMPLAINT_QUEUE, complaintId, score(eligibleAt));
     }
 
     /** Adds the complaint only if it is not queued yet, so an existing retry delay is kept. */
     public boolean scheduleIfAbsent(String complaintId, LocalDateTime eligibleAt) {
-        Boolean added = redisTemplate.opsForZSet().addIfAbsent(QUEUE_KEY, complaintId, score(eligibleAt));
+        Boolean added = redisTemplate.opsForZSet().addIfAbsent(RedisKeys.COMPLAINT_QUEUE, complaintId, score(eligibleAt));
         return Boolean.TRUE.equals(added);
     }
 
     /** Oldest complaints whose eligibility time is at or before {@code now}, at most {@code limit}. */
     public List<String> due(LocalDateTime now, int limit) {
-        Set<String> ids = redisTemplate.opsForZSet().rangeByScore(QUEUE_KEY, 0, score(now), 0, limit);
+        Set<String> ids = redisTemplate.opsForZSet().rangeByScore(RedisKeys.COMPLAINT_QUEUE, 0, score(now), 0, limit);
         return ids == null ? List.of() : List.copyOf(ids);
     }
 
     public void remove(String complaintId) {
-        redisTemplate.opsForZSet().remove(QUEUE_KEY, complaintId);
+        redisTemplate.opsForZSet().remove(RedisKeys.COMPLAINT_QUEUE, complaintId);
     }
 
     public void scheduleAppeal(String complaintId, LocalDateTime eligibleAt) {
-        redisTemplate.opsForZSet().add(APPEAL_QUEUE_KEY, complaintId, score(eligibleAt));
+        redisTemplate.opsForZSet().add(RedisKeys.COMPLAINT_APPEAL_QUEUE, complaintId, score(eligibleAt));
     }
 
     public boolean scheduleAppealIfAbsent(String complaintId, LocalDateTime eligibleAt) {
-        Boolean added = redisTemplate.opsForZSet().addIfAbsent(APPEAL_QUEUE_KEY, complaintId, score(eligibleAt));
+        Boolean added = redisTemplate.opsForZSet().addIfAbsent(RedisKeys.COMPLAINT_APPEAL_QUEUE, complaintId, score(eligibleAt));
         return Boolean.TRUE.equals(added);
     }
 
     public List<String> dueAppeals(LocalDateTime now, int limit) {
-        Set<String> ids = redisTemplate.opsForZSet().rangeByScore(APPEAL_QUEUE_KEY, 0, score(now), 0, limit);
+        Set<String> ids = redisTemplate.opsForZSet().rangeByScore(RedisKeys.COMPLAINT_APPEAL_QUEUE, 0, score(now), 0, limit);
         return ids == null ? List.of() : List.copyOf(ids);
     }
 
     public void removeAppeal(String complaintId) {
-        redisTemplate.opsForZSet().remove(APPEAL_QUEUE_KEY, complaintId);
+        redisTemplate.opsForZSet().remove(RedisKeys.COMPLAINT_APPEAL_QUEUE, complaintId);
     }
 
     static double score(LocalDateTime time) {

@@ -2,6 +2,7 @@ package com.serhat.secondhand.ai.application;
 
 import com.serhat.secondhand.ai.util.AiErrorCodes;
 import com.serhat.secondhand.core.exception.BusinessException;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +26,6 @@ import java.util.List;
 @Slf4j
 public class GlobalGeminiBudgetGuard {
 
-    private static final String DAILY_BUDGET_KEY_PREFIX = "v4:ai:budget:daily:";
     private static final long DAILY_BUDGET_TTL_MS = Duration.ofHours(25).toMillis();
     private static final ZoneId APP_ZONE = ZoneId.of("Europe/Istanbul");
 
@@ -51,7 +51,7 @@ public class GlobalGeminiBudgetGuard {
         if (dailyGlobalLimit <= 0) {
             return;
         }
-        String key = DAILY_BUDGET_KEY_PREFIX + LocalDate.now(APP_ZONE);
+        String key = RedisKeys.aiDailyBudget(LocalDate.now(APP_ZONE));
         Long count;
         try {
             count = redisTemplate.execute(windowScript, List.of(key), String.valueOf(DAILY_BUDGET_TTL_MS));

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{emails/layout.html :: page(title=(${headerTitle} ?: 'Siparişiniz Alındı'), body=~{::section}, actionUrl=(${actionUrl} ?: '/profile/orders'), actionText=(${actionText} ?: 'Siparişlerimi Gör'))}">
+      th:replace="~{emails/layout.html :: page(title='Siparişiniz Alındı', body=~{::section}, actionUrl='/profile/orders', actionText='Siparişlerimi Gör')}">
 <body>
 <section>
     <p>Siparişiniz alındı. Ödemeniz, ürünü teslim alıp onaylayana kadar güvenli havuz hesabında tutulur.</p>
@@ -8,31 +8,9 @@
         <div class="amount-label">Sipariş Tutarı</div>
         <div class="amount-value" th:text="${totalAmount}">0,00 TRY</div>
     </div>
-    <table class="details" role="presentation">
-        <tr th:if="${!#strings.isEmpty(orderNumber)}"><td class="label">Sipariş</td><td class="value" th:text="${orderNumber}">#ORD-1234</td></tr>
-        <tr th:if="${!#strings.isEmpty(orderDate)}"><td class="label">Tarih</td><td class="value" th:text="${orderDate}">30.06.2026 12:00</td></tr>
-        <tr th:if="${!#strings.isEmpty(paymentMethod)}"><td class="label">Ödeme Yöntemi</td><td class="value" th:text="${paymentMethod}">E-Cüzdan</td></tr>
-        <tr th:if="${!#strings.isEmpty(deliveryMethod)}"><td class="label">Teslimat</td><td class="value" th:text="${deliveryMethod == 'SAFE_MEETUP' ? 'Elden güvenli buluşma' : 'Kargo'}">Kargo</td></tr>
-        <tr th:if="${!#strings.isEmpty(notes)}"><td class="label">Sipariş Notu</td><td class="value" th:text="${notes}">Not</td></tr>
-    </table>
-    <th:block th:if="${items != null and !#lists.isEmpty(items)}">
-        <p class="section-title">Ürünler</p>
-        <table class="details" role="presentation">
-            <tr th:each="item : ${items}">
-                <td class="label"><span th:text="${item.listing != null ? item.listing.title : 'Ürün'}">Ürün</span> <span th:if="${item.quantity != null and item.quantity > 1}" th:text="'x' + ${item.quantity}">x2</span></td>
-                <td class="value" th:text="${item.totalPrice != null ? (#numbers.formatDecimal(item.totalPrice, 1, 'POINT', 2, 'COMMA') + ' ' + (item.currency != null ? item.currency : 'TRY')) : ''}">0,00 TRY</td>
-            </tr>
-        </table>
-    </th:block>
-
-    <div class="note" th:if="${deliveryMethod == 'SHIPPING' and !#strings.isEmpty(shippingAddress)}">
-        <div class="note-title">Teslimat Adresi</div>
-        <div th:utext="${shippingAddress}">Adres</div>
-    </div>
-    <div class="note" th:if="${deliveryMethod == 'SAFE_MEETUP'}">
-        <div class="note-title">Buluşma Noktası</div>
-        <div th:text="${meetupLocation}">Konum</div>
-    </div>
+    <table th:replace="~{emails/fragments.html :: orderDetails('Sipariş Notu')}"></table>
+    <th:block th:replace="~{emails/fragments.html :: orderItems('Ürünler')}"></th:block>
+    <div th:replace="~{emails/fragments.html :: deliveryPlace('Teslimat Adresi', ${null}, ${null})}"></div>
     <div class="code" th:if="${deliveryMethod == 'SAFE_MEETUP' and !#strings.isEmpty(meetupVerificationCode)}">
         <div class="code-label">Teslimat doğrulama kodunuz</div>
         <div class="code-value" th:text="${meetupVerificationCode}">123456</div>

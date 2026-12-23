@@ -37,6 +37,11 @@ management:
       application: ${spring.application.name}
 
 app:
+  admin:
+    bootstrap:
+      # No default password in prod: set both to create the first admin, otherwise the bootstrap is skipped.
+      email: ${ADMIN_BOOTSTRAP_EMAIL:}
+      password: ${ADMIN_BOOTSTRAP_PASSWORD:}
   e-wallet:
     # The 10000.00 demo balance from application-core.yml must not reach real accounts.
     default-balance: 0.00

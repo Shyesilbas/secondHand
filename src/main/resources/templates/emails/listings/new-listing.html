@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{emails/layout.html :: page(title='Yeni Bir İlan Eklendi', body=~{::section}, actionUrl=('/listings/' + ${listingId}), actionText='İlanı Görüntüle')}">
+<body>
+<section>
+    <p>Takip ettiğiniz satıcı [[${sellerName}]] yeni bir ilan ekledi:</p>
+    <div class="listing">
+        <img th:if="${!#strings.isEmpty(listingImage)}" th:src="${listingImage}" alt="">
+        <div class="listing-title" th:text="${listingTitle}">İlan başlığı</div>
+        <div class="listing-price" th:text="${listingPrice}">0,00 TRY</div>
+        <div class="muted" th:if="${!#strings.isEmpty(listingCity)}" th:text="${listingCity}">İstanbul</div>
+    </div>
+    <p class="muted">Bu bildirimleri kapatmak için satıcı profilinden bildirim ayarlarınızı güncelleyebilirsiniz.</p>
+</section>
+</body>
+</html>

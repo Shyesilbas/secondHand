@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Gemini response schema (proposal section 4.2) and the strict parser for it. Anything malformed or
+ * Gemini response schema (trust and safety doc, section 4.2) and the strict parser for it. Anything malformed or
  * self-contradictory throws {@link InvalidAuraVerdictException}; the complaint is then retried, never
  * decided on a guess.
  */

@@ -12,7 +12,14 @@ spring:
     locations: classpath:db/migration
 
 app:
-  seed: ${APP_SEED:}
+  # Dev-only seed listings-generate: listings per vertical (0 skips it); the same random seed gives the same batch.
+  listing-generator:
+    vehicles: 200
+    electronics: 200
+    real-estate: 200
+    books: 200
+    clothing: 200
+    seed: 42
 
 logging:
   level:

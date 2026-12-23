@@ -34,6 +34,9 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
                         @org.springframework.data.repository.query.Param("statuses") Collection<OfferStatus> statuses,
                         @org.springframework.data.repository.query.Param("now") LocalDateTime now);
 
+    @EntityGraph(attributePaths = {"listing"})
+    List<Offer> findWithListingByIdIn(Collection<UUID> ids);
+
     Optional<Offer> findByIdAndBuyerId(UUID id, Long buyerId);
 
     /** Completes the offer only if it is still ACCEPTED at the version checkout read; returns rows changed. */

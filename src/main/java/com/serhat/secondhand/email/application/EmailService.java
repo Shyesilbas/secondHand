@@ -80,10 +80,4 @@ public class EmailService {
         }
         return emailMapper.toDto(email);
     }
-    
-    @Transactional(readOnly = true)
-    public Result<Page<EmailDto>> getEmailsByUser(String email, Pageable pageable) {
-        Page<Email> emailsPage = emailRepository.findByRecipientEmail(email, pageable);
-        return Result.success(emailsPage.map(emailMapper::toDto));
-    }
 }

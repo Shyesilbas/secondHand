@@ -1,5 +1,7 @@
 package com.serhat.secondhand.admin.application;
 
+import com.serhat.secondhand.email.application.event.model.ModerationSanctionEmailData;
+import com.serhat.secondhand.email.application.event.EmailEvent;
 import com.serhat.secondhand.admin.entity.AdminAccount;
 import com.serhat.secondhand.complaint.AppealStatus;
 import com.serhat.secondhand.complaint.Complaint;
@@ -9,7 +11,6 @@ import com.serhat.secondhand.complaint.config.ComplaintModerationProperties;
 import com.serhat.secondhand.complaint.repository.ComplaintRepository;
 import com.serhat.secondhand.core.audit.service.AuditLogService;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
-import com.serhat.secondhand.email.application.event.impl.ModerationSanctionEmailEvent;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
@@ -66,10 +67,11 @@ class AdminListingDeactivationTest {
         assertThat(saved.getAppealStatus()).isEqualTo(AppealStatus.NONE);
         assertThat(saved.getAdminNotes()).isEqualTo("Sahte ürün şüphesi nedeniyle pasife alındı");
 
-        ArgumentCaptor<ModerationSanctionEmailEvent> emailCaptor = ArgumentCaptor.forClass(ModerationSanctionEmailEvent.class);
+        ArgumentCaptor<EmailEvent> emailCaptor = ArgumentCaptor.forClass(EmailEvent.class);
         verify(emailEventPublisher).publish(emailCaptor.capture());
-        assertThat(emailCaptor.getValue().getRecipient()).isEqualTo(seller);
-        assertThat(emailCaptor.getValue().getData().getAdminNotes()).isEqualTo("Sahte ürün şüphesi nedeniyle pasife alındı");
-        assertThat(emailCaptor.getValue().getData().getListingTitle()).contains("LST-1001");
+        assertThat(emailCaptor.getValue().recipient()).isEqualTo(seller);
+        ModerationSanctionEmailData data = (ModerationSanctionEmailData) emailCaptor.getValue().data();
+        assertThat(data.getAdminNotes()).isEqualTo("Sahte ürün şüphesi nedeniyle pasife alındı");
+        assertThat(data.getListingTitle()).contains("LST-1001");
     }
 }

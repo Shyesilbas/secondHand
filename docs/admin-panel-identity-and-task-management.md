@@ -74,7 +74,7 @@ sequenceDiagram
 
 ## 3. İlk Kurulum (Bootstrap) ve Yönetici Yönetimi
 
-- **Otomatik İlk Yönetici (`AdminBootstrapRunner`):** Uygulama `ApplicationReadyEvent` aşamasında `admins` tablosunu kontrol eder; tablo boşsa `app.admin.bootstrap.*` ayarlarıyla ilk `ADM-YYYY-0001` hesabını oluşturur. Herkese açık admin kayıt (register) ucu yoktur.
+- **Otomatik İlk Yönetici (`AdminBootstrapRunner`):** Uygulama `ApplicationReadyEvent` aşamasında `admins` tablosunu kontrol eder; tablo boşsa `app.admin.bootstrap.*` ayarlarıyla ilk `ADM-YYYY-0001` hesabını oluşturur. `prod` profilinde varsayılan e-posta ve parola yoktur: `ADMIN_BOOTSTRAP_EMAIL` ve `ADMIN_BOOTSTRAP_PASSWORD` verilmezse uyarı loglanır ve hesap açılmaz. Herkese açık admin kayıt (register) ucu yoktur.
 - **Yeni Yönetici Ekleme (`AdminAccountController`):** Mevcut aktif yöneticiler `POST /api/v1/admin/accounts` üzerinden yeni yönetici oluşturabilir. İşlem zorunlu gerekçe (`reason`) ister ve `AuditEventType.ADMIN_ACTION` kaydı yazar.
 - **Kendini Askıya Alma Koruması:** Bir yönetici kendi hesabının durumunu değiştiremez (`ADMIN_SELF_ACTION_FORBIDDEN`).
 
@@ -153,4 +153,4 @@ Her liste id, görev referansı (`AdminTaskRefDto`) ve taraf referansı döner; 
 ## 8. Doğrulama Özeti
 
 - **Unit testler:** `AdminAccountAndTaskServiceTest`, `AdminTaskAssignmentServiceTest`, `AdminModerationAppealSlaTest`, `AdminSupportServiceResolveTest`, `AdminUserRestrictionExpiryTest`, `AdminSanctionServiceTest`, `SanctionEscalationPolicyTest`, `SearchTextTest`, `UserSanctionServiceTest`, `UserSanctionNotificationListenerTest`, `AdminListingDeactivationTest`, `AdminBroadcastServiceTest`, `SupportRequestValidatorTest`, `ComplaintQueueRecoveryTest`, `OutboxAdminServiceListTest`, `OutboxAdminServiceTest`.
-- **Statik ve kontrat doğrulama:** `./scripts/verify.sh` (sıfır emoji, doküman tutarlılığı, frontend endpoint'lerinin backend mapping'leriyle eşleşmesi) ve `npm run lint && npm run build`.
+- **Statik ve kontrat doğrulama:** `./scripts/verify.sh` (sıfır emoji, doküman tutarlılığı, frontend endpoint'lerinin backend mapping'leriyle eşleşmesi, çeviri sözlükleri) ve `npm run lint && npm run build`.

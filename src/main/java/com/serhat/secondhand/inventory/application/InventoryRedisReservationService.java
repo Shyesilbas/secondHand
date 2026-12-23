@@ -1,6 +1,7 @@
 package com.serhat.secondhand.inventory.application;
 
 import com.serhat.secondhand.core.exception.BusinessException;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.inventory.util.InventoryErrorCodes;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -32,10 +33,6 @@ public class InventoryRedisReservationService {
 
     private static final long DEFAULT_RESERVATION_TTL_SECONDS = 900; // 15 minutes
 
-    public static final String STOCK_KEY_PREFIX = "v4:inventory:stock:";
-    public static final String RESERVATION_KEY_PREFIX = "v4:inventory:reservation:";
-    public static final String PENDING_PURCHASE_KEY_PREFIX = "v4:inventory:pending:";
-
     // Satın alınmış ama PostgreSQL stoğundan henüz düşülmemiş miktar bu süre boyunca tutulur.
     // InventoryKafkaConsumer düşümü commit ettikten sonra işareti siler; süre yalnızca kaybolan silmeler için emniyettir.
     static final Duration PENDING_PURCHASE_TTL = Duration.ofHours(24);
@@ -64,8 +61,8 @@ public class InventoryRedisReservationService {
     }
 
     public void reserveStockWithTtl(Long userId, UUID listingId, int quantity, Long ttlSeconds) {
-        String stockKey = getStockKey(listingId);
-        String reservationKey = getReservationKey(userId, listingId);
+        String stockKey = RedisKeys.stock(listingId);
+        String reservationKey = RedisKeys.stockReservation(userId, listingId);
         int currentDbStock = inventoryService.getAvailableQuantity(listingId);
         long effectiveTtl = (ttlSeconds != null && ttlSeconds > 0) ? ttlSeconds : DEFAULT_RESERVATION_TTL_SECONDS;
 
@@ -87,8 +84,8 @@ public class InventoryRedisReservationService {
     }
 
     public void cancelUserReservation(Long userId, UUID listingId) {
-        String stockKey = getStockKey(listingId);
-        String reservationKey = getReservationKey(userId, listingId);
+        String stockKey = RedisKeys.stock(listingId);
+        String reservationKey = RedisKeys.stockReservation(userId, listingId);
 
         Long result = stringRedisTemplate.execute(
                 cancelUserReservationScript,
@@ -104,8 +101,8 @@ public class InventoryRedisReservationService {
      * The marker is written before the reservation is deleted, so the reconciliation job never sees neither.
      */
     public void consumeReservationOnPurchase(Long userId, UUID listingId, Long orderItemId, int quantity) {
-        String reservationKey = getReservationKey(userId, listingId);
-        String pendingKey = getPendingPurchaseKey(orderItemId, listingId);
+        String reservationKey = RedisKeys.stockReservation(userId, listingId);
+        String pendingKey = RedisKeys.stockPendingPurchase(orderItemId, listingId);
         stringRedisTemplate.opsForValue().set(pendingKey, String.valueOf(quantity), PENDING_PURCHASE_TTL);
         stringRedisTemplate.delete(reservationKey);
         log.info("Consumed reservation key {} upon successful purchase by user {}; pending deduction {} = {}",
@@ -113,7 +110,7 @@ public class InventoryRedisReservationService {
     }
 
     public void clearPendingPurchase(UUID listingId, Long orderItemId) {
-        String pendingKey = getPendingPurchaseKey(orderItemId, listingId);
+        String pendingKey = RedisKeys.stockPendingPurchase(orderItemId, listingId);
         stringRedisTemplate.delete(pendingKey);
         log.info("Cleared pending purchase marker {} after PostgreSQL stock deduction", pendingKey);
     }
@@ -125,7 +122,7 @@ public class InventoryRedisReservationService {
     public boolean compareAndSetStock(UUID listingId, String observedStock, int correctedStock) {
         Long result = stringRedisTemplate.execute(
                 compareAndSetStockScript,
-                Collections.singletonList(getStockKey(listingId)),
+                Collections.singletonList(RedisKeys.stock(listingId)),
                 observedStock,
                 String.valueOf(correctedStock)
         );
@@ -134,13 +131,13 @@ public class InventoryRedisReservationService {
 
     public Long getReservationRemainingTtl(Long userId, UUID listingId) {
         if (userId == null || listingId == null) return 0L;
-        String reservationKey = getReservationKey(userId, listingId);
+        String reservationKey = RedisKeys.stockReservation(userId, listingId);
         Long ttl = stringRedisTemplate.getExpire(reservationKey);
         return (ttl != null && ttl > 0) ? ttl : 0L;
     }
 
     public void reserveStock(UUID listingId, int quantity) {
-        String stockKey = getStockKey(listingId);
+        String stockKey = RedisKeys.stock(listingId);
         int currentDbStock = inventoryService.getAvailableQuantity(listingId);
 
         Long result = stringRedisTemplate.execute(
@@ -159,7 +156,7 @@ public class InventoryRedisReservationService {
     }
 
     public void releaseStock(UUID listingId, int quantity) {
-        String stockKey = getStockKey(listingId);
+        String stockKey = RedisKeys.stock(listingId);
 
         Long result = stringRedisTemplate.execute(
                 releaseScript,
@@ -174,23 +171,5 @@ public class InventoryRedisReservationService {
         }
         log.info("Released {} items in Redis for listing {}. New Redis stock: {}", quantity, listingId, result);
     }
-
-    public void syncStockToRedis(UUID listingId, int availableQuantity) {
-        String stockKey = getStockKey(listingId);
-        stringRedisTemplate.opsForValue().set(stockKey, String.valueOf(availableQuantity));
-        log.info("Synchronized stock to Redis for listing {}: {}", listingId, availableQuantity);
-    }
-
-    private String getStockKey(UUID listingId) {
-        return STOCK_KEY_PREFIX + listingId;
-    }
-
-    private String getReservationKey(Long userId, UUID listingId) {
-        return RESERVATION_KEY_PREFIX + userId + ":" + listingId;
-    }
-
-    // listingId is the last segment, like reservation keys, so both are summed per listing the same way
-    private String getPendingPurchaseKey(Long orderItemId, UUID listingId) {
-        return PENDING_PURCHASE_KEY_PREFIX + orderItemId + ":" + listingId;
-    }
 }
+

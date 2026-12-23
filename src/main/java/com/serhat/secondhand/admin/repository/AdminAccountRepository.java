@@ -30,6 +30,4 @@ public interface AdminAccountRepository extends JpaRepository<AdminAccount, Long
     @Modifying
     @Query("UPDATE AdminAccount a SET a.lastAssignedAt = :now WHERE a.id = :id")
     int touchLastAssigned(@Param("id") Long id, @Param("now") LocalDateTime now);
-
-    long countByStatusAndAvailability(AdminStatus status, AdminAvailability availability);
 }

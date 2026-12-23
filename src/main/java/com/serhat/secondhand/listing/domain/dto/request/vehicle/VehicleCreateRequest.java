@@ -14,7 +14,6 @@ public record VehicleCreateRequest(
     UUID brandId,
     UUID vehicleModelId,
     UUID vehicleGenerationId,
-    UUID vehicleEngineId,
     UUID vehicleTrimId,
     UUID vehicleVersionId,
     Integer year,

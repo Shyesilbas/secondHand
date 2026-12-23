@@ -355,7 +355,7 @@ public class AdminSanctionService {
     }
 
     /** Stale pending account blocks (end already passed) are rejected by the system and their task closed. */
-    @Scheduled(fixedDelayString = "${app.moderation.sanction-expiry-interval:PT1M}")
+    @Scheduled(fixedDelayString = "${app.moderation.sanction-expiry-interval}")
     @SchedulerLock(name = "adminStalePendingSanctions", lockAtMostFor = "PT50S", lockAtLeastFor = "PT10S")
     @Transactional
     public void rejectStalePending() {

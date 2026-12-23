@@ -7,7 +7,7 @@
     <table class="details" role="presentation">
         <tr><td class="label">Şikayet No</td><td class="value" th:text="${complaintId}">-</td></tr>
         <tr th:if="${listingTitle != null}"><td class="label">İlan</td><td class="value" th:text="${listingTitle}">-</td></tr>
-        <tr th:if="${violationLabel != null}"><td class="label">İhlal</td><td class="value" th:text="${violationLabel}">-</td></tr>
+        <tr th:replace="~{emails/fragments.html :: violation}"></tr>
     </table>
     <div class="note" th:if="${adminNotes != null}"><div class="note-title">Aura Güvenlik Raporu</div><span th:text="${adminNotes}">-</span></div>
     <p>İlanı kurallara uygun hale getirip İlanlarım sayfasından yeniden yayına alabilirsiniz. Ödenmiş ilan ve vitrin ücretleri iade edilmez.</p>

@@ -13,17 +13,13 @@ import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 public interface EscrowRepository extends JpaRepository<Escrow, Long> {
-    List<Escrow> findByOrderId(Long orderId);
 
     List<Escrow> findBySellerId(Long sellerId);
 
     Optional<Escrow> findByOrderItemId(Long orderItemId);
-
-    List<Escrow> findByOrderIdAndStatus(Long orderId, PaymentStatus status);
 
     List<Escrow> findByOrderItemIdIn(List<Long> orderItemIds);
 

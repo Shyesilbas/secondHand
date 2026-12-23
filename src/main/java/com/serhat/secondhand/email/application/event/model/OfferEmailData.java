@@ -1,22 +1,14 @@
 package com.serhat.secondhand.email.application.event.model;
 
-import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
+/** {@code expiresAt} is set only while the offer can still be answered or paid. */
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class OfferEmailData {
-    private String userName;
-    private String headerTitle;
-    private String headline;
-    private String listingTitle;
-    private int quantity;
-    private String totalPrice;
-    private String unitPrice;
-    private String expiresAt;
-    private String nextStep;
+public record OfferEmailData(
+        String listingTitle,
+        int quantity,
+        String totalPrice,
+        String unitPrice,
+        String expiresAt
+) {
 }

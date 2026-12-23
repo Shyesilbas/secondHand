@@ -223,11 +223,5 @@
 
     { "key": "OTHER_EQUIPMENT",               "label": "Diğer Spor Ekipmanları",                "discipline": "OTHER" }
   ],
-  "conditions": [
-    { "key": "NEW",      "label": "Sıfır / Ambalajında" },
-    { "key": "LIKE_NEW", "label": "Yeni Gibi (Temiz)" },
-    { "key": "GOOD",     "label": "İyi Durumda" },
-    { "key": "FAIR",     "label": "Kullanılmış / Orta" },
-    { "key": "WORN",     "label": "Yıpranmış / Hasarlı" }
-  ]
+  "conditions": ["NEW", "LIKE_NEW", "GOOD", "FAIR", "WORN"]
 }

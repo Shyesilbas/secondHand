@@ -1,5 +1,6 @@
 package com.serhat.secondhand.notification.template;
 
+import com.serhat.secondhand.payment.entity.PaymentTransactionType;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.notification.dto.NotificationRequest;
@@ -33,17 +34,6 @@ public class NotificationTemplateCatalog {
                         NotificationMetadataKeys.AGREEMENT_TYPE, agreementType,
                         NotificationMetadataKeys.VERSION, safeVersion
                 )));
-    }
-
-    public NotificationRequest agreementUpdatedForUser(Long userId, String agreementType, String version) {
-        NotificationRequest base = agreementUpdatedBroadcast(agreementType, version);
-        return NotificationRequest.of(
-                userId,
-                base.getType(),
-                base.getTitle(),
-                base.getMessage(),
-                base.getActionUrl(),
-                base.getMetadata());
     }
 
     public NotificationRequest orderCreated(Long userId, Long orderId, String orderNumber) {
@@ -139,22 +129,6 @@ public class NotificationTemplateCatalog {
                 "Order status updated",
                 "Order #" + safe(orderNumber) + " is now " + statusLabel + ".",
                 "/profile/orders",
-                toJson(payload));
-    }
-
-    public NotificationRequest listingSold(Long sellerId, UUID listingId, Long orderId, String orderNumber, String listingTitle) {
-        String listingText = listingTitle == null || listingTitle.isBlank() ? "Your listing" : ("“" + listingTitle + "”");
-        Map<String, String> payload = new LinkedHashMap<>();
-        payload.put(NotificationMetadataKeys.LISTING_ID, safeUuid(listingId));
-        payload.put(NotificationMetadataKeys.ORDER_ID, safeId(orderId));
-        payload.put(NotificationMetadataKeys.ORDER_NUMBER, safe(orderNumber));
-        payload.put(NotificationMetadataKeys.LISTING_TITLE, safe(listingTitle));
-        return NotificationRequest.of(
-                sellerId,
-                NotificationType.LISTING_SOLD,
-                "Listing sold",
-                listingText + " was sold (order #" + safe(orderNumber) + ").",
-                "/profile/i-sold",
                 toJson(payload));
     }
 
@@ -370,6 +344,17 @@ public class NotificationTemplateCatalog {
                 "Your payment" + listingPart + " was successful (" + safe(amountText) + " " + safe(currency) + ").",
                 "/ewallet",
                 toJson(payload));
+    }
+
+    public NotificationRequest membershipActivated(Long userId, String amountText, String currency, String transactionTypeLabel) {
+        return NotificationRequest.of(
+                userId,
+                NotificationType.PAYMENT_SUCCESS,
+                "Premium Üyelik Aktif",
+                "Tebrikler! Premium üyeliğiniz başarıyla aktif edildi. Premium avantajlarınızın tadını çıkarın.",
+                "/profile",
+                paymentSucceeded(userId, amountText, currency, null, transactionTypeLabel,
+                        PaymentTransactionType.MEMBERSHIP_PAYMENT.name(), null).getMetadata());
     }
 
     public NotificationRequest orderCompleted(Long buyerId, Long orderId, String orderNumber) {

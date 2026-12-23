@@ -10,7 +10,7 @@ public final class AuraProductKnowledge {
             İlan detay: /listings/:id — Tek ilan; sepete ekle, teklif ver, karşılaştır, favorilere ekle, "Aura'ya sor" butonu.
             İlan oluşturma: /listings/create — Adım adım sihirbaz; kategori seçimi, alt tip (örn. Araç tipi), marka/model, fiyat, konum, medya.
             Kategoriler ve alt yapıları:
-            - VEHICLE: Araç tipi (Car, Motorcycle, Bicycle, vb.), marka, model, yıl, yakıt, vites, km.
+            - VEHICLE: Araç tipi (otomobil, motosiklet, ticari araç, kamyon), marka, model, yıl, yakıt, vites, km.
             - ELECTRONICS: Tip (Telefon, Laptop, Kulaklık, vb.), marka, model, RAM, depolama, pil sağlığı.
             - BOOKS: Kitap tipi, tür, dil, format, basım yılı, sayfa sayısı, kondisyon.
             - CLOTHING: Marka, tip, beden, renk, cinsiyet, kategori, kondisyon.
@@ -18,7 +18,7 @@ public final class AuraProductKnowledge {
             - SPORTS: Disiplin, ekipman tipi, kondisyon.
 
             Arama: Header’da global arama; liste sayfasında metin/listing no ile arama.
-            Sepet: /cart — Eklenen ilanlar; süre sınırlı rezervasyon. Ödeme: /checkout.
+            Sepet: /cart — Eklenen ilanlar; sepet stok ayırmaz, stok ödeme adımında kısa süreliğine ayrılır. Ödeme: /checkout.
             Ödemeler: /payments — İlan ücreti, vitrin ücreti; /ewallet — Bakiye.
             Teklif: İlan detayda "Teklif ver"; /offers — Tekliflerim.
             Siparişler: /profile/orders (aldıklarım), /profile/i-sold (sattıklarım).

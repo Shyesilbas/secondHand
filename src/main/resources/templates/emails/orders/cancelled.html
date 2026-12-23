@@ -1,4 +1,21 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{emails/layout.html :: page(title=(${headerTitle} ?: 'Sipariş İptal Edildi'), body=~{emails/message-body.html :: body}, actionUrl=(${actionUrl} ?: '/profile/orders'), actionText=(${actionText} ?: 'Siparişlerimi Gör'))}">
+      th:replace="~{emails/layout.html :: page(title='Sipariş İptal Edildi', body=~{::section}, actionUrl=(${buyer} ? '/profile/orders' : '/profile/i-sold'), actionText=(${buyer} ? 'Siparişlerimi Gör' : 'Satışlarımı Gör'))}">
+<body>
+<section>
+    <!-- "requester" is the cancelling participant, or the refunded buyer when the system cancelled. -->
+    <th:block th:if="${requester}" th:switch="${cause}">
+        <p th:case="'SHIP_DEADLINE_MISSED'">Siparişiniz ([[${orderName}]]) satıcı [[${shipDeadlineHours}]] saat içinde kargoya vermediği için iptal edildi ve ödemeniz iade edildi.</p>
+        <p th:case="'SELLER_RESTRICTED'">Siparişiniz ([[${orderName}]]) satıcı hesabı kısıtlandığı için iptal edildi ve ödemeniz iade edildi.</p>
+        <p th:case="'MEETUP_EXPIRED'">Siparişiniz ([[${orderName}]]) güvenli buluşma [[${meetupExpiryDays}]] gün içinde tamamlanmadığı için iptal edildi ve ödemeniz iade edildi.</p>
+        <p th:case="'PARTICIPANT_REQUEST'">Siparişiniz ([[${orderName}]]) iptal edilmiştir.</p>
+    </th:block>
+    <th:block th:unless="${requester}" th:switch="${cause}">
+        <p th:case="'SHIP_DEADLINE_MISSED'">Sipariş [[${orderName}]] [[${shipDeadlineHours}]] saat içinde kargoya verilmediği için otomatik olarak iptal edildi.</p>
+        <p th:case="'SELLER_RESTRICTED'">Sipariş [[${orderName}]] hesabınız kısıtlandığı için otomatik olarak iptal edildi ve alıcıya iade yapıldı.</p>
+        <p th:case="'MEETUP_EXPIRED'">Sipariş [[${orderName}]] güvenli buluşma [[${meetupExpiryDays}]] gün içinde tamamlanmadığı için otomatik olarak iptal edildi.</p>
+        <p th:case="'PARTICIPANT_REQUEST'">Sipariş [[${orderName}]] karşı taraf tarafından iptal edildi.</p>
+    </th:block>
+</section>
+</body>
 </html>

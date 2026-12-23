@@ -1,10 +1,10 @@
 package com.serhat.secondhand.user.application.listener;
 
+import com.serhat.secondhand.email.application.event.model.UserSanctionEmailData;
+import com.serhat.secondhand.email.application.event.EmailEvent;
+import com.serhat.secondhand.email.application.EmailTemplate;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
-import com.serhat.secondhand.email.application.event.impl.UserSanctionEmailEvent;
-import com.serhat.secondhand.email.config.EmailConfig;
-import com.serhat.secondhand.email.domain.entity.enums.EmailType;
 import com.serhat.secondhand.notification.application.INotificationService;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
 import com.serhat.secondhand.user.application.event.UserSanctionChangedEvent;
@@ -32,11 +32,10 @@ class UserSanctionNotificationListenerTest {
 
     private final UserSanctionRepository repo = mock(UserSanctionRepository.class);
     private final EmailEventPublisher emails = mock(EmailEventPublisher.class);
-    private final EmailConfig config = mock(EmailConfig.class, RETURNS_DEEP_STUBS);
     private final INotificationService notifications = mock(INotificationService.class);
     private final NotificationTemplateCatalog templates = mock(NotificationTemplateCatalog.class);
     private final UserSanctionNotificationListener listener =
-            new UserSanctionNotificationListener(repo, emails, config, notifications, templates);
+            new UserSanctionNotificationListener(repo, emails, notifications, templates);
 
     private UserSanction sanction(boolean accountBlock) {
         UserSanction s = UserSanction.builder().id(UUID.randomUUID()).sanctionNo("SNC-2026-0007")
@@ -57,29 +56,30 @@ class UserSanctionNotificationListenerTest {
 
         listener.onSanctionChanged(new UserSanctionChangedEvent(s.getId(), 4L, Change.APPLIED, true));
 
-        ArgumentCaptor<UserSanctionEmailEvent> captor = ArgumentCaptor.forClass(UserSanctionEmailEvent.class);
+        ArgumentCaptor<EmailEvent> captor = ArgumentCaptor.forClass(EmailEvent.class);
         verify(emails).publish(captor.capture());
-        UserSanctionEmailEvent email = captor.getValue();
-        assertThat(email.getType()).isEqualTo(EmailType.SANCTION_APPLIED);
-        assertThat(email.getTemplatePath()).isEqualTo("moderation/sanction-applied.html");
-        assertThat(email.getData().getUserMessage()).isEqualTo("Toplu mesaj gönderdiniz.");
-        assertThat(email.getData().getBlockedActions()).containsExactly("Mesaj gönderme", "İlan verme");
-        assertThat(email.getData().getEndsAt()).isEqualTo("30.11.2026 10:00");
-        assertThat(email.getData().isAppealViaSupport()).isTrue();
-        assertThat(email.getData().toString()).doesNotContain("gizli not");
+        EmailEvent email = captor.getValue();
+        UserSanctionEmailData data = (UserSanctionEmailData) email.data();
+        assertThat(email.template()).isEqualTo(EmailTemplate.SANCTION_APPLIED);
+        assertThat(data.getUserMessage()).isEqualTo("Toplu mesaj gönderdiniz.");
+        assertThat(data.getBlockedActions()).containsExactlyInAnyOrder(RestrictedAction.SEND_MESSAGE, RestrictedAction.CREATE_LISTING);
+        assertThat(data.getEndsAt()).isEqualTo("30.11.2026 10:00");
+        assertThat(data.isAppealViaSupport()).isTrue();
+        assertThat(data.toString()).doesNotContain("gizli not");
         verify(templates).accountSanction(4L, s.getId(), "SNC-2026-0007", "APPLIED", s.getEndsAt());
     }
 
     @Test
-    void eachChangeHasItsOwnTemplate() {
+    void eachChangeHasItsOwnEmail() {
         UserSanction s = sanction(true);
         for (Change change : Change.values()) {
             listener.onSanctionChanged(new UserSanctionChangedEvent(s.getId(), 4L, change, true));
         }
-        ArgumentCaptor<UserSanctionEmailEvent> captor = ArgumentCaptor.forClass(UserSanctionEmailEvent.class);
+        ArgumentCaptor<EmailEvent> captor = ArgumentCaptor.forClass(EmailEvent.class);
         verify(emails, times(4)).publish(captor.capture());
-        assertThat(captor.getAllValues()).extracting(UserSanctionEmailEvent::getType).containsExactly(
-                EmailType.SANCTION_APPLIED, EmailType.SANCTION_UPDATED, EmailType.SANCTION_LIFTED, EmailType.SANCTION_EXPIRED);
+        assertThat(captor.getAllValues()).extracting(EmailEvent::template).containsExactly(
+                EmailTemplate.ACCOUNT_BLOCKED, EmailTemplate.SANCTION_UPDATED, EmailTemplate.SANCTION_LIFTED,
+                EmailTemplate.SANCTION_EXPIRED);
     }
 
     @Test

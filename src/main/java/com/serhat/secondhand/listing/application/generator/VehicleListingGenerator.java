@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.generator;
 
+import com.serhat.secondhand.core.seed.SeedKeyNormalizer;
 import com.serhat.secondhand.listing.application.attribute.ListingAttributeCatalogService;
 import com.serhat.secondhand.listing.application.vehicle.VehicleListingService;
 import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingCreateRequest;
@@ -69,8 +70,8 @@ class VehicleListingGenerator {
                     JOIN vehicle_models m ON m.id = g.vehicle_model_id
                     JOIN car_brands b ON b.id = m.car_brand_id
                     JOIN vehicle_types t ON t.id = m.vehicle_type_id
-                    WHERE b.name = ? AND m.name = ? AND g.name = ?
-                    """, p.brand(), p.model(), p.generation());
+                    WHERE UPPER(b.name) = ? AND m.name = ? AND g.name = ?
+                    """, SeedKeyNormalizer.toKey(p.brand()), p.model(), p.generation());
             if (rows.size() != 1) {
                 throw new IllegalStateException("prices.json vehicle '" + p.brand() + " / " + p.model() + " / "
                         + p.generation() + "' matches " + rows.size() + " catalog generations, expected 1");
@@ -146,7 +147,7 @@ class VehicleListingGenerator {
         LocalDate inspection = age >= 3 ? LocalDate.now().plusDays(random.between(30, 700)) : null;
 
         VehicleCreateRequest request = new VehicleCreateRequest(base, c.typeId(), c.brandId(), c.modelId(),
-                c.generationId(), version.id(), trimId, version.id(), year, mileage,
+                c.generationId(), trimId, version.id(), year, mileage,
                 null, null, null, null, null, color, null, null, null, null, null,
                 cond.accident(), cond.accident() ? cond.accidentText() : null, inspection, null, null, cond.attributes());
         return ListingGeneratorSupport.requireCreated(

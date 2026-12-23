@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.common;
 
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.listing.domain.dto.response.listing.ListingViewStatsDto;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.entity.ListingView;
@@ -65,7 +66,7 @@ public class ListingViewService {
 
             // Active Viewer Presence tracking in Redis (24-hour sliding window)
             try {
-                String presenceKey = "v4:listing:active_viewers:" + listingId;
+                String presenceKey = RedisKeys.listingActiveViewers(listingId);
                 redisTemplate.opsForZSet().add(presenceKey, dedupIdentifier, (double) System.currentTimeMillis());
                 redisTemplate.expire(presenceKey, Duration.ofHours(26));
             } catch (Exception e) {
@@ -73,7 +74,7 @@ public class ListingViewService {
             }
 
             // Fast Redis-based deduplication (0ms DB SELECT overhead)
-            String dedupKey = "v4:listing:view:dedup:" + dedupIdentifier + ":" + listingId;
+            String dedupKey = RedisKeys.listingViewDedup(dedupIdentifier, listingId);
             Duration dedupTtl = Duration.ofHours(ListingBusinessConstants.VIEW_DUPLICATE_WINDOW_HOURS);
 
             try {
@@ -129,7 +130,6 @@ public class ListingViewService {
                 .viewsByDate(new HashMap<>())
                 .build();
     }
-
 
     static String viewerIdentifier(Long userId, String ipHash) {
         if (userId != null) return "u:" + userId;
@@ -215,7 +215,7 @@ public class ListingViewService {
 
     public int getActiveViewerCount(UUID listingId) {
         if (listingId == null) return 0;
-        String presenceKey = "v4:listing:active_viewers:" + listingId;
+        String presenceKey = RedisKeys.listingActiveViewers(listingId);
         long twentyFourHoursAgo = System.currentTimeMillis() - (24L * 60L * 60L * 1000L);
         try {
             Long count = redisTemplate.opsForZSet().count(presenceKey, (double) twentyFourHoursAgo, Double.POSITIVE_INFINITY);
@@ -238,7 +238,7 @@ public class ListingViewService {
             List<Object> results = redisTemplate.executePipelined(
                     (org.springframework.data.redis.core.RedisCallback<Object>) connection -> {
                         for (UUID id : listingIds) {
-                            byte[] rawKey = ("v4:listing:active_viewers:" + id).getBytes(StandardCharsets.UTF_8);
+                            byte[] rawKey = RedisKeys.listingActiveViewers(id).getBytes(StandardCharsets.UTF_8);
                             connection.zSetCommands().zCount(rawKey, scoreRange);
                         }
                         return null;

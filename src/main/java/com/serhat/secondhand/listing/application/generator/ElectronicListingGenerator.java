@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.generator;
 
+import com.serhat.secondhand.core.seed.SeedKeyNormalizer;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -74,8 +75,8 @@ class ElectronicListingGenerator {
                     FROM electronic_models m
                     JOIN electronic_brands b ON b.id = m.brand_id
                     JOIN electronic_types t ON t.id = m.type_id
-                    WHERE t.name = ? AND b.name = ? AND m.name = ? AND m.source IS NOT NULL
-                    """, p.type(), p.brand(), p.model());
+                    WHERE t.name = ? AND UPPER(b.name) = ? AND m.name = ? AND m.source IS NOT NULL
+                    """, p.type(), SeedKeyNormalizer.toKey(p.brand()), p.model());
             if (rows.size() != 1) {
                 throw new IllegalStateException("prices.json electronics '" + p.type() + " / " + p.brand() + " / "
                         + p.model() + "' matches " + rows.size() + " catalog models with data, expected 1");

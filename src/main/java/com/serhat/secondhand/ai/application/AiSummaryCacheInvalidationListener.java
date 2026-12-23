@@ -1,6 +1,7 @@
 package com.serhat.secondhand.ai.application;
 
 import com.serhat.secondhand.core.redis.ExpiringCounter;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.review.application.event.ReviewCreatedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,8 +26,6 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Component
 @RequiredArgsConstructor
 public class AiSummaryCacheInvalidationListener {
-
-    static final String NEW_REVIEWS_KEY_PREFIX = "v4:ai:summary:new_reviews:";
 
     private final CacheManager cacheManager;
     private final ExpiringCounter expiringCounter;
@@ -55,7 +54,7 @@ public class AiSummaryCacheInvalidationListener {
     }
 
     private void refreshIfStale(Cache cache, String summaryKey) {
-        String counterKey = NEW_REVIEWS_KEY_PREFIX + summaryKey;
+        String counterKey = RedisKeys.aiSummaryNewReviews(summaryKey);
         Cache.ValueWrapper cached = cache.get(summaryKey);
         if (cached == null) {
             // Nothing cached: the next read summarizes every review, so start counting from zero.

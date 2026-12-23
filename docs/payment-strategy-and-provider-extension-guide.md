@@ -64,12 +64,17 @@ public class EWalletPaymentProviderAdapter implements PaymentProviderPort {
 
     @Override
     public PaymentResult process(User fromUser, User toUser, BigDecimal amount, UUID listingId, PaymentRequest request) {
-        return eWalletService.processEWalletPayment(fromUser, toUser, amount, listingId);
+        PaymentResult result = eWalletService.processEWalletPayment(fromUser, toUser, amount, listingId);
+        if (result.success() && toUser != null && request != null && request.transactionType() != null
+                && request.transactionType().isPlatformFee()) {
+            eWalletService.creditWalletQuietly(toUser, amount);   // platform ücreti sistem hesabına hemen geçer
+        }
+        return result;
     }
 }
 ```
 
-`EWalletService.processEWalletPayment` yalnızca **ödeyenin** cüzdanını kilitleyip düşer; alıcı satıcıya para burada geçmez (escrow akışı bunu sonradan yapar). Başarıda ve hatada `PaymentResult` döner, exception fırlatmaz:
+`EWalletService.processEWalletPayment` yalnızca **ödeyenin** cüzdanını kilitleyip düşer; ürün ödemesinde satıcıya para burada geçmez (escrow akışı bunu sonradan yapar). İlan, vitrin, üyelik ve kargo ücretlerinde (`PaymentTransactionType.isPlatformFee`) adapter tutarı sistem hesabına hemen yazar. Başarıda ve hatada `PaymentResult` döner, exception fırlatmaz:
 
 ```java
 EWallet fromWallet = getEWalletOrThrowWithLock(fromUser);
@@ -79,7 +84,7 @@ eWalletRepository.save(fromWallet);
 
 return PaymentResult.success(UUID.randomUUID().toString(), amount, "EWALLET",
         listingId, fromUser.getId(), toUser != null ? toUser.getId() : null);
-// catch (Exception e) -> PaymentResult.failure(e.getMessage(), amount, "EWALLET", ...)
+// catch (BusinessException e) ve catch (Exception e) -> PaymentResult.failure(e.getMessage(), amount, "EWALLET", ...)
 ```
 
 ### 2.3 `PaymentResult` ve `PaymentRequest`
@@ -93,7 +98,7 @@ PaymentResult.failure(String errorMessage, BigDecimal amount, String providerNam
                       UUID listingId, Long fromUserId, Long toUserId)
 ```
 
-[`PaymentRequest`](../src/main/java/com/serhat/secondhand/payment/dto/PaymentRequest.java) provider seçimini `providerName` ile, ne tür bir ödeme olduğunu `transactionType` ile (`PaymentTransactionType`: `LISTING_CREATION`, `ITEM_PURCHASE`, `ITEM_SALE`, `REFUND`, `EWALLET_DEPOSIT`, `EWALLET_WITHDRAWAL`, `EWALLET_PAYMENT_RECEIVED`, `SHOWCASE_PAYMENT`, `MEMBERSHIP_PAYMENT`) taşır. Diğer alanlar: `amount`, `listingId`, `orderItemId`, `orderId`, `verificationCode`, `acceptedAgreementIds`, `idempotencyKey`.
+[`PaymentRequest`](../src/main/java/com/serhat/secondhand/payment/dto/PaymentRequest.java) provider seçimini `providerName` ile, ne tür bir ödeme olduğunu `transactionType` ile (`PaymentTransactionType`: `LISTING_CREATION`, `ITEM_PURCHASE`, `ITEM_SALE`, `REFUND`, `EWALLET_DEPOSIT`, `EWALLET_WITHDRAWAL`, `EWALLET_PAYMENT_RECEIVED`, `SHOWCASE_PAYMENT`, `MEMBERSHIP_PAYMENT`, `SHIPPING_FEE`) taşır. Diğer alanlar: `amount`, `listingId`, `orderItemId`, `orderId`, `verificationCode`, `acceptedAgreementIds`, `idempotencyKey`.
 
 ---
 
@@ -370,7 +375,7 @@ public class IyzicoPaymentProviderAdapter implements PaymentProviderPort {
 4. Dış API çağrısı `process` içinde yapılırsa, çağıranın transaction'ı (checkout, vitrin, üyelik, ilan ücreti) çağrı süresince açık kalır. Yavaş ya da kesintiye açık provider'larda bunu tasarımda ele alın; Kafka'ya doğrudan yazmayın (bkz. outbox kuralı).
 5. Yeni bir işlem türü gerekiyorsa `PaymentTransactionType` (`payment/entity`) ve ödeme sonrası iş için bir `PaymentCompletedHandler` ekleyin; yönlendirme `supports` ile yapılır.
 6. Para akışı etkileniyorsa (escrow, iade) `escrow` ve `order` dokümanlarına bakın; bu adapter yalnızca tahsilatı yapar.
-7. Test: adapter için plain Mockito unit test; `PaymentProcessor` akışı için ilgili provider'ı mock'layın (`mvn test -Dmaven.test.skip=false -Dtest=<Class>`).
+7. Test: adapter için plain Mockito unit test; `PaymentProcessor` akışı için ilgili provider'ı mock'layın (`mvn test -Dtest=<Class>`).
 
 ---
 

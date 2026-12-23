@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{emails/layout.html :: page(title=(${headerTitle} ?: 'Ürününüz Satıldı'), body=~{::section}, actionUrl=(${actionUrl} ?: '/profile/i-sold'), actionText=(${actionText} ?: 'Satışlarımı Gör'))}">
+      th:replace="~{emails/layout.html :: page(title='Ürününüz Satıldı', body=~{::section}, actionUrl='/profile/i-sold', actionText='Satışlarımı Gör')}">
 <body>
 <section>
     <p>İlanınız için yeni bir sipariş alındı. Satış tutarı, alıcı teslimatı onaylayana kadar güvenli havuz hesabında tutulur.</p>
@@ -26,33 +26,9 @@
             <div>Alıcı platform kuponu kullandı ve <span th:text="${couponDiscountAmount}">0,00 TRY</span> indirim aldı. Bu indirim platform tarafından karşılanır; alıcının ödediği tutara eklenerek size aktarılır, kazancınız azalmaz.</div>
         </div>
     </th:block>
-    <table class="details" role="presentation">
-        <tr th:if="${!#strings.isEmpty(orderNumber)}"><td class="label">Sipariş</td><td class="value" th:text="${orderNumber}">#ORD-1234</td></tr>
-        <tr th:if="${!#strings.isEmpty(orderDate)}"><td class="label">Tarih</td><td class="value" th:text="${orderDate}">30.06.2026 12:00</td></tr>
-        <tr th:if="${!#strings.isEmpty(paymentMethod)}"><td class="label">Ödeme Yöntemi</td><td class="value" th:text="${paymentMethod}">E-Cüzdan</td></tr>
-        <tr th:if="${!#strings.isEmpty(deliveryMethod)}"><td class="label">Teslimat</td><td class="value" th:text="${deliveryMethod == 'SAFE_MEETUP' ? 'Elden güvenli buluşma' : 'Kargo'}">Kargo</td></tr>
-        <tr th:if="${!#strings.isEmpty(notes)}"><td class="label">Alıcı Notu</td><td class="value" th:text="${notes}">Not</td></tr>
-    </table>
-    <th:block th:if="${items != null and !#lists.isEmpty(items)}">
-        <p class="section-title">Satılan Ürünler</p>
-        <table class="details" role="presentation">
-            <tr th:each="item : ${items}">
-                <td class="label"><span th:text="${item.listing != null ? item.listing.title : 'Ürün'}">Ürün</span> <span th:if="${item.quantity != null and item.quantity > 1}" th:text="'x' + ${item.quantity}">x2</span></td>
-                <td class="value" th:text="${item.totalPrice != null ? (#numbers.formatDecimal(item.totalPrice, 1, 'POINT', 2, 'COMMA') + ' ' + (item.currency != null ? item.currency : 'TRY')) : ''}">0,00 TRY</td>
-            </tr>
-        </table>
-    </th:block>
-
-    <div class="note" th:if="${deliveryMethod == 'SHIPPING' and !#strings.isEmpty(shippingAddress)}">
-        <div class="note-title">Alıcı Kargo Adresi</div>
-        <div th:utext="${shippingAddress}">Adres</div>
-        <div class="muted">Ürünü kargoya verdikten sonra takip numarasını sipariş sayfasından girin.</div>
-    </div>
-    <div class="note" th:if="${deliveryMethod == 'SAFE_MEETUP'}">
-        <div class="note-title">Buluşma Noktası</div>
-        <div th:text="${meetupLocation}">Konum</div>
-        <div class="muted">Teslimat sırasında alıcının size ileteceği 6 haneli kodu sipariş sayfasına girerek teslimatı tamamlayın.</div>
-    </div>
+    <table th:replace="~{emails/fragments.html :: orderDetails('Alıcı Notu')}"></table>
+    <th:block th:replace="~{emails/fragments.html :: orderItems('Satılan Ürünler')}"></th:block>
+    <div th:replace="~{emails/fragments.html :: deliveryPlace('Alıcı Kargo Adresi', 'Ürünü kargoya verdikten sonra takip numarasını sipariş sayfasından girin.', 'Teslimat sırasında alıcının size ileteceği 6 haneli kodu sipariş sayfasına girerek teslimatı tamamlayın.')}"></div>
 </section>
 </body>
 </html>

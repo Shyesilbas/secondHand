@@ -1,11 +1,12 @@
 package com.serhat.secondhand.core.application;
 
+import com.serhat.secondhand.email.application.event.EmailEvent;
+import com.serhat.secondhand.email.application.EmailTexts;
+import com.serhat.secondhand.email.application.EmailTemplate;
+import com.serhat.secondhand.email.application.EmailFormats;
+import com.serhat.secondhand.core.dto.FeeScheduleDto;
 import com.serhat.secondhand.core.config.PlatformFeeConfig;
-import com.serhat.secondhand.email.application.EmailLinks;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
-import com.serhat.secondhand.email.application.event.impl.PlatformAnnouncementEmailEvent;
-import com.serhat.secondhand.email.application.event.model.GenericEmailData;
-import com.serhat.secondhand.email.config.EmailConfig;
 import com.serhat.secondhand.email.domain.entity.enums.EmailType;
 import com.serhat.secondhand.email.domain.repository.EmailRepository;
 import com.serhat.secondhand.user.application.SystemAccountService;
@@ -20,8 +21,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -36,7 +38,7 @@ public class CommissionAnnouncementService {
     private static final int BATCH_SIZE = 150;
 
     private final EmailEventPublisher emailEventPublisher;
-    private final EmailConfig emailConfig;
+    private final EmailTexts emailTexts;
     private final EmailRepository emailRepository;
     private final UserRepository userRepository;
     private final SystemAccountService systemAccountService;
@@ -45,8 +47,8 @@ public class CommissionAnnouncementService {
 
     /** Returns how many mails were queued. */
     public int announceToAllUsers() {
-        String subject = emailConfig.getSubject("email.subject.commission-announcement");
-        String message = buildMessage();
+        String subject = emailTexts.subject(EmailTemplate.COMMISSION_ANNOUNCEMENT);
+        Map<String, Object> data = announcementData();
         int queued = 0;
         Pageable pageable = PageRequest.of(0, BATCH_SIZE);
         Page<User> batch;
@@ -61,14 +63,7 @@ public class CommissionAnnouncementService {
                         || alreadySent.contains(user.getId())) {
                     continue;
                 }
-                var data = GenericEmailData.builder()
-                        .userName(user.getName())
-                        .headerTitle("Komisyon ve Ücret Düzenlemesi")
-                        .message(message)
-                        .actionText("Komisyon ve Ücretler")
-                        .actionUrl(EmailLinks.FEES)
-                        .build();
-                emailEventPublisher.publish(new PlatformAnnouncementEmailEvent(user, subject, data));
+                emailEventPublisher.publish(EmailEvent.of(EmailTemplate.COMMISSION_ANNOUNCEMENT, user, data));
                 queued++;
             }
             pageable = batch.nextPageable();
@@ -77,39 +72,25 @@ public class CommissionAnnouncementService {
         return queued;
     }
 
-    private String buildMessage() {
+    private Map<String, Object> announcementData() {
         var schedule = feeScheduleService.getFeeSchedule();
-        String date = platformFeeConfig.getCommission().getEffectiveFrom()
-                .format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
-        StringBuilder bands = new StringBuilder();
-        for (var band : schedule.commission().bands()) {
-            String range = band.maxAmount() == null
-                    ? money(band.minAmount()) + " TL ve üzeri"
-                    : money(band.minAmount()) + " - " + money(band.maxAmount().subtract(new BigDecimal("0.01"))) + " TL";
-            bands.append("<li>").append(range).append(": %").append(band.ratePercent().stripTrailingZeros().toPlainString())
-                    .append("</li>");
-        }
-        return "<p>%s tarihinden itibaren satışlarda yeni bir ücret modeli uygulanacak.</p>".formatted(date)
-                + "<p><strong>Satış komisyonu</strong> (araç ve emlak dışındaki ilanlar, satıştan tahsil edilir; "
-                + "ilan oluşturma ücreti alınmaz):</p><ul>" + bands + "</ul>"
-                + "<p><strong>Araç ve emlak ilanları</strong> için ilan oluşturma ücreti aynen devam eder "
-                + "(" + money(schedule.listingFee().totalFee()) + " TL, vergi dahil); bu ilanlardan satış komisyonu alınmaz.</p>"
-                + "<p><strong>Kargo ücreti:</strong> kargo ile teslim edilen siparişlerde alıcıdan sipariş başına "
-                + money(schedule.shippingFee()) + " TL sabit kargo ücreti alınır; elden teslimde alınmaz."
-                + freeShippingNote(schedule) + "</p>"
-                + "<p>Vitrin fiyatları değişmedi. Ayrıntılar için aşağıdaki sayfaya bakabilirsiniz.</p>";
+        Map<String, Object> data = new HashMap<>();
+        data.put("effectiveFrom", EmailFormats.date(platformFeeConfig.getCommission().getEffectiveFrom()));
+        data.put("bands", schedule.commission().bands().stream().map(CommissionAnnouncementService::band).toList());
+        data.put("listingFee", EmailFormats.amount(schedule.listingFee().totalFee()));
+        data.put("shippingFee", EmailFormats.amount(schedule.shippingFee()));
+        data.put("freeShippingThreshold", schedule.freeShippingThreshold() == null
+                ? null : EmailFormats.amount(schedule.freeShippingThreshold()));
+        return data;
     }
 
-    /** Free shipping above the threshold: the buyer pays nothing and the seller carries the fee. */
-    private String freeShippingNote(com.serhat.secondhand.core.dto.FeeScheduleDto schedule) {
-        if (schedule.freeShippingThreshold() == null) {
-            return "";
-        }
-        return " Bir satıcıdan yapılan alışverişin ürün tutarı (kupon sonrası) " + money(schedule.freeShippingThreshold())
-                + " TL ve üzerindeyse kargo alıcı için ücretsizdir; bu durumda kargo ücreti satıcının payından düşülür.";
-    }
-
-    private static String money(BigDecimal value) {
-        return value.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',');
+    /** {@code max} is inclusive, one kurus below the next band; null for the last band. */
+    private static Map<String, Object> band(FeeScheduleDto.Band band) {
+        Map<String, Object> row = new HashMap<>();
+        row.put("min", EmailFormats.amount(band.minAmount()));
+        row.put("max", band.maxAmount() == null
+                ? null : EmailFormats.amount(band.maxAmount().subtract(new BigDecimal("0.01"))));
+        row.put("rate", band.ratePercent().stripTrailingZeros().toPlainString());
+        return row;
     }
 }

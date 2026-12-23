@@ -1,5 +1,6 @@
 package com.serhat.secondhand.complaint.queue;
 
+import com.serhat.secondhand.core.redis.RedisKeys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -20,8 +21,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ComplaintWorkerLock {
 
-    public static final String LOCK_KEY = "v4:lock:complaint:worker";
-
     private static final DefaultRedisScript<Long> RELEASE_SCRIPT = releaseScript();
 
     private final StringRedisTemplate redisTemplate;
@@ -29,12 +28,12 @@ public class ComplaintWorkerLock {
     /** Returns the owner token when the lock was taken, empty when another instance holds it. */
     public Optional<String> tryAcquire(Duration ttl) {
         String token = UUID.randomUUID().toString();
-        Boolean acquired = redisTemplate.opsForValue().setIfAbsent(LOCK_KEY, token, ttl);
+        Boolean acquired = redisTemplate.opsForValue().setIfAbsent(RedisKeys.COMPLAINT_WORKER_LOCK, token, ttl);
         return Boolean.TRUE.equals(acquired) ? Optional.of(token) : Optional.empty();
     }
 
     public void release(String token) {
-        redisTemplate.execute(RELEASE_SCRIPT, List.of(LOCK_KEY), token);
+        redisTemplate.execute(RELEASE_SCRIPT, List.of(RedisKeys.COMPLAINT_WORKER_LOCK), token);
     }
 
     private static DefaultRedisScript<Long> releaseScript() {

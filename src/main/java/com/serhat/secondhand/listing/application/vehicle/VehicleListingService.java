@@ -83,7 +83,6 @@ public class VehicleListingService extends AbstractListingService<VehicleListing
                 request.brandId(),
                 request.vehicleModelId(),
                 request.vehicleGenerationId(),
-                request.vehicleEngineId(),
                 request.vehicleTrimId(),
                 request.vehicleVersionId()
         );
@@ -96,7 +95,6 @@ public class VehicleListingService extends AbstractListingService<VehicleListing
         entity.setBrand(res.brand());
         entity.setModel(res.model());
         entity.setGeneration(res.generation());
-        entity.setEngine(res.engine());
         entity.setTrim(res.trim());
         entity.setVehicleVersion(res.version());
     }
@@ -147,7 +145,6 @@ public class VehicleListingService extends AbstractListingService<VehicleListing
                 request.brandId(),
                 request.vehicleModelId(),
                 request.vehicleGenerationId(),
-                request.vehicleEngineId(),
                 request.vehicleTrimId(),
                 request.vehicleVersionId()
         );

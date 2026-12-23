@@ -1,13 +1,13 @@
 package com.serhat.secondhand.core.audit.service;
 
+import com.serhat.secondhand.email.application.event.model.SecurityAlertEmailData;
+import com.serhat.secondhand.email.application.event.EmailEvent;
+import com.serhat.secondhand.email.application.EmailTemplate;
 import com.serhat.secondhand.core.audit.dto.AuditLogDto;
 import com.serhat.secondhand.core.audit.entity.AuditLog;
 import com.serhat.secondhand.core.audit.mapper.AuditLogMapper;
 import com.serhat.secondhand.core.audit.repository.AuditLogRepository;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
-import com.serhat.secondhand.email.application.event.impl.SystemAuditEmailEvent;
-import com.serhat.secondhand.email.application.event.model.GenericEmailData;
-import com.serhat.secondhand.email.domain.entity.enums.EmailType;
 import com.serhat.secondhand.user.domain.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import com.serhat.secondhand.core.security.ClientIpResolver;
 
 @Service
@@ -28,93 +26,22 @@ import com.serhat.secondhand.core.security.ClientIpResolver;
 @Slf4j
 public class AuditLogService {
 
-    private static final DateTimeFormatter TURKISH_DATE_FORMATTER = DateTimeFormatter.ofPattern("dd MMMM yyyy, HH:mm", Locale.forLanguageTag("tr"));
-
     private final AuditLogRepository auditLogRepository;
     private final AuditLogMapper auditLogMapper;
     private final UserRepository userRepository;
     private final EmailEventPublisher emailEventPublisher;
     private final ClientIpResolver clientIpResolver;
 
-    private void sendAuditEmail(String userEmail, String subject, String content, EmailType emailType) {
+    private void sendSecurityAlert(EmailTemplate template, String userEmail, String ipAddress, String userAgent) {
         if (userEmail == null || userEmail.isBlank()) return;
         userRepository.findByEmail(userEmail).ifPresent(user -> {
             try {
-                var data = GenericEmailData.builder()
-                        .userName(user.getName())
-                        .headerTitle(subject)
-                        .message(content)
-                        .build();
-                emailEventPublisher.publish(new SystemAuditEmailEvent(user, subject, data));
-                log.info("Security audit email event published successfully to {} for subject: {}", userEmail, subject);
+                emailEventPublisher.publish(EmailEvent.of(template, user, SecurityAlertEmailData.of(
+                        ipAddress, userAgent, LocalDateTime.now(), template != EmailTemplate.PASSWORD_CHANGED)));
             } catch (Exception e) {
-                log.error("Failed to publish security audit email to {}: {}", userEmail, e.getMessage());
+                log.error("Failed to publish {} email to {}: {}", template, userEmail, e.getMessage());
             }
         });
-    }
-
-    private void appendDetailRow(StringBuilder sb, String label, String value) {
-        sb.append("<tr><td class='label'>").append(label).append("</td><td class='value'>")
-                .append(org.springframework.web.util.HtmlUtils.htmlEscape(value == null ? "" : value, "UTF-8"))
-                .append("</td></tr>");
-    }
-
-    private String formatIpAddress(String ip) {
-        if (ip == null || ip.isBlank()) return "Bilinmiyor";
-        if ("0:0:0:0:0:0:0:1".equals(ip) || "127.0.0.1".equals(ip)) {
-            return "127.0.0.1 (Yerel Sunucu)";
-        }
-        return ip;
-    }
-
-    private String formatTimestamp(LocalDateTime dateTime) {
-        if (dateTime == null) dateTime = LocalDateTime.now();
-        return dateTime.format(TURKISH_DATE_FORMATTER);
-    }
-
-    private String simplifyUserAgent(String userAgent) {
-        if (userAgent == null || userAgent.isBlank() || "Unknown".equalsIgnoreCase(userAgent)) {
-            return "Bilinmeyen Cihaz / Tarayıcı";
-        }
-        String os = "Bilinmeyen İşletim Sistemi";
-        if (userAgent.contains("Macintosh") || userAgent.contains("Mac OS X")) os = "macOS";
-        else if (userAgent.contains("Windows")) os = "Windows";
-        else if (userAgent.contains("iPhone") || userAgent.contains("iPad")) os = "iOS";
-        else if (userAgent.contains("Android")) os = "Android";
-        else if (userAgent.contains("Linux")) os = "Linux";
-
-        String browser = "Tarayıcı";
-        if (userAgent.contains("Chrome") && !userAgent.contains("Edg") && !userAgent.contains("OPR")) browser = "Google Chrome";
-        else if (userAgent.contains("Safari") && !userAgent.contains("Chrome")) browser = "Safari";
-        else if (userAgent.contains("Firefox")) browser = "Firefox";
-        else if (userAgent.contains("Edg")) browser = "Microsoft Edge";
-        else if (userAgent.contains("OPR") || userAgent.contains("Opera")) browser = "Opera";
-
-        return browser + " (" + os + ")";
-    }
-
-    private String buildAuditEmailHtml(String description, String eventTypeTitle, String ipAddress, String userAgent, LocalDateTime timestamp, String warningMessage, boolean isWarning) {
-        String formattedIp = formatIpAddress(ipAddress);
-        String formattedTime = formatTimestamp(timestamp);
-        String formattedAgent = simplifyUserAgent(userAgent);
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("<p>").append(description).append("</p>");
-        sb.append("<table class='details' role='presentation'>");
-        appendDetailRow(sb, "İşlem", eventTypeTitle);
-        appendDetailRow(sb, "IP Adresi", formattedIp);
-        appendDetailRow(sb, "Cihaz / Tarayıcı", formattedAgent);
-        appendDetailRow(sb, "Tarih ve Saat", formattedTime);
-        sb.append("</table>");
-
-        if (warningMessage != null && !warningMessage.isBlank()) {
-            sb.append("<div class='note").append(isWarning ? " note-warning" : "").append("'>")
-                    .append("<div class='note-title'>Güvenlik Notu</div>")
-                    .append(warningMessage)
-                    .append("</div>");
-        }
-
-        return sb.toString();
     }
 
     @Async("taskExecutor")
@@ -136,16 +63,7 @@ public class AuditLogService {
 
             // Successful logins are visible on the security page only; a failed attempt still alerts the owner.
             if (!success) {
-                String content = buildAuditEmailHtml(
-                        "Hesabınıza yönelik başarısız bir giriş denemesi tespit edildi.",
-                        "Başarısız Giriş Denemesi",
-                        ipAddress,
-                        userAgent,
-                        LocalDateTime.now(),
-                        "Eğer bu denemeyi siz yapmadıysanız hesabınız güvendedir, ancak şüpheli durumlara karşı şifrenizi güncelleyebilirsiniz.",
-                        true
-                );
-                sendAuditEmail(userEmail, "Güvenlik Uyarısı: Başarısız Giriş Denemesi", content, EmailType.SYSTEM);
+                sendSecurityAlert(EmailTemplate.LOGIN_FAILED, userEmail, ipAddress, userAgent);
             }
         } catch (Exception e) {
             log.error("Failed to save audit log for login: {}", e.getMessage());
@@ -212,25 +130,8 @@ public class AuditLogService {
             auditLogRepository.save(auditLog);
             log.info("Audit log saved for password change: {} - {}", userEmail, success ? "SUCCESS" : "FAILURE");
 
-            // Send Security Audit Email
-            String subject = success ? "Güvenlik Uyarısı: Şifreniz Değiştirildi" : "Güvenlik Uyarısı: Başarısız Şifre Değiştirme Denemesi";
-            String description = success 
-                    ? "Hesabınızın şifresi başarıyla değiştirildi."
-                    : "Hesabınızın şifresini değiştirmek için başarısız bir deneme yapıldı.";
-            String warningMsg = success 
-                    ? "Eğer bu şifre değişikliğini siz yapmadıysanız lütfen hemen şifrenizi sıfırlayın veya destek ekibimizle iletişime geçin."
-                    : null;
-
-            String content = buildAuditEmailHtml(
-                    description, 
-                    success ? "Şifre Değişikliği" : "Başarısız Şifre Değiştirme", 
-                    ipAddress, 
-                    userAgent, 
-                    LocalDateTime.now(), 
-                    warningMsg, 
-                    !success
-            );
-            sendAuditEmail(userEmail, subject, content, EmailType.PASSWORD_RESET);
+            sendSecurityAlert(success ? EmailTemplate.PASSWORD_CHANGED : EmailTemplate.PASSWORD_CHANGE_FAILED,
+                    userEmail, ipAddress, userAgent);
         } catch (Exception e) {
             log.error("Failed to save audit log for password change: {}", e.getMessage());
         }

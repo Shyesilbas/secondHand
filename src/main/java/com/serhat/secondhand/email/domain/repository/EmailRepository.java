@@ -2,8 +2,6 @@ package com.serhat.secondhand.email.domain.repository;
 
 import com.serhat.secondhand.email.domain.entity.Email;
 import com.serhat.secondhand.email.domain.entity.enums.EmailType;
-import com.serhat.secondhand.email.domain.entity.enums.EmailStatus;
-import com.serhat.secondhand.user.domain.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -42,8 +40,6 @@ public interface EmailRepository extends JpaRepository<Email, UUID> {
 
     Page<Email> findByUserIdAndEmailTypeIn(Long userId, Collection<EmailType> emailTypes, Pageable pageable);
 
-    boolean existsByUser_IdAndEmailTypeAndSubject(Long userId, EmailType emailType, String subject);
-
     @Query("select e.user.id from Email e where e.user.id in :userIds and e.emailType = :emailType and e.subject = :subject")
     Set<Long> findUserIdsBySubjectAndEmailType(
             @Param("userIds") Collection<Long> userIds,
@@ -52,8 +48,6 @@ public interface EmailRepository extends JpaRepository<Email, UUID> {
     );
 
     java.util.Optional<Email> findByIdAndRecipientEmail(UUID id, String recipientEmail);
-
-    Page<Email> findByRecipientEmail(String email, Pageable pageable);
 
     @Modifying
     @Query("DELETE FROM Email e WHERE e.createdAt < :cutoffDate")

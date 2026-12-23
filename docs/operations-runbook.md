@@ -18,7 +18,7 @@ Bu doküman çalışan sistemde sık görülen arıza durumları için adım ad�
 | Prod'da uygulama başlamıyor, `IllegalStateException` | `ProdSecurityGuard` ihlali | 6 |
 | Zamanlanmış iş (kampanya, sipariş tamamlama) çalışmıyor | Scheduler ve kilit | 7 |
 
-Health ve metrikler: ayrı yönetim portu `MANAGEMENT_SERVER_PORT` (`local` profilinde varsayılan `8081`, `prod` profilinde varsayılan `9090`) üzerinden `/actuator/health` ve `/actuator/prometheus` sunulur; `8080` üzerinde Prometheus ucu açılmaz. `docker-compose.yml` içinde Prometheus (`:9090`), Grafana (`:3000`, hazır `secondhand-overview` panosu) ve `redis-exporter` bulunur; alarm kuralları `monitoring/prometheus/alerts.yml` altındadır.
+Health ve metrikler: ayrı yönetim portu `MANAGEMENT_SERVER_PORT` (`local` profilinde varsayılan `8081`, `prod` profilinde varsayılan `9090`) üzerinden `/actuator/health` ve `/actuator/prometheus` sunulur; `8080` üzerinde Prometheus ucu açılmaz. `docker-compose.yml` içinde Prometheus (`:9090`), Grafana (`:3000`, hazır `secondhand-overview` panosu) ve `redis-exporter` bulunur; bunlar varsayılan olarak kapalıdır, `./scripts/start_all.sh --monitoring` ya da `docker compose --profile monitoring up -d` ile açılır. Alarm kuralları `monitoring/prometheus/alerts.yml` altındadır.
 
 ---
 
@@ -63,7 +63,7 @@ WHERE status = 'FAILED' AND id = '<event-id>';
 > Yeniden gönderim güvenlidir çünkü consumer'lar `processed_kafka_events` ile mükerrer mesajı atlar. İstisna: ilgili anahtarın kaydı 3 günlük retention ile silinmişse ([ADR-0001](adr/0001-transactional-outbox-with-polling.md)) eski bir event ikinci kez işlenebilir. Çok eski bir `FAILED` kaydı kuyruğa almadan önce ilgili ödemenin/escrow'un güncel durumunu kontrol edin.
 
 ### 2.4 Hepsi `PENDING` ama hiçbiri işlenmiyor
-Kafka erişimini kontrol edin; worker, broker ack'ini `app.outbox.publish-timeout-seconds` (varsayılan 15) kadar bekler ve zaman aşımı başarısız deneme sayılır. Loglarda `outbox processing failed` satırlarına bakın.
+Kafka erişimini kontrol edin; worker, broker ack'ini `app.outbox.publish-timeout` (varsayılan 15 sn) kadar bekler ve zaman aşımı başarısız deneme sayılır. Loglarda `outbox processing failed` satırlarına bakın.
 ```bash
 docker logs --tail 100 secondhand_kafka_dev
 ```
@@ -91,7 +91,7 @@ DLT'den otomatik geri okuma yoktur. Kaynak kaydı hâlâ outbox'ta ise 2.3'teki 
 
 ## 4. Stok: Redis ve PostgreSQL Farkı
 
-Satılabilir stok Redis'te, kalıcı stok PostgreSQL'dedir ([ADR-0002](adr/0002-redis-lua-stock-reservation.md)). Kısa süreli fark normaldir; `StockReservationReconciliationScheduler` açıklanamayan farkı varsayılan 5 dakikada bir (`app.inventory.reconciliation.fixed-delay-ms`) düzeltir ve loglarda `[STOCK RECONCILIATION]` önekiyle yazar.
+Satılabilir stok Redis'te, kalıcı stok PostgreSQL'dedir ([ADR-0002](adr/0002-redis-lua-stock-reservation.md)). Kısa süreli fark normaldir; `StockReservationReconciliationScheduler` açıklanamayan farkı varsayılan 5 dakikada bir (`app.inventory.reconciliation.interval`) düzeltir ve loglarda `[STOCK RECONCILIATION]` önekiyle yazar.
 
 1. Önce loglarda `[STOCK RECONCILIATION]` satırlarına bakın; scheduler çalışıyor mu ve ilgili ilanı atlıyor mu (ör. "non-numeric hold; skipped").
 2. Bir ilan için anahtarları görün (`{listingId}` yerine gerçek UUID):
@@ -118,7 +118,9 @@ Belirti: eski bir veritabanında ilk açılış checksum hatasıyla durur. Neden
 
 ## 6. Prod Başlangıç Hatası
 
-`ProdSecurityGuard` tüm ihlalleri toplayıp tek `IllegalStateException` ile uygulamayı durdurur. Mesajdaki maddeleri gidermek için [ci-cd-and-deployment-guide.md](ci-cd-and-deployment-guide.md) 3. bölümündeki listeye bakın (JWT anahtarı, `RATE_LIMIT_ENABLED`, Actuator exposure, `COOKIE_SECURE`, CORS origin'leri).
+`ProdSecurityGuard` tüm ihlalleri toplayıp tek `IllegalStateException` ile uygulamayı durdurur. Mesajdaki maddeleri gidermek için [ci-cd-and-deployment-guide.md](ci-cd-and-deployment-guide.md) 3. bölümündeki listeye bakın (JWT anahtarı, `RATE_LIMIT_ENABLED`, Actuator exposure, `COOKIE_SECURE`, CORS origin'leri, `REDIS_PASSWORD`).
+
+Uygulama açılıyor ama admin paneline girilemiyorsa: prod'da ilk admin için varsayılan parola yoktur. `ADMIN_BOOTSTRAP_EMAIL` ve `ADMIN_BOOTSTRAP_PASSWORD` verilmediyse `AdminBootstrapRunner` uyarı loglar ve hesap açmaz. İkisini tanımlayıp yeniden başlatın; `admins` tablosu boşsa hesap oluşturulur.
 
 ---
 
@@ -129,10 +131,14 @@ Dağıtık çalışmada çift tetiklenmeyi ShedLock engeller (`@SchedulerLock`).
 | Scheduler | Görev | Aralık |
 | :--- | :--- | :--- |
 | `OutboxHousekeepingScheduler` | `PROCESSED` outbox ve `processed_kafka_events` temizliği | Her gece 03:00 (`app.outbox.cleanup.cron`), retention 3 gün |
-| `StockReservationReconciliationScheduler` | Redis/PostgreSQL stok farkı | 5 dk |
-| `CartReservationScheduler` | Süresi dolan sepet rezervasyonu | 60 sn (`app.cart.scheduler.cleanup-fixed-rate-ms`) |
+| `StockReservationReconciliationScheduler` | Redis/PostgreSQL stok farkı | 5 dk (`app.inventory.reconciliation.interval`) |
 | `OrderCompletionScheduler` | Sipariş otomatik durum ve tamamlama | `OrderBusinessConstants.STATUS_UPDATE_INTERVAL_MINUTES` |
-| Outbox worker'ları | Kafka'ya yayın | 5 sn |
+| Outbox worker'ları | Kafka'ya yayın | 5 sn (`app.outbox.poll-delay`) |
+| `TokenCleanupScheduler` | Süresi dolan token'lar | 5 dk (`app.auth.token-cleanup-interval`) |
+| `UserSanctionExpiryScheduler` | Biten yaptırımlar | 1 dk (`app.moderation.sanction-expiry-interval`) |
+| `ComplaintReviewWorker` | Aura şikayet incelemesi (kendi Redis kilidi) | Saat başı (`app.moderation.worker.cron`) |
+| `EmailPurgeScheduler` | Eski uygulama içi mailler | Günlük (`app.email.history.purge-cron`) |
+| `MembershipScheduler` | Premium yenileme veya FREE'ye düşürme | `app.membership.renewal-cron` |
 
 Bir iş çalışmıyorsa: loglarda başlangıç satırını arayın, uygulamanın birden fazla instance'ta çalışıp kilidi başka instance'ın tutup tutmadığını kontrol edin ve `lockAtMostFor` süresi dolana kadar bekleyin.
 

@@ -11,7 +11,6 @@ import com.serhat.secondhand.user.domain.entity.enums.SanctionSource;
 import com.serhat.secondhand.user.domain.entity.enums.SanctionStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,8 +24,6 @@ import java.util.Optional;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
-
-    Optional<Order> findByOrderNumber(String orderNumber);
 
     @Query("SELECT DISTINCT o FROM Order o LEFT JOIN FETCH o.orderItems oi LEFT JOIN FETCH oi.seller LEFT JOIN FETCH o.user WHERE o.orderNumber = :orderNumber")
     Optional<Order> findByOrderNumberWithItemsAndSellers(@Param("orderNumber") String orderNumber);
@@ -213,6 +210,4 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
            "AND o.status IN :statuses " +
            "ORDER BY o.createdAt DESC")
     List<Order> findActiveOrdersForBuyer(@Param("userId") Long userId, @Param("statuses") List<OrderStatus> statuses);
-
-    boolean existsByUserIdAndStatus(Long userId, OrderStatus status);
 }

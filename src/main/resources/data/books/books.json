@@ -464,7 +464,10 @@
       },
       {
         "key": "OTHER",
-        "label": "Diğer Edebiyat Kitapları"
+        "label": "Diğer Edebiyat Kitapları",
+        "replaces": [
+          "OTHER"
+        ]
       }
     ],
     "BIYOGRAFI_ANI_GEZI": [
@@ -1037,26 +1040,5 @@
       "label": "Cep Boy"
     }
   ],
-  "conditions": [
-    {
-      "key": "NEW",
-      "label": "Sıfır / Ambalajında"
-    },
-    {
-      "key": "LIKE_NEW",
-      "label": "Yeni Gibi (Temiz)"
-    },
-    {
-      "key": "GOOD",
-      "label": "İyi Durumda"
-    },
-    {
-      "key": "ACCEPTABLE",
-      "label": "Kullanılmış / Çizikli"
-    },
-    {
-      "key": "WORN",
-      "label": "Yıpranmış / Hasarlı"
-    }
-  ]
+  "conditions": ["NEW", "LIKE_NEW", "GOOD", "ACCEPTABLE", "WORN"]
 }

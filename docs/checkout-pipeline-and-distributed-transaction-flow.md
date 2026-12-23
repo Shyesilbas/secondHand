@@ -100,7 +100,7 @@ Pazaryerinde bir alıcı, tek bir sepette birden fazla farklı satıcının ür�
 
 ---
 
-Kargo siparişlerinde `OrderCreationService` sabit kargo ücretini (`app.platform.shipping-fee`) her satıcı siparişine yazar; `OrderPaymentService` ürün ödemelerinden sonra ayrı bir `SHIPPING_FEE` ödemesi ekler ve checkout sonuç toplamı bu ücreti içerir. `Order.totalAmount` yalnızca ürün tutarıdır. Sipariş ürün tutarı (kupon sonrası) `app.platform.shipping.free-threshold` değerine ulaşıyorsa alıcıdan kargo ücreti alınmaz, bedel satıcıya yazılır (`orders.seller_shipping_charge`). Komisyon checkout'ta değil, escrow `hold` anında kalem bazında hesaplanır.
+Kargo siparişlerinde `OrderCreationService` sabit kargo ücretini (`app.platform.shipping.fee`) her satıcı siparişine yazar; `OrderPaymentService` ürün ödemelerinden sonra ayrı bir `SHIPPING_FEE` ödemesi ekler ve checkout sonuç toplamı bu ücreti içerir. `Order.totalAmount` yalnızca ürün tutarıdır. Sipariş ürün tutarı (kupon sonrası) `app.platform.shipping.free-threshold` değerine ulaşıyorsa alıcıdan kargo ücreti alınmaz, bedel satıcıya yazılır (`orders.seller_shipping_charge`). Komisyon checkout'ta değil, escrow `hold` anında kalem bazında hesaplanır.
 
 ## 3. Dağıtık Transaction Güvenliği ve Rollback Protokolü
 
@@ -122,7 +122,7 @@ flowchart TD
     subgraph SuccessPhase ["Başarılı Commit Sonrası (afterCommit)"]
         H["DB Commit Başarılı"] --> I["consumeReservationsOnSuccess()<br/>reservation key -> pending key"]
         H --> J["PaymentOutboxWorker: payment.completed.v1 yayınlanır"]
-        J --> K["InventoryKafkaConsumer<br/>PostgreSQL listings.stock atomik düşürülür"]
+        J --> K["InventoryKafkaConsumer<br/>PostgreSQL inventory.available_quantity atomik düşürülür"]
     end
 ```
 
@@ -139,7 +139,7 @@ Eğer tüm adımlar başarılı geçmesine rağmen PostgreSQL `commit` anında b
 
 ### 3.3. Asenkron Stok Düşümü ve Auto-Healing
 1. Ödeme kaydıyla aynı transaction içinde `payment_outbox_events` satırı yazılır; commit sonrası `PaymentOutboxWorker` bu satırı `payment.completed.v1` olarak Kafka'ya gönderir. Aynı anda `afterCommit` kancası rezervasyonu `v4:inventory:pending:{orderItemId}:{listingId}` işaretine çevirir (Redis stoku değişmez).
-2. `InventoryKafkaConsumer`, `processed_kafka_events` tablosunda idempotency kontrolü yaparak PostgreSQL'deki `listings` tablosunun kalıcı `stock` kolonunu düşürür.
+2. `InventoryKafkaConsumer`, `processed_kafka_events` tablosunda idempotency kontrolü yaparak PostgreSQL'deki `inventory` tablosunun kalıcı `available_quantity` kolonunu düşürür.
 3. Eğer Kafka veya veritabanı tüketicisinde bir gecikme olursa, arka planda çalışan `StockReservationReconciliationScheduler` Redis ve PostgreSQL arasındaki farkları tespit ederek otomatik mutabakat sağlar (*auto-healing*).
 
 ---

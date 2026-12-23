@@ -11,7 +11,7 @@ Manages unidirectional buyer-to-seller follow relationships (`seller_follows` ta
 ## Business Rules & Invariants
 - **No Self-Follow (`FollowErrorCodes`):** Users cannot follow their own profile (`CANNOT_FOLLOW_SELF`), and duplicate active follows return `ALREADY_FOLLOWING`.
 - **Soft-Delete & Reactivation Lifecycle:** Unfollowing sets `deleted_at = now()` (`markDeleted`, filtered via `@SQLRestriction("deleted_at IS NULL")`). Re-following an unfollowed seller clears `deleted_at = null` and resets `notifyOnNewListing = true` on the existing row rather than inserting a duplicate.
-- **After-Commit New Listing Broadcast (`NewListingNotificationListener`):** Listens to `NewListingCreatedEvent` (`TransactionPhase.AFTER_COMMIT`, async `"notificationExecutor"`), queries active followers with `notifyOnNewListing = true`, and dispatches both in-app notifications (`NotificationEventPublisher`) and `NewListingEmailEvent` (`EmailEventPublisher` -> `mail.dispatch.v1`).
+- **After-Commit New Listing Broadcast (`NewListingNotificationListener`):** Listens to `NewListingCreatedEvent` (`TransactionPhase.AFTER_COMMIT`, async `"notificationExecutor"`), queries active followers with `notifyOnNewListing = true`, and dispatches both in-app notifications (`NotificationEventPublisher`) and the `EmailTemplate.NEW_LISTING` mail (`EmailEventPublisher` -> `mail.dispatch.v1`).
 
 ## API (`SellerFollowController`, `/api/v1/follows`)
 - `POST /{user-id}` & `DELETE /{user-id}` — follow or soft-unfollow a seller.

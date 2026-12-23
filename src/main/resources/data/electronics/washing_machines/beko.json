@@ -1,45 +1,6 @@
 [
-  {
-    "brand": "BEKO",
-    "type": "WASHING_MACHINE",
-    "name": "AquaTech 10kg",
-    "isLegacy": false,
-    "releaseYear": 2022,
-    "aliases": [
-      "Beko AquaTech",
-      "AquaTech 10"
-    ]
-  },
-  {
-    "brand": "BEKO",
-    "type": "WASHING_MACHINE",
-    "name": "ProSmart Inverter 9kg",
-    "isLegacy": true,
-    "releaseYear": 2021,
-    "aliases": [
-      "Beko ProSmart",
-      "ProSmart 9"
-    ]
-  },
-  {
-    "brand": "BEKO",
-    "type": "WASHING_MACHINE",
-    "name": "AutoDose 8kg",
-    "isLegacy": false,
-    "releaseYear": 2022,
-    "aliases": [
-      "Beko AutoDose",
-      "AutoDose 8"
-    ]
-  },
-  {
-    "brand": "BEKO",
-    "type": "WASHING_MACHINE",
-    "name": "SteamCure 7kg",
-    "isLegacy": true,
-    "releaseYear": 2021,
-    "aliases": [
-      "SteamCure 7kg"
-    ]
-  }
+  { "name": "AquaTech 10kg", "releaseYear": 2022, "aliases": ["Beko AquaTech", "AquaTech 10"] },
+  { "name": "ProSmart Inverter 9kg", "releaseYear": 2021, "isLegacy": true, "aliases": ["Beko ProSmart", "ProSmart 9"] },
+  { "name": "AutoDose 8kg", "releaseYear": 2022, "aliases": ["Beko AutoDose", "AutoDose 8"] },
+  { "name": "SteamCure 7kg", "isLegacy": true, "releaseYear": 2021 }
 ]

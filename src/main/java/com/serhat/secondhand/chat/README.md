@@ -21,7 +21,7 @@ Provides real-time 1-on-1 buyer-seller messaging (`chat_rooms` and `messages` ta
 - **Moderation tombstone:** a penalty on a complaint with `reportedMessageId` sets `messages.removed_by_moderation`; `ChatMessageMapper` then nulls the content for clients while the row keeps its text for appeal review. An approved appeal restores it (`SanctionExecutor`).
 
 ## WebSocket & Redis
-- STOMP endpoint: `/ws` (SockJS, authenticated on `CONNECT` via a STOMP `Authorization: Bearer` header or the `sh_at` cookie copied at handshake (`WebSocketConfig`, `WebSocketSecurityConfig`)).
+- STOMP endpoint: `/ws` (plain WebSocket, no SockJS fallback, authenticated on `CONNECT` via a STOMP `Authorization: Bearer` header or the `sh_at` cookie copied at handshake (`WebSocketConfig`, `WebSocketSecurityConfig`)).
 - Inbound destinations (`ChatWebSocketController`): `/app/chat.sendMessage` (`ChatMessageDto`), `/app/chat.joinRoom`, `/app/chat.leaveRoom`, `/app/chat.markAsRead`. Outbound: `/topic/chat/{roomId}`. The broker is Spring's simple broker (`WebSocketConfig.enableSimpleBroker`); `ChatNotificationService` sends through `StompFanoutPublisher`, which publishes on the Redis channel `v4:ws:fanout` so every instance (`StompFanoutListener`) delivers to its own clients. If Redis is down the push reaches only local clients and the error is logged.
 
 ## API (`ChatRestController`, `/api/v1/chats`)

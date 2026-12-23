@@ -1,5 +1,6 @@
 package com.serhat.secondhand.coupon.application;
 
+import com.serhat.secondhand.core.redis.RedisKeys;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
@@ -39,8 +40,8 @@ public class CouponRedisLimiterService {
      */
 
     public int acquireCouponUsage(String couponCode, Long userId, Integer globalLimit, Integer userLimit, long ttlSeconds) {
-        String globalKey = globalKey(couponCode);
-        String userKey = userKey(couponCode, userId);
+        String globalKey = RedisKeys.couponGlobalUsage(couponCode);
+        String userKey = RedisKeys.couponUserUsage(couponCode, userId);
 
         int gLimit = (globalLimit != null && globalLimit > 0) ? globalLimit : -1;
         int uLimit = (userLimit != null && userLimit > 0) ? userLimit : -1;
@@ -65,18 +66,11 @@ public class CouponRedisLimiterService {
     /** Undoes one {@link #acquireCouponUsage} that was counted but whose redemption did not commit. */
     public void releaseCouponUsage(String couponCode, Long userId) {
         try {
-            redisTemplate.execute(releaseCouponScript, List.of(globalKey(couponCode), userKey(couponCode, userId)));
+            redisTemplate.execute(releaseCouponScript, List.of(
+                    RedisKeys.couponGlobalUsage(couponCode), RedisKeys.couponUserUsage(couponCode, userId)));
         } catch (org.springframework.dao.DataAccessException | org.springframework.data.redis.serializer.SerializationException e) {
             // The counters are only a pre-check; the database limits still apply.
             log.error("Failed to release Redis coupon usage for coupon: {}, user: {}", couponCode, userId, e);
         }
-    }
-
-    private static String globalKey(String couponCode) {
-        return "v4:coupon:usage:global:" + couponCode.toUpperCase();
-    }
-
-    private static String userKey(String couponCode, Long userId) {
-        return "v4:coupon:usage:user:" + couponCode.toUpperCase() + ":" + userId;
     }
 }

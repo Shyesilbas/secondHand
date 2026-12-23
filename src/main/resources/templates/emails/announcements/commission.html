@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{emails/layout.html :: page(title='Komisyon ve Ücret Düzenlemesi', body=~{::section}, actionUrl='/fees', actionText='Komisyon ve Ücretler')}">
+<body>
+<section>
+    <p>[[${effectiveFrom}]] tarihinden itibaren satışlarda yeni bir ücret modeli uygulanacak.</p>
+    <p><strong>Satış komisyonu</strong> (araç ve emlak dışındaki ilanlar, satıştan tahsil edilir; ilan oluşturma ücreti alınmaz):</p>
+    <ul>
+        <li th:each="band : ${bands}">[[${band['min']}]][[${band['max'] == null ? ' TL ve üzeri' : ' - ' + band['max'] + ' TL'}]]: %[[${band['rate']}]]</li>
+    </ul>
+    <p><strong>Araç ve emlak ilanları</strong> için ilan oluşturma ücreti aynen devam eder ([[${listingFee}]] TL, vergi dahil); bu ilanlardan satış komisyonu alınmaz.</p>
+    <p><strong>Kargo ücreti:</strong> kargo ile teslim edilen siparişlerde alıcıdan sipariş başına [[${shippingFee}]] TL sabit kargo ücreti alınır; elden teslimde alınmaz.<th:block th:if="${freeShippingThreshold != null}"> Bir satıcıdan yapılan alışverişin ürün tutarı (kupon sonrası) [[${freeShippingThreshold}]] TL ve üzerindeyse kargo alıcı için ücretsizdir; bu durumda kargo ücreti satıcının payından düşülür.</th:block></p>
+    <p>Vitrin fiyatları değişmedi. Ayrıntılar için aşağıdaki sayfaya bakabilirsiniz.</p>
+</section>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{emails/layout.html :: page(title=#{${'email.' + mail + '.title'}}, body=~{::section}, actionUrl='/offers', actionText=#{${'email.' + mail + '.action'}})}">
+<body>
+<section>
+    <p th:text="#{${'email.' + mail + '.headline'}}">İlanınız için yeni bir teklif geldi.</p>
+    <div class="amount">
+        <div class="amount-label" th:text="#{${'email.' + mail + '.amount-label'}}">Teklif Tutarı</div>
+        <div class="amount-value" th:text="${totalPrice}">0,00 TRY</div>
+    </div>
+    <table class="details" role="presentation">
+        <tr><td class="label">İlan</td><td class="value" th:text="${listingTitle}">İlan başlığı</td></tr>
+        <tr th:if="${quantity > 1}"><td class="label">Adet</td><td class="value" th:text="${quantity}">2</td></tr>
+        <tr th:if="${quantity > 1}"><td class="label">Birim Fiyat</td><td class="value" th:text="${unitPrice}">0,00 TRY</td></tr>
+        <tr th:if="${expiresAt != null}"><td class="label">Son Geçerlilik</td><td class="value" th:text="${expiresAt}">16.11.2026 14:00</td></tr>
+    </table>
+    <p th:if="${#messages.msgOrNull('email.' + mail + '.next-step') != null}" th:text="${#messages.msgOrNull('email.' + mail + '.next-step')}">Sıradaki adım</p>
+</section>
+</body>
+</html>

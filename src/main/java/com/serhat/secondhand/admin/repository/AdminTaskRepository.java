@@ -50,8 +50,6 @@ public interface AdminTaskRepository extends JpaRepository<AdminTask, Long> {
                                     @Param("referenceIds") Collection<String> referenceIds);
 
 
-    long countByStatusAndAssignedAdminIsNull(AdminTaskStatus status);
-
 
 
     @Query("SELECT t FROM AdminTask t WHERE t.assignedAdmin.id = :adminId AND t.status = :status AND t.closedAt >= :since")

@@ -12,9 +12,7 @@ import com.serhat.secondhand.user.domain.exception.UserAlreadyExistsException;
 import com.serhat.secondhand.user.domain.mapper.UserMapper;
 import com.serhat.secondhand.user.domain.repository.UserRepository;
 import com.serhat.secondhand.user.util.UserErrorCodes;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Lazy;
@@ -169,11 +167,6 @@ public class UserService implements IUserService {
         return userRepository.findById(id)
                 .map(userMapper::toDto)
                 .orElse(null);
-    }
-
-    @Transactional(readOnly = true)
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
     }
 
     /** Upper bound for user search results; keeps the endpoint from paging through the whole user base. */

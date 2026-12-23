@@ -16,7 +16,6 @@ import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository
 import com.serhat.secondhand.listing.application.common.ListingEnrichmentService;
 import com.serhat.secondhand.user.application.IUserService;
 import com.serhat.secondhand.user.domain.entity.User;
-import com.serhat.secondhand.inventory.application.InventoryService;
 import com.serhat.secondhand.user.util.UserErrorCodes;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,8 +26,6 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -47,14 +44,11 @@ public class CartService {
     private final ListingEnrichmentService enrichmentService;
     private final ListingRepository listingRepository;
     private final CartConfig cartConfig;
-    private final CartReservationScheduler cartReservationScheduler;
-    private final InventoryService inventoryService;
     private final CartSocialMetricService cartSocialMetricService;
     private final com.serhat.secondhand.user.application.UserBlockService userBlockService;
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Result<Page<CartDto>> getCartItems(Long userId, Pageable pageable) {
-        clearExpiredReservationsIfEnabled();
         Result<User> userResult = userService.findById(userId);
         if (userResult.isError()) {
             return userResult.propagateError();
@@ -75,19 +69,6 @@ public class CartService {
         }
 
         return Result.success(dtoPage);
-    }
-
-    private void applyReservationIfLowStock(Listing listing, Cart cartItem) {
-        Integer qty = inventoryService.getAvailableQuantity(listing.getId());
-        int threshold = Optional.ofNullable(cartConfig.getReservation().getThreshold()).orElse(3);
-        LocalDateTime now = LocalDateTime.now(getConfiguredZoneId());
-        cartItem.setReservedAt(now);
-        cartItem.setReservationEndTime(now.plusMinutes(cartConfig.getReservation().getTimeoutDuration().toMinutes()));
-        if (qty != null && qty <= threshold) {
-            cartItem.setIsReserved(true);
-        } else {
-            cartItem.setIsReserved(false);
-        }
     }
 
     @Transactional
@@ -130,14 +111,9 @@ public class CartService {
         }
 
         // Lightweight inventory validation: ensure listing has enough stock without holding DB locks
-        Result<Void> reservationValidation = cartValidator.validateReservationPossible(
-                listing,
-                finalTotalQty,
-                currentInCartQty,
-                0
-        );
-        if (reservationValidation.isError()) {
-            return reservationValidation.propagateError();
+        Result<Void> stockValidation = cartValidator.validateStock(listing, finalTotalQty);
+        if (stockValidation.isError()) {
+            return stockValidation.propagateError();
         }
 
         Cart cartItem = existingCartItemOpt.orElseGet(() ->
@@ -168,11 +144,6 @@ public class CartService {
 
         enrichmentService.enrichInPlace(dto.getListing(), userId);
         return Result.success(dto);
-    }
-
-    private ZoneId getConfiguredZoneId() {
-        String configuredZone = Optional.ofNullable(cartConfig.getZoneId()).orElse("Europe/Istanbul");
-        return ZoneId.of(configuredZone);
     }
 
 
@@ -237,11 +208,5 @@ public class CartService {
             return currentInCartQty;
         }
         return Optional.ofNullable(cartConfig.getDefaults().getQuantity()).orElse(1);
-    }
-
-    private void clearExpiredReservationsIfEnabled() {
-        if (cartConfig.getReservation().isEnabled()) {
-            cartReservationScheduler.clearExpiredReservationsNow();
-        }
     }
 }

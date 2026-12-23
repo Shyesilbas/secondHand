@@ -3,7 +3,7 @@ package com.serhat.secondhand.forum.mapper;
 import com.serhat.secondhand.forum.dto.ForumThreadDto;
 import com.serhat.secondhand.forum.entity.ForumThread;
 import com.serhat.secondhand.forum.entity.enums.ForumReactionType;
-import com.serhat.secondhand.forum.entity.converter.StringListJsonConverter;
+import com.serhat.secondhand.core.converter.StringListJsonConverter;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

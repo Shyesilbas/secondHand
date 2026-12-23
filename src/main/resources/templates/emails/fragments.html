@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- Blocks used by more than one email. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<table>
+    <tr th:fragment="paymentMethod" th:if="${!#strings.isEmpty(paymentMethod)}"><td class="label">Ödeme Yöntemi</td><td class="value" th:text="${paymentMethod == 'EWALLET' ? 'E-Cüzdan' : paymentMethod}">E-Cüzdan</td></tr>
+    <tr th:fragment="restrictedActions(label)" th:if="${accountBlock != true and blockedActions != null and !#lists.isEmpty(blockedActions)}"><td class="label" th:text="${label}">Kısıtlanan işlemler</td><td class="value"><th:block th:each="action, it : ${blockedActions}">[[#{${'label.restricted-action.' + action}}]][[${it.last ? '' : ', '}]]</th:block></td></tr>
+    <tr th:fragment="violation" th:if="${violation != null}"><td class="label">İhlal</td><td class="value" th:text="#{${'label.violation.' + violation}}">Taciz / hakaret</td></tr>
+</table>
+
+<table class="details" role="presentation" th:fragment="orderDetails(noteLabel)">
+    <tr><td class="label">Sipariş</td><td class="value" th:text="${orderName}">#ORD-1234</td></tr>
+    <tr th:if="${orderDate != null}"><td class="label">Tarih</td><td class="value" th:text="${orderDate}">30.06.2026 12:00</td></tr>
+    <tr th:replace="~{::paymentMethod}"></tr>
+    <tr th:if="${deliveryMethod != null}"><td class="label">Teslimat</td><td class="value" th:text="${deliveryMethod == 'SAFE_MEETUP' ? 'Elden güvenli buluşma' : 'Kargo'}">Kargo</td></tr>
+    <tr th:if="${!#strings.isEmpty(notes)}"><td class="label" th:text="${noteLabel}">Sipariş Notu</td><td class="value" th:text="${notes}">Not</td></tr>
+</table>
+
+<th:block th:fragment="orderItems(heading)">
+    <p class="section-title" th:text="${heading}">Ürünler</p>
+    <table class="details" role="presentation">
+        <tr th:each="item : ${items}">
+            <td class="label">[[${item['title']} ?: 'Ürün']][[${item['quantity'] > 1 ? ' x' + item['quantity'] : ''}]]</td>
+            <td class="value" th:text="${item['price']}">0,00 TRY</td>
+        </tr>
+    </table>
+</th:block>
+
+<div class="note" th:fragment="deliveryPlace(addressTitle, addressHint, meetupHint)">
+    <th:block th:if="${deliveryMethod == 'CARGO'}">
+        <div class="note-title" th:text="${addressTitle}">Teslimat Adresi</div>
+        <div th:each="line : ${shippingAddress}" th:text="${line}">Adres</div>
+        <div class="muted" th:if="${addressHint != null}" th:text="${addressHint}">-</div>
+    </th:block>
+    <th:block th:if="${deliveryMethod == 'SAFE_MEETUP'}">
+        <div class="note-title">Buluşma Noktası</div>
+        <div th:text="${meetupLocation} ?: 'Belirtilmemiş'">Konum</div>
+        <div class="muted" th:if="${meetupHint != null}" th:text="${meetupHint}">-</div>
+    </th:block>
+</div>
+</body>
+</html>

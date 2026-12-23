@@ -27,7 +27,7 @@ public class PaymentCompletedKafkaConsumer {
 
     @KafkaListener(
             topics = KafkaConfig.PAYMENT_COMPLETED_TOPIC,
-            groupId = "${app.kafka.consumer.payment-completed-group:payment-completed-consumers}"
+            groupId = "${app.kafka.consumer.payment-completed-group}"
     )
     @Transactional
     public void consumePaymentCompleted(PaymentCompletedKafkaEvent event) {

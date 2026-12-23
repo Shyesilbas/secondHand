@@ -1,4 +1,0 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{emails/layout.html :: page(title=(${headerTitle} ?: 'Sözleşme Güncellendi'), body=~{emails/message-body.html :: body}, actionUrl=(${actionUrl} ?: '/agreements'), actionText=(${actionText} ?: 'Sözleşmeleri Görüntüle'))}">
-</html>

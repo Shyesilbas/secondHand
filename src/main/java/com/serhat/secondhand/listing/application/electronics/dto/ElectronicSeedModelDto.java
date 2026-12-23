@@ -5,14 +5,14 @@ import lombok.Data;
 import java.util.List;
 import java.util.Map;
 
-/** One model in data/electronics/&lt;type&gt;/&lt;brand&gt;.json. Catalog facts are optional; JSON is the truth on reruns. */
+/** One model in data/electronics/&lt;type&gt;/&lt;brand&gt;.json. Catalog facts are optional; JSON is the truth on reruns.
+ * Brand and type come from the {@code brands.json} entry that names the file. */
 @Data
 public class ElectronicSeedModelDto {
-    private String brand;
-    private String type;
     private String name;
     private Boolean isLegacy;
     private Integer releaseYear;
+    /** Extra search names. "Brand + model" is always added by the seeder, so it is not listed here. */
     private List<String> aliases;
     /** Keys from ElectronicCatalogSpecs. */
     private Map<String, Object> specs;

@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -40,16 +39,6 @@ public interface CartRepository extends JpaRepository<Cart, Long> {
     @Modifying
     @Query("DELETE FROM Cart c WHERE c.user.id = :userId AND c.listing.id = :listingId")
     void deleteByUserIdAndListingId(@Param("userId") Long userId, @Param("listingId") UUID listingId);
-
-    @Query("SELECT c FROM Cart c JOIN FETCH c.user JOIN FETCH c.listing WHERE c.isReserved = true AND c.reservationEndTime IS NOT NULL AND c.reservationEndTime < :now")
-    List<Cart> findExpiredReservations(@Param("now") LocalDateTime now);
-
-    @Query("SELECT c.id FROM Cart c WHERE c.isReserved = true AND c.reservationEndTime IS NOT NULL AND c.reservationEndTime < :now")
-    List<Long> findExpiredReservationIds(@Param("now") LocalDateTime now);
-
-    @Modifying
-    @Query("UPDATE Cart c SET c.isReserved = false, c.reservedAt = null, c.reservationEndTime = null WHERE c.id IN :ids")
-    void clearReservationsByIdInBatch(@Param("ids") List<Long> ids);
 
     @Query("SELECT COALESCE(SUM(c.quantity), 0) FROM Cart c WHERE c.user.id = :userId")
     long sumQuantityByUserId(@Param("userId") Long userId);

@@ -1,6 +1,7 @@
 package com.serhat.secondhand.ai.agent.search;
 
 import com.serhat.secondhand.ai.application.GlobalGeminiBudgetGuard;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -12,8 +13,6 @@ import java.time.Duration;
  */
 @Component
 public class AuraAgentSearchRateLimiter {
-
-    private static final String KEY_PREFIX = "v4:rate_limit:aura_search:user:";
 
     private final GlobalGeminiBudgetGuard budgetGuard;
 
@@ -39,6 +38,6 @@ public class AuraAgentSearchRateLimiter {
         if (budgetGuard == null) {
             return false;
         }
-        return budgetGuard.tryConsumeWindow(KEY_PREFIX + userId, maxPerMinute, Duration.ofMillis(windowMs));
+        return budgetGuard.tryConsumeWindow(RedisKeys.auraSearchRateLimit(userId), maxPerMinute, Duration.ofMillis(windowMs));
     }
 }

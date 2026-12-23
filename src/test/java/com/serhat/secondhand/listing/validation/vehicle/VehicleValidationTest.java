@@ -2,7 +2,6 @@ package com.serhat.secondhand.listing.validation.vehicle;
 
 import com.serhat.secondhand.listing.domain.entity.enums.common.SpecFieldRule;
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.listing.application.vehicle.VehicleDataInitializer;
 import com.serhat.secondhand.listing.domain.entity.VehicleListing;
 import com.serhat.secondhand.listing.domain.entity.enums.vehicle.*;
 import org.junit.jupiter.api.DisplayName;
@@ -127,34 +126,8 @@ class VehicleValidationTest {
     }
 
     @Nested
-    @DisplayName("Vehicle spec parsing and catalog integrity tests")
+    @DisplayName("Vehicle catalog integrity tests")
     class CatalogSpecTests {
-
-        @Test
-        void shouldParseYearsFromNameCorrectly() {
-            int[] openEnded = VehicleDataInitializer.parseYearsFromName("A1 Sportback (2018–, GB)");
-            assertThat(openEnded).isNotNull();
-            assertThat(openEnded[0]).isEqualTo(2018);
-            assertThat(openEnded[1]).isEqualTo(-1);
-
-            int[] bounded = VehicleDataInitializer.parseYearsFromName("A1 Sportback (2010–2018, 8X)");
-            assertThat(bounded).isNotNull();
-            assertThat(bounded[0]).isEqualTo(2010);
-            assertThat(bounded[1]).isEqualTo(2018);
-        }
-
-        @Test
-        void shouldParseEngineSpecsFromNameCorrectly() {
-            int[] tdi = VehicleDataInitializer.parseEngineSpecsFromName("1.6 TDI 115");
-            assertThat(tdi).isNotNull();
-            assertThat(tdi[0]).isEqualTo(115); // hp
-            assertThat(tdi[1]).isEqualTo(1600); // capacity
-
-            int[] moto = VehicleDataInitializer.parseEngineSpecsFromName("999cc Inline-4 ShiftCam (205 hp)");
-            assertThat(moto).isNotNull();
-            assertThat(moto[0]).isEqualTo(205); // hp
-            assertThat(moto[1]).isEqualTo(999); // capacity
-        }
 
         @Test
         void allVehicleCatalogFiles_existAndParseCleanly() throws Exception {
@@ -208,8 +181,6 @@ class VehicleValidationTest {
                                 mapper.readValue(fis, new com.fasterxml.jackson.core.type.TypeReference<>() {});
                         assertThat(models).as("Models in %s", dataFile).isNotEmpty();
                         for (var m : models) {
-                            assertThat(m.getBrand()).isEqualTo(brand);
-                            assertThat(m.getType()).isEqualTo(type);
                             assertThat(m.getName()).isNotBlank();
                             if (m.getSupportedBodyTypes() != null) {
                                 assertThat(typeBodies.get(type))

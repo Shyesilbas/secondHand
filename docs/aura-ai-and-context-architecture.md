@@ -26,7 +26,7 @@ Aura, kullanıcının platform içi niyetini analiz ederek yalnızca statik meti
                                                                │ (System Instructions + Product Knowledge + Data Sources)
                                                                ▼
                                                      [GeminiAiService]
-                                                               │ (Gemini 2.0 / 3.1 Flash-Lite)
+                                                               │ (model: gemini.api.model)
                                                                ▼
                                                       [AgentQueryResponse]
                                                       (Cevap + Kaynaklar + Önerilen İlan DTO Listesi)
@@ -43,7 +43,7 @@ Aura, kullanıcının platform içi niyetini analiz ederek yalnızca statik meti
   1. `AgentQueryService.buildContext()` ile aktif kullanıcının domain bağlamını ve bellek profilini toplar.
   2. `AuraListingSearchOrchestrator.augment()` ile kullanıcının mesajı bir arama niyeti içeriyorsa katalog sorgusu çalıştırır.
   3. Veri kaynakları durumunu (`AgentDataSourceDto`) derler.
-  4. `GeminiAiService.askAgentQuestion()` ile nihai yanıtı üretip `AgentQueryResponse` formatında döner.
+  4. `GeminiAiService.askAgentQuestionWithReservedSlot()` ile nihai yanıtı üretip `AgentQueryResponse` formatında döner.
 
 ---
 

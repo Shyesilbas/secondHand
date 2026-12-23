@@ -1,8 +1,10 @@
 package com.serhat.secondhand.listing.application.books;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.core.seed.CatalogLegacyPruner;
+import com.serhat.secondhand.core.seed.SeedJsonReader;
+import com.serhat.secondhand.core.seed.SeedValues;
+import com.serhat.secondhand.listing.application.seed.LookupRow;
+import com.serhat.secondhand.listing.application.seed.LookupSeeder;
 import com.serhat.secondhand.listing.domain.entity.enums.books.BookAuthor;
 import com.serhat.secondhand.listing.domain.entity.enums.books.BookEdition;
 import com.serhat.secondhand.listing.domain.entity.enums.books.BookFormat;
@@ -11,23 +13,12 @@ import com.serhat.secondhand.listing.domain.entity.enums.books.BookLanguage;
 import com.serhat.secondhand.listing.domain.entity.enums.books.BookPublisher;
 import com.serhat.secondhand.listing.domain.entity.enums.books.BookType;
 import com.serhat.secondhand.listing.domain.entity.enums.books.BookWork;
-import com.serhat.secondhand.listing.domain.repository.books.BookAuthorRepository;
-import com.serhat.secondhand.listing.domain.repository.books.BookEditionRepository;
-import com.serhat.secondhand.listing.domain.repository.books.BookFormatRepository;
-import com.serhat.secondhand.listing.domain.repository.books.BookGenreRepository;
-import com.serhat.secondhand.listing.domain.repository.books.BookLanguageRepository;
-import com.serhat.secondhand.listing.domain.repository.books.BookPublisherRepository;
-import com.serhat.secondhand.listing.domain.repository.books.BookTypeRepository;
-import com.serhat.secondhand.listing.domain.repository.books.BookWorkRepository;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -35,8 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * Seeds the book catalog (authors, publishers, works, editions) from {@code data/books/catalog.json}; runs as part
@@ -50,7 +39,6 @@ import java.util.stream.Collectors;
 class BookCatalogSeeder {
 
     private static final String PATH = "data/books/catalog.json";
-    private static final Set<String> SOURCES = Set.of("claude-draft", "verified");
 
     record Catalog(List<Entry> publishers, List<Entry> authors, List<Work> works) {
     }
@@ -66,28 +54,25 @@ class BookCatalogSeeder {
                    String translator, String cover, Integer examYear, String source) {
     }
 
-    private final ObjectMapper objectMapper;
+    private final SeedJsonReader json;
+    private final EntityManager entityManager;
     private final JdbcTemplate jdbcTemplate;
+    private final LookupSeeder lookupSeeder;
     private final CatalogLegacyPruner legacyPruner;
-    private final BookAuthorRepository authorRepository;
-    private final BookPublisherRepository publisherRepository;
-    private final BookWorkRepository workRepository;
-    private final BookEditionRepository editionRepository;
-    private final BookTypeRepository typeRepository;
-    private final BookGenreRepository genreRepository;
-    private final BookLanguageRepository languageRepository;
-    private final BookFormatRepository formatRepository;
 
-    void seed() {
+    void seed(Map<String, BookType> types, Map<String, BookGenre> genres, Map<String, BookLanguage> languages,
+              Map<String, BookFormat> formats) {
         Catalog catalog = load();
-        Map<String, BookAuthor> authors = upsertEntries(catalog.authors(), "book-author:", authorRepository::findAllById,
-                BookAuthor::new, authorRepository::saveAll);
-        Map<String, BookPublisher> publishers = upsertEntries(catalog.publishers(), "book-publisher:",
-                publisherRepository::findAllById, BookPublisher::new, publisherRepository::saveAll);
-        Map<String, BookType> types = byName(typeRepository.findAll(), BookType::getName);
-        Map<String, BookGenre> genres = byName(genreRepository.findAll(), BookGenre::getName);
-        Map<String, BookLanguage> languages = byName(languageRepository.findAll(), BookLanguage::getName);
-        Map<String, BookFormat> formats = byName(formatRepository.findAll(), BookFormat::getName);
+        Map<String, BookAuthor> authors = lookupSeeder.upsert(BookAuthor.class, BookAuthor::new,
+                entries("book-author:", catalog.authors()));
+        Map<String, BookPublisher> publishers = lookupSeeder.upsert(BookPublisher.class, BookPublisher::new,
+                entries("book-publisher:", catalog.publishers()));
+        Map<UUID, BookWork> existingWorks = new HashMap<>();
+        entityManager.createQuery("SELECT DISTINCT w FROM BookWork w LEFT JOIN FETCH w.authors", BookWork.class)
+                .getResultList().forEach(w -> existingWorks.put(w.getId(), w));
+        Map<UUID, BookEdition> existingEditions = new HashMap<>();
+        entityManager.createQuery("SELECT e FROM BookEdition e", BookEdition.class)
+                .getResultList().forEach(e -> existingEditions.put(e.getId(), e));
 
         Set<UUID> keptWorks = new HashSet<>();
         Set<UUID> keptEditions = new HashSet<>();
@@ -95,20 +80,22 @@ class BookCatalogSeeder {
         int editionCount = 0;
         for (Work w : catalog.works()) {
             String where = "work " + w.key();
-            UUID workId = id("book-work:" + w.key());
-            BookWork work = workRepository.findById(workId).orElse(null);
-            if (work == null) {
+            UUID workId = SeedValues.stableId("book-work:" + w.key());
+            if (!keptWorks.add(workId)) {
+                throw new IllegalStateException(PATH + ": duplicate work key " + w.key());
+            }
+            BookWork work = existingWorks.get(workId);
+            boolean newWork = work == null;
+            if (newWork) {
                 work = new BookWork();
                 work.setId(workId);
-            } else {
-                work.setNew(false);
             }
             work.setName(w.key());
-            work.setTitle(require(w.title(), where + " title"));
+            work.setTitle(SeedValues.requireText(w.title(), "title", PATH + ": " + where));
             work.setBookType(lookup(types, w.type(), where + " type"));
             work.setGenre(lookup(genres, w.type() + "_" + w.genre(), where + " genre"));
             work.setOriginalLanguage(w.originalLanguage() == null ? null : lookup(languages, w.originalLanguage(), where + " originalLanguage"));
-            work.setSource(source(w.source(), where));
+            work.setSource(SeedValues.requireSource(w.source(), PATH + ": " + where));
             List<BookAuthor> workAuthors = new ArrayList<>();
             for (String a : w.authors() == null ? List.<String>of() : w.authors()) {
                 workAuthors.add(lookup(authors, a, where + " author"));
@@ -116,10 +103,13 @@ class BookCatalogSeeder {
             if (workAuthors.isEmpty()) {
                 throw new IllegalStateException(PATH + ": " + where + " has no authors");
             }
-            work.getAuthors().clear();
-            work.getAuthors().addAll(workAuthors);
-            work = workRepository.save(work);
-            keptWorks.add(work.getId());
+            if (!work.getAuthors().equals(workAuthors)) {
+                work.getAuthors().clear();
+                work.getAuthors().addAll(workAuthors);
+            }
+            if (newWork) {
+                entityManager.persist(work);
+            }
 
             if (w.editions() == null || w.editions().isEmpty()) {
                 throw new IllegalStateException(PATH + ": " + where + " has no editions");
@@ -133,13 +123,16 @@ class BookCatalogSeeder {
                         throw new IllegalStateException(PATH + ": duplicate ISBN " + isbn);
                     }
                 }
-                UUID editionId = id("book-edition:" + (isbn != null ? isbn : w.key() + ":" + e.publisher() + ":" + e.year()));
+                UUID editionId = SeedValues.stableId("book-edition:" + (isbn != null ? isbn : w.key() + ":" + e.publisher() + ":" + e.year()));
                 if (!keptEditions.add(editionId)) {
                     throw new IllegalStateException(PATH + ": " + where + " lists the same edition twice (" + e.publisher() + " " + e.year() + ")");
                 }
-                BookEdition edition = editionRepository.findById(editionId).orElseGet(BookEdition::new);
-                edition.setNew(edition.getId() == null);
-                edition.setId(editionId);
+                BookEdition edition = existingEditions.get(editionId);
+                boolean newEdition = edition == null;
+                if (newEdition) {
+                    edition = new BookEdition();
+                    edition.setId(editionId);
+                }
                 edition.setWork(work);
                 edition.setIsbn(isbn);
                 edition.setPublisher(lookup(publishers, e.publisher(), where + " publisher"));
@@ -150,15 +143,17 @@ class BookCatalogSeeder {
                 edition.setTranslator(e.translator());
                 edition.setCoverUrl(e.cover());
                 edition.setExamYear(e.examYear());
-                edition.setSource(source(e.source(), where + " edition"));
+                edition.setSource(SeedValues.requireSource(e.source(), PATH + ": " + where + " edition"));
                 if (e.pages() != null && e.pages() <= 0 || e.year() != null && (e.year() < 1450 || e.year() > 2100)) {
                     throw new IllegalStateException(PATH + ": " + where + " has an invalid year or page count");
                 }
-                editionRepository.save(edition);
+                if (newEdition) {
+                    entityManager.persist(edition);
+                }
                 editionCount++;
             }
         }
-        editionRepository.flush();
+        entityManager.flush();
         pruneEditionsAndWorks(keptEditions, keptWorks);
         legacyPruner.prune("book_authors", authors.keySet());
         legacyPruner.prune("book_publishers", publishers.keySet());
@@ -178,83 +173,36 @@ class BookCatalogSeeder {
     }
 
     private Catalog load() {
-        Catalog catalog;
-        try (InputStream is = new ClassPathResource(PATH).getInputStream()) {
-            catalog = objectMapper.copy().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).readValue(is, Catalog.class);
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot read " + PATH, e);
-        }
+        Catalog catalog = json.read(PATH, Catalog.class);
         if (catalog.works() == null || catalog.works().isEmpty() || catalog.authors() == null || catalog.publishers() == null) {
             throw new IllegalStateException(PATH + " needs publishers, authors and works");
         }
         return catalog;
     }
 
-    private <T extends com.serhat.secondhand.listing.domain.entity.enums.common.Labelable & org.springframework.data.domain.Persistable<UUID>>
-    Map<String, T> upsertEntries(List<Entry> entries, String prefix, Function<List<UUID>, List<T>> findAll,
-                                 java.util.function.Supplier<T> factory, Function<List<T>, List<T>> saveAll) {
-        Map<String, UUID> ids = new HashMap<>();
-        for (Entry e : entries) {
-            if (e.key() == null || e.label() == null || ids.put(e.key(), id(prefix + e.key())) != null) {
-                throw new IllegalStateException(PATH + ": missing or duplicate key " + e.key() + " (" + prefix + ")");
-            }
-        }
-        Map<UUID, T> existing = findAll.apply(new ArrayList<>(ids.values())).stream()
-                .collect(Collectors.toMap(T::getId, Function.identity()));
-        List<T> toSave = new ArrayList<>();
-        for (Entry e : entries) {
-            T row = existing.get(ids.get(e.key()));
-            if (row == null) {
-                row = factory.get();
-                setIdNameLabel(row, ids.get(e.key()), e.key(), e.label(), true);
-                toSave.add(row);
-            } else if (!e.label().equals(row.getLabel())) {
-                setIdNameLabel(row, row.getId(), e.key(), e.label(), false);
-                toSave.add(row);
-            }
-        }
-        saveAll.apply(toSave);
-        Map<String, T> byKey = new HashMap<>();
-        findAll.apply(new ArrayList<>(ids.values())).forEach(r -> byKey.put(r.getName(), r));
-        return byKey;
+    private static <T> List<LookupRow<T>> entries(String prefix, List<Entry> entries) {
+        return entries.stream().map(e -> LookupRow.<T>of(prefix, e.key(), e.label())).toList();
     }
 
-    private static void setIdNameLabel(Object row, UUID id, String name, String label, boolean isNew) {
-        if (row instanceof BookAuthor a) {
-            a.setId(id); a.setName(name); a.setLabel(label); a.setNew(isNew);
-        } else if (row instanceof BookPublisher p) {
-            p.setId(id); p.setName(name); p.setLabel(label); p.setNew(isNew);
-        }
-    }
-
+    /** A stale edition stays while a listing points at it, and a stale work stays while it has an edition. */
     private void pruneEditionsAndWorks(Set<UUID> keptEditions, Set<UUID> keptWorks) {
-        List<UUID> stale = jdbcTemplate.queryForList("SELECT id FROM book_editions", UUID.class).stream()
-                .filter(id -> !keptEditions.contains(id)).toList();
-        int deleted = 0;
-        for (UUID id : stale) {
-            Integer refs = jdbcTemplate.queryForObject("SELECT count(*) FROM books_listings WHERE edition_id = ?", Integer.class, id);
-            if (refs != null && refs > 0) {
-                log.warn("Keeping book edition {} that left the catalog: {} listing(s) point at it", id, refs);
-                continue;
-            }
-            deleted += jdbcTemplate.update("DELETE FROM book_editions WHERE id = ?", id);
+        int editions = jdbcTemplate.update("""
+                DELETE FROM book_editions e WHERE e.id NOT IN (SELECT unnest(CAST(? AS uuid[])))
+                  AND NOT EXISTS (SELECT 1 FROM books_listings b WHERE b.edition_id = e.id)
+                """, SeedValues.uuidArray(keptEditions));
+        int works = jdbcTemplate.update("""
+                DELETE FROM book_works w WHERE w.id NOT IN (SELECT unnest(CAST(? AS uuid[])))
+                  AND NOT EXISTS (SELECT 1 FROM book_editions e WHERE e.work_id = w.id)
+                """, SeedValues.uuidArray(keptWorks));
+        Integer inUse = jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM book_editions WHERE id NOT IN (SELECT unnest(CAST(? AS uuid[])))", Integer.class,
+                SeedValues.uuidArray(keptEditions));
+        if (inUse != null && inUse > 0) {
+            log.warn("Kept {} book edition(s) that left the catalog because listings point at them", inUse);
         }
-        int works = 0;
-        for (UUID id : jdbcTemplate.queryForList("SELECT id FROM book_works", UUID.class)) {
-            if (!keptWorks.contains(id)) {
-                Integer editions = jdbcTemplate.queryForObject("SELECT count(*) FROM book_editions WHERE work_id = ?", Integer.class, id);
-                if (editions != null && editions == 0) {
-                    works += jdbcTemplate.update("DELETE FROM book_works WHERE id = ?", id);
-                }
-            }
+        if (editions + works > 0) {
+            log.info("Pruned {} book edition(s) and {} work(s) that left the catalog", editions, works);
         }
-        if (deleted + works > 0) {
-            log.info("Pruned {} book edition(s) and {} work(s) that left the catalog", deleted, works);
-        }
-    }
-
-    private static <T> Map<String, T> byName(List<T> rows, Function<T, String> name) {
-        return rows.stream().collect(Collectors.toMap(name, Function.identity()));
     }
 
     private static <T> T lookup(Map<String, T> rows, String key, String where) {
@@ -263,23 +211,5 @@ class BookCatalogSeeder {
             throw new IllegalStateException(PATH + ": " + where + " '" + key + "' is not in the catalog");
         }
         return row;
-    }
-
-    private static String require(String value, String where) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalStateException(PATH + ": " + where + " is missing");
-        }
-        return value;
-    }
-
-    private static String source(String source, String where) {
-        if (!SOURCES.contains(source)) {
-            throw new IllegalStateException(PATH + ": " + where + " needs source claude-draft or verified, got " + source);
-        }
-        return source;
-    }
-
-    private static UUID id(String key) {
-        return UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8));
     }
 }

@@ -120,7 +120,7 @@ public interface ErrorCode {
 2. **Çakışma Kontrolü (`ErrorCodeStatuses`):**
    - [`ErrorCodeStatuses.java`](../src/main/java/com/serhat/secondhand/core/result/ErrorCodeStatuses.java), uygulama başlarken `com.serhat.secondhand` paketindeki tüm `ErrorCode` enum'larını tarar ve bellek içi bir map (`BY_CODE`) oluşturur.
    - İki farklı enum aynı string kodu farklı HTTP status ile tanımlarsa (`putIfAbsent` kontrolü), uygulama startup aşamasında `IllegalStateException` fırlatarak çöker. Çakışan kodların üretime sızması engellenir.
-3. **Özel Exception Sınıfları:** [`BusinessException`](../src/main/java/com/serhat/secondhand/core/exception/BusinessException.java) çekirdek sınıfından türeyen 8 uzmanlaşmış sınıf (`AccountNotActiveException`, `InvalidRefreshTokenException`, `ReservationException`, `EmailExistsException`, `UserAlreadyExistsException`, `UserAlreadyLoggedOutException`, `VerificationCodeMismatchException`, `AuthenticationNotFoundException`) bulunur. Bunlar da `HttpStatus` ve `ErrorCode` taşır.
+3. **Özel Exception Sınıfları:** [`BusinessException`](../src/main/java/com/serhat/secondhand/core/exception/BusinessException.java) çekirdek sınıfından türeyen 5 uzmanlaşmış sınıf (`AccountNotActiveException`, `InvalidRefreshTokenException`, `UserAlreadyExistsException`, `UserAlreadyLoggedOutException`, `AuthenticationNotFoundException`) bulunur. Bunlar da `HttpStatus` ve `ErrorCode` taşır.
 
 ---
 
@@ -133,14 +133,14 @@ Spring MVC katmanına ulaşmadan önce servlet filtrelerinde oluşan hatalar Spr
 * **Yetki Hatası (403):** [`customAccessDeniedHandler`](../src/main/java/com/serhat/secondhand/core/config/SecurityConfig.java):
   `{"error":"FORBIDDEN","message":"Access denied","timestamp":"...","path":"..."}`
 * **Hız Sınırı (429):** [`RateLimitingFilter`](../src/main/java/com/serhat/secondhand/core/security/RateLimitingFilter.java):
-  `{"timestamp":"...","status":429,"error":"TOO_MANY_REQUESTS","message":"...","retryAfter":X}`
+  `{"timestamp":"...","status":429,"error":"Too Many Requests","message":"...","retryAfter":X}`
 * **Oturum / Token İptali (401):** [`AuthenticationFilter`](../src/main/java/com/serhat/secondhand/core/jwt/AuthenticationFilter.java): Token revoked veya expired ise `SESSION_REVOKED` / `SESSION_EXPIRED` kodları ile 401 yazar.
 
 ---
 
 ## 6. Asenkron, Kuyruk ve Arka Plan Hata Yönetimi
 
-* **Kafka Listener Hataları:** [`KafkaConfig.java`](../src/main/java/com/serhat/secondhand/core/config/KafkaConfig.java) içinde `ConcurrentKafkaListenerContainerFactory`'ye `DefaultErrorHandler` ve `DeadLetterPublishingRecoverer` tanımlıdır. 1 saniye aralıkla 2 tekrar denemesi sonrası hata devam ederse mesaj ilgili konunun `.DLT` topic'ine (Dead Letter Topic) aktarılır.
+* **Kafka Listener Hataları:** [`KafkaConfig.java`](../src/main/java/com/serhat/secondhand/core/config/KafkaConfig.java) içinde `DeadLetterPublishingRecoverer` kullanan bir `DefaultErrorHandler` bean'i tanımlıdır; Spring Boot'un listener container factory'si onu kullanır. 1 saniye aralıkla 2 tekrar denemesi sonrası hata devam ederse mesaj ilgili konunun `.DLT` topic'ine (Dead Letter Topic) aktarılır.
 * **Transactional Outbox Worker'lar:** ([`PaymentOutboxWorker`](../src/main/java/com/serhat/secondhand/payment/outbox/PaymentOutboxWorker.java), `OrderOutboxWorker`, `EscrowOutboxWorker`) Scheduled task içinde try-catch ile çalışır. Hata durumunda `attemptCount` artırılır, `lastError` kaydedilir ve üst sınıra ulaşınca `FAILED` statüsüne alınır; ana thread çökmez.
 * **`@Async` ThreadPool Hataları:** [`AsyncConfig.java`](../src/main/java/com/serhat/secondhand/core/config/AsyncConfig.java) üzerinde `CustomAsyncExceptionHandler` tanımlıdır; dönüş tipi `void` olan asenkron metotların fırlattığı hatalar unhandled kalmaz, loglanır.
 * **Redis Cache Hataları:** [`CacheErrorHandlerConfig.java`](../src/main/java/com/serhat/secondhand/core/config/CacheErrorHandlerConfig.java) ile Redis deserialization veya bağlantı hataları yutulur (fail-safe), bozuk key temizlenir ve istek PostgreSQL veritabanına yönlendirilir.

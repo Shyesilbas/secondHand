@@ -55,34 +55,6 @@ public interface ListingRepository extends JpaRepository<Listing, UUID> {
                                           Pageable pageable);
 
     @EntityGraph(attributePaths = {"seller"})
-    @Query(value = "SELECT l FROM Listing l WHERE l.seller.id = :sellerId AND l.listingType = :listingType AND l.status <> com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus.DELETED",
-           countQuery = "SELECT COUNT(l) FROM Listing l WHERE l.seller.id = :sellerId AND l.listingType = :listingType AND l.status <> com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus.DELETED")
-    Page<Listing> findBySellerIdAndListingType(@Param("sellerId") Long sellerId, @Param("listingType") ListingType listingType, Pageable pageable);
-
-    @EntityGraph(attributePaths = {"seller"})
-    @Query(value = "SELECT l FROM Listing l WHERE l.seller.id = :sellerId " +
-            "AND (:title IS NULL OR :title = '' OR LOWER(l.title) LIKE LOWER(CONCAT('%', :title, '%'))) " +
-            "AND l.status <> com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus.DELETED",
-           countQuery = "SELECT COUNT(l) FROM Listing l WHERE l.seller.id = :sellerId " +
-            "AND (:title IS NULL OR :title = '' OR LOWER(l.title) LIKE LOWER(CONCAT('%', :title, '%'))) " +
-            "AND l.status <> com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus.DELETED")
-    Page<Listing> findBySellerIdAndTitle(@Param("sellerId") Long sellerId,
-                                         @Param("title") String title,
-                                         Pageable pageable);
-
-    @EntityGraph(attributePaths = {"seller"})
-    @Query(value = "SELECT l FROM Listing l WHERE l.seller.id = :sellerId AND l.listingType = :listingType " +
-            "AND (:title IS NULL OR :title = '' OR LOWER(l.title) LIKE LOWER(CONCAT('%', :title, '%'))) " +
-            "AND l.status <> com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus.DELETED",
-           countQuery = "SELECT COUNT(l) FROM Listing l WHERE l.seller.id = :sellerId AND l.listingType = :listingType " +
-            "AND (:title IS NULL OR :title = '' OR LOWER(l.title) LIKE LOWER(CONCAT('%', :title, '%'))) " +
-            "AND l.status <> com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus.DELETED")
-    Page<Listing> findBySellerIdAndListingTypeAndTitle(@Param("sellerId") Long sellerId,
-                                                       @Param("listingType") ListingType listingType,
-                                                       @Param("title") String title,
-                                                       Pageable pageable);
-
-    @EntityGraph(attributePaths = {"seller"})
     @Query(value = "SELECT l FROM Listing l WHERE l.seller.id = :sellerId " +
             "AND (:status IS NULL AND l.status <> com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus.DELETED OR :status IS NOT NULL AND l.status = :status) " +
             "AND (:listingType IS NULL OR l.listingType = :listingType) " +

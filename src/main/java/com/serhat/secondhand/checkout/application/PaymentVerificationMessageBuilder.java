@@ -1,6 +1,10 @@
 package com.serhat.secondhand.checkout.application;
 
-import org.springframework.web.util.HtmlUtils;
+import com.serhat.secondhand.pricing.dto.PricedCartItemDto;
+import com.serhat.secondhand.listing.domain.entity.Listing;
+import com.serhat.secondhand.email.application.event.model.PaymentSummaryEmailData;
+import com.serhat.secondhand.email.application.event.model.EmailLineItem;
+import com.serhat.secondhand.email.application.EmailFormats;
 import com.serhat.secondhand.cart.entity.Cart;
 import com.serhat.secondhand.cart.repository.CartRepository;
 import com.serhat.secondhand.core.config.AppConfigProperties;
@@ -19,7 +23,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -34,35 +42,35 @@ public class PaymentVerificationMessageBuilder {
     private final CheckoutPricingContextFactory checkoutPricingContextFactory;
     private final CartRepository cartRepository;
 
-    public String buildPaymentDetails(User user, PaymentTransactionType type, InitiateVerificationRequest req) {
-        StringBuilder details = new StringBuilder();
-        details.append("<table role=\"presentation\" class=\"details\">");
-        appendRow(details, "İşlem", getTransactionTypeLabel(type));
-
+    /** What the code will pay for; the amount is always the one the backend computes for the transaction type. */
+    public PaymentSummaryEmailData buildPaymentDetails(User user, PaymentTransactionType type, InitiateVerificationRequest req) {
+        var summary = PaymentSummaryEmailData.builder()
+                .transactionType(type)
+                .items(List.of())
+                .date(EmailFormats.dateTime(LocalDateTime.now()));
         switch (type) {
-            case ITEM_PURCHASE -> appendCartDetails(details, user, req);
-            case LISTING_CREATION -> appendListingDetails(details, req, listingCommandService.calculateTotalListingFee());
+            case ITEM_PURCHASE -> addCart(summary, price(user, req));
+            case LISTING_CREATION -> summary
+                    .listingTitle(listingTitle(req))
+                    .total(EmailFormats.money(listingCommandService.calculateTotalListingFee()));
             case SHOWCASE_PAYMENT -> {
                 int days = requireValidShowcaseDays(req);
-                appendListingDetails(details, req, showcasePricingCalculator.totalCost(days));
-                appendRow(details, "Süre", days + " Gün");
+                summary.listingTitle(listingTitle(req))
+                        .showcaseDays(days)
+                        .total(EmailFormats.money(showcasePricingCalculator.totalCost(days)));
             }
-            case MEMBERSHIP_PAYMENT -> appendAmountRow(details, appConfigProperties.getMembership().getPremiumPrice());
+            case MEMBERSHIP_PAYMENT -> summary.total(
+                    EmailFormats.money(appConfigProperties.getMembership().getPremiumPrice()));
             default -> {
                 // Other transaction types do not start an OTP from the client; no amount is shown.
             }
         }
-
-        appendRow(details, "Tarih", java.time.LocalDateTime.now()
-                .format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")));
-        details.append("</table>");
-        return details.toString();
+        return summary.build();
     }
 
-    private void appendCartDetails(StringBuilder details, User user, InitiateVerificationRequest req) {
+    private PricingResultDto price(User user, InitiateVerificationRequest req) {
         String couponCode = req != null ? req.getCouponCode() : null;
 
-        PricingResultDto pricing;
         if (req != null && req.getOfferId() != null) {
             com.serhat.secondhand.order.dto.CheckoutRequest syntheticRequest = com.serhat.secondhand.order.dto.CheckoutRequest
                     .builder()
@@ -78,94 +86,41 @@ public class PaymentVerificationMessageBuilder {
                         org.springframework.http.HttpStatus.BAD_REQUEST, contextResult.getErrorCode());
             }
 
-            pricing = contextResult.getData().pricing();
-        } else {
-            List<Cart> cartItems = cartRepository.findByUserIdWithListing(user.getId());
-            List<Cart> effectiveCartItems = checkoutPricingContextFactory.buildEffectiveCartItems(cartItems, null,
-                    user);
-            Result<PricingResultDto> pricingResult = pricingService.priceCartForCheckout(
-                    user, effectiveCartItems, couponCode, null, null, null);
-            if (pricingResult.isError()) {
-                throw new BusinessException(pricingResult.getMessage(),
-                        org.springframework.http.HttpStatus.BAD_REQUEST, pricingResult.getErrorCode());
-            }
-            pricing = pricingResult.getData();
+            return contextResult.getData().pricing();
         }
-
-        appendPricingSummary(details, pricing);
+        List<Cart> cartItems = cartRepository.findByUserIdWithListing(user.getId());
+        List<Cart> effectiveCartItems = checkoutPricingContextFactory.buildEffectiveCartItems(cartItems, null,
+                user);
+        Result<PricingResultDto> pricingResult = pricingService.priceCartForCheckout(
+                user, effectiveCartItems, couponCode, null, null, null);
+        if (pricingResult.isError()) {
+            throw new BusinessException(pricingResult.getMessage(),
+                    org.springframework.http.HttpStatus.BAD_REQUEST, pricingResult.getErrorCode());
+        }
+        return pricingResult.getData();
     }
 
-    private void appendPricingSummary(StringBuilder details, PricingResultDto pricing) {
-        if (pricing == null) return;
-
-        if (pricing.getItems() != null && !pricing.getItems().isEmpty()) {
-            for (var item : pricing.getItems()) {
-                String itemTitle = "Ürün";
-                if (item.getListingId() != null) {
-                    var listingOpt = listingService.findById(item.getListingId());
-                    if (listingOpt.isPresent() && listingOpt.get().getTitle() != null) {
-                        itemTitle = listingOpt.get().getTitle();
-                    }
-                }
-
-                appendRow(details, item.getQuantity() > 1 ? itemTitle + " x" + item.getQuantity() : itemTitle,
-                        formatMoney(item.getNetLineTotal() != null ? item.getNetLineTotal() : item.getCampaignUnitPrice()));
-            }
-        }
-
-        if (pricing.getCouponDiscount() != null && pricing.getCouponDiscount().compareTo(BigDecimal.ZERO) > 0) {
-            appendRow(details, "Kupon İndirimi" + (pricing.getCouponCode() != null ? " (" + pricing.getCouponCode() + ")" : ""),
-                    "-" + formatMoney(pricing.getCouponDiscount()));
-        }
-
-        if (pricing.getCampaignDiscount() != null && pricing.getCampaignDiscount().compareTo(BigDecimal.ZERO) > 0) {
-            appendRow(details, "Kampanya İndirimi", "-" + formatMoney(pricing.getCampaignDiscount()));
-        }
-
-        BigDecimal total = pricing.getTotal() != null ? pricing.getTotal() : BigDecimal.ZERO;
-        details.append("<tr class=\"total\"><td class=\"label\">Ödenecek Toplam</td><td class=\"value\">")
-                .append(formatMoney(total)).append("</td></tr>");
+    private void addCart(PaymentSummaryEmailData.PaymentSummaryEmailDataBuilder summary, PricingResultDto pricing) {
+        Map<UUID, String> titles = listingService.findAllByIds(
+                        pricing.getItems().stream().map(PricedCartItemDto::getListingId).toList()).stream()
+                .collect(Collectors.toMap(Listing::getId, Listing::getTitle));
+        summary.items(pricing.getItems().stream()
+                        .map(item -> new EmailLineItem(titles.get(item.getListingId()), item.getQuantity(),
+                                EmailFormats.money(item.getNetLineTotal())))
+                        .toList())
+                .couponCode(pricing.getCouponCode())
+                .couponDiscount(discount(pricing.getCouponDiscount()))
+                .campaignDiscount(discount(pricing.getCampaignDiscount()))
+                .total(EmailFormats.money(pricing.getTotal()));
     }
 
-    private void appendListingDetails(StringBuilder details, InitiateVerificationRequest req, BigDecimal amount) {
-        if (req != null) {
-            String title = null;
-            if (req.getListingId() != null) {
-                var listingOpt = listingService.findById(req.getListingId());
-                if (listingOpt.isPresent()) {
-                    title = listingOpt.get().getTitle();
-                }
-            }
-
-            if (title != null) {
-                appendRow(details, "İlan", title);
-            }
-        }
-
-        if (amount != null) {
-            appendRow(details, "Ödenecek Tutar", formatMoney(amount));
-        }
+    private static String discount(BigDecimal amount) {
+        return amount == null || amount.signum() <= 0 ? null : EmailFormats.money(amount);
     }
 
-    private String getTransactionTypeLabel(PaymentTransactionType type) {
-        if (type == null) return "Ödeme İşlemi";
-        return switch (type) {
-            case ITEM_PURCHASE -> "Ürün Satın Alma";
-            case ITEM_SALE -> "Ürün Satışı";
-            case LISTING_CREATION -> "Yeni İlan Yayınlama";
-            case SHOWCASE_PAYMENT -> "Vitrin & Öne Çıkarma";
-            case REFUND -> "İade İşlemi";
-            case EWALLET_DEPOSIT -> "Cüzdana Bakiye Yükleme";
-            case EWALLET_WITHDRAWAL -> "Cüzdandan Para Çekme";
-            case EWALLET_PAYMENT_RECEIVED -> "Cüzdan Ödeme Tahsilatı";
-            case MEMBERSHIP_PAYMENT -> "Premium Üyelik Ödemesi";
-            case SHIPPING_FEE -> "Kargo Ücreti";
-        };
-    }
-
-    private String formatMoney(BigDecimal amount) {
-        if (amount == null) return "0,00 TRY";
-        return String.format(java.util.Locale.forLanguageTag("tr-TR"), "%,.2f TRY", amount);
+    private String listingTitle(InitiateVerificationRequest req) {
+        return req == null || req.getListingId() == null ? null
+                : listingService.findById(req.getListingId()).map(Listing::getTitle).orElse(null);
     }
 
     private int requireValidShowcaseDays(InitiateVerificationRequest req) {
@@ -175,16 +130,4 @@ public class PaymentVerificationMessageBuilder {
         }
         return days;
     }
-
-    private void appendAmountRow(StringBuilder details, BigDecimal amount) {
-        appendRow(details, "Tutar", formatMoney(amount));
-    }
-
-    /** Values reach the email through th:utext, so user-entered text (listing titles, coupon codes) is escaped here. */
-    private void appendRow(StringBuilder details, String label, String value) {
-        details.append("<tr><td class=\"label\">").append(HtmlUtils.htmlEscape(label, "UTF-8"))
-                .append("</td><td class=\"value\">").append(HtmlUtils.htmlEscape(value == null ? "" : value, "UTF-8"))
-                .append("</td></tr>");
-    }
-
 }

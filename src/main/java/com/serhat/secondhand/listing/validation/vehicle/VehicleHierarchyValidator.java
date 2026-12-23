@@ -39,19 +39,6 @@ public class VehicleHierarchyValidator implements VehicleSpecValidator {
             }
         }
 
-        if (listing.getEngine() != null) {
-            if (listing.getGeneration() == null) {
-                return Result.error("Vehicle generation is required when engine is selected", "ENGINE_REQUIRES_GENERATION");
-            }
-            var engineGenerationId = listing.getEngine().getGeneration() != null
-                    ? listing.getEngine().getGeneration().getId()
-                    : null;
-            var generationId = listing.getGeneration().getId();
-            if (engineGenerationId == null || !engineGenerationId.equals(generationId)) {
-                return Result.error("Vehicle engine does not belong to the selected generation", "ENGINE_GENERATION_MISMATCH");
-            }
-        }
-
         if (listing.getTrim() != null) {
             if (listing.getGeneration() == null) {
                 return Result.error("Vehicle generation is required when trim is selected", "TRIM_REQUIRES_GENERATION");

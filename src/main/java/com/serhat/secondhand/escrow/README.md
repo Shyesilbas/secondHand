@@ -23,5 +23,5 @@ Holds buyer purchase funds in custody (`escrows` table, one row per `OrderItem`)
 
 ## Redis, Outbox & Kafka
 - Cache eviction: `PaymentStatsCacheEvictor` drops the buyer's and seller's `payment:stats` entries on every escrow state change (after commit).
-- Outbox: `escrow_outbox_events`, polled by `EscrowOutboxWorker` (`app.escrow.outbox.fixed-delay-ms`).
+- Outbox: `escrow_outbox_events`, polled by `EscrowOutboxWorker` (`app.outbox.*`, see [`core/README.md`](../core/README.md)).
 - Kafka topic: `escrow.released.v1` (`EscrowReleasedKafkaEvent`), consumed by `EscrowKafkaConsumer`.

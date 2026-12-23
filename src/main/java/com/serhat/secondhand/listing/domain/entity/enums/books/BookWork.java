@@ -10,11 +10,9 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.data.domain.Persistable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,13 +24,10 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-public class BookWork implements Persistable<UUID> {
+public class BookWork {
 
     @Id
     private UUID id;
-
-    @Transient
-    private boolean isNew = true;
 
     /** Seed key. */
     @Column(nullable = false, unique = true, length = 160)
@@ -64,15 +59,6 @@ public class BookWork implements Persistable<UUID> {
     /** {@code claude-draft} or {@code verified}. */
     @Column(nullable = false, length = 20)
     private String source;
-
-    @Override
-    public boolean isNew() {
-        return isNew;
-    }
-
-    public void setNew(boolean isNew) {
-        this.isNew = isNew;
-    }
 
     /** "Orhan Pamuk" or "Terry Pratchett, Neil Gaiman". */
     public String authorNames() {

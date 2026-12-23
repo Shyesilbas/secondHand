@@ -84,11 +84,12 @@ public class CheckoutOrchestrator {
         PricingResultDto pricing = pricingContext.pricing();
 
         // A new purchase is closed between blocked users; orders that already run are not touched.
-        for (Cart item : effectiveCartItems) {
-            if (item.getListing() != null && item.getListing().getSeller() != null) {
-                userBlockService.requireNotBlocked(userId, item.getListing().getSeller().getId());
-            }
-        }
+        effectiveCartItems.stream()
+                .map(Cart::getListing)
+                .filter(listing -> listing != null && listing.getSeller() != null)
+                .map(listing -> listing.getSeller().getId())
+                .distinct()
+                .forEach(sellerId -> userBlockService.requireNotBlocked(userId, sellerId));
 
         Result<Map<UUID, Integer>> reservedResult = checkoutStockReservationService.reserveStock(userId, effectiveCartItems);
         if (reservedResult.isError()) {

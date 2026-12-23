@@ -17,7 +17,7 @@ import java.util.UUID;
 /**
  * System-initiated listing takedowns for complaint moderation. No owner check: the caller is the
  * moderation engine, never a user request. Only ACTIVE listings move to INACTIVE; sellers re-publish
- * them themselves after a ban (proposal section 5.5). Joins the caller's transaction.
+ * them themselves after a ban (trust and safety doc, section 5.5). Joins the caller's transaction.
  */
 @Service
 @RequiredArgsConstructor

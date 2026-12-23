@@ -1,5 +1,6 @@
 package com.serhat.secondhand.order.outbox;
 
+import com.serhat.secondhand.order.contract.OrderRefundedKafkaEvent;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.order.contract.OrderCancelledKafkaEvent;
@@ -16,6 +17,9 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class OrderOutboxService {
 
+    static final String ORDER_CANCELLED = "ORDER_CANCELLED";
+    static final String ORDER_REFUNDED = "ORDER_REFUNDED";
+
     private final OrderOutboxRepository orderOutboxRepository;
     private final ObjectMapper objectMapper;
 
@@ -25,7 +29,7 @@ public class OrderOutboxService {
             String payload = objectMapper.writeValueAsString(event);
 
             OrderOutboxEvent outboxEvent = OrderOutboxEvent.builder()
-                    .eventType("ORDER_CANCELLED")
+                    .eventType(ORDER_CANCELLED)
                     .aggregateType("Order")
                     .aggregateId(String.valueOf(event.orderId()))
                     .payload(payload)
@@ -42,12 +46,12 @@ public class OrderOutboxService {
     }
 
     @Transactional
-    public void enqueueOrderRefunded(com.serhat.secondhand.order.contract.OrderRefundedKafkaEvent event) {
+    public void enqueueOrderRefunded(OrderRefundedKafkaEvent event) {
         try {
             String payload = objectMapper.writeValueAsString(event);
 
             OrderOutboxEvent outboxEvent = OrderOutboxEvent.builder()
-                    .eventType("ORDER_REFUNDED")
+                    .eventType(ORDER_REFUNDED)
                     .aggregateType("Order")
                     .aggregateId(String.valueOf(event.orderId()))
                     .payload(payload)

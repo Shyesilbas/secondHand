@@ -1,5 +1,6 @@
 package com.serhat.secondhand.payment.util;
 
+import com.serhat.secondhand.core.redis.RedisKeys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -18,7 +19,6 @@ public class PaymentRedisIdempotencyService {
         CONFLICT
     }
 
-    private static final String KEY_PREFIX = "v4:payment:idempotency:";
     private static final String STATE_PENDING = "PENDING";
     private static final String STATE_DONE = "DONE";
 
@@ -66,7 +66,7 @@ public class PaymentRedisIdempotencyService {
     }
 
     private String toRedisKey(String idempotencyKey) {
-        return KEY_PREFIX + idempotencyKey;
+        return RedisKeys.paymentIdempotency(idempotencyKey);
     }
 
     private String buildValue(String state, String fingerprint) {

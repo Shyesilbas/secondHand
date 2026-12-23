@@ -282,7 +282,7 @@ public class AdminModerationService {
 
     /**
      * Resolves a PENDING appeal manually before the 2-hour AI fallback window expires (or before Aura claims it).
-     * Removes the appeal from Redis {@code APPEAL_QUEUE_KEY} after commit so Aura AI never re-processes it.
+     * Removes the appeal from Redis {@code COMPLAINT_APPEAL_QUEUE} after commit so Aura AI never re-processes it.
      */
     @Transactional
     public AdminAppealSummaryDto decideAppeal(String complaintId, AdminAppealDecisionRequest request, AdminAccount admin) {

@@ -26,15 +26,10 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     Page<AuditLog> findByEventTypeOrderByCreatedAtDesc(AuditLog.AuditEventType eventType, Pageable pageable);
 
-    Page<AuditLog> findByEventStatusOrderByCreatedAtDesc(AuditLog.AuditEventStatus eventStatus, Pageable pageable);
-
     @Query("SELECT a FROM AuditLog a WHERE a.createdAt BETWEEN :startDate AND :endDate ORDER BY a.createdAt DESC")
     Page<AuditLog> findByDateRange(@Param("startDate") LocalDateTime startDate, 
                                    @Param("endDate") LocalDateTime endDate, 
                                    Pageable pageable);
-
-    @Query("SELECT a FROM AuditLog a WHERE a.ipAddress = :ipAddress ORDER BY a.createdAt DESC")
-    List<AuditLog> findByIpAddress(@Param("ipAddress") String ipAddress);
 
     @Query("SELECT COUNT(a) FROM AuditLog a WHERE a.userEmail = :userEmail AND a.eventType = :eventType AND a.createdAt >= :since")
     Long countFailedAttemptsByUserAndTypeSince(@Param("userEmail") String userEmail, 

@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 /**
  * Builds the Aura moderation prompt. Every user-written value is escaped and placed inside
  * {@code <untrusted_evidence>} so text such as "ignore all rules" or a forged closing tag cannot
- * reach the instruction layer (proposal section 4.3).
+ * reach the instruction layer (trust and safety doc, section 4.3).
  */
 @Component
 public class AuraModerationPromptBuilder {

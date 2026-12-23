@@ -19,10 +19,11 @@ public class I18nConfig {
         return localeResolver;
     }
 
+    /** The email texts are the only message bundle; the templates read it as {@code #{...}}. */
     @Bean
     public MessageSource messageSource() {
         ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
-        messageSource.setBasename("messages");
+        messageSource.setBasename("templates/emails/texts");
         messageSource.setDefaultEncoding("UTF-8");
         messageSource.setFallbackToSystemLocale(false);
         return messageSource;

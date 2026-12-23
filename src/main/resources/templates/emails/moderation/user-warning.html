@@ -6,7 +6,7 @@
     <p>Hesabınızla ilgili bir şikayet incelendi ve topluluk kurallarımıza aykırı bir davranış tespit edildi. Bu e-posta resmi bir ihtar niteliğindedir.</p>
     <table class="details" role="presentation">
         <tr><td class="label">Şikayet No</td><td class="value" th:text="${complaintId}">-</td></tr>
-        <tr th:if="${violationLabel != null}"><td class="label">İhlal</td><td class="value" th:text="${violationLabel}">-</td></tr>
+        <tr th:replace="~{emails/fragments.html :: violation}"></tr>
         <tr th:if="${warningCount != null}"><td class="label">Toplam İhtar</td><td class="value" th:text="${warningCount}">-</td></tr>
     </table>
     <div class="note" th:if="${adminNotes != null}"><div class="note-title">Aura Güvenlik Raporu</div><span th:text="${adminNotes}">-</span></div>

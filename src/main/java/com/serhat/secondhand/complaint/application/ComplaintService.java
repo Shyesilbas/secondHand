@@ -112,7 +112,7 @@ public class ComplaintService implements IComplaintService {
 
 
 
-    /** Files the one allowed appeal against an Aura decision (proposal section 5.6). */
+    /** Files the one allowed appeal against an Aura decision (trust and safety doc, section 5.6). */
     @Transactional
     public Result<ReceivedComplaintDto> submitAppeal(Long userId, String complaintId, AppealRequest request) {
         Complaint complaint = complaintRepository.findByIdWithDetails(complaintId).orElse(null);

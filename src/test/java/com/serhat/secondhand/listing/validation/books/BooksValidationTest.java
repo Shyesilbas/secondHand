@@ -1,5 +1,8 @@
 package com.serhat.secondhand.listing.validation.books;
 
+import com.serhat.secondhand.listing.application.seed.LookupRow;
+import com.serhat.secondhand.listing.application.seed.ConditionCatalog;
+import com.serhat.secondhand.core.seed.SeedJsonReader;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.core.result.Result;
@@ -138,14 +141,10 @@ class BooksValidationTest {
         assertThat(conditions).isNotNull();
         assertThat(conditions.isArray()).isTrue();
         Set<String> conditionKeys = new HashSet<>();
-        for (JsonNode cond : conditions) {
-            assertThat(cond.has("key")).isTrue();
-            assertThat(cond.has("label")).isTrue();
-            String key = cond.get("key").asText();
-            assertThat(key).matches("^[A-Z0-9_]+$");
-            assertThat(key).doesNotContain("(", ")", "/");
-            assertThat(cond.get("label").asText()).isNotBlank();
-            conditionKeys.add(key);
+        for (LookupRow<BookCondition> row : new ConditionCatalog(new SeedJsonReader(new ObjectMapper()))
+                .<BookCondition>rows("book-condition:", conditions, "books.json")) {
+            assertThat(row.label()).isNotBlank();
+            conditionKeys.add(row.key());
         }
         assertThat(conditionKeys).contains("NEW", "LIKE_NEW", "GOOD", "ACCEPTABLE", "WORN");
     }
@@ -250,17 +249,5 @@ class BooksValidationTest {
         listing.setPageCount(672);
         Result<Void> res9 = requiredFieldsValidator.validate(listing);
         assertThat(res9.isSuccess()).isTrue();
-    }
-
-    @Test
-    @DisplayName("Entities implement Persistable<UUID> with deterministic UUID and isNew management")
-    void testPersistableImplementation() {
-        UUID stableId = UUID.nameUUIDFromBytes("book-type:ROMAN".getBytes(StandardCharsets.UTF_8));
-        BookType type = new BookType();
-        type.setId(stableId);
-        assertThat(type.isNew()).isTrue();
-        type.setNew(false);
-        assertThat(type.isNew()).isFalse();
-        assertThat(type.getId()).isEqualTo(stableId);
     }
 }

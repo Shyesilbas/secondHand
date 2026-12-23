@@ -42,8 +42,6 @@ Güncelleme için `performUpdate(...)` sırası: ownership → finder → `isEdi
 4. Kategoriye ait her `CategorySpecValidator<T>` için önce `cleanup(listing)` (hepsi), sonra `validate(listing)` (hepsi).
 5. `ListingAttributeValidator` (`cleanup` + `validate`, `data/attributes/*.json` ile seed'lenen tanımlar).
 
-`cleanupAndValidateCollectErrors` aynı adımları hata biriktirerek çalıştırır; hatalar `"KOD|mesaj"` string'leri olarak döner (konum hatasında kalan adımlar atlanır).
-
 Kategori validator'ları `listing/validation/<kategori>/` altındadır ve her serviste `List<...SpecValidator>` olarak enjekte edilir:
 
 | Kategori | Validator'lar |
@@ -61,23 +59,36 @@ Kategori validator'ları `listing/validation/<kategori>/` altındadır ve her se
 
 ## 4. Katalog JSON Verisi
 
-Referans veri [`src/main/resources/data/`](../src/main/resources/data/) altındadır (toplam 317 JSON dosyası). Sayılar dosyalardan doğrulanmıştır:
+Referans veri [`src/main/resources/data/`](../src/main/resources/data/) altındadır (toplam 290 JSON dosyası). Sayılar dosyalardan doğrulanmıştır:
 
 | Yol | İçerik |
 | :--- | :--- |
-| `data/vehicles/` | 109 JSON: `brands.json` (72 marka), `types.json` (4 tip: bodyTypes + alan kuralları), `cars/`, `motorcycles/`, `trucks/`, `commercial/`, `bicycles/` altında marka başına model dosyaları |
-| `data/electronics/` | 191 JSON: `brands.json` (80 marka), `types.json` (19 tip + alan kuralları), tip klasörleri (`phones/`, `laptops/` …) altında marka/tip başına model dosyaları; `SOURCES.md` kaynakları listeler |
+| `data/vehicles/` | 99 JSON: `brands.json` (72 marka), `types.json` (4 tip: bodyTypes + alan kuralları), `cars/`, `motorcycles/`, `trucks/`, `commercial/` altında marka başına model dosyaları |
+| `data/electronics/` | 173 JSON: `brands.json` (80 marka), `types.json` (19 tip + alan kuralları), tip klasörleri (`phones/`, `laptops/` …) altında marka başına model dosyaları, her tipe eklenen `other.json` |
 | `data/clothing/` | `types.json` (59 tip; `group`, `sizes`, `fields`), `brands.json` (100 marka) |
 | `data/books/` | `books.json` (tür/dil/format vb. referans), `catalog.json` (publishers, authors, works) |
 | `data/realestate/` | `realestate.json` (tipler, ilan tipleri, ısıtma, owner type), `specs.json` |
-| `data/sports/sports.json` | 29 discipline, 163 equipment type, 5 condition |
-| `data/common/locations.json` | 81 il, 973 ilçe, 13.526 mahalle; `sizes.json` beden sistemleri |
+| `data/sports/sports.json` | 29 discipline, 163 equipment type, bu kategoride geçerli condition key'leri |
+| `data/common/` | `locations.json` (81 il, 973 ilçe, 13.526 mahalle), `sizes.json` (beden sistemleri), `conditions.json` (kitap ve sporun ortak kondisyon adları) |
 | `data/attributes/*.json` | Kategori bazlı dinamik attribute tanımları (5 dosya) |
 | `data/listing-generator/` | Listing generator girdileri (`photos`, `prices`, `realestate-prices`) |
 
+Verinin kaynakları ve doldurma kuralları jar'a girmeyen knowledge dosyalarındadır: [araç](../src/main/java/com/serhat/secondhand/listing/.docs/knowledge/vehicle-catalog-sources.md), [elektronik](../src/main/java/com/serhat/secondhand/listing/.docs/knowledge/electronics-catalog-sources.md).
+
+### Dosyalarda tekrar yazılmayanlar
+
+Bir bilgi tek dosyada durur; loader geri kalanını dosyanın yerinden veya ortak dosyadan çıkarır:
+
+- **Marka ve tip:** model dosyalarında yazılmaz. `phones/xiaomi.json` yolu tipi ve markayı verir.
+- **"Marka + model" takma adı:** elektronikte her model için otomatik eklenir. `aliases` yalnızca bunun dışındaki adlar içindir.
+- **"Diğer Model":** `electronics/other.json` bütün elektronik tiplerine uygulanır.
+- **Araç motorları:** ayrı liste yoktur, her motor seçeneği `versions` içindeki bir satırdır.
+- **Birden çok tipe ait attribute:** tek tanım yazılır, geçerli tipler `scopes` listesinde sayılır; veritabanında her scope için bir satır oluşur.
+- **Kondisyon adları:** `common/conditions.json` içindedir; kategoriler yalnızca key listesi tutar.
+
 ### Loader'lar
 
-Her kategorinin bir `SeedTask` implementasyonu (`*DataInitializer`) vardır; seed key'leri ve çalıştırma yolu [migration/seeding kılavuzunda](database-migration-and-seeding-guide.md#2-katalog-ve-json-seeding-pipeline) anlatılır. `VehicleDataInitializer` ve `ElectronicDataInitializer` bilinmeyen tip/body type referansında `IllegalStateException` / `IllegalArgumentException` ile seed'i durdurur.
+Her kategorinin bir `SeedTask` implementasyonu (`*DataInitializer`) vardır; seed key'leri ve çalıştırma yolu [migration/seeding kılavuzunda](database-migration-and-seeding-guide.md#2-katalog-ve-json-seeding-pipeline) anlatılır. `name` + `label` taşıyan basit sözlük tabloları ortak `LookupSeeder` ile yazılır. Araç tarafında `VehicleDataInitializer` sırayı yönetir, `VehicleModelSeeder` model/nesil/versiyonları yazar, `VehicleCatalogPruner` JSON'dan çıkanları siler. Tanımsız tip, marka veya body type referansı seed'i durdurur.
 
 ### Lokasyon cache'i
 
@@ -98,13 +109,12 @@ Her kategorinin bir `SeedTask` implementasyonu (`*DataInitializer`) vardır; see
 
 ## 6. Kategoriye Özel Katalog Kuralları
 
-Her vertical'ın katalog hiyerarşisi, snapshot kuralları ve seed doğrulamaları [listing/README.md](../src/main/java/com/serhat/secondhand/listing/README.md) içinde tutulur; burada tekrar edilmez:
-
-| Konu | Bölüm |
+| Kategori | Katalog yapısı ve kuralı |
 | :--- | :--- |
-| Araç: type → brand → model → generation → version (`vehicle_versions`), `VehicleSpecSnapshotter` | Vehicle Catalog |
-| Elektronik: model `specs`/`colors`, model varyantları (`electronic_model_variants`), `ElectronicSpecSnapshotter` | Electronics Catalog |
-| Emlak: rule-driven property type'lar, ilan detayında yaklaşık konum haritası | Real Estate Catalog |
-| Kitap: work/edition kataloğu, ISBN-13 doğrulaması (`BOOK_ISBN_INVALID`), `BooksEditionSnapshotter` | Book Catalog |
-| Giyim: type kuralları ve beden sistemleri | Clothing Catalog |
-| Listing generator (`listings-generate` / `listings-clean`, yalnızca local) | Listing Generator |
+| Araç | type → brand → model → generation → version (`vehicle_versions`) ve donanım paketi; `VehicleSpecSnapshotter` |
+| Elektronik | Model `specs`/`colors`, model varyantları (`electronic_model_variants`); `ElectronicSpecSnapshotter` |
+| Emlak | Tip kurallarına göre alanlar, ilan detayında yaklaşık konum haritası |
+| Kitap | Work/edition kataloğu, ISBN-13 doğrulaması (`BOOK_ISBN_INVALID`); `BooksEditionSnapshotter` |
+| Giyim | Tip kuralları ve beden sistemleri |
+
+Snapshotter'ların genel kuralı [listing/README.md](../src/main/java/com/serhat/secondhand/listing/README.md) içindedir; geliştirme ilanları [seeding kılavuzunda](database-migration-and-seeding-guide.md#geliştirme-ilanları) anlatılır.

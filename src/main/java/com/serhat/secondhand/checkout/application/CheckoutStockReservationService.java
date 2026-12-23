@@ -38,7 +38,7 @@ public class CheckoutStockReservationService {
     private final UserRestrictionService userRestrictionService;
 
     /** How long a checkout holds stock for the buyer (anti-hoarding window). */
-    @Value("${app.checkout.reservation-ttl-seconds:900}")
+    @Value("${app.checkout.reservation-ttl-seconds}")
     private long reservationTtlSeconds;
 
     public Result<Map<UUID, Integer>> reserveUserCartStock(Long userId) {

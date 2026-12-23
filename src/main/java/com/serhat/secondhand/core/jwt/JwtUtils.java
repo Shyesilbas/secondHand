@@ -123,10 +123,6 @@ public class JwtUtils {
         return claims;
     }
 
-    public Long extractUserId(String token) {
-        return userIdFrom(extractAllClaims(token));
-    }
-
     public static Long userIdFrom(Claims claims) {
         Object userId = claims.get("userId");
         if (userId == null) return null;
@@ -163,10 +159,6 @@ public class JwtUtils {
 
     public static boolean isAdminPrincipal(Claims claims) {
         return claims != null && PRINCIPAL_ADMIN.equals(claims.get(CLAIM_PRINCIPAL_TYPE, String.class));
-    }
-
-    public List<String> extractRoles(String token) {
-        return rolesFrom(extractAllClaims(token));
     }
 
     public static List<String> rolesFrom(Claims claims) {

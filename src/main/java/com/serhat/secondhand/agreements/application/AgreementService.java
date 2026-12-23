@@ -80,13 +80,6 @@ public class AgreementService {
                 .orElseThrow(() -> new BusinessException(AgreementErrorCodes.AGREEMENT_NOT_FOUND));
     }
 
-    public List<Agreement> getAgreementsByTypes(List<AgreementType> agreementTypes) {
-        if (agreementTypes == null || agreementTypes.isEmpty()) {
-            return List.of();
-        }
-        return agreementRepository.findAllByAgreementTypeIn(agreementTypes);
-    }
-
     public Agreement getAgreementById(UUID agreementId) {
         return agreementRepository.findById(agreementId)
                 .orElseThrow(() -> new BusinessException(AgreementErrorCodes.AGREEMENT_NOT_FOUND));

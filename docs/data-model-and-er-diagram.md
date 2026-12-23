@@ -90,12 +90,12 @@ erDiagram
 
     car_brands ||--o{ vehicle_models : "car_brand_id"
     vehicle_models ||--o{ vehicle_generations : "vehicle_model_id"
-    vehicle_generations ||--o{ vehicle_engines : "vehicle_generation_id"
+    vehicle_generations ||--o{ vehicle_versions : "vehicle_generation_id"
     vehicle_generations ||--o{ vehicle_trims : "vehicle_generation_id"
     vehicle_types ||--o{ vehicle_listings : "vehicle_type_id"
     vehicle_models ||--o{ vehicle_listings : "vehicle_model_id"
     vehicle_generations ||--o{ vehicle_listings : "vehicle_generation_id"
-    vehicle_engines ||--o{ vehicle_listings : "vehicle_engine_id"
+    vehicle_versions ||--o{ vehicle_listings : "vehicle_version_id"
     vehicle_trims ||--o{ vehicle_listings : "vehicle_trim_id"
 
     electronic_types ||--o{ electronic_listings : "electronic_type_id"
@@ -127,4 +127,4 @@ Katalog verisi `src/main/resources/data` altındaki JSON dosyalarından seed edi
 
 ## 4. Diyagramda Olmayan Tablolar
 
-Aşağıdakilerin foreign key yapısı bu dokümanda doğrulanıp çizilmemiştir; gerektiğinde ilgili modül README'sine ve migration'a bakın: `campaigns`, `agreements`, `agreement_requirements`, `agreement_update_events`, `user_agreements`, `audit_logs`, `complaints`, `reviews`, `showcases`, `price_history`, `forum_thread`, `forum_comment`, `forum_comment_reaction`, `forum_thread_reaction`, `user_blocks`, `user_memories`, `chat_room_hides`, `notification_event_reads`, `listing_attribute_definitions`, `listing_attribute_options`.
+Aşağıdakilerin foreign key yapısı bu dokümanda doğrulanıp çizilmemiştir; gerektiğinde ilgili modül README'sine ve migration'a bakın: `campaigns`, `agreements`, `agreement_requirements`, `agreement_update_events`, `user_agreements`, `audit_logs`, `complaints`, `reviews`, `showcases`, `price_history`, `forum_thread`, `forum_comment`, `forum_comment_reaction`, `forum_thread_reaction`, `user_blocks`, `user_memories`, `chat_room_hides`, `notification_event_reads`, `listing_attribute_definitions`, `listing_attribute_options`, `user_sanctions`, `support_requests`, `support_request_items`, `admins`, `admin_tokens`, `admin_tasks`, `chat_room_participants`, `user_memory_interests`, `campaign_eligible_listings`, `campaign_eligible_types`, `coupon_eligible_users`, `coupon_eligible_types`, `book_work_authors`, `vehicle_versions`, `vehicle_version_trims`, `vehicle_model_body_types`, `electronic_model_variants`.

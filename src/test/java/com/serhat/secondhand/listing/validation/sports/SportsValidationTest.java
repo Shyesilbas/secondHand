@@ -1,5 +1,8 @@
 package com.serhat.secondhand.listing.validation.sports;
 
+import com.serhat.secondhand.listing.application.seed.LookupRow;
+import com.serhat.secondhand.listing.application.seed.ConditionCatalog;
+import com.serhat.secondhand.core.seed.SeedJsonReader;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.core.result.Result;
@@ -92,12 +95,8 @@ class SportsValidationTest {
         assertThat(conditions).isNotNull();
         assertThat(conditions.isArray()).isTrue();
         assertThat(conditions.size()).isEqualTo(5);
-        for (JsonNode cond : conditions) {
-            assertThat(cond.has("key")).isTrue();
-            assertThat(cond.has("label")).isTrue();
-            assertThat(cond.get("key").asText()).matches("^[A-Z0-9_]+$");
-            assertThat(cond.get("label").asText()).isNotBlank();
-        }
+        assertThat(new ConditionCatalog(new SeedJsonReader(new ObjectMapper())).<SportCondition>rows("sport-condition:", conditions, "sports.json"))
+                .extracting(LookupRow::key).containsExactly("NEW", "LIKE_NEW", "GOOD", "FAIR", "WORN");
     }
 
     @Test
@@ -191,17 +190,5 @@ class SportsValidationTest {
 
         Result<Void> res4 = requiredFieldsValidator.validate(listing);
         assertThat(res4.isSuccess()).isTrue();
-    }
-
-    @Test
-    @DisplayName("Sports entities implement Persistable<UUID> with deterministic UUID and isNew flag")
-    void testPersistableImplementation() {
-        UUID stableId = UUID.nameUUIDFromBytes("sport-discipline:BASKETBALL".getBytes(StandardCharsets.UTF_8));
-        SportDiscipline disc = new SportDiscipline();
-        disc.setId(stableId);
-        assertThat(disc.isNew()).isTrue();
-        disc.setNew(false);
-        assertThat(disc.isNew()).isFalse();
-        assertThat(disc.getId()).isEqualTo(stableId);
     }
 }

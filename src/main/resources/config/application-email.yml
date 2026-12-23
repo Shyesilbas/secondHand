@@ -1,5 +1,8 @@
 # E-posta ayarları. E-postalar SMTP ile gönderilmez; kullanıcının uygulama içi gelen kutusuna (emails tablosu) yazılır.
-# İçerik ve metinler messages.properties içerisindedir.
+# E-postaların tüm metinleri templates/emails altındadır (şablonlar + texts.properties).
 app:
   email:
     sender: "${EMAIL_SENDER:secondhand@noreply.com}"
+    history:
+      purge-cron: ${EMAIL_PURGE_CRON:0 0 2 * * *}
+      retention-days: ${EMAIL_RETENTION_DAYS:30}

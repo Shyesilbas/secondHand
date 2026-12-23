@@ -1,0 +1,8 @@
+[
+  { "key": "NEW", "label": "Sıfır / Ambalajında" },
+  { "key": "LIKE_NEW", "label": "Yeni Gibi (Temiz)" },
+  { "key": "GOOD", "label": "İyi Durumda" },
+  { "key": "FAIR", "label": "Kullanılmış / Orta" },
+  { "key": "ACCEPTABLE", "label": "Kullanılmış / Çizikli" },
+  { "key": "WORN", "label": "Yıpranmış / Hasarlı" }
+]

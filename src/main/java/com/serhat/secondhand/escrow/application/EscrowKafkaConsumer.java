@@ -26,7 +26,7 @@ public class EscrowKafkaConsumer {
 
     @KafkaListener(
             topics = EscrowKafkaProducer.ESCROW_RELEASED_TOPIC,
-            groupId = "${app.kafka.consumer.escrow-released-group:escrow-released-consumers}"
+            groupId = "${app.kafka.consumer.escrow-released-group}"
     )
     @Transactional
     public void consumeEscrowReleased(EscrowReleasedKafkaEvent event) {

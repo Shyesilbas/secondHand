@@ -39,9 +39,6 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
         List<ChatRoom> rooms = findDirectChatRooms(userId1, userId2);
         return rooms.isEmpty() ? Optional.empty() : Optional.of(rooms.get(0));
     }
-    
-        @Query("SELECT COUNT(m) FROM Message m WHERE m.chatRoomId = :chatRoomId AND m.recipient.id = :userId AND m.isRead = false")
-    Long countUnreadMessagesByChatRoomAndUser(@Param("chatRoomId") Long chatRoomId, @Param("userId") Long userId);
 
     @Query("""
 select r.id

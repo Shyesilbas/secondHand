@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ComplaintSubmittedEmailData {
-    private String userName;
     private String complaintId;
     private String targetLabel;
     private String reason;

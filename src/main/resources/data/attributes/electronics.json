@@ -1,28 +1,11 @@
 {
   "listingType": "ELECTRONICS",
   "definitions": [
+    { "key": "hasBox", "label": "Kutusu var", "dataType": "BOOLEAN", "level": "LISTING", "filterable": true },
+    { "key": "hasInvoice", "label": "Faturası var", "dataType": "BOOLEAN", "level": "LISTING", "filterable": true },
+    { "key": "warrantyEndDate", "label": "Garanti bitişi", "dataType": "DATE", "level": "LISTING" },
     {
-      "key": "hasBox",
-      "label": "Kutusu var",
-      "dataType": "BOOLEAN",
-      "level": "LISTING",
-      "filterable": true
-    },
-    {
-      "key": "hasInvoice",
-      "label": "Faturası var",
-      "dataType": "BOOLEAN",
-      "level": "LISTING",
-      "filterable": true
-    },
-    {
-      "key": "warrantyEndDate",
-      "label": "Garanti bitişi",
-      "dataType": "DATE",
-      "level": "LISTING"
-    },
-    {
-      "scope": "MOBILE_PHONE",
+      "scopes": ["MOBILE_PHONE", "TABLET", "LAPTOP", "SMARTWATCH"],
       "key": "batteryHealthPercent",
       "label": "Pil sağlığı",
       "unit": "%",
@@ -33,7 +16,7 @@
       "filterable": true
     },
     {
-      "scope": "MOBILE_PHONE",
+      "scopes": ["MOBILE_PHONE", "TABLET", "LAPTOP"],
       "key": "batteryReplaced",
       "label": "Pil değişti",
       "dataType": "BOOLEAN",
@@ -41,7 +24,7 @@
       "filterable": false
     },
     {
-      "scope": "MOBILE_PHONE",
+      "scopes": ["MOBILE_PHONE"],
       "key": "batteryOriginal",
       "label": "Pil orijinal",
       "dataType": "BOOLEAN",
@@ -49,7 +32,7 @@
       "filterable": true
     },
     {
-      "scope": "MOBILE_PHONE",
+      "scopes": ["MOBILE_PHONE", "TABLET", "LAPTOP", "SMARTWATCH"],
       "key": "screenReplaced",
       "label": "Ekran değişti",
       "dataType": "BOOLEAN",
@@ -57,7 +40,7 @@
       "filterable": true
     },
     {
-      "scope": "MOBILE_PHONE",
+      "scopes": ["MOBILE_PHONE", "TABLET"],
       "key": "bodyReplaced",
       "label": "Kasa değişti",
       "dataType": "BOOLEAN",
@@ -65,7 +48,7 @@
       "filterable": false
     },
     {
-      "scope": "MOBILE_PHONE",
+      "scopes": ["MOBILE_PHONE", "TABLET"],
       "key": "faceIdWorking",
       "label": "Face ID çalışıyor",
       "dataType": "BOOLEAN",
@@ -73,7 +56,7 @@
       "filterable": false
     },
     {
-      "scope": "MOBILE_PHONE",
+      "scopes": ["MOBILE_PHONE", "TABLET"],
       "key": "touchIdWorking",
       "label": "Touch ID / parmak izi çalışıyor",
       "dataType": "BOOLEAN",
@@ -81,7 +64,7 @@
       "filterable": false
     },
     {
-      "scope": "MOBILE_PHONE",
+      "scopes": ["MOBILE_PHONE"],
       "key": "imeiRegistered",
       "label": "IMEI kayıtlı",
       "dataType": "BOOLEAN",
@@ -89,104 +72,7 @@
       "filterable": true
     },
     {
-      "scope": "TABLET",
-      "key": "batteryHealthPercent",
-      "label": "Pil sağlığı",
-      "unit": "%",
-      "dataType": "INTEGER",
-      "level": "LISTING",
-      "min": 1,
-      "max": 100,
-      "filterable": true
-    },
-    {
-      "scope": "TABLET",
-      "key": "batteryReplaced",
-      "label": "Pil değişti",
-      "dataType": "BOOLEAN",
-      "level": "LISTING",
-      "filterable": false
-    },
-    {
-      "scope": "TABLET",
-      "key": "screenReplaced",
-      "label": "Ekran değişti",
-      "dataType": "BOOLEAN",
-      "level": "LISTING",
-      "filterable": true
-    },
-    {
-      "scope": "TABLET",
-      "key": "bodyReplaced",
-      "label": "Kasa değişti",
-      "dataType": "BOOLEAN",
-      "level": "LISTING",
-      "filterable": false
-    },
-    {
-      "scope": "TABLET",
-      "key": "faceIdWorking",
-      "label": "Face ID çalışıyor",
-      "dataType": "BOOLEAN",
-      "level": "LISTING",
-      "filterable": false
-    },
-    {
-      "scope": "TABLET",
-      "key": "touchIdWorking",
-      "label": "Touch ID / parmak izi çalışıyor",
-      "dataType": "BOOLEAN",
-      "level": "LISTING",
-      "filterable": false
-    },
-    {
-      "scope": "LAPTOP",
-      "key": "batteryHealthPercent",
-      "label": "Pil sağlığı",
-      "unit": "%",
-      "dataType": "INTEGER",
-      "level": "LISTING",
-      "min": 1,
-      "max": 100,
-      "filterable": true
-    },
-    {
-      "scope": "LAPTOP",
-      "key": "batteryReplaced",
-      "label": "Pil değişti",
-      "dataType": "BOOLEAN",
-      "level": "LISTING",
-      "filterable": false
-    },
-    {
-      "scope": "LAPTOP",
-      "key": "screenReplaced",
-      "label": "Ekran değişti",
-      "dataType": "BOOLEAN",
-      "level": "LISTING",
-      "filterable": true
-    },
-    {
-      "scope": "SMARTWATCH",
-      "key": "batteryHealthPercent",
-      "label": "Pil sağlığı",
-      "unit": "%",
-      "dataType": "INTEGER",
-      "level": "LISTING",
-      "min": 1,
-      "max": 100,
-      "filterable": true
-    },
-    {
-      "scope": "SMARTWATCH",
-      "key": "screenReplaced",
-      "label": "Ekran değişti",
-      "dataType": "BOOLEAN",
-      "level": "LISTING",
-      "filterable": true
-    },
-    {
-      "scope": "GAME_CONSOLE",
+      "scopes": ["GAME_CONSOLE"],
       "key": "controllerCount",
       "label": "Kutudaki kol sayısı",
       "dataType": "INTEGER",
@@ -196,14 +82,14 @@
       "filterable": true
     },
     {
-      "scope": "GAME_CONSOLE",
+      "scopes": ["GAME_CONSOLE"],
       "key": "controllerDrift",
       "label": "Kolda drift (kayma) var",
       "dataType": "BOOLEAN",
       "level": "LISTING"
     },
     {
-      "scope": "GAME_CONSOLE",
+      "scopes": ["GAME_CONSOLE"],
       "key": "modded",
       "label": "Modlu / yazılımı değiştirilmiş",
       "dataType": "BOOLEAN",
@@ -211,14 +97,14 @@
       "filterable": true
     },
     {
-      "scope": "GAME_CONSOLE",
+      "scopes": ["GAME_CONSOLE"],
       "key": "originalCables",
       "label": "Orijinal kablolar var",
       "dataType": "BOOLEAN",
       "level": "LISTING"
     },
     {
-      "scope": "GAME_CONSOLE",
+      "scopes": ["GAME_CONSOLE"],
       "key": "includedGameCount",
       "label": "Dahil oyun sayısı",
       "dataType": "INTEGER",
@@ -227,29 +113,20 @@
       "max": 100
     },
     {
-      "scope": "HEADPHONES",
+      "scopes": ["HEADPHONES"],
       "key": "batteryCondition",
       "label": "Pil durumu",
       "dataType": "ENUM",
       "level": "LISTING",
       "filterable": true,
       "options": [
-        {
-          "value": "LIKE_NEW",
-          "label": "İlk günkü süreye yakın"
-        },
-        {
-          "value": "REDUCED",
-          "label": "Belirgin kısalmış"
-        },
-        {
-          "value": "WEAK",
-          "label": "Çok kısa / zayıf"
-        }
+        { "value": "LIKE_NEW", "label": "İlk günkü süreye yakın" },
+        { "value": "REDUCED", "label": "Belirgin kısalmış" },
+        { "value": "WEAK", "label": "Çok kısa / zayıf" }
       ]
     },
     {
-      "scope": "HEADPHONES",
+      "scopes": ["HEADPHONES"],
       "key": "bothSidesWorking",
       "label": "İki taraf da sorunsuz çalışıyor",
       "dataType": "BOOLEAN",
@@ -257,14 +134,14 @@
       "filterable": true
     },
     {
-      "scope": "HEADPHONES",
+      "scopes": ["HEADPHONES"],
       "key": "chargingCaseIncluded",
       "label": "Şarj kutusu var",
       "dataType": "BOOLEAN",
       "level": "LISTING"
     },
     {
-      "scope": "HEADPHONES",
+      "scopes": ["HEADPHONES"],
       "key": "earPadsReplaced",
       "label": "Kulak pedleri / uçları değişti",
       "dataType": "BOOLEAN",

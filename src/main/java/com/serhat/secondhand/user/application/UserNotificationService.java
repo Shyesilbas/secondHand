@@ -1,42 +1,32 @@
 package com.serhat.secondhand.user.application;
 
-import com.serhat.secondhand.email.application.EmailLinks;
-import org.springframework.web.util.HtmlUtils;
+import com.serhat.secondhand.email.application.event.EmailEvent;
+import com.serhat.secondhand.email.application.EmailTemplate;
+import com.serhat.secondhand.core.config.VerificationConfig;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
-import com.serhat.secondhand.email.application.event.impl.*;
-import com.serhat.secondhand.email.application.event.model.GenericEmailData;
-import com.serhat.secondhand.email.config.EmailConfig;
 import com.serhat.secondhand.notification.application.NotificationEventPublisher;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
 import com.serhat.secondhand.user.application.event.UserRegisteredEvent;
 import com.serhat.secondhand.user.domain.entity.User;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.util.Map;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 @Slf4j
 public class UserNotificationService {
 
     private final EmailEventPublisher emailEventPublisher;
-    private final EmailConfig emailConfig;
+    private final VerificationConfig verificationConfig;
     private final NotificationEventPublisher notificationEventPublisher;
     private final NotificationTemplateCatalog notificationTemplateCatalog;
-
-    public UserNotificationService(
-            EmailEventPublisher emailEventPublisher,
-            EmailConfig emailConfig,
-            NotificationEventPublisher notificationEventPublisher,
-            NotificationTemplateCatalog notificationTemplateCatalog) {
-        this.emailEventPublisher = emailEventPublisher;
-        this.emailConfig = emailConfig;
-        this.notificationEventPublisher = notificationEventPublisher;
-        this.notificationTemplateCatalog = notificationTemplateCatalog;
-    }
 
     /**
      * Sends only the welcome email. The account verification code is sent when the user asks for it
@@ -49,111 +39,51 @@ public class UserNotificationService {
     }
 
     public void sendWelcomeNotification(User user) {
-        try {
-            String subject = emailConfig.getWelcomeSubject();
-            String content = "Hesabınız oluşturuldu. Artık ikinci el eşyalarınızı satabilir, beğendiğiniz ürünleri satın alabilir ve diğer kullanıcılarla güvenli bir şekilde iletişim kurabilirsiniz. Keyifli alışverişler!";
-
-            var data = GenericEmailData.builder()
-                    .userName(user.getName())
-                    .headerTitle("Hoş Geldiniz")
-                    .message(content)
-                    .build();
-
-            emailEventPublisher.publish(new WelcomeEmailEvent(user, subject, data));
-            log.info("Welcome notification event published for user: {}", user.getEmail());
-        } catch (Exception e) {
-            log.warn("Failed to publish welcome notification for user {}: {}", user.getEmail(), e.getMessage());
-        }
+        publish(EmailEvent.of(EmailTemplate.WELCOME, user));
     }
 
     public void sendVerificationCodeNotification(User user, String verificationCode) {
-        try {
-            String subject = emailConfig.getVerificationSubject();
-            var data = GenericEmailData.builder()
-                    .userName(user.getName())
-                    .headerTitle("E-posta Doğrulama")
-                    .verificationCode(verificationCode)
-                    .codeLabel("Doğrulama kodunuz")
-                    .codeHint("Kod 15 dakika geçerlidir. Bu işlemi siz yapmadıysanız bu e-postayı dikkate almayın.")
-                    .build();
-
-            emailEventPublisher.publish(new VerificationCodeEmailEvent(user, subject, data));
-            log.info("Verification code notification event published for user: {}", user.getEmail());
-        } catch (Exception e) {
-            log.warn("Failed to publish verification code notification for user {}: {}", user.getEmail(), e.getMessage());
-        }
+        publish(EmailEvent.of(EmailTemplate.VERIFICATION_CODE, user, codeData(verificationCode)));
     }
 
     @Async("notificationExecutor")
     public void sendPasswordResetCodeNotification(User user, String verificationCode) {
-        try {
-            String subject = emailConfig.getPasswordResetSubject();
-            var data = GenericEmailData.builder()
-                    .userName(user.getName())
-                    .headerTitle("Şifre Sıfırlama")
-                    .verificationCode(verificationCode)
-                    .codeLabel("Şifre sıfırlama kodunuz")
-                    .codeHint("Kod 15 dakika geçerlidir. Bu işlemi siz yapmadıysanız bu e-postayı dikkate almayın.")
-                    .build();
-
-            emailEventPublisher.publish(new PasswordResetEmailEvent(user, subject, data));
-            log.info("Password reset code notification event published for user: {}", user.getEmail());
-        } catch (Exception e) {
-            log.warn("Failed to publish password reset code notification for user {}: {}", user.getEmail(), e.getMessage());
-        }
+        publish(EmailEvent.of(EmailTemplate.PASSWORD_RESET, user, codeData(verificationCode)));
     }
 
     @Async("notificationExecutor")
     public void sendPhoneNumberUpdatedNotification(User user) {
-        try {
-            String subject = emailConfig.getPhoneUpdateSubject();
-            String content = "Telefon numaranız güncellendi. Bu işlemi siz yapmadıysanız lütfen hemen bizimle iletişime geçin.";
-
-            var data = GenericEmailData.builder()
-                    .userName(user.getName())
-                    .headerTitle("Telefon Numarası Güncellendi")
-                    .message(content)
-                    .build();
-
-            emailEventPublisher.publish(new PhoneUpdateEmailEvent(user, subject, data));
-            log.info("Phone number update notification event published for user: {}", user.getEmail());
-        } catch (Exception e) {
-            log.warn("Failed to publish phone update notification for user {}: {}", user.getEmail(), e.getMessage());
-        }
+        publish(EmailEvent.of(EmailTemplate.PHONE_UPDATED, user));
     }
 
     @Async("notificationExecutor")
     public void sendPriceChangeNotification(User user, String listingTitle, String oldPriceStr, String newPriceStr, UUID listingId) {
+        publish(EmailEvent.of(EmailTemplate.PRICE_CHANGED, user, Map.of(
+                "listingId", listingId,
+                "listingTitle", listingTitle,
+                "oldPrice", oldPriceStr,
+                "newPrice", newPriceStr)));
         try {
-            String subject = emailConfig.getPriceChangeSubject();
-            String content = String.format("Favorilerinizdeki '%s' ilanının fiyatı %s yerine %s oldu.",
-                    HtmlUtils.htmlEscape(listingTitle == null ? "" : listingTitle, "UTF-8"), oldPriceStr, newPriceStr);
-
-            var data = GenericEmailData.builder()
-                    .userName(user.getName())
-                    .headerTitle("Fiyat Düştü")
-                    .message(content)
-                    .actionText("İlanı İncele")
-                    .actionUrl(EmailLinks.listing(listingId))
-                    .build();
-
-            emailEventPublisher.publish(new PriceChangeEmailEvent(user, subject, data));
-            log.info("Price change notification event published for user: {}", user.getEmail());
-
-            var request = notificationTemplateCatalog.listingPriceDropped(
-                    user.getId(),
-                    listingId,
-                    oldPriceStr,
-                    newPriceStr,
-                    listingTitle
-            );
             notificationEventPublisher.publishDispatch(
-                    request,
+                    notificationTemplateCatalog.listingPriceDropped(
+                            user.getId(), listingId, oldPriceStr, newPriceStr, listingTitle),
                     "user",
-                    "price-dropped:" + user.getId() + ":" + (listingId != null ? listingId : "no-listing") + ":" + newPriceStr
-            );
+                    "price-dropped:" + user.getId() + ":" + listingId + ":" + newPriceStr);
         } catch (Exception e) {
             log.warn("Failed to publish price change notification for user {}: {}", user.getEmail(), e.getMessage());
+        }
+    }
+
+    private Map<String, Object> codeData(String code) {
+        return Map.of("code", code, "expiryMinutes", verificationConfig.getExpiryMinutes());
+    }
+
+    private void publish(EmailEvent event) {
+        try {
+            emailEventPublisher.publish(event);
+        } catch (Exception e) {
+            log.warn("Failed to publish {} email for user {}: {}",
+                    event.template(), event.recipient().getEmail(), e.getMessage());
         }
     }
 }

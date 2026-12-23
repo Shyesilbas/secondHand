@@ -1,7 +1,6 @@
 package com.serhat.secondhand.listing.application.books;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -27,11 +26,11 @@ import java.util.stream.Collectors;
 @Slf4j
 class BookGenreRemapper {
 
-    record Replacement(String from, String to, Map<String, Object> attributes) {
+    /** {@code attributes}: JSON object to add to the moved listings, or a missing node. */
+    record Replacement(String from, String to, JsonNode attributes) {
     }
 
     private final JdbcTemplate jdbc;
-    private final ObjectMapper objectMapper;
 
     void remap(List<Replacement> replacements, Set<String> keptGenres, Set<String> keptTypes) {
         int listings = 0;
@@ -48,7 +47,7 @@ class BookGenreRemapper {
                 jdbc.update("""
                         UPDATE listings l SET attributes = CAST(? AS jsonb) || l.attributes
                         FROM books_listings b WHERE b.id = l.id AND b.book_genre_id = ?
-                        """, json(r.attributes()), fromId);
+                        """, r.attributes().toString(), fromId);
             }
             listings += jdbc.update("UPDATE books_listings SET book_genre_id = ?, book_type_id = ? WHERE book_genre_id = ?",
                     to.get("id"), to.get("book_type_id"), fromId);
@@ -72,14 +71,6 @@ class BookGenreRemapper {
         if (!unknown.isEmpty()) {
             throw new IllegalStateException(table + "." + column + " still uses " + unknown
                     + "; add them to a genre's 'replaces' in data/books/books.json");
-        }
-    }
-
-    private String json(Map<String, Object> attributes) {
-        try {
-            return objectMapper.writeValueAsString(attributes);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Cannot serialize replacement attributes " + attributes, e);
         }
     }
 }

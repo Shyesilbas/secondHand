@@ -7,7 +7,6 @@ import com.serhat.secondhand.listing.domain.entity.enums.electronic.ElectronicMo
 import com.serhat.secondhand.listing.domain.entity.enums.electronic.ElectronicType;
 import com.serhat.secondhand.listing.domain.entity.enums.vehicle.CarBrand;
 import com.serhat.secondhand.listing.domain.entity.enums.vehicle.FuelType;
-import com.serhat.secondhand.listing.domain.entity.enums.vehicle.VehicleEngine;
 import com.serhat.secondhand.listing.domain.entity.enums.vehicle.VehicleVersion;
 import com.serhat.secondhand.listing.domain.entity.enums.vehicle.GearType;
 import com.serhat.secondhand.listing.domain.entity.enums.vehicle.Drivetrain;
@@ -59,7 +58,6 @@ class EnumReadServiceTest {
     @Mock private VehicleTypeRepository vehicleTypeRepository;
     @Mock private VehicleModelRepository vehicleModelRepository;
     @Mock private VehicleGenerationRepository vehicleGenerationRepository;
-    @Mock private VehicleEngineRepository vehicleEngineRepository;
     @Mock private VehicleTrimRepository vehicleTrimRepository;
     @Mock private VehicleVersionRepository vehicleVersionRepository;
     @Mock private SportDisciplineRepository sportDisciplineRepository;
@@ -92,7 +90,6 @@ class EnumReadServiceTest {
                 vehicleTypeRepository,
                 vehicleModelRepository,
                 vehicleGenerationRepository,
-                vehicleEngineRepository,
                 vehicleTrimRepository,
                 vehicleVersionRepository,
                 sportDisciplineRepository,
@@ -168,7 +165,7 @@ class EnumReadServiceTest {
     }
 
     @Test
-    void getVehicleEngines_preservesEnginesWithSameNameUnderDifferentGenerations() {
+    void getVehicleVersions_preservesVersionsWithSameNameUnderDifferentGenerations() {
         VehicleGeneration genA = new VehicleGeneration();
         genA.setId(UUID.randomUUID());
         genA.setName("Mk7");
@@ -177,47 +174,35 @@ class EnumReadServiceTest {
         genB.setId(UUID.randomUUID());
         genB.setName("B8");
 
-        VehicleEngine engA = new VehicleEngine();
-        engA.setId(UUID.randomUUID());
-        engA.setName("1.6 TDI");
-        engA.setGeneration(genA);
-        engA.setFuelType(FuelType.DIESEL);
+        VehicleVersion versionA = new VehicleVersion();
+        versionA.setId(UUID.randomUUID());
+        versionA.setName("1.6 TDI");
+        versionA.setGeneration(genA);
+        versionA.setFuelType(FuelType.DIESEL);
 
-        VehicleEngine engB = new VehicleEngine();
-        engB.setId(UUID.randomUUID());
-        engB.setName("1.6 TDI");
-        engB.setGeneration(genB);
-        engB.setFuelType(FuelType.DIESEL);
+        VehicleVersion versionB = new VehicleVersion();
+        versionB.setId(UUID.randomUUID());
+        versionB.setName("1.6 TDI");
+        versionB.setGeneration(genB);
+        versionB.setFuelType(FuelType.DIESEL);
 
-        when(vehicleEngineRepository.findAll()).thenReturn(List.of(engA, engB));
+        when(vehicleVersionRepository.findAll()).thenReturn(List.of(versionA, versionB));
 
-        List<Map<String, Object>> engines = enumReadService.getVehicleEngines();
+        List<Map<String, Object>> versions = enumReadService.getVehicleVersions();
 
-        assertThat(engines).hasSize(2);
-        assertThat(engines).extracting("generationId")
+        assertThat(versions).hasSize(2);
+        assertThat(versions).extracting("generationId")
                 .containsExactlyInAnyOrder(genA.getId(), genB.getId());
     }
 
     @Test
-    void getVehicleEngines_carriesTheSameIdVersionFacts() {
+    void getVehicleVersions_carriesTheCatalogFacts() {
         VehicleGeneration gen = new VehicleGeneration();
         gen.setId(UUID.randomUUID());
         gen.setName("G20");
 
-        VehicleEngine engine = new VehicleEngine();
-        engine.setId(UUID.randomUUID());
-        engine.setName("320i 170");
-        engine.setGeneration(gen);
-        engine.setFuelType(FuelType.GASOLINE);
-
-        VehicleEngine engineWithoutVersion = new VehicleEngine();
-        engineWithoutVersion.setId(UUID.randomUUID());
-        engineWithoutVersion.setName("330i");
-        engineWithoutVersion.setGeneration(gen);
-        engineWithoutVersion.setFuelType(FuelType.GASOLINE);
-
         VehicleVersion version = new VehicleVersion();
-        version.setId(engine.getId());
+        version.setId(UUID.randomUUID());
         version.setGeneration(gen);
         version.setName("320i 170");
         version.setHorsePower(170);
@@ -228,22 +213,16 @@ class EnumReadServiceTest {
         version.setDrivetrain(Drivetrain.RWD);
         version.setSource("verified");
 
-        when(vehicleEngineRepository.findAll()).thenReturn(List.of(engine, engineWithoutVersion));
         when(vehicleVersionRepository.findAll()).thenReturn(List.of(version));
 
-        List<Map<String, Object>> engines = enumReadService.getVehicleEngines();
-
-        Map<String, Object> withVersion = engines.stream().filter(e -> engine.getId().equals(e.get("id"))).findFirst().orElseThrow();
-        assertThat(withVersion)
-                .containsEntry("versionId", engine.getId())
+        assertThat(enumReadService.getVehicleVersions()).singleElement(org.assertj.core.api.InstanceOfAssertFactories.MAP)
+                .containsEntry("id", version.getId())
+                .containsEntry("generationId", gen.getId())
                 .containsEntry("horsePower", 170)
                 .containsEntry("engineCapacity", 1597)
                 .containsEntry("gearbox", "AUTOMATIC")
                 .containsEntry("drivetrain", "RWD")
                 .containsEntry("source", "verified");
-        Map<String, Object> withoutVersion = engines.stream().filter(e -> engineWithoutVersion.getId().equals(e.get("id"))).findFirst().orElseThrow();
-        assertThat(withoutVersion.get("versionId")).isNull();
-        assertThat(withoutVersion).doesNotContainKey("gearbox");
     }
 
     @Test

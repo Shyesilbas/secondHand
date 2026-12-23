@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 
 import java.util.UUID;
 
-import org.springframework.data.domain.Persistable;
-import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "vehicle_generations",
@@ -20,27 +18,10 @@ import jakarta.persistence.Transient;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class VehicleGeneration implements Labelable, Persistable<UUID> {
+public class VehicleGeneration implements Labelable {
 
     @Id
     private UUID id;
-
-    @Transient
-    private boolean isNew = true;
-
-    @Override
-    public UUID getId() {
-        return id;
-    }
-
-    @Override
-    public boolean isNew() {
-        return isNew;
-    }
-
-    public void setNew(boolean isNew) {
-        this.isNew = isNew;
-    }
 
     @Column(nullable = false, length = 100)
     private String name;

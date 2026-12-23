@@ -20,7 +20,6 @@ public class VehicleListingDto extends ListingDto {
     private LookupDto brand;
     private ModelDto model;
     private LookupDto generation;
-    private LookupDto engine;
     private LookupDto trim;
     /** Catalog version the specs were copied from; null = seller-declared specs, not checked against the catalog. */
     private LookupDto vehicleVersion;

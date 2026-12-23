@@ -6,7 +6,7 @@
     <p>Hesabınızdaki kısıtlamanın süresi doldu.</p>
     <table class="details" role="presentation">
         <tr th:if="${sanctionNo != null}"><td class="label">Kısıtlama No</td><td class="value" th:text="${sanctionNo}">-</td></tr>
-        <tr th:if="${accountBlock != true and blockedActions != null and !#lists.isEmpty(blockedActions)}"><td class="label">Açılan işlemler</td><td class="value" th:text="${#strings.listJoin(blockedActions, ', ')}">-</td></tr>
+        <tr th:replace="~{emails/fragments.html :: restrictedActions('Açılan işlemler')}"></tr>
         <tr th:if="${endsAt != null}"><td class="label">Bitiş</td><td class="value" th:text="${endsAt}">-</td></tr>
     </table>
     <p>Kısıtlama süresince yayından kaldırılan ilanlarınızı kontrol ederek kendiniz yeniden yayına alabilirsiniz. Başka bir kısıtlamanız devam ediyorsa Kısıtlamalarım sayfasında görebilirsiniz.</p>

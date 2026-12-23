@@ -5,6 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FRONTEND_DIR="$ROOT_DIR/secondhand-frontend"
 SEED_ARG=""
 AUTOPILOT=false
+MONITORING=false
 
 for arg in "$@"; do
     case "$arg" in
@@ -17,8 +18,11 @@ for arg in "$@"; do
         --seller-autopilot)
             AUTOPILOT=true
             ;;
+        --monitoring)
+            MONITORING=true
+            ;;
         *)
-            echo "Usage: ./scripts/start_all.sh [--seed | --seed=<key[,key]|listing|all>] [--seller-autopilot]"
+            echo "Usage: ./scripts/start_all.sh [--seed | --seed=<key[,key]|listing|all>] [--seller-autopilot] [--monitoring]"
             exit 1
             ;;
     esac
@@ -64,7 +68,8 @@ cleanup() {
 
     if [[ "$DOCKER_STARTED" == "true" ]] && [[ ${#COMPOSE_CMD[@]} -gt 0 ]]; then
         echo -e "${YELLOW}Stopping Docker containers...${NC}"
-        (cd "$ROOT_DIR" && "${COMPOSE_CMD[@]}" stop) || true
+        # The profile is always passed: a plain stop would leave running monitoring containers up
+        (cd "$ROOT_DIR" && "${COMPOSE_CMD[@]}" --profile monitoring stop) || true
     fi
 
     echo -e "${GREEN}All services and Docker containers stopped.${NC}"
@@ -106,7 +111,12 @@ else
 fi
 
 echo -e "${GREEN}[START]${NC} Starting Docker containers (PostgreSQL :5433, Redis :6379, Kafka :9092)..."
-"${COMPOSE_CMD[@]}" up -d
+if [[ "$MONITORING" == "true" ]]; then
+    echo -e "${GREEN}[START]${NC} Monitoring enabled (Prometheus :9090, Grafana :3000, redis-exporter)..."
+    "${COMPOSE_CMD[@]}" --profile monitoring up -d
+else
+    "${COMPOSE_CMD[@]}" up -d
+fi
 DOCKER_STARTED=true
 
 echo -e "${BLUE}[INFO]${NC} Waiting for PostgreSQL and Redis to become ready..."

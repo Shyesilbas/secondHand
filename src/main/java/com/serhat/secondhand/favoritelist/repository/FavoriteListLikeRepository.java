@@ -19,10 +19,5 @@ public interface FavoriteListLikeRepository extends JpaRepository<FavoriteListLi
 
     @Query("SELECT COUNT(fll) FROM FavoriteListLike fll WHERE fll.favoriteList = :list")
     long countByFavoriteList(@Param("list") FavoriteList list);
-
-    void deleteByFavoriteListAndUser(FavoriteList favoriteList, User user);
-
-    @Query("SELECT CASE WHEN COUNT(fll) > 0 THEN true ELSE false END FROM FavoriteListLike fll WHERE fll.favoriteList.id = :listId AND fll.user.id = :userId")
-    boolean isLikedByUser(@Param("listId") Long listId, @Param("userId") Long userId);
 }
 

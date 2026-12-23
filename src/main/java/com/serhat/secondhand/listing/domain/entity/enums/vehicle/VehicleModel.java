@@ -16,8 +16,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import jakarta.persistence.Transient;
-import org.springframework.data.domain.Persistable;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -30,27 +28,10 @@ import java.util.UUID;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class VehicleModel implements Persistable<UUID> {
+public class VehicleModel {
 
     @Id
     private UUID id;
-
-    @Transient
-    private boolean isNew = true;
-
-    @Override
-    public UUID getId() {
-        return id;
-    }
-
-    @Override
-    public boolean isNew() {
-        return isNew;
-    }
-
-    public void setNew(boolean isNew) {
-        this.isNew = isNew;
-    }
 
     @Column(nullable = false, length = 160)
     private String name;

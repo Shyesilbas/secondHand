@@ -10,10 +10,6 @@ public enum MembershipPlan {
         return this == PREMIUM ? 8 : 2;
     }
 
-    public int getMonthlyAiListingQuota() {
-        return 0;
-    }
-
     public int getMaxShowcaseSlots() {
         return this == PREMIUM ? 4 : 1;
     }

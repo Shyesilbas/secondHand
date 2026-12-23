@@ -1,6 +1,7 @@
 package com.serhat.secondhand.auth.application;
 
 import com.serhat.secondhand.core.jwt.JwtUtils;
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,10 +26,6 @@ import java.util.List;
 @Slf4j
 public class AccessRevocationService {
 
-    static final String KEY_PREFIX = "auth:access-revoked:";
-    static final String ADMIN_KEY_PREFIX = "auth:admin-access-revoked:";
-    static final String TOKEN_KEY_PREFIX = "auth:access-token-revoked:";
-
     private final StringRedisTemplate redisTemplate;
     private final TokenService tokenService;
     private final JwtUtils jwtUtils;
@@ -36,7 +33,7 @@ public class AccessRevocationService {
     public void revokeAllAccess(User user) {
         tokenService.revokeAllUserTokens(user);
         redisTemplate.opsForValue().set(
-                KEY_PREFIX + user.getId(),
+                RedisKeys.accessRevoked(user.getId()),
                 Long.toString(System.currentTimeMillis()),
                 Duration.ofMillis(jwtUtils.getAccessTokenExpiration()));
         log.warn("All access revoked for user id {}", user.getId());
@@ -45,7 +42,7 @@ public class AccessRevocationService {
     public void revokeAllAdminAccess(Long adminId) {
         if (adminId == null) return;
         redisTemplate.opsForValue().set(
-                ADMIN_KEY_PREFIX + adminId,
+                RedisKeys.adminAccessRevoked(adminId),
                 Long.toString(System.currentTimeMillis()),
                 Duration.ofMillis(jwtUtils.getAccessTokenExpiration()));
         log.warn("All access revoked for admin id {}", adminId);
@@ -53,13 +50,13 @@ public class AccessRevocationService {
 
     public boolean isAdminRevoked(Long adminId, Date issuedAt, String tokenId) {
         try {
-            if (tokenId != null && Boolean.TRUE.equals(redisTemplate.hasKey(TOKEN_KEY_PREFIX + tokenId))) {
+            if (tokenId != null && Boolean.TRUE.equals(redisTemplate.hasKey(RedisKeys.accessTokenRevoked(tokenId)))) {
                 return true;
             }
             if (adminId == null) {
                 return false;
             }
-            String revokedAtStr = redisTemplate.opsForValue().get(ADMIN_KEY_PREFIX + adminId);
+            String revokedAtStr = redisTemplate.opsForValue().get(RedisKeys.adminAccessRevoked(adminId));
             if (revokedAtStr == null || issuedAt == null) {
                 return false;
             }
@@ -90,7 +87,7 @@ public class AccessRevocationService {
         }
         long ttlMillis = claims.getExpiration().getTime() - System.currentTimeMillis();
         if (ttlMillis > 0) {
-            redisTemplate.opsForValue().set(TOKEN_KEY_PREFIX + claims.getId(), "1", Duration.ofMillis(ttlMillis));
+            redisTemplate.opsForValue().set(RedisKeys.accessTokenRevoked(claims.getId()), "1", Duration.ofMillis(ttlMillis));
         }
     }
 
@@ -100,8 +97,8 @@ public class AccessRevocationService {
      */
     public boolean isRevoked(Long userId, Date issuedAt, String tokenId) {
         List<String> values = redisTemplate.opsForValue().multiGet(List.of(
-                KEY_PREFIX + userId,
-                TOKEN_KEY_PREFIX + (tokenId != null ? tokenId : "")));
+                RedisKeys.accessRevoked(userId),
+                RedisKeys.accessTokenRevoked(tokenId != null ? tokenId : "")));
         String revokedAt = values != null ? values.get(0) : null;
         String tokenRevoked = values != null ? values.get(1) : null;
         if (tokenId != null && tokenRevoked != null) {

@@ -1,6 +1,6 @@
 package com.serhat.secondhand.listing.domain.entity.enums.electronic;
 
-import com.serhat.secondhand.listing.domain.entity.enums.common.Labelable;
+import com.serhat.secondhand.listing.domain.entity.enums.common.SeedableLookup;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 
 import java.util.UUID;
 
-import org.springframework.data.domain.Persistable;
-import jakarta.persistence.Transient;
 import com.serhat.secondhand.listing.domain.entity.enums.common.SpecFieldRule;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -21,27 +19,10 @@ import java.util.Map;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ElectronicType implements Labelable, Persistable<UUID> {
+public class ElectronicType implements SeedableLookup {
 
     @Id
     private UUID id;
-
-    @Transient
-    private boolean isNew = true;
-
-    @Override
-    public UUID getId() {
-        return id;
-    }
-
-    @Override
-    public boolean isNew() {
-        return isNew;
-    }
-
-    public void setNew(boolean isNew) {
-        this.isNew = isNew;
-    }
 
     @Column(nullable = false, unique = true, length = 100)
     private String name;

@@ -15,10 +15,6 @@ import java.util.UUID;
 @Repository
 public interface FavoriteListItemRepository extends JpaRepository<FavoriteListItem, Long> {
 
-    List<FavoriteListItem> findByFavoriteListOrderByAddedAtDesc(FavoriteList favoriteList);
-
-    Optional<FavoriteListItem> findByFavoriteListAndListing(FavoriteList favoriteList, Listing listing);
-
     boolean existsByFavoriteListAndListing(FavoriteList favoriteList, Listing listing);
 
     @Query("SELECT fli FROM FavoriteListItem fli WHERE fli.favoriteList.id = :listId AND fli.listing.id = :listingId")
@@ -26,8 +22,6 @@ public interface FavoriteListItemRepository extends JpaRepository<FavoriteListIt
 
     @Query("SELECT fli.favoriteList.id FROM FavoriteListItem fli WHERE fli.listing.id = :listingId AND fli.favoriteList.owner.id = :ownerId")
     List<Long> findListIdsByListingIdAndOwnerId(@Param("listingId") UUID listingId, @Param("ownerId") Long ownerId);
-
-    void deleteByFavoriteListAndListing(FavoriteList favoriteList, Listing listing);
 
     @Query("SELECT COUNT(fli) FROM FavoriteListItem fli WHERE fli.favoriteList = :list")
     long countByFavoriteList(@Param("list") FavoriteList list);

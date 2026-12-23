@@ -1,13 +1,12 @@
 package com.serhat.secondhand.complaint;
 
+import com.serhat.secondhand.email.application.EmailTemplate;
 import com.serhat.secondhand.complaint.application.ComplaintEmailNotifier;
 import com.serhat.secondhand.complaint.application.ComplaintEmailNotifier.SanctionDetails;
 import com.serhat.secondhand.email.application.event.EmailEvent;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
 import com.serhat.secondhand.email.application.event.model.ModerationAppealOutcomeEmailData;
 import com.serhat.secondhand.email.application.event.model.ModerationSanctionEmailData;
-import com.serhat.secondhand.email.config.EmailConfig;
-import com.serhat.secondhand.email.domain.entity.enums.EmailType;
 import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,7 +23,7 @@ import static org.mockito.Mockito.*;
 class ComplaintEmailNotifierTest {
 
     private final EmailEventPublisher publisher = mock(EmailEventPublisher.class);
-    private final ComplaintEmailNotifier notifier = new ComplaintEmailNotifier(publisher, new EmailConfig());
+    private final ComplaintEmailNotifier notifier = new ComplaintEmailNotifier(publisher);
 
     private static User user() {
         User u = new User();
@@ -34,9 +33,8 @@ class ComplaintEmailNotifierTest {
         return u;
     }
 
-    @SuppressWarnings("unchecked")
-    private EmailEvent<Object> published() {
-        ArgumentCaptor<EmailEvent<Object>> captor = ArgumentCaptor.forClass(EmailEvent.class);
+    private EmailEvent published() {
+        ArgumentCaptor<EmailEvent> captor = ArgumentCaptor.forClass(EmailEvent.class);
         verify(publisher).publish(captor.capture());
         return captor.getValue();
     }
@@ -50,23 +48,21 @@ class ComplaintEmailNotifierTest {
     void submittedEmailUsesItsTemplateAndFormatsReviewTime() {
         notifier.sendSubmitted(user(), "c-1", "N S", "SPAM", LocalDateTime.of(2026, 11, 13, 14, 5));
 
-        EmailEvent<Object> event = published();
-        assertThat(event.getType()).isEqualTo(EmailType.COMPLAINT_SUBMITTED);
-        assertThat(event.getTemplatePath()).isEqualTo("moderation/complaint-submitted.html");
-        assertThat(event.getData()).hasFieldOrPropertyWithValue("eligibleAt", "13.11.2026 14:05");
+        EmailEvent event = published();
+        assertThat(event.template()).isEqualTo(EmailTemplate.COMPLAINT_SUBMITTED);
+        assertThat(event.data()).hasFieldOrPropertyWithValue("eligibleAt", "13.11.2026 14:05");
     }
 
     @ParameterizedTest
     @CsvSource({
-            "RESOLVED, COMPLAINT_RESOLVED, moderation/complaint-resolved.html",
-            "DISMISSED, COMPLAINT_DISMISSED, moderation/complaint-dismissed.html"
+            "RESOLVED, COMPLAINT_RESOLVED",
+            "DISMISSED, COMPLAINT_DISMISSED"
     })
-    void outcomeEmailFollowsStatus(ComplaintStatus status, EmailType type, String template) {
+    void outcomeEmailFollowsStatus(ComplaintStatus status, EmailTemplate template) {
         notifier.sendOutcome(user(), "c-1", status, "N S", "notes", LocalDateTime.now());
 
-        EmailEvent<Object> event = published();
-        assertThat(event.getType()).isEqualTo(type);
-        assertThat(event.getTemplatePath()).isEqualTo(template);
+        EmailEvent event = published();
+        assertThat(event.template()).isEqualTo(template);
     }
 
     @Test
@@ -78,19 +74,18 @@ class ComplaintEmailNotifierTest {
 
     @ParameterizedTest
     @CsvSource({
-            "WARNING, MODERATION_WARNING, moderation/user-warning.html",
-            "LISTING_SUSPENDED, MODERATION_LISTING_SUSPENDED, moderation/listing-suspended.html",
-            "TEMP_BAN_7_DAYS, MODERATION_TEMP_BAN, moderation/temp-ban.html",
-            "PERM_BAN, MODERATION_PERM_BAN, moderation/perm-ban.html"
+            "WARNING, MODERATION_WARNING",
+            "LISTING_SUSPENDED, LISTING_SUSPENDED",
+            "TEMP_BAN_7_DAYS, TEMP_BAN",
+            "PERM_BAN, PERM_BAN"
     })
-    void eachSanctionStepHasItsOwnEmail(PenaltyAction action, EmailType type, String template) {
+    void eachSanctionStepHasItsOwnEmail(PenaltyAction action, EmailTemplate template) {
         notifier.sendSanction(user(), action, details());
 
-        EmailEvent<Object> event = published();
-        assertThat(event.getType()).isEqualTo(type);
-        assertThat(event.getTemplatePath()).isEqualTo(template);
-        ModerationSanctionEmailData data = (ModerationSanctionEmailData) event.getData();
-        assertThat(data.getViolationLabel()).isEqualTo("Taciz / hakaret");
+        EmailEvent event = published();
+        assertThat(event.template()).isEqualTo(template);
+        ModerationSanctionEmailData data = (ModerationSanctionEmailData) event.data();
+        assertThat(data.getViolation()).isEqualTo("HARASSMENT");
         assertThat(data.getBannedUntil()).isEqualTo("20.11.2026 18:30");
     }
 
@@ -104,7 +99,7 @@ class ComplaintEmailNotifierTest {
     void rejectedAppealNeverClaimsPenaltyReversed() {
         notifier.sendAppealOutcome(user(), "c-1", AppealStatus.REJECTED, true, "explanation");
 
-        ModerationAppealOutcomeEmailData data = (ModerationAppealOutcomeEmailData) published().getData();
+        ModerationAppealOutcomeEmailData data = (ModerationAppealOutcomeEmailData) published().data();
         assertThat(data.isApproved()).isFalse();
         assertThat(data.isPenaltyReversed()).isFalse();
     }

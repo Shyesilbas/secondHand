@@ -1,21 +1,10 @@
 [
   {
-    "brand": "TOGG",
-    "type": "CAR",
     "name": "T10X",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "T10X (2023–)",
-        "startYear": 2023,
-        "endYear": null,
-        "trims": [
-          "V1 Standart Menzil",
-          "V2 Uzun Menzil",
-          "V2 Dört Çeker"
-        ],
         "bodyType": "SUV",
         "doors": "FIVE",
         "seatCount": "FIVE",
@@ -29,10 +18,7 @@
             "gearCount": 1,
             "drivetrain": "RWD",
             "source": "verified",
-            "specs": {
-              "batteryCapacity": 52.4,
-              "electricRange": 314
-            }
+            "specs": { "batteryCapacity": 52.4, "electricRange": 314 }
           },
           {
             "name": "RWD Uzun Menzil 88,5 kWh",
@@ -43,10 +29,7 @@
             "gearCount": 1,
             "drivetrain": "RWD",
             "source": "verified",
-            "specs": {
-              "batteryCapacity": 88.5,
-              "electricRange": 523
-            }
+            "specs": { "batteryCapacity": 88.5, "electricRange": 523 }
           },
           {
             "name": "AWD Uzun Menzil 88,5 kWh",
@@ -57,32 +40,19 @@
             "gearCount": 1,
             "drivetrain": "AWD",
             "source": "verified",
-            "specs": {
-              "batteryCapacity": 88.5
-            }
+            "specs": { "batteryCapacity": 88.5 }
           }
-        ]
+        ],
+        "trims": ["V1 Standart Menzil", "V2 Uzun Menzil", "V2 Dört Çeker"]
       }
     ]
   },
   {
-    "brand": "TOGG",
-    "type": "CAR",
     "name": "T10F",
-    "supportedBodyTypes": [
-      "SEDAN",
-      "HATCHBACK"
-    ],
+    "supportedBodyTypes": ["SEDAN", "HATCHBACK"],
     "generations": [
       {
         "name": "T10F Fastback (2025–)",
-        "startYear": 2025,
-        "endYear": null,
-        "trims": [
-          "Standart Menzil",
-          "Uzun Menzil",
-          "Dual Motor AWD"
-        ],
         "bodyType": "SEDAN",
         "doors": "FOUR",
         "seatCount": "FIVE",
@@ -94,8 +64,7 @@
             "torqueNm": 350,
             "gearbox": "AUTOMATIC",
             "gearCount": 1,
-            "drivetrain": "RWD",
-            "source": "claude-draft"
+            "drivetrain": "RWD"
           },
           {
             "name": "RWD Uzun Menzil 88,5 kWh",
@@ -106,10 +75,7 @@
             "gearCount": 1,
             "drivetrain": "RWD",
             "source": "verified",
-            "specs": {
-              "batteryCapacity": 88.5,
-              "electricRange": 610
-            }
+            "specs": { "batteryCapacity": 88.5, "electricRange": 610 }
           },
           {
             "name": "AWD Uzun Menzil 88,5 kWh",
@@ -120,11 +86,10 @@
             "gearCount": 1,
             "drivetrain": "AWD",
             "source": "verified",
-            "specs": {
-              "batteryCapacity": 88.5
-            }
+            "specs": { "batteryCapacity": 88.5 }
           }
-        ]
+        ],
+        "trims": ["Standart Menzil", "Uzun Menzil", "Dual Motor AWD"]
       }
     ]
   }

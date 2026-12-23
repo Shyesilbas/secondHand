@@ -19,8 +19,6 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
            "WHERE n.user.id = :userId " +
            "ORDER BY n.createdAt DESC")
     Page<Notification> findByUserIdOrderByCreatedAtDesc(@Param("userId") Long userId, Pageable pageable);
-    
-    Long countByUserIdAndIsReadFalse(Long userId);
 
     Long countByUser_IdAndIsReadFalseAndTypeNot(
             Long userId,
@@ -29,7 +27,5 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
     List<Notification> findByUserIdAndIsReadFalseOrderByCreatedAtDesc(Long userId);
     
     boolean existsByIdAndUserId(UUID id, Long userId);
-
-    boolean existsByUser_IdAndTypeAndMetadataAndIsReadFalse(Long userId, com.serhat.secondhand.notification.entity.enums.NotificationType type, String metadata);
 }
 

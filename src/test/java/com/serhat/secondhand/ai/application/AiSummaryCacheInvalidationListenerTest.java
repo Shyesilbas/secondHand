@@ -1,5 +1,6 @@
 package com.serhat.secondhand.ai.application;
 
+import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.core.redis.ExpiringCounter;
 import com.serhat.secondhand.review.application.event.ReviewCreatedEvent;
 import org.junit.jupiter.api.BeforeEach;
@@ -72,7 +73,7 @@ class AiSummaryCacheInvalidationListenerTest {
 
     @Test
     void nothingCached_resetsTheCounterSoTheNextSummaryStartsFresh() {
-        counts.put(AiSummaryCacheInvalidationListener.NEW_REVIEWS_KEY_PREFIX + sellerKey, 3L);
+        counts.put(RedisKeys.aiSummaryNewReviews(sellerKey), 3L);
 
         review();
 

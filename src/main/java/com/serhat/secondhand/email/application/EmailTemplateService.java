@@ -13,11 +13,10 @@ public class EmailTemplateService {
 
     private final TemplateEngine templateEngine;
 
-    public String render(String templatePath, Map<String, Object> variables) {
-        Context context = new Context();
-        if (variables != null) {
-            context.setVariables(variables);
-        }
-        return templateEngine.process("emails/" + templatePath, context);
+    /** Templates also get {@code mail}, the constant's name: the prefix of its keys in the text file. */
+    public String render(EmailTemplate template, Map<String, Object> variables) {
+        Context context = new Context(EmailTexts.LOCALE, variables);
+        context.setVariable("mail", template.name());
+        return templateEngine.process("emails/" + template.path(), context);
     }
 }

@@ -1,11 +1,8 @@
 package com.serhat.secondhand.listing.application.generator;
 
+import com.serhat.secondhand.core.seed.SeedJsonReader;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.core.io.ClassPathResource;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,14 +30,8 @@ final class GeneratorLocations {
 
     private final Map<City, Integer> weights = new LinkedHashMap<>();
 
-    GeneratorLocations(ObjectMapper objectMapper) {
-        JsonNode root;
-        try (InputStream is = new ClassPathResource("data/common/locations.json").getInputStream()) {
-            root = objectMapper.readTree(is);
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot read data/common/locations.json", e);
-        }
-        for (JsonNode c : root.path("cities")) {
+    GeneratorLocations(SeedJsonReader json) {
+        for (JsonNode c : json.tree("data/common/locations.json").path("cities")) {
             List<District> districts = new ArrayList<>();
             for (JsonNode d : c.path("districts")) {
                 List<String> neighborhoods = new ArrayList<>();

@@ -3,7 +3,6 @@ package com.serhat.secondhand.order.application;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.order.dto.OrderDto;
 import com.serhat.secondhand.order.entity.Order;
-import com.serhat.secondhand.order.entity.enums.OrderStatus;
 import com.serhat.secondhand.order.mapper.OrderMapper;
 import com.serhat.secondhand.order.repository.OrderRepository;
 import com.serhat.secondhand.order.util.OrderErrorCodes;
@@ -93,12 +92,5 @@ public class OrderModificationService {
 
         orderLog.logOrderModified(order.getOrderNumber(), "name");
         return Result.success(orderMapper.toDto(savedOrder));
-    }
-
-    private Result<Void> validateOrderIsModifiable(Order order) {
-        if (!OrderStatus.MODIFIABLE_STATUSES.contains(order.getStatus())) {
-            return Result.error(OrderErrorCodes.ORDER_NOT_MODIFIABLE);
-        }
-        return Result.success();
     }
 }

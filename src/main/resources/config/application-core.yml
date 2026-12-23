@@ -24,7 +24,6 @@ spring:
         request.timeout.ms: 10000
         delivery.timeout.ms: 20000
     consumer:
-      group-id: ${KAFKA_CONSUMER_GROUP:secondhand-group}
       auto-offset-reset: earliest
       key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
@@ -139,12 +138,10 @@ aura:
 
 app:
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
-  api:
-    conventions:
-      fail-fast: true
   e-wallet:
     default-balance: 10000.00
     spending-warning-threshold: 0.90
   membership:
     premium-price: ${PREMIUM_PRICE:100.00}
     premium-duration-days: ${PREMIUM_DURATION_DAYS:30}
+    renewal-cron: ${MEMBERSHIP_RENEWAL_CRON:0 1 0 * * *}

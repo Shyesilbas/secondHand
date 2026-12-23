@@ -30,12 +30,12 @@ public class EmailKafkaConsumer {
 
     @KafkaListener(
             topics = KafkaConfig.MAIL_DISPATCH_TOPIC,
-            groupId = "${app.kafka.consumer.mail-group:mail-dispatch-consumers}"
+            groupId = "${app.kafka.consumer.mail-group}"
     )
     @Transactional
     public void consumeMailDispatch(MailDispatchKafkaEvent event) {
         log.info("Received MailDispatchKafkaEvent: eventId={}, recipient={}, type={}",
-                event.eventId(), event.recipientEmail(), event.emailType());
+                event.eventId(), event.recipientEmail(), event.template());
 
         // 1. Atomic DB-Level Idempotency Check: INSERT ON CONFLICT DO NOTHING
         String dedupeKey = "mail:dispatch:" + event.eventId();
@@ -46,15 +46,8 @@ public class EmailKafkaConsumer {
         }
 
         try {
-            // 2. Render content: use custom body or Thymeleaf template engine
-            String content;
-            if (event.customHtmlBody() != null && !event.customHtmlBody().isBlank()) {
-                content = event.customHtmlBody();
-            } else if (event.templatePath() != null && !event.templatePath().isBlank()) {
-                content = templateService.render(event.templatePath(), event.templateVariables());
-            } else {
-                content = "<p>" + (event.subject() != null ? event.subject() : "") + "</p>";
-            }
+            // 2. Render content
+            String content = templateService.render(event.template(), event.templateVariables());
 
             // 3. Resolve user if recipientUserId is provided
             var user = event.recipientUserId() != null 
@@ -68,10 +61,10 @@ public class EmailKafkaConsumer {
                     .senderEmail(emailConfig.getSender())
                     .subject(event.subject())
                     .content(content)
-                    .emailType(event.emailType())
+                    .emailType(event.template().type())
                     .status(EmailStatus.PENDING)
                     .retryCount(0)
-                    .priority(event.priority())
+                    .priority(event.template().priority())
                     .createdAt(LocalDateTime.now())
                     .build();
 

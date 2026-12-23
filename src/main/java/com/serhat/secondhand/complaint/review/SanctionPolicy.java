@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Sanction ladder (proposal section 5). Pure: turns Aura's verdict plus the user's record into the
+ * Sanction ladder (trust and safety doc, section 5). Pure: turns Aura's verdict plus the user's record into the
  * penalty that is actually applied. Order matters: escalation first, the low-confidence cap last, so
  * a doubtful verdict can never end in a ban.
  */
@@ -80,7 +80,7 @@ public class SanctionPolicy {
     }
 
     /**
-     * Penalty for the complainer of a dismissed complaint (proposal section 5.3). Only a confident
+     * Penalty for the complainer of a dismissed complaint (trust and safety doc, section 5.3). Only a confident
      * bad-faith verdict counts: the first one is a temporary ban, a repeat or an organized campaign a
      * permanent ban. An honest mistake (no bad-faith flag) is never penalized.
      */

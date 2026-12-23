@@ -17,14 +17,17 @@ Provides cross-cutting platform infrastructure: the Spring Security filter chain
 - **Prod startup (`ProdSecurityGuard`):** also fails when `app.test-endpoints.enabled` is true or `spring.data.redis.password` (`REDIS_PASSWORD`) is empty. Cache-Control comes from Spring Security defaults, not `SecurityHeadersFilter`.
 - **Scheduling, Outbox, Seeding, Audit & OTP:**
   - `SchedulerLockConfig` secures scheduled jobs with Redis-backed ShedLock (`v4:lock:scheduler` prefix) before `@Transactional` execution.
+  - `OutboxProperties` (`app.outbox`: `batch-size`, `publish-timeout`, `cleanup.retention-days`; `poll-delay` and `cleanup.cron` feed the schedules) is the one place that tunes the payment, order and escrow outbox workers.
+  - `KafkaTopicProperties` (`app.kafka.topics.partitions` / `replicas`) sizes every topic declared in `KafkaConfig`; consumer groups live under `app.kafka.consumer.*`. `KafkaConfig` only adds the `DefaultErrorHandler` (2 retries, then `<topic>.DLT`); factories are Spring Boot's own, configured by `spring.kafka.*`.
   - `OutboxHousekeepingScheduler` (`app.outbox.cleanup.cron`, default 03:00) purges `PROCESSED` rows older than `app.outbox.cleanup.retention-days` (default 3) from `payment_outbox_events`, `order_outbox_events` and `escrow_outbox_events`, and old `processed_kafka_events` rows.
-  - `CatalogSeedStartupRunner` executes `SeedTask` beans when `--app.seed` is passed and prunes unreferenced legacy rows via `CatalogLegacyPruner`.
+  - `CatalogSeedStartupRunner` runs the `SeedTask`s named in `app.seed`, each in its own transaction, in `SeedGroup` order (`LISTING_CATALOG`, `PLATFORM`, `EXPLICIT_ONLY`) then by key; duplicate or unknown keys and any seed failure stop startup. Seeds share `SeedJsonReader`, `SeedValues` and `CatalogLegacyPruner`.
   - `AuditAspect` records `@Auditable` actions asynchronously into `audit_logs`.
-  - `AuditLogService` mails the owner (`SystemAuditEmailEvent`) only for security-relevant failures and changes (failed login attempt, password change). Successful login, Google login and logout are written to `audit_logs` only and shown on the security page, never mailed.
+  - `AuditLogService` mails the owner (`SecurityAlertEmailData`) only for security-relevant failures and changes (failed login attempt, password change). Successful login, Google login and logout are written to `audit_logs` only and shown on the security page, never mailed.
   - `VerificationService` validates 6-digit OTPs (`CodeType`); each code allows 3 wrong attempts. On the last wrong account-verification attempt the code is burned and `VERIFICATION_ATTEMPTS_EXHAUSTED` (429) asks for a new code; the account is never blocked.
 
 ## Redis & Caching
-- Rate-limit keys (`RateLimitingFilter`, 60s window): `ratelimit:{category}:ip:{clientIp}:{windowBucket}` and `ratelimit:{category}:user:{userId}:{windowBucket}`.
+- **One place for keys:** every Redis key or channel the code writes itself is built by `RedisKeys` (`core/redis`); Spring cache names live in `CacheConfig`. `RedisKeyNamespaceTest` fails on a key literal anywhere else and on a cache name that overlaps a direct key; `RedisKeysTest` pins each key's exact text, because renaming one drops the live state behind it (stock holds, idempotency marks, revoked sessions).
+- Rate-limit keys (`RateLimitingFilter`, `app.rate-limit.window-size-seconds`): `ratelimit:{category}:{clientIp}:{windowIndex}`.
 - Spring Cache (`CacheConfig`): `v4:<cacheName>:` prefix (`CacheConfig.CACHE_VERSION`) with explicit per-cache TTLs, transaction-aware puts/evictions and `CacheErrorHandlerConfig` (a `CachingConfigurer`) fail-open logging. Attempt counters use `ExpiringCounter` (INCR and expiry in one Lua call).
 - STOMP fan-out (`core/websocket`): `StompFanoutPublisher` publishes every chat and notification push on the Redis Pub/Sub channel `v4:ws:fanout` (`StompFanoutEnvelope`: destination + JSON body); `StompFanoutListener` on each instance hands it to the local simple broker (`StompLocalDelivery`). On a Redis publish failure the push is delivered locally and logged.
 

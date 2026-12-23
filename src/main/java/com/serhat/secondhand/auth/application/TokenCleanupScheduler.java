@@ -11,7 +11,7 @@ public class TokenCleanupScheduler {
 
     private final TokenService tokenService;
 
-    @Scheduled(fixedRate = 5 * 60 * 1000)
+    @Scheduled(fixedRateString = "${app.auth.token-cleanup-interval}")
     @SchedulerLock(name = "tokenCleanupScheduler", lockAtMostFor = "PT4M30S", lockAtLeastFor = "PT30S")
     public void cleanupExpiredTokens() {
         tokenService.cleanupExpiredTokens();

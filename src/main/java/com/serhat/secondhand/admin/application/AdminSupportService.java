@@ -8,7 +8,6 @@ import com.serhat.secondhand.admin.entity.AdminAccount;
 import com.serhat.secondhand.admin.mapper.AdminViewMapper;
 import com.serhat.secondhand.admin.repository.AdminAccountRepository;
 import com.serhat.secondhand.admin.repository.AdminTaskRepository;
-import com.serhat.secondhand.admin.util.AdminErrorCodes;
 import com.serhat.secondhand.core.audit.service.AuditLogService;
 import com.serhat.secondhand.core.dto.PageRequests;
 import com.serhat.secondhand.core.exception.BusinessException;
@@ -260,11 +259,5 @@ public class AdminSupportService {
         } catch (Exception e) {
             log.warn("Support SLA escalation failed: {}", e.getMessage());
         }
-    }
-
-    /** Exposed for the user detail view. */
-    @Transactional(readOnly = true)
-    public long countOpen() {
-        return supportRequestRepository.countByStatusIn(SupportRequestValidator.OPEN_STATUSES);
     }
 }

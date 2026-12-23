@@ -1,11 +1,12 @@
 package com.serhat.secondhand.payment.application;
 
+import com.serhat.secondhand.core.config.AppConfigProperties;
+import com.serhat.secondhand.email.application.EmailTexts;
+import com.serhat.secondhand.email.application.event.model.PaymentReceiptEmailData;
+import com.serhat.secondhand.email.application.event.model.PaymentVerificationEmailData;
 import com.serhat.secondhand.core.config.VerificationConfig;
-import com.serhat.secondhand.email.application.EmailLinks;
 import com.serhat.secondhand.email.application.event.EmailEvent;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
-import com.serhat.secondhand.email.application.event.model.GenericEmailData;
-import com.serhat.secondhand.email.config.EmailConfig;
 import com.serhat.secondhand.notification.application.NotificationEventPublisher;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
 import com.serhat.secondhand.payment.dto.PaymentDto;
@@ -30,7 +31,7 @@ class PaymentNotificationServiceTest {
     private final EmailEventPublisher emailEventPublisher = mock(EmailEventPublisher.class);
     private final VerificationConfig verificationConfig = mock(VerificationConfig.class);
     private final PaymentNotificationService service = new PaymentNotificationService(
-            verificationConfig, emailEventPublisher, mock(EmailConfig.class),
+            verificationConfig, new AppConfigProperties(), emailEventPublisher, mock(EmailTexts.class),
             mock(NotificationEventPublisher.class), mock(NotificationTemplateCatalog.class));
 
     private static User user() {
@@ -46,61 +47,46 @@ class PaymentNotificationServiceTest {
                 PaymentStatus.COMPLETED, true, null);
     }
 
-    @SuppressWarnings("unchecked")
-    private GenericEmailData publishedData() {
-        ArgumentCaptor<EmailEvent<GenericEmailData>> captor = ArgumentCaptor.forClass(EmailEvent.class);
+    private Object publishedData() {
+        ArgumentCaptor<EmailEvent> captor = ArgumentCaptor.forClass(EmailEvent.class);
         verify(emailEventPublisher).publish(captor.capture());
-        return captor.getValue().getData();
+        return captor.getValue().data();
+    }
+
+    private PaymentReceiptEmailData publishedReceipt() {
+        return (PaymentReceiptEmailData) publishedData();
     }
 
     @Test
-    void walletDepositReceiptCarriesNoListingOrPlaceholderValues() {
+    void receiptWithoutListingOrProviderPrintsNoPlaceholders() {
         service.sendPaymentSuccessNotification(user(), payment(PaymentTransactionType.EWALLET_DEPOSIT, null, null, null));
 
-        GenericEmailData data = publishedData();
-        assertThat(data.getHeaderTitle()).isEqualTo("Para Yükleme Tamamlandı");
-        assertThat(data.getAmountLabel()).isEqualTo("Yüklenen Tutar");
-        assertThat(data.getListingTitle()).isNull();
-        assertThat(data.getPaymentMethod()).isNull();
-        assertThat(data.getTransactionNumber()).isNull();
-        assertThat(data.getActionUrl()).isEqualTo(EmailLinks.WALLET);
+        PaymentReceiptEmailData data = publishedReceipt();
+        assertThat(data.transactionType()).isEqualTo(PaymentTransactionType.EWALLET_DEPOSIT);
+        assertThat(data.amount()).isEqualTo("1.000.000,00 TRY");
+        assertThat(data.listingTitle()).isNull();
+        assertThat(data.paymentMethod()).isNull();
+        assertThat(data.reference()).isNull();
     }
 
     @Test
-    void purchaseReceiptLinksToOrdersAndKeepsRealValues() {
+    void purchaseReceiptKeepsRealValues() {
         UUID paymentId = UUID.fromString("a1b2c3d4-0000-0000-0000-000000000000");
-
         service.sendPaymentSuccessNotification(user(),
                 payment(PaymentTransactionType.ITEM_PURCHASE, paymentId, "EWALLET", "Bisiklet"));
 
-        GenericEmailData data = publishedData();
-        assertThat(data.getAmountLabel()).isEqualTo("Ödenen Tutar");
-        assertThat(data.getListingTitle()).isEqualTo("Bisiklet");
-        assertThat(data.getPaymentMethod()).isEqualTo("E-Cüzdan");
-        assertThat(data.getTransactionNumber()).isEqualTo("A1B2C3D4");
-        assertThat(data.getTransactionDate()).isEqualTo("15.11.2026 14:22");
-        assertThat(data.getActionUrl()).isEqualTo(EmailLinks.MY_ORDERS);
+        PaymentReceiptEmailData data = publishedReceipt();
+        assertThat(data.listingTitle()).isEqualTo("Bisiklet");
+        assertThat(data.paymentMethod()).isEqualTo("EWALLET");
+        assertThat(data.reference()).isEqualTo("A1B2C3D4");
+        assertThat(data.transactionDate()).isEqualTo("15.11.2026 14:22");
     }
 
     @Test
-    void saleReceiptIsWordedAsIncomingMoney() {
-        service.sendPaymentSuccessNotification(user(),
-                payment(PaymentTransactionType.ITEM_SALE, UUID.randomUUID(), "EWALLET", "Bisiklet"));
-
-        GenericEmailData data = publishedData();
-        assertThat(data.getAmountLabel()).isEqualTo("Alınan Tutar");
-        assertThat(data.getActionUrl()).isEqualTo(EmailLinks.MY_SALES);
-    }
-
-    @Test
-    void verificationMailCarriesTheCodeAsAFieldNotMarkup() {
-        when(verificationConfig.getExpiryMinutes()).thenReturn(15);
-
+    void verificationMailCarriesTheCodeAndItsExpiryAsFields() {
+        when(verificationConfig.getExpiryMinutes()).thenReturn(3);
         service.sendPaymentVerificationNotification(user(), "123456", null);
 
-        GenericEmailData data = publishedData();
-        assertThat(data.getVerificationCode()).isEqualTo("123456");
-        assertThat(data.getCodeHint()).contains("15 dakika");
-        assertThat(data.getMessage()).isNull();
+        assertThat(publishedData()).isEqualTo(new PaymentVerificationEmailData("123456", 3, null));
     }
 }

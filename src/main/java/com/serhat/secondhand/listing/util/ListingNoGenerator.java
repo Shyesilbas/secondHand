@@ -22,12 +22,4 @@ public class ListingNoGenerator {
         return listingNo.toString();
     }
     
-
-    public static boolean isValidFormat(String listingNo) {
-        if (listingNo == null || listingNo.length() != LISTING_NO_LENGTH) {
-            return false;
-        }
-        
-        return listingNo.matches("^[A-Z0-9]{8}$");
-    }
 }

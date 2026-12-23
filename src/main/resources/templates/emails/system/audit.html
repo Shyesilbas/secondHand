@@ -1,4 +1,0 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{emails/layout.html :: page(title=(${headerTitle} ?: 'Güvenlik Bildirimi'), body=~{emails/message-body.html :: body}, actionUrl=(${actionUrl} ?: '/security'), actionText=(${actionText} ?: 'Güvenlik Ayarlarını İncele'))}">
-</html>

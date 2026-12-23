@@ -21,6 +21,7 @@ import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
 import com.serhat.secondhand.user.application.IUserService;
 import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.offer.entity.Offer;
 import com.serhat.secondhand.offer.repository.OfferRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -360,12 +361,9 @@ public class ChatService {
                 .map(hide -> messageRepository.findByChatRoomIdAndCreatedAtAfterOrderByCreatedAtDesc(
                         roomId, hide.getHiddenAt(), pageable))
                 .orElseGet(() -> messageRepository.findByChatRoomIdOrderByCreatedAtDesc(roomId, pageable));
-        return page
-                .map(msg -> {
-                    ChatMessageDto dto = chatMessageMapper.toDto(msg);
-                    enrichOfferMessage(dto);
-                    return dto;
-                });
+        Page<ChatMessageDto> dtos = page.map(chatMessageMapper::toDto);
+        enrichOfferMessages(dtos.getContent());
+        return dtos;
     }
 
     @Transactional
@@ -430,9 +428,16 @@ public class ChatService {
         return dto;
     }
 
-    private void enrichOfferMessage(ChatMessageDto dto) {
-        if (dto.getOfferId() == null) return;
-        offerRepository.findById(dto.getOfferId()).ifPresent(offer -> {
+    /** Loads all offers of a message page in one query. */
+    private void enrichOfferMessages(List<ChatMessageDto> messages) {
+        Set<UUID> offerIds = messages.stream().map(ChatMessageDto::getOfferId)
+                .filter(Objects::nonNull).collect(Collectors.toSet());
+        if (offerIds.isEmpty()) return;
+        Map<UUID, Offer> offers = offerRepository.findWithListingByIdIn(offerIds).stream()
+                .collect(Collectors.toMap(Offer::getId, offer -> offer));
+        for (ChatMessageDto dto : messages) {
+            Offer offer = dto.getOfferId() == null ? null : offers.get(dto.getOfferId());
+            if (offer == null) continue;
             dto.setOfferPrice(offer.getTotalPrice());
             if (offer.getListing() != null) {
                 dto.setListingTitle(offer.getListing().getTitle());
@@ -441,7 +446,7 @@ public class ChatService {
             dto.setOfferQuantity(offer.getQuantity());
             dto.setOfferStatus(offer.getStatus() != null ? offer.getStatus().name() : "PENDING");
             dto.setOfferExpiresAt(offer.getExpiresAt());
-        });
+        }
     }
 
     @Transactional(readOnly = true)

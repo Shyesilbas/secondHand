@@ -1,35 +1,5 @@
 [
-  {
-    "brand": "APPLE",
-    "type": "MOUSE",
-    "name": "Magic Mouse 2",
-    "isLegacy": true,
-    "releaseYear": 2015,
-    "aliases": [
-      "Apple Magic Mouse 2",
-      "A1657"
-    ]
-  },
-  {
-    "brand": "APPLE",
-    "type": "MOUSE",
-    "name": "Magic Trackpad 2",
-    "isLegacy": true,
-    "releaseYear": 2015,
-    "aliases": [
-      "Apple Magic Trackpad 2",
-      "A1535"
-    ]
-  },
-  {
-    "brand": "APPLE",
-    "type": "MOUSE",
-    "name": "Magic Mouse (1st Gen)",
-    "isLegacy": true,
-    "releaseYear": 2009,
-    "aliases": [
-      "Apple Magic Mouse 1",
-      "A1296"
-    ]
-  }
+  { "name": "Magic Mouse 2", "releaseYear": 2015, "isLegacy": true, "aliases": ["A1657"] },
+  { "name": "Magic Trackpad 2", "releaseYear": 2015, "isLegacy": true, "aliases": ["A1535"] },
+  { "name": "Magic Mouse (1st Gen)", "releaseYear": 2009, "isLegacy": true, "aliases": ["Apple Magic Mouse 1", "A1296"] }
 ]

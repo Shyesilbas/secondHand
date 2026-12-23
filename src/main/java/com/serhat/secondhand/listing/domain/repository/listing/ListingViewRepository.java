@@ -15,12 +15,6 @@ public interface ListingViewRepository extends JpaRepository<ListingView, UUID> 
 
     long countByListingId(UUID listingId);
 
-    long countByListingIdAndViewedAtBetween(UUID listingId, LocalDateTime startDate, LocalDateTime endDate);
-
-
-    boolean existsByListingIdAndUserIdAndViewedAtAfter(UUID listingId, Long userId, LocalDateTime after);
-
-    boolean existsByListingIdAndSessionIdAndViewedAtAfter(UUID listingId, String sessionId, LocalDateTime after);
 
 
 

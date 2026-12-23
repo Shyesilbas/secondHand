@@ -42,7 +42,6 @@ import com.serhat.secondhand.listing.domain.repository.sports.SportConditionRepo
 import com.serhat.secondhand.listing.domain.repository.sports.SportDisciplineRepository;
 import com.serhat.secondhand.listing.domain.repository.sports.SportEquipmentTypeRepository;
 import com.serhat.secondhand.listing.domain.repository.vehicle.CarBrandRepository;
-import com.serhat.secondhand.listing.domain.repository.vehicle.VehicleEngineRepository;
 import com.serhat.secondhand.listing.domain.repository.vehicle.VehicleGenerationRepository;
 import com.serhat.secondhand.listing.domain.repository.vehicle.VehicleModelRepository;
 import com.serhat.secondhand.listing.domain.repository.vehicle.VehicleTrimRepository;
@@ -95,7 +94,6 @@ class EnumCatalogServiceTest {
     @Mock private VehicleTypeRepository vehicleTypeRepository;
     @Mock private VehicleModelRepository vehicleModelRepository;
     @Mock private VehicleGenerationRepository vehicleGenerationRepository;
-    @Mock private VehicleEngineRepository vehicleEngineRepository;
     @Mock private VehicleTrimRepository vehicleTrimRepository;
     @Mock private VehicleVersionRepository vehicleVersionRepository;
     @Mock private SportDisciplineRepository sportDisciplineRepository;
@@ -133,7 +131,6 @@ class EnumCatalogServiceTest {
                 vehicleTypeRepository,
                 vehicleModelRepository,
                 vehicleGenerationRepository,
-                vehicleEngineRepository,
                 vehicleTrimRepository,
                 vehicleVersionRepository,
                 sportDisciplineRepository,
@@ -287,7 +284,7 @@ class EnumCatalogServiceTest {
         assertThat(result).hasSize(60);
         assertThat(result).containsKeys(
                 "listingTypes", "listingStatuses", "carBrands", "vehicleTypes", "vehicleModels",
-                "vehicleGenerations", "vehicleEngines", "vehicleTrims", "fuelTypes", "colors",
+                "vehicleGenerations", "vehicleVersions", "vehicleTrims", "fuelTypes", "colors",
                 "doors", "currencies", "gearTypes", "seatCounts", "electronicTypes",
                 "electronicBrands", "electronicModels", "processors", "storageTypes",
                 "electronicConnectionTypes", "electronicConditions", "drivetrains", "bodyTypes",

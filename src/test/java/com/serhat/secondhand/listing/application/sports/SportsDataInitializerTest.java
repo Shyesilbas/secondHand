@@ -1,5 +1,14 @@
 package com.serhat.secondhand.listing.application.sports;
 
+import java.util.function.Supplier;
+import java.util.Map;
+import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.HashMap;
+import com.serhat.secondhand.listing.application.seed.LookupSeeder;
+import com.serhat.secondhand.listing.application.seed.ConditionCatalog;
+import com.serhat.secondhand.listing.application.seed.LookupRow;
+import com.serhat.secondhand.core.seed.SeedJsonReader;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.core.result.Result;
@@ -8,15 +17,8 @@ import com.serhat.secondhand.listing.domain.entity.SportsListing;
 import com.serhat.secondhand.listing.domain.entity.enums.sports.SportCondition;
 import com.serhat.secondhand.listing.domain.entity.enums.sports.SportDiscipline;
 import com.serhat.secondhand.listing.domain.entity.enums.sports.SportEquipmentType;
-import com.serhat.secondhand.listing.domain.repository.sports.SportConditionRepository;
-import com.serhat.secondhand.listing.domain.repository.sports.SportDisciplineRepository;
-import com.serhat.secondhand.listing.domain.repository.sports.SportEquipmentTypeRepository;
 import com.serhat.secondhand.listing.validation.sports.SportsRequiredFieldsValidator;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.io.ClassPathResource;
 
 import java.io.InputStream;
@@ -24,19 +26,11 @@ import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
 class SportsDataInitializerTest {
-
-    @Mock
-    private SportDisciplineRepository sportDisciplineRepository;
-
-    @Mock
-    private SportEquipmentTypeRepository sportEquipmentTypeRepository;
-
-    @Mock
-    private SportConditionRepository sportConditionRepository;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -108,24 +102,36 @@ class SportsDataInitializerTest {
     }
 
     @Test
-    void run_seedsAllDisciplinesAndEquipmentSuccessfully() {
-        SportsDataInitializer initializer = new SportsDataInitializer(
-                sportDisciplineRepository,
-                sportEquipmentTypeRepository,
-                sportConditionRepository,
-                objectMapper,
-                mock(CatalogLegacyPruner.class)
-        );
+    void run_seedsEveryRowOfTheFile_andLinksEquipmentToItsDiscipline() {
+        LookupSeeder lookupSeeder = mock(LookupSeeder.class);
+        CatalogLegacyPruner pruner = mock(CatalogLegacyPruner.class);
+        Map<Class<?>, Map<String, ?>> seeded = new HashMap<>();
+        when(lookupSeeder.upsert(any(), any(), any())).thenAnswer(inv -> {
+            Class<?> type = inv.getArgument(0);
+            Map<String, Object> rows = new LinkedHashMap<>();
+            for (LookupRow<Object> row : inv.<List<LookupRow<Object>>>getArgument(2)) {
+                Object entity = inv.<Supplier<Object>>getArgument(1).get();
+                row.details().accept(entity);
+                if (entity instanceof SportDiscipline discipline) {
+                    discipline.setName(row.key());
+                }
+                rows.put(row.key(), entity);
+            }
+            seeded.put(type, rows);
+            return rows;
+        });
 
-        when(sportDisciplineRepository.findByNameIgnoreCase(any())).thenReturn(Optional.empty());
-        when(sportEquipmentTypeRepository.findByNameIgnoreCase(any())).thenReturn(Optional.empty());
-        when(sportConditionRepository.findByNameIgnoreCase(any())).thenReturn(Optional.empty());
-
-        Result<Void> result = initializer.run();
+        Result<Void> result = new SportsDataInitializer(new SeedJsonReader(objectMapper), lookupSeeder, pruner,
+                new ConditionCatalog(new SeedJsonReader(objectMapper))).run();
 
         assertThat(result.isSuccess()).isTrue();
-        verify(sportDisciplineRepository, atLeast(29)).save(any());
-        verify(sportEquipmentTypeRepository, atLeast(80)).save(any());
-        verify(sportConditionRepository, atLeast(5)).save(any());
+        assertThat(seeded.get(SportDiscipline.class)).hasSize(29);
+        assertThat(seeded.get(SportCondition.class)).hasSize(5);
+        assertThat(seeded.get(SportEquipmentType.class)).hasSizeGreaterThan(80).allSatisfy((key, row) ->
+                assertThat(((SportEquipmentType) row).getDiscipline()).as(key).isNotNull());
+        Set<String> equipmentKeys = seeded.get(SportEquipmentType.class).keySet();
+        verify(pruner).prune(eq("sport_equipment_types"), eq(equipmentKeys),
+                argThat(retired -> equipmentKeys.containsAll(retired.values())
+                        && retired.keySet().stream().noneMatch(equipmentKeys::contains)));
     }
 }

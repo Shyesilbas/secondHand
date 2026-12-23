@@ -1,15 +1,13 @@
 package com.serhat.secondhand.listing.domain.entity.enums.sports;
 
-import com.serhat.secondhand.listing.domain.entity.enums.common.Labelable;
+import com.serhat.secondhand.listing.domain.entity.enums.common.SeedableLookup;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.data.domain.Persistable;
 
 import java.util.UUID;
 
@@ -18,27 +16,10 @@ import java.util.UUID;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class SportCondition implements Labelable, Persistable<UUID> {
+public class SportCondition implements SeedableLookup {
 
     @Id
     private UUID id;
-
-    @Transient
-    private boolean isNew = true;
-
-    @Override
-    public UUID getId() {
-        return id;
-    }
-
-    @Override
-    public boolean isNew() {
-        return isNew;
-    }
-
-    public void setNew(boolean isNew) {
-        this.isNew = isNew;
-    }
 
     @Column(nullable = false, unique = true, length = 120)
     private String name;

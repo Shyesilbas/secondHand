@@ -78,7 +78,7 @@ Redis projemizde iki ana amaçla kullanılır:
 | `v4:complaints:delayed_queue`<br/>`v4:complaints:appeal_queue`<br/>`v4:lock:complaint:worker`<br/>`v4:rate_limit:complaint:user:{userId}` | `ComplaintReviewQueue`, `ComplaintWorkerLock`, `ComplaintRateLimiter`<br/>(`release_lock.lua`, `rate_limit_window.lua`) | [`complaint/README.md`](../src/main/java/com/serhat/secondhand/complaint/README.md) · [`aura-trust-safety-and-complaint-moderation.md`](aura-trust-safety-and-complaint-moderation.md) |
 | `v6:catalog:locations:*` | `LocationCatalogService` | [`listing/README.md`](../src/main/java/com/serhat/secondhand/listing/README.md) · [`multi-tier-redis-caching-and-invalidation.md`](multi-tier-redis-caching-and-invalidation.md) |
 | `v4:lock:scheduler` | `SchedulerLockConfig` (`@SchedulerLock`) | [`core/README.md`](../src/main/java/com/serhat/secondhand/core/README.md) |
-| `ratelimit:{kategori}:{ip/user}:{pencere}` | `RateLimitingFilter` (`rate_limit_window.lua`) | [`core/README.md`](../src/main/java/com/serhat/secondhand/core/README.md) · [`rate-limiting-and-throttling-architecture.md`](rate-limiting-and-throttling-architecture.md) |
+| `ratelimit:{kategori}:{clientIp}:{pencere}` | `RateLimitingFilter` (`rate_limit_window.lua`) | [`core/README.md`](../src/main/java/com/serhat/secondhand/core/README.md) · [`rate-limiting-and-throttling-architecture.md`](rate-limiting-and-throttling-architecture.md) |
 | `auth:login-fail:*`, `auth:access-revoked:*`, `auth:access-token-revoked:*`, `auth:pwreset:requests:*` | `LoginAttemptService`, `AccessRevocationService`, `PasswordService` | [`auth/README.md`](../src/main/java/com/serhat/secondhand/auth/README.md) · [`auth-jwt-and-security-architecture.md`](auth-jwt-and-security-architecture.md) |
 
 `ratelimit:` ve `auth:` key'leri `v4:` prefix'i taşımaz.
@@ -95,12 +95,14 @@ Veritabanına kayıt yazıp hemen ardından Kafka'ya mesaj gönderildiğinde mey
 
 1. Ödeme, sipariş iptali veya escrow işlemleri sırasında event **doğrudan Kafka'ya atılmaz**.
 2. Event kaydı, ana entity kaydı ile **aynı ACID veritabanı transaction'ında** Outbox tablosuna (`payment_outbox_events`, `order_outbox_events`, `escrow_outbox_events`) yazılır.
-3. Arka plandaki worker'lar ([PaymentOutboxWorker](../src/main/java/com/serhat/secondhand/payment/outbox/PaymentOutboxWorker.java), [OrderOutboxWorker](../src/main/java/com/serhat/secondhand/order/outbox/OrderOutboxWorker.java), [EscrowOutboxWorker](../src/main/java/com/serhat/secondhand/escrow/outbox/EscrowOutboxWorker.java)) 5 saniyede bir, zamanı gelmiş **`PENDING`** event'lerden en fazla 50 tanesini alır ve Kafka'ya gönderir.
-4. Broker onayı en fazla `app.outbox.publish-timeout-seconds` (15 sn) beklenir. Başarıda durum `PROCESSED` olur; hatada `attemptCount` artar ve `nextAttemptAt` ileri atılır. `maxAttempts` (10) dolunca event `FAILED` olur ve **otomatik olarak yeniden denenmez**; `FAILED` satırlar izlenmelidir.
+3. Arka plandaki worker'lar ([PaymentOutboxWorker](../src/main/java/com/serhat/secondhand/payment/outbox/PaymentOutboxWorker.java), [OrderOutboxWorker](../src/main/java/com/serhat/secondhand/order/outbox/OrderOutboxWorker.java), [EscrowOutboxWorker](../src/main/java/com/serhat/secondhand/escrow/outbox/EscrowOutboxWorker.java)) `app.outbox.poll-delay` (5 sn) aralıkla, zamanı gelmiş **`PENDING`** event'lerden en fazla `app.outbox.batch-size` (50) tanesini alır ve Kafka'ya gönderir.
+4. Broker onayı en fazla `app.outbox.publish-timeout` (15 sn) beklenir. Başarıda durum `PROCESSED` olur; hatada `attemptCount` artar ve `nextAttemptAt` ileri atılır. `maxAttempts` (10) dolunca event `FAILED` olur ve **otomatik olarak yeniden denenmez**; `FAILED` satırlar izlenmelidir.
+
+Üç worker da aynı ayarları kullanır (`OutboxProperties`, prefix `app.outbox`, [`application-app.yml`](../src/main/resources/config/application-app.yml)). Her event kendi `REQUIRES_NEW` transaction'ında ve satır kilidiyle (`SKIP LOCKED`) işlenir; bozuk bir event diğerlerini geri almaz.
 
 Durumlar (`OutboxStatus`): `PENDING` → `PROCESSING` → `PROCESSED`, ya da deneme hakkı bitince `FAILED`.
 
-Örnek ([`PaymentOutboxWorker.processEvent`](../src/main/java/com/serhat/secondhand/payment/outbox/PaymentOutboxWorker.java), her event `REQUIRES_NEW` transaction'da ve satır kilidiyle işlenir):
+Örnek ([`PaymentOutboxWorker.processEvent`](../src/main/java/com/serhat/secondhand/payment/outbox/PaymentOutboxWorker.java), kısaltılmış):
 
 ```java
 PaymentOutboxEvent event = paymentOutboxRepository.findByIdForUpdate(eventId).orElse(null);
@@ -108,7 +110,8 @@ if (event == null || event.getStatus() == OutboxStatus.PROCESSED) { return; }
 try {
     event.setStatus(OutboxStatus.PROCESSING);
     Payment payment = paymentRepository.findById(UUID.fromString(event.getPayload())).orElseThrow();
-    paymentKafkaProducer.sendPaymentCompleted(payment).get(publishTimeoutSeconds, TimeUnit.SECONDS);
+    paymentKafkaProducer.sendPaymentCompleted(payment)
+            .get(outboxProperties.publishTimeout().toMillis(), TimeUnit.MILLISECONDS);
     event.setStatus(OutboxStatus.PROCESSED);
     event.setProcessedAt(LocalDateTime.now());
 } catch (Exception ex) {
@@ -125,7 +128,7 @@ try {
 | :--- | :--- | :--- | :--- |
 | `PaymentOutboxWorker` | `payment.completed.v1` | `min(300, deneme × 10)` sn (doğrusal) | Payload yalnızca `paymentId`'dir; event gönderim anında `Payment` satırından üretilir. |
 | `EscrowOutboxWorker` | `escrow.released.v1` | `min(300, 2^deneme × 5)` sn | Payload JSON `EscrowReleasedKafkaEvent`. |
-| `OrderOutboxWorker` | `order.cancelled.v1`, `order.refunded.v1` | `2^deneme` sn (üst sınır yok) | Tüm batch tek transaction'da işlenir. |
+| `OrderOutboxWorker` | `order.cancelled.v1`, `order.refunded.v1` | `2^deneme` sn (üst sınır yok) | Tanınmayan `eventType` hata sayılır ve denemeler bitince `FAILED` olur; sessizce `PROCESSED` yapılmaz. |
 
 #### 1. Neden polling, neden CDC değil?
 CDC (Debezium vb.) WAL'i dinleyerek DB'ye `SELECT` atmadan çalışır ama Kafka Connect gibi ek bileşen ister. Projede Spring `@Scheduled` worker'lar yeterli görülmüştür. Polling sorgusu `status` ve `next_attempt_at` ile filtreler, `created_at`'e göre sıralar; her outbox tablosunda bu filtre için index vardır:
@@ -177,14 +180,18 @@ Aynı topic'i dinleyen iki consumer (`payment.completed.v1`) farklı key kulland
 
 ### C. Topic'ler ve Event Tüketim Akışları ([KafkaConfig.java](../src/main/java/com/serhat/secondhand/core/config/KafkaConfig.java))
 
-| Topic | Partition / Replica | Producer (Outbox) | Consumer | İşlenen Görevler |
-| :--- | :--- | :--- | :--- | :--- |
-| `payment.completed.v1` | 3 / 1 | `PaymentOutboxWorker` | `PaymentCompletedKafkaConsumer` | `PaymentCompletedHandler`'ları çalıştırır (ilan ücreti → ilanı yayına alma vb.) ve ödeyene ödeme bildirimi gönderir. |
-| `payment.completed.v1` | 3 / 1 | `PaymentOutboxWorker` | `InventoryKafkaConsumer` | Yalnızca `ITEM_PURCHASE` için PostgreSQL stoğunu düşer; stok 0 ise ilanı `SOLD` yapar, Redis pending işaretini siler. |
-| `escrow.released.v1` | 3 / 1 | `EscrowOutboxWorker` | `EscrowKafkaConsumer` | Ürün alıcıya teslim edilip onaylandığında, havuzdaki paranın satıcının `eWallet` hesabına aktarılması. Event kalem bazında `platformSubsidy` ve `commissionAmount` taşır; consumer satıcıya olaydaki net `amount` değerini yazar (brüt eksi komisyon ve `shippingDeduction`), sistem hesabına komisyon ve kargo kesintisini ekler, subsidy'yi düşer. |
-| `mail.dispatch.v1` | 3 / 1 | `EmailKafkaProducer` (outbox yok) | `EmailKafkaConsumer` | Asenkron e-posta gönderimi. Ayrıntılar: [email-architecture-and-event-driven-dispatch.md](email-architecture-and-event-driven-dispatch.md). |
-| `order.cancelled.v1` | 3 / 1 | `OrderOutboxWorker` | **Yok** | Dış tüketiciler için yayınlanır. Stok iadesi bu event'e bağlı değildir; senkron yapılır ([order-lifecycle-and-compensation-management.md](order-lifecycle-and-compensation-management.md)). |
-| `order.refunded.v1` | 3 / 1 | `OrderOutboxWorker` | **Yok** | Dış tüketiciler için yayınlanır; para iadesi ve stok güncellemesi senkron akıştadır. |
+| Topic | Producer (Outbox) | Consumer | İşlenen Görevler |
+| :--- | :--- | :--- | :--- |
+| `payment.completed.v1` | `PaymentOutboxWorker` | `PaymentCompletedKafkaConsumer` | `PaymentCompletedHandler`'ları çalıştırır (ilan ücreti → ilanı yayına alma vb.) ve ödeyene ödeme bildirimi gönderir. |
+| `payment.completed.v1` | `PaymentOutboxWorker` | `InventoryKafkaConsumer` | Yalnızca `ITEM_PURCHASE` için PostgreSQL stoğunu düşer; stok 0 ise ilanı `SOLD` yapar, Redis pending işaretini siler. |
+| `escrow.released.v1` | `EscrowOutboxWorker` | `EscrowKafkaConsumer` | Ürün alıcıya teslim edilip onaylandığında, havuzdaki paranın satıcının `eWallet` hesabına aktarılması. Event kalem bazında `platformSubsidy` ve `commissionAmount` taşır; consumer satıcıya olaydaki net `amount` değerini yazar (brüt eksi komisyon ve `shippingDeduction`), sistem hesabına komisyon ve kargo kesintisini ekler, subsidy'yi düşer. |
+| `mail.dispatch.v1` | `EmailKafkaProducer` (outbox yok) | `EmailKafkaConsumer` | Asenkron e-posta gönderimi. Ayrıntılar: [email-architecture-and-event-driven-dispatch.md](email-architecture-and-event-driven-dispatch.md). |
+| `order.cancelled.v1` | `OrderOutboxWorker` | **Yok** | Dış tüketiciler için yayınlanır. Stok iadesi bu event'e bağlı değildir; senkron yapılır ([order-lifecycle-and-compensation-management.md](order-lifecycle-and-compensation-management.md)). |
+| `order.refunded.v1` | `OrderOutboxWorker` | **Yok** | Dış tüketiciler için yayınlanır; para iadesi ve stok güncellemesi senkron akıştadır. |
+
+---
+
+Bütün topic'ler aynı partition ve replica sayısıyla açılır: `app.kafka.topics.partitions` (3) ve `app.kafka.topics.replicas` (1), `KafkaTopicProperties`. Consumer group adları `app.kafka.consumer.*` altındadır.
 
 ---
 
@@ -192,9 +199,9 @@ Aynı topic'i dinleyen iki consumer (`payment.completed.v1`) farklı key kulland
 
 * **Serializer:** `JsonSerializer` (producer) ve `ErrorHandlingDeserializer` ile sarılmış `JsonDeserializer` (consumer).
 * **Deserialization Resilience:** Bozuk bir mesaj geldiğinde consumer container çökmez; hata yakalanıp loglanır ve stream akışı duraksamaz.
-* **Retry, Backoff & DLT:** `ConcurrentKafkaListenerContainerFactory` üzerinde `DefaultErrorHandler(DeadLetterPublishingRecoverer, new FixedBackOff(1000L, 2L))` tanımlıdır: 1 saniye aralıkla 2 retry (toplam 3 deneme), ardından mesaj `<topic>.DLT` topic'ine yazılır. DLT'ler `payment.completed.v1.DLT`, `escrow.released.v1.DLT` ve `mail.dispatch.v1.DLT`'dir (1 partition); bunları okuyan consumer yoktur, yeniden işleme elle yapılır.
+* **Retry, Backoff & DLT:** `KafkaConfig` bir `DefaultErrorHandler(DeadLetterPublishingRecoverer, new FixedBackOff(1000L, 2L))` bean'i tanımlar; Spring Boot bunu kendi listener container factory'sine bağlar: 1 saniye aralıkla 2 retry (toplam 3 deneme), ardından mesaj `<topic>.DLT` topic'ine yazılır. DLT'ler `payment.completed.v1.DLT`, `escrow.released.v1.DLT` ve `mail.dispatch.v1.DLT`'dir (1 partition, replica sayısı `app.kafka.topics.replicas`); bunları okuyan consumer yoktur, yeniden işleme elle yapılır.
 * **Producer zaman sınırları:** `max.block.ms` 10 sn, `request.timeout.ms` 10 sn, `delivery.timeout.ms` 20 sn; broker kapalıyken outbox worker süresiz beklemez.
-* **Yapılandırma:** Producer/consumer ayarları `src/main/resources/config/application-core.yml` içindedir. `@Scheduled` job'ları 4 thread'lik havuzu paylaşır (`SCHEDULING_POOL_SIZE`).
+* **Yapılandırma:** Producer ve consumer ayarları (`spring.kafka.*`) `config/application-core.yml`, topic, group ve outbox ayarları `config/application-app.yml` içindedir. `@Scheduled` job'ları 4 thread'lik havuzu paylaşır (`SCHEDULING_POOL_SIZE`).
 
 ---
 

@@ -1,4 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{emails/layout.html :: page(title=(${headerTitle} ?: 'Sipariş İade Edildi'), body=~{emails/message-body.html :: body}, actionUrl=(${actionUrl} ?: '/profile/orders'), actionText=(${actionText} ?: 'Siparişlerimi Gör'))}">
+      th:replace="~{emails/layout.html :: page(title='Sipariş İade Edildi', body=~{::section}, actionUrl='/profile/orders', actionText='Siparişlerimi Gör')}">
+<body>
+<section>
+    <p>Siparişiniz ([[${orderName}]]) iade edilmiştir. İade tutarı e-cüzdanınıza aktarıldı.</p>
+</section>
+</body>
 </html>

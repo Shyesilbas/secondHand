@@ -26,8 +26,6 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
            "WHERE l.id IN :listingIds " +
            "GROUP BY l.id")
     List<Object[]> countByListingIds(@Param("listingIds") List<UUID> listingIds);
-    
-        void deleteByUserAndListingId(User user, UUID listingId);
 
     
         @Query("SELECT f.listing.id, COUNT(f) as favoriteCount FROM Favorite f " +

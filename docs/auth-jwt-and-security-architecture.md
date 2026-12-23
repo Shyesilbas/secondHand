@@ -126,7 +126,7 @@ TokenRotationResult tokens = rotateTokens(user, oldRefreshToken.isRememberMe(), 
 - Metot `@Transactional(noRollbackFor = InvalidRefreshTokenException.class)` ile işaretlidir; aile iptali, ardından fırlatılan exception yüzünden geri alınmaz.
 - İki sekmenin aynı anda refresh atması meşru bir durumdur; bu yüzden yarışı kaybeden istek reddedilir ama aile iptal edilmez.
 - Engellenmiş ya da kapatılmış hesap, geçerli refresh token'ı olsa da yeni access token alamaz.
-- **Temizlik:** [`TokenCleanupScheduler`](../src/main/java/com/serhat/secondhand/auth/application/TokenCleanupScheduler.java) 5 dakikada bir süresi dolan token'ları `EXPIRED` yapar ve saklama süresini geçmiş satırları siler.
+- **Temizlik:** [`TokenCleanupScheduler`](../src/main/java/com/serhat/secondhand/auth/application/TokenCleanupScheduler.java) `app.auth.token-cleanup-interval` (5 dk) aralıkla süresi dolan token'ları `EXPIRED` yapar ve saklama süresini geçmiş satırları siler.
 
 ### 3.1 Access token'ı anında geçersiz kılma
 
@@ -197,39 +197,7 @@ Kimliksiz bir `/api/` isteği 401 JSON (`{"error":"UNAUTHORIZED", ...}`), yetkis
 
 ## 7. Rate limiting
 
-Ayrıntılı analiz, CIDR IP sahtecilik koruması, iki aşamalı login kilitleri ve Fail-Closed sözleşmesi: [rate-limiting-and-throttling-architecture.md](rate-limiting-and-throttling-architecture.md).
-
-[`RateLimitingFilter`](../src/main/java/com/serhat/secondhand/core/security/RateLimitingFilter.java) IP ve kategori bazında **fixed window** sayaç tutar. Sayaç Redis'tedir, tüm instance'lar paylaşır.
-
-```java
-int maxRequestsPerWindow = requestsPerSecond * windowSeconds;
-long windowIndex = now / windowMillis;
-String key = KEY_PREFIX + category.name + ":" + clientIp + ":" + windowIndex;   // ratelimit:auth:1.2.3.4:28912345
-Long result = redisTemplate.execute(windowScript, List.of(key), String.valueOf(windowMillis));
-```
-
-`rate_limit_window.lua`:
-
-```lua
-local count = redis.call('INCR', KEYS[1])
-if count == 1 then
-    redis.call('PEXPIRE', KEYS[1], ARGV[1])
-end
-return count
-```
-
-| Kategori | Path | Varsayılan | 60 sn'lik pencerede |
-| :--- | :--- | :--- | :--- |
-| `payment` | `/api/payment`, `/api/v1/payments` | `RATE_LIMIT_PAYMENT` | 10 |
-| `auth` | `/api/auth/`, `/api/v1/auth/` | `RATE_LIMIT_AUTH` | 20 |
-| `ai` | `/api/ai/`, `/api/v1/ai/` | `RATE_LIMIT_AI` | 15 |
-| `general` | diğer her şey | `RATE_LIMIT_GENERAL` | 150 |
-
-- Limit aşılınca 429 döner; `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset` header'ları yazılır.
-- **Redis'e ulaşılamazsa istek 503 ile reddedilir**; limitsiz geçirilmez.
-- `OPTIONS`, `/swagger-ui`, `/v3/api-docs`, `/ws/` ve `/actuator/` filtrelenmez.
-- Client IP'si `ClientIpResolver` ile bulunur; `X-Forwarded-For` yalnızca `app.rate-limit.trusted-proxies` listesindeki peer'lardan geliyorsa dikkate alınır.
-- Değerler `RATE_LIMIT_*` ortam değişkenleriyle değişir ([ci-cd dokümanı](ci-cd-and-deployment-guide.md#2-ortam-değişkenleri-env)).
+[`RateLimitingFilter`](../src/main/java/com/serhat/secondhand/core/security/RateLimitingFilter.java) IP ve kategori bazında Redis'te **fixed window** sayaç tutar; limit aşılınca 429, Redis'e ulaşılamazsa 503 döner. Kategoriler, limitler, IP çözümleme ve `RATE_LIMIT_*` ayarları tek yerde anlatılır: [rate-limiting-and-throttling-architecture.md](rate-limiting-and-throttling-architecture.md).
 
 ### Diğer kötüye kullanım korumaları
 
@@ -237,7 +205,7 @@ return count
 | :--- | :--- |
 | Login | Hesap+IP ve IP sayaçları (§4). |
 | Safe Meetup kodu | 3 hatalı denemede sipariş 15 dk `VERIFICATION_LOCKED` ([detay](safe-meetup-delivery-and-verification.md)). |
-| Aura ilan araması | Kullanıcı başına dakikada 12 arama planı (`aura.agent.search.rate-limit-per-minute`). Sayaç JVM içindedir, instance'lar arasında paylaşılmaz. |
+| Aura ilan araması | Kullanıcı başına dakikada 12 arama planı (`aura.agent.search.rate-limit-per-minute`). Sayaç Redis'tedir, tüm instance'lar paylaşır. |
 | Checkout stok tutma | Rezervasyon 15 dk sonra düşer ([detay](stock-reservation-and-reconciliation.md)). |
 
 ---

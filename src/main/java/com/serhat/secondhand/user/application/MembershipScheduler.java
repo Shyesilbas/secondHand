@@ -8,7 +8,6 @@ import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
@@ -30,8 +29,8 @@ public class MembershipScheduler {
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
-    // Her gece 00:01'de çalışır — süresi dolan Premium'ları kullanıcı başına izole transaction'da yenile veya FREE'ye düşür
-    @Scheduled(cron = "0 1 0 * * *")
+    // Süresi dolan Premium'ları kullanıcı başına izole transaction'da yenile veya FREE'ye düşür
+    @Scheduled(cron = "${app.membership.renewal-cron}")
     @SchedulerLock(name = "membershipPremiumRenewalScheduler", lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
     public void downgradeExpiredPremiumUsers() {
         LocalDateTime now = LocalDateTime.now();
@@ -60,21 +59,8 @@ public class MembershipScheduler {
             }
         } else {
             user.setPlan(MembershipPlan.FREE);
-            user.setAiListingQuota(MembershipPlan.FREE.getMonthlyAiListingQuota());
             userRepository.save(user);
             log.info("Kullanıcı {} Premium süresi doldu, autoRenew kapalı olduğundan FREE'ye düşürüldü.", user.getId());
         }
-    }
-
-    // Her ayın 1'inde AI ilan kotasını tek toplu UPDATE ile resetle
-    @Scheduled(cron = "0 0 1 1 * *")
-    @SchedulerLock(name = "membershipAiQuotaResetScheduler", lockAtMostFor = "PT15M", lockAtLeastFor = "PT1M")
-    @Transactional
-    public void resetMonthlyAiQuota() {
-        int updated = userRepository.resetMonthlyAiListingQuotas(
-                LocalDateTime.now(),
-                MembershipPlan.PREMIUM.getMonthlyAiListingQuota(),
-                MembershipPlan.FREE.getMonthlyAiListingQuota());
-        log.info("Aylık AI ilan kotaları tek sorguda resetlendi. Güncellenen kullanıcı sayısı: {}", updated);
     }
 }

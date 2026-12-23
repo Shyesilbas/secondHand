@@ -272,34 +272,6 @@ public class CouponService {
     }
 
     @Transactional(readOnly = true)
-    public Result<Coupon> getValidCoupon(String code, Long userId, Set<ListingType> cartTypes, java.math.BigDecimal eligibleSubtotal) {
-        return couponRepository.findByCodeIgnoreCase(normalizeCode(code))
-                .map(coupon -> validateCoupon(coupon, userId, cartTypes, eligibleSubtotal))
-                .orElseGet(() -> Result.error(CouponErrorCodes.COUPON_NOT_FOUND));
-    }
-    
-    private Result<Coupon> validateCoupon(Coupon coupon, Long userId, Set<ListingType> cartTypes, java.math.BigDecimal eligibleSubtotal) {
-        var userResult = userService.findById(userId);
-        if (userResult.isError()) return Result.error(userResult.getMessage(), userResult.getErrorCode());
-
-        Result<Void> usableResult = couponValidator.validateUsable(coupon, userResult.getData());
-        if (usableResult.isError()) return Result.error(usableResult.getMessage(), usableResult.getErrorCode());
-
-        Set<ListingType> effectiveEligibleTypes = (coupon.getEligibleTypes() == null || coupon.getEligibleTypes().isEmpty())
-                ? defaultEligibleTypes() : coupon.getEligibleTypes();
-
-        if (cartTypes == null || cartTypes.stream().noneMatch(effectiveEligibleTypes::contains)) {
-            return Result.error(CouponErrorCodes.COUPON_NOT_APPLICABLE);
-        }
-
-        if (coupon.getMinSubtotal() != null && eligibleSubtotal != null && eligibleSubtotal.compareTo(coupon.getMinSubtotal()) < 0) {
-            return Result.error(CouponErrorCodes.COUPON_NOT_APPLICABLE);
-        }
-
-        return Result.success(coupon);
-    }
-
-    @Transactional(readOnly = true)
     public List<CouponDto> listAll() {
         return couponRepository.findAll()
                 .stream()

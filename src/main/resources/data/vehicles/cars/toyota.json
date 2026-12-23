@@ -1,22 +1,10 @@
 [
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "Corolla Sedan",
-    "supportedBodyTypes": [
-      "SEDAN"
-    ],
+    "supportedBodyTypes": ["SEDAN"],
     "generations": [
       {
         "name": "Corolla Sedan (2019–, E210)",
-        "trims": [
-          "Vision",
-          "Dream",
-          "Flame",
-          "Passion",
-          "GR Sport"
-        ],
-        "startYear": 2019,
         "bodyType": "SEDAN",
         "doors": "FOUR",
         "seatCount": "FIVE",
@@ -28,8 +16,7 @@
             "horsePower": 132,
             "gearbox": "MANUAL",
             "gearCount": 6,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.6 Valvematic 132 Multidrive S",
@@ -37,8 +24,7 @@
             "engineCapacity": 1598,
             "horsePower": 132,
             "gearbox": "CVT",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 VVT-iE 125 Multidrive S",
@@ -56,8 +42,7 @@
             "engineCapacity": 1798,
             "horsePower": 122,
             "gearbox": "AUTOMATIC",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.8 Hybrid 140 e-CVT",
@@ -65,25 +50,16 @@
             "engineCapacity": 1798,
             "horsePower": 140,
             "gearbox": "AUTOMATIC",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           }
-        ]
+        ],
+        "trims": ["Vision", "Dream", "Flame", "Passion", "GR Sport"]
       },
       {
         "name": "Corolla Sedan (2013–2019, E170)",
-        "trims": [
-          "Life",
-          "Active",
-          "Touch",
-          "Advance",
-          "Premium"
-        ],
         "bodyType": "SEDAN",
         "doors": "FOUR",
         "seatCount": "FIVE",
-        "startYear": 2013,
-        "endYear": 2019,
         "versions": [
           {
             "name": "1.33 Dual VVT-i 99",
@@ -128,128 +104,65 @@
             "drivetrain": "FWD",
             "source": "verified"
           }
-        ]
+        ],
+        "trims": ["Life", "Active", "Touch", "Advance", "Premium"]
       },
       {
         "name": "Corolla Sedan (2007–2013, E150)",
-        "engines": [
-          {
-            "name": "1.4 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 Dual VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.4 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.4 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.6 Dual VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.4 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Class",
-          "Comfort",
-          "Elegant",
-          "Premium"
-        ]
+        "trims": ["Class", "Comfort", "Elegant", "Premium"]
       },
       {
         "name": "Corolla Sedan (2001–2007, E120)",
-        "engines": [
-          {
-            "name": "1.4 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.4 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.4 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.6 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.4 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Terra",
-          "Luna",
-          "Sol"
-        ]
+        "trims": ["Terra", "Luna", "Sol"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "Corolla Hatchback",
-    "supportedBodyTypes": [
-      "HATCHBACK"
-    ],
+    "supportedBodyTypes": ["HATCHBACK"],
     "generations": [
       {
         "name": "Corolla Hatchback (2019–, E210)",
-        "engines": [
-          {
-            "name": "1.2 Turbo",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.8 Hybrid",
-            "fuelType": "HYBRID"
-          }
+        "versions": [
+          { "name": "1.2 Turbo", "fuelType": "GASOLINE" },
+          { "name": "1.8 Hybrid", "fuelType": "HYBRID" }
         ],
-        "trims": [
-          "Dream",
-          "Flame",
-          "Passion"
-        ]
+        "trims": ["Dream", "Flame", "Passion"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "Corolla Touring Sports",
-    "supportedBodyTypes": [
-      "WAGON"
-    ],
+    "supportedBodyTypes": ["WAGON"],
     "generations": [
       {
         "name": "Corolla Touring Sports (2019–, E210)",
-        "engines": [
-          {
-            "name": "1.8 Hybrid",
-            "fuelType": "HYBRID"
-          }
+        "versions": [
+          { "name": "1.8 Hybrid", "fuelType": "HYBRID" }
         ],
-        "trims": [
-          "Dream",
-          "Flame",
-          "Passion"
-        ]
+        "trims": ["Dream", "Flame", "Passion"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "Auris",
-    "supportedBodyTypes": [
-      "HATCHBACK"
-    ],
+    "supportedBodyTypes": ["HATCHBACK"],
     "generations": [
       {
         "name": "Auris (2012–2018, E180)",
-        "trims": [
-          "Life",
-          "Active",
-          "Advance",
-          "Premium"
-        ],
         "bodyType": "HATCHBACK",
         "doors": "FIVE",
         "seatCount": "FIVE",
-        "startYear": 2012,
-        "endYear": 2018,
         "versions": [
           {
             "name": "1.33 Dual VVT-i 99",
@@ -280,8 +193,7 @@
             "torqueNm": 205,
             "gearbox": "MANUAL",
             "gearCount": 6,
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.8 Hybrid 136",
@@ -289,145 +201,67 @@
             "engineCapacity": 1798,
             "horsePower": 136,
             "gearbox": "AUTOMATIC",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           }
-        ]
+        ],
+        "trims": ["Life", "Active", "Advance", "Premium"]
       },
       {
         "name": "Auris (2007–2012, E150)",
-        "engines": [
-          {
-            "name": "1.33 Dual VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.4 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 Dual VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.4 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.33 Dual VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.4 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.6 Dual VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.4 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Class",
-          "Comfort",
-          "Elegant"
-        ]
+        "trims": ["Class", "Comfort", "Elegant"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "Yaris",
-    "supportedBodyTypes": [
-      "HATCHBACK"
-    ],
+    "supportedBodyTypes": ["HATCHBACK"],
     "generations": [
       {
         "name": "Yaris (2020–, XP210)",
-        "engines": [
-          {
-            "name": "1.5 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 Hybrid",
-            "fuelType": "HYBRID"
-          }
+        "versions": [
+          { "name": "1.5 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.5 Hybrid", "fuelType": "HYBRID" }
         ],
-        "trims": [
-          "Dream",
-          "Flame",
-          "Passion",
-          "Style"
-        ]
+        "trims": ["Dream", "Flame", "Passion", "Style"]
       },
       {
         "name": "Yaris (2011–2020, XP130)",
-        "engines": [
-          {
-            "name": "1.0 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.33 Dual VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.5 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.4 D-4D",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "1.5 Hybrid",
-            "fuelType": "HYBRID"
-          }
+        "versions": [
+          { "name": "1.0 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.33 Dual VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.5 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.4 D-4D", "fuelType": "DIESEL" },
+          { "name": "1.5 Hybrid", "fuelType": "HYBRID" }
         ],
-        "trims": [
-          "Life",
-          "Active",
-          "Style",
-          "Cool",
-          "Spirit"
-        ]
+        "trims": ["Life", "Active", "Style", "Cool", "Spirit"]
       },
       {
         "name": "Yaris (2005–2011, XP90)",
-        "engines": [
-          {
-            "name": "1.0 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.3 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.33 Dual VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.4 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.0 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.3 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.33 Dual VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.4 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Terra",
-          "Luna",
-          "Sol"
-        ]
+        "trims": ["Terra", "Luna", "Sol"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "Yaris Cross",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Yaris Cross (2021–, XP210)",
-        "trims": [
-          "Dream",
-          "Flame",
-          "Passion"
-        ],
         "bodyType": "SUV",
         "doors": "FIVE",
         "seatCount": "FIVE",
-        "startYear": 2021,
         "versions": [
           {
             "name": "1.5 125 Multidrive S",
@@ -445,8 +279,7 @@
             "engineCapacity": 1490,
             "horsePower": 116,
             "gearbox": "AUTOMATIC",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "1.5 Hybrid 130 e-CVT",
@@ -454,110 +287,57 @@
             "engineCapacity": 1490,
             "horsePower": 130,
             "gearbox": "AUTOMATIC",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           }
-        ]
+        ],
+        "trims": ["Dream", "Flame", "Passion"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "Avensis",
-    "supportedBodyTypes": [
-      "SEDAN"
-    ],
+    "supportedBodyTypes": ["SEDAN"],
     "generations": [
       {
         "name": "Avensis (2009–2018, T270)",
-        "engines": [
-          {
-            "name": "1.6 Valvematic",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "2.0 Valvematic",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 D-4D",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "2.0 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.6 Valvematic", "fuelType": "GASOLINE" },
+          { "name": "2.0 Valvematic", "fuelType": "GASOLINE" },
+          { "name": "1.6 D-4D", "fuelType": "DIESEL" },
+          { "name": "2.0 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Comfort",
-          "Elegant",
-          "Premium",
-          "Executive"
-        ]
+        "trims": ["Comfort", "Elegant", "Premium", "Executive"]
       },
       {
         "name": "Avensis (2003–2009, T250)",
-        "engines": [
-          {
-            "name": "1.6 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "2.0 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "2.0 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.6 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "2.0 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "2.0 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Comfort",
-          "Elegant",
-          "Premium"
-        ]
+        "trims": ["Comfort", "Elegant", "Premium"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "Camry",
-    "supportedBodyTypes": [
-      "SEDAN"
-    ],
+    "supportedBodyTypes": ["SEDAN"],
     "generations": [
       {
         "name": "Camry (2018–2024, XV70)",
-        "engines": [
-          {
-            "name": "2.5 Hybrid",
-            "fuelType": "HYBRID"
-          }
+        "versions": [
+          { "name": "2.5 Hybrid", "fuelType": "HYBRID" }
         ],
-        "trims": [
-          "Passion"
-        ]
+        "trims": ["Passion"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "C-HR",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "C-HR (2023–, AX20)",
-        "trims": [
-          "Flame",
-          "Passion",
-          "Premiere Edition"
-        ],
-        "startYear": 2023,
         "bodyType": "SUV",
         "doors": "FIVE",
         "seatCount": "FIVE",
@@ -568,8 +348,7 @@
             "engineCapacity": 1798,
             "horsePower": 140,
             "gearbox": "AUTOMATIC",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           },
           {
             "name": "2.0 Hybrid 197 e-CVT",
@@ -577,272 +356,145 @@
             "engineCapacity": 1987,
             "horsePower": 197,
             "gearbox": "AUTOMATIC",
-            "drivetrain": "FWD",
-            "source": "claude-draft"
+            "drivetrain": "FWD"
           }
-        ]
+        ],
+        "trims": ["Flame", "Passion", "Premiere Edition"]
       },
       {
         "name": "C-HR (2016–2023, AX10)",
-        "engines": [
-          {
-            "name": "1.2 Turbo",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.8 Hybrid",
-            "fuelType": "HYBRID"
-          }
+        "versions": [
+          { "name": "1.2 Turbo", "fuelType": "GASOLINE" },
+          { "name": "1.8 Hybrid", "fuelType": "HYBRID" }
         ],
-        "trims": [
-          "Advance",
-          "Style",
-          "Passion",
-          "GR Sport"
-        ]
+        "trims": ["Advance", "Style", "Passion", "GR Sport"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "RAV4",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "RAV4 (2019–, XA50)",
-        "engines": [
-          {
-            "name": "2.5 Hybrid",
-            "fuelType": "HYBRID"
-          }
+        "versions": [
+          { "name": "2.5 Hybrid", "fuelType": "HYBRID" }
         ],
-        "trims": [
-          "Flame",
-          "Passion"
-        ]
+        "trims": ["Flame", "Passion"]
       },
       {
         "name": "RAV4 (2013–2018, XA40)",
-        "engines": [
-          {
-            "name": "2.0 Valvematic",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "2.0 D-4D",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "2.5 Hybrid",
-            "fuelType": "HYBRID"
-          }
+        "versions": [
+          { "name": "2.0 Valvematic", "fuelType": "GASOLINE" },
+          { "name": "2.0 D-4D", "fuelType": "DIESEL" },
+          { "name": "2.5 Hybrid", "fuelType": "HYBRID" }
         ],
-        "trims": [
-          "Advance",
-          "Premium"
-        ]
+        "trims": ["Advance", "Premium"]
       },
       {
         "name": "RAV4 (2006–2012, XA30)",
-        "engines": [
-          {
-            "name": "2.0 VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "2.2 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "2.0 VVT-i", "fuelType": "GASOLINE" },
+          { "name": "2.2 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Comfort",
-          "Elegant",
-          "Premium"
-        ]
+        "trims": ["Comfort", "Elegant", "Premium"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "Land Cruiser",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Land Cruiser (2024–, J250)",
-        "engines": [
-          {
-            "name": "2.8 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "2.8 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Executive"
-        ]
+        "trims": ["Executive"]
       },
       {
         "name": "Land Cruiser Prado (2009–2023, J150)",
-        "engines": [
-          {
-            "name": "3.0 D-4D",
-            "fuelType": "DIESEL"
-          },
-          {
-            "name": "2.8 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "3.0 D-4D", "fuelType": "DIESEL" },
+          { "name": "2.8 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Elegant",
-          "Premium"
-        ]
+        "trims": ["Elegant", "Premium"]
       },
       {
         "name": "Land Cruiser Prado (2002–2009, J120)",
-        "engines": [
-          {
-            "name": "3.0 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "3.0 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Sol",
-          "Premium"
-        ]
+        "trims": ["Sol", "Premium"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "Verso",
-    "supportedBodyTypes": [
-      "MPV"
-    ],
+    "supportedBodyTypes": ["MPV"],
     "generations": [
       {
         "name": "Verso (2009–2018, AR20)",
-        "engines": [
-          {
-            "name": "1.6 Valvematic",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.6 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.6 Valvematic", "fuelType": "GASOLINE" },
+          { "name": "1.6 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Comfort",
-          "Elegant",
-          "Premium"
-        ]
+        "trims": ["Comfort", "Elegant", "Premium"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "Urban Cruiser",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "Urban Cruiser (2009–2014)",
-        "engines": [
-          {
-            "name": "1.33 Dual VVT-i",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "1.4 D-4D",
-            "fuelType": "DIESEL"
-          }
+        "versions": [
+          { "name": "1.33 Dual VVT-i", "fuelType": "GASOLINE" },
+          { "name": "1.4 D-4D", "fuelType": "DIESEL" }
         ],
-        "trims": [
-          "Elegant"
-        ]
+        "trims": ["Elegant"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "bZ4X",
-    "supportedBodyTypes": [
-      "SUV"
-    ],
+    "supportedBodyTypes": ["SUV"],
     "generations": [
       {
         "name": "bZ4X (2022–)",
-        "engines": [
-          {
-            "name": "bZ4X 150 kW",
-            "fuelType": "ELECTRIC"
-          },
-          {
-            "name": "bZ4X 160 kW",
-            "fuelType": "ELECTRIC"
-          }
+        "versions": [
+          { "name": "bZ4X 150 kW", "fuelType": "ELECTRIC" },
+          { "name": "bZ4X 160 kW", "fuelType": "ELECTRIC" }
         ],
-        "trims": [
-          "Style",
-          "GR Sport"
-        ]
+        "trims": ["Style", "GR Sport"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "GR Yaris",
-    "supportedBodyTypes": [
-      "HATCHBACK"
-    ],
+    "supportedBodyTypes": ["HATCHBACK"],
     "generations": [
       {
         "name": "GR Yaris",
-        "engines": [
-          {
-            "name": "1.6 Turbo GR",
-            "fuelType": "GASOLINE"
-          }
+        "versions": [
+          { "name": "1.6 Turbo GR", "fuelType": "GASOLINE" }
         ],
-        "trims": [
-          "GR"
-        ]
+        "trims": ["GR"]
       }
     ]
   },
   {
-    "brand": "TOYOTA",
-    "type": "CAR",
     "name": "GR Supra",
-    "supportedBodyTypes": [
-      "COUPE"
-    ],
+    "supportedBodyTypes": ["COUPE"],
     "generations": [
       {
         "name": "GR Supra",
-        "engines": [
-          {
-            "name": "2.0 Turbo GR",
-            "fuelType": "GASOLINE"
-          },
-          {
-            "name": "3.0 GR Supra",
-            "fuelType": "GASOLINE"
-          }
+        "versions": [
+          { "name": "2.0 Turbo GR", "fuelType": "GASOLINE" },
+          { "name": "3.0 GR Supra", "fuelType": "GASOLINE" }
         ],
-        "trims": [
-          "GR"
-        ]
+        "trims": ["GR"]
       }
     ]
   }

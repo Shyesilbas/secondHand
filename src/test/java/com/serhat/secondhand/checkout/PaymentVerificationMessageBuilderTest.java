@@ -1,5 +1,14 @@
 package com.serhat.secondhand.checkout;
 
+import com.serhat.secondhand.core.result.Result;
+import com.serhat.secondhand.email.application.event.model.EmailLineItem;
+import com.serhat.secondhand.email.application.event.model.PaymentSummaryEmailData;
+import com.serhat.secondhand.listing.domain.entity.ElectronicListing;
+import com.serhat.secondhand.listing.domain.entity.Listing;
+import com.serhat.secondhand.pricing.dto.PricedCartItemDto;
+import com.serhat.secondhand.pricing.dto.PricingResultDto;
+import java.util.List;
+import java.util.UUID;
 import com.serhat.secondhand.cart.repository.CartRepository;
 import com.serhat.secondhand.checkout.application.CheckoutPricingContextFactory;
 import com.serhat.secondhand.checkout.application.PaymentVerificationMessageBuilder;
@@ -25,6 +34,8 @@ import static org.mockito.Mockito.*;
 
 class PaymentVerificationMessageBuilderTest {
 
+    private final ListingQueryService listingQueryService = mock(ListingQueryService.class);
+    private final IPricingService pricingService = mock(IPricingService.class);
     private ListingCommandService listingCommandService;
     private AppConfigProperties appConfigProperties;
     private PaymentVerificationMessageBuilder builder;
@@ -44,9 +55,9 @@ class PaymentVerificationMessageBuilderTest {
         appConfigProperties = new AppConfigProperties();
         appConfigProperties.getMembership().setPremiumPrice(new BigDecimal("149.90"));
 
-        builder = new PaymentVerificationMessageBuilder(mock(ListingQueryService.class), listingCommandService,
+        builder = new PaymentVerificationMessageBuilder(listingQueryService, listingCommandService,
                 new ShowcasePricingCalculator(showcaseConfig), new ShowcaseValidator(showcaseConfig),
-                appConfigProperties, mock(IPricingService.class), mock(CheckoutPricingContextFactory.class),
+                appConfigProperties, pricingService, mock(CheckoutPricingContextFactory.class),
                 mock(CartRepository.class));
     }
 
@@ -59,10 +70,11 @@ class PaymentVerificationMessageBuilderTest {
 
     @Test
     void showcaseEmail_showsServerComputedTotalForRequestedDays() {
-        String html = builder.buildPaymentDetails(user, PaymentTransactionType.SHOWCASE_PAYMENT,
+        PaymentSummaryEmailData summary = builder.buildPaymentDetails(user, PaymentTransactionType.SHOWCASE_PAYMENT,
                 request(PaymentTransactionType.SHOWCASE_PAYMENT, 7));
 
-        assertThat(html).contains("82,60 TRY").contains("7 Gün");
+        assertThat(summary.total()).isEqualTo("82,60 TRY");
+        assertThat(summary.showcaseDays()).isEqualTo(7);
     }
 
     @Test
@@ -77,19 +89,50 @@ class PaymentVerificationMessageBuilderTest {
 
     @Test
     void membershipEmail_showsConfiguredPremiumPrice() {
-        String html = builder.buildPaymentDetails(user, PaymentTransactionType.MEMBERSHIP_PAYMENT,
+        PaymentSummaryEmailData summary = builder.buildPaymentDetails(user, PaymentTransactionType.MEMBERSHIP_PAYMENT,
                 request(PaymentTransactionType.MEMBERSHIP_PAYMENT, null));
 
-        assertThat(html).contains("149,90 TRY");
+        assertThat(summary.total()).isEqualTo("149,90 TRY");
     }
 
     @Test
     void listingEmail_usesListingCommandServiceFee() {
         when(listingCommandService.calculateTotalListingFee()).thenReturn(new BigDecimal("59.00"));
 
-        String html = builder.buildPaymentDetails(user, PaymentTransactionType.LISTING_CREATION,
+        PaymentSummaryEmailData summary = builder.buildPaymentDetails(user, PaymentTransactionType.LISTING_CREATION,
                 request(PaymentTransactionType.LISTING_CREATION, null));
 
-        assertThat(html).contains("59,00 TRY");
+        assertThat(summary.total()).isEqualTo("59,00 TRY");
+    }
+
+    @Test
+    void purchaseEmail_listsCartLinesAndDiscountsWithOneListingQuery() {
+        UUID bike = UUID.randomUUID();
+        UUID phone = UUID.randomUUID();
+        when(pricingService.priceCartForCheckout(any(), any(), any(), any(), any(), any())).thenReturn(Result.success(
+                PricingResultDto.builder()
+                        .items(List.of(
+                                PricedCartItemDto.builder().listingId(bike).quantity(2).netLineTotal(new BigDecimal("900")).build(),
+                                PricedCartItemDto.builder().listingId(phone).quantity(1).netLineTotal(new BigDecimal("1100")).build()))
+                        .couponCode("YAZ10").couponDiscount(new BigDecimal("100")).campaignDiscount(BigDecimal.ZERO)
+                        .total(new BigDecimal("2000")).build()));
+        when(listingQueryService.findAllByIds(List.of(bike, phone))).thenReturn(List.of(listing(phone, "Telefon"), listing(bike, "Bisiklet")));
+
+        PaymentSummaryEmailData summary = builder.buildPaymentDetails(user, PaymentTransactionType.ITEM_PURCHASE,
+                request(PaymentTransactionType.ITEM_PURCHASE, null));
+
+        assertThat(summary.items()).containsExactly(
+                new EmailLineItem("Bisiklet", 2, "900,00 TRY"), new EmailLineItem("Telefon", 1, "1.100,00 TRY"));
+        assertThat(summary.couponDiscount()).isEqualTo("100,00 TRY");
+        assertThat(summary.campaignDiscount()).isNull();
+        assertThat(summary.total()).isEqualTo("2.000,00 TRY");
+        verify(listingQueryService, never()).findById(any());
+    }
+
+    private static Listing listing(UUID id, String title) {
+        Listing listing = new ElectronicListing();
+        listing.setId(id);
+        listing.setTitle(title);
+        return listing;
     }
 }
