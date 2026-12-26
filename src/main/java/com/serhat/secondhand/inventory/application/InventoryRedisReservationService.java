@@ -29,9 +29,15 @@ public class InventoryRedisReservationService {
     private DefaultRedisScript<Long> releaseScript;
     private DefaultRedisScript<Long> reserveWithTtlScript;
     private DefaultRedisScript<Long> cancelUserReservationScript;
+    private DefaultRedisScript<Long> reclaimExpiredHoldsScript;
+    private DefaultRedisScript<Long> consumeReservationScript;
     private DefaultRedisScript<Long> compareAndSetStockScript;
 
     private static final long DEFAULT_RESERVATION_TTL_SECONDS = 900; // 15 minutes
+
+    // Payment reuses the hold taken when checkout opened. Its ended units can go to another buyer at once, so a
+    // reused hold is kept at least this long; otherwise it could end while the payment transaction runs.
+    private static final long MIN_REMAINING_HOLD_SECONDS = 120;
 
     // Satın alınmış ama PostgreSQL stoğundan henüz düşülmemiş miktar bu süre boyunca tutulur.
     // InventoryKafkaConsumer düşümü commit ettikten sonra işareti siler; süre yalnızca kaybolan silmeler için emniyettir.
@@ -39,74 +45,122 @@ public class InventoryRedisReservationService {
 
     @PostConstruct
     public void init() {
-        reserveScript = new DefaultRedisScript<>();
-        reserveScript.setScriptSource(new ResourceScriptSource(new ClassPathResource("scripts/reserve_stock.lua")));
-        reserveScript.setResultType(Long.class);
-
-        releaseScript = new DefaultRedisScript<>();
-        releaseScript.setScriptSource(new ResourceScriptSource(new ClassPathResource("scripts/release_stock.lua")));
-        releaseScript.setResultType(Long.class);
-
-        reserveWithTtlScript = new DefaultRedisScript<>();
-        reserveWithTtlScript.setScriptSource(new ResourceScriptSource(new ClassPathResource("scripts/reserve_stock_with_ttl.lua")));
-        reserveWithTtlScript.setResultType(Long.class);
-
-        cancelUserReservationScript = new DefaultRedisScript<>();
-        cancelUserReservationScript.setScriptSource(new ResourceScriptSource(new ClassPathResource("scripts/cancel_user_reservation.lua")));
-        cancelUserReservationScript.setResultType(Long.class);
-
-        compareAndSetStockScript = new DefaultRedisScript<>();
-        compareAndSetStockScript.setScriptSource(new ResourceScriptSource(new ClassPathResource("scripts/compare_and_set_stock.lua")));
-        compareAndSetStockScript.setResultType(Long.class);
+        reserveScript = script("reserve_stock.lua");
+        releaseScript = script("release_stock.lua");
+        reserveWithTtlScript = script("reserve_stock_with_ttl.lua");
+        cancelUserReservationScript = script("cancel_user_reservation.lua");
+        reclaimExpiredHoldsScript = script("reclaim_expired_holds.lua");
+        consumeReservationScript = script("consume_reservation.lua");
+        compareAndSetStockScript = script("compare_and_set_stock.lua");
     }
 
+    private static DefaultRedisScript<Long> script(String fileName) {
+        DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("scripts/" + fileName)));
+        script.setResultType(Long.class);
+        return script;
+    }
+
+    /**
+     * Holds {@code quantity} units for the user. When the stock is short, units of other buyers' ended holds are
+     * given back first and the reservation is tried once more, so nobody waits for the reconciliation job.
+     * A running hold of enough units is reused and its time is not restarted.
+     */
     public void reserveStockWithTtl(Long userId, UUID listingId, int quantity, Long ttlSeconds) {
-        String stockKey = RedisKeys.stock(listingId);
-        String reservationKey = RedisKeys.stockReservation(userId, listingId);
-        int currentDbStock = inventoryService.getAvailableQuantity(listingId);
         long effectiveTtl = (ttlSeconds != null && ttlSeconds > 0) ? ttlSeconds : DEFAULT_RESERVATION_TTL_SECONDS;
+        reserve(userId, listingId, quantity, effectiveTtl, Math.min(MIN_REMAINING_HOLD_SECONDS, effectiveTtl));
+    }
 
-        Long result = stringRedisTemplate.execute(
-                reserveWithTtlScript,
-                List.of(stockKey, reservationKey),
-                String.valueOf(quantity),
-                String.valueOf(currentDbStock),
-                String.valueOf(effectiveTtl)
-        );
+    /**
+     * Like {@link #reserveStockWithTtl}, but a running hold of the user is extended to the full {@code ttlSeconds}.
+     * For an accepted offer: its buyer may already hold the units for a checkout that ends much sooner.
+     */
+    public void reserveStockForAtLeast(Long userId, UUID listingId, int quantity, long ttlSeconds) {
+        reserve(userId, listingId, quantity, ttlSeconds, ttlSeconds);
+    }
 
-        if (result == null || result < 0) {
+    private void reserve(Long userId, UUID listingId, int quantity, long ttlSeconds, long minRemainingSeconds) {
+        int currentDbStock = inventoryService.getAvailableQuantity(listingId);
+
+        Long result = tryReserve(userId, listingId, quantity, currentDbStock, ttlSeconds, minRemainingSeconds);
+        if (isRefused(result) && reclaimExpiredHolds(listingId, currentDbStock) > 0) {
+            result = tryReserve(userId, listingId, quantity, currentDbStock, ttlSeconds, minRemainingSeconds);
+        }
+        if (isRefused(result)) {
             log.warn("Insufficient stock in Redis for listing {}. Requested: {} by user: {}", listingId, quantity, userId);
             throw new BusinessException(InventoryErrorCodes.INSUFFICIENT_STOCK);
         }
 
         log.info("Successfully reserved {} items with TTL ({}s) for user {} on listing {}. Remaining: {}",
-                quantity, effectiveTtl, userId, listingId, result);
+                quantity, ttlSeconds, userId, listingId, result);
+    }
+
+    private Long tryReserve(Long userId, UUID listingId, int quantity, int currentDbStock,
+                            long ttlSeconds, long minRemainingSeconds) {
+        return stringRedisTemplate.execute(
+                reserveWithTtlScript,
+                List.of(RedisKeys.stock(listingId), RedisKeys.stockReservation(userId, listingId), RedisKeys.stockHolds(listingId)),
+                String.valueOf(quantity),
+                String.valueOf(currentDbStock),
+                String.valueOf(ttlSeconds),
+                String.valueOf(userId),
+                String.valueOf(minRemainingSeconds)
+        );
+    }
+
+    private static boolean isRefused(Long scriptResult) {
+        return scriptResult == null || scriptResult < 0;
+    }
+
+    /**
+     * Gives the units of the listing's ended reservations back to Redis stock.
+     * @param dbAvailable PostgreSQL available quantity; stock is never raised above it minus the running holds
+     * @return the units whose reservation had ended
+     */
+    public long reclaimExpiredHolds(UUID listingId, int dbAvailable) {
+        Long freed = stringRedisTemplate.execute(
+                reclaimExpiredHoldsScript,
+                List.of(RedisKeys.stock(listingId), RedisKeys.stockHolds(listingId)),
+                RedisKeys.STOCK_RESERVATION_PREFIX,
+                listingId.toString(),
+                String.valueOf(dbAvailable)
+        );
+        if (freed == null || freed <= 0) {
+            return 0;
+        }
+        log.info("Reclaimed {} units of ended reservations on listing {}", freed, listingId);
+        return freed;
     }
 
     public void cancelUserReservation(Long userId, UUID listingId) {
-        String stockKey = RedisKeys.stock(listingId);
-        String reservationKey = RedisKeys.stockReservation(userId, listingId);
-
         Long result = stringRedisTemplate.execute(
                 cancelUserReservationScript,
-                List.of(stockKey, reservationKey)
+                List.of(RedisKeys.stock(listingId), RedisKeys.stockReservation(userId, listingId), RedisKeys.stockHolds(listingId)),
+                String.valueOf(userId)
         );
 
         log.info("Cancelled reservation for user {} on listing {}. Restored: {}", userId, listingId, result != null && result > 0);
     }
 
     /**
-     * Turns the buyer's reservation into a pending-purchase marker. Redis stock is not changed: the units stay
-     * taken until InventoryKafkaConsumer deducts them in PostgreSQL and calls {@link #clearPendingPurchase}.
-     * The marker is written before the reservation is deleted, so the reconciliation job never sees neither.
+     * Turns the buyer's hold into a pending-purchase marker in one atomic step, so the reconciliation job never
+     * sees neither. The units stay taken until InventoryKafkaConsumer deducts them in PostgreSQL and calls
+     * {@link #clearPendingPurchase}. If the hold had ended and was reclaimed, the units are taken again.
      */
     public void consumeReservationOnPurchase(Long userId, UUID listingId, Long orderItemId, int quantity) {
-        String reservationKey = RedisKeys.stockReservation(userId, listingId);
-        String pendingKey = RedisKeys.stockPendingPurchase(orderItemId, listingId);
-        stringRedisTemplate.opsForValue().set(pendingKey, String.valueOf(quantity), PENDING_PURCHASE_TTL);
-        stringRedisTemplate.delete(reservationKey);
-        log.info("Consumed reservation key {} upon successful purchase by user {}; pending deduction {} = {}",
-                reservationKey, userId, pendingKey, quantity);
+        Long held = stringRedisTemplate.execute(
+                consumeReservationScript,
+                List.of(RedisKeys.stock(listingId), RedisKeys.stockReservation(userId, listingId),
+                        RedisKeys.stockHolds(listingId), RedisKeys.stockPendingPurchase(orderItemId, listingId)),
+                String.valueOf(userId),
+                String.valueOf(quantity),
+                String.valueOf(PENDING_PURCHASE_TTL.toSeconds())
+        );
+        if (held == null || held < quantity) {
+            log.warn("User {} bought {} units of listing {} but held only {}", userId, quantity, listingId, held);
+        }
+        log.info("Converted the hold of user {} on listing {} to pending purchase of order item {} ({} units)",
+                userId, listingId, orderItemId, quantity);
     }
 
     public void clearPendingPurchase(UUID listingId, Long orderItemId) {

@@ -106,6 +106,7 @@ public class ConcurrentStockAndPaymentIntegrationTest {
 
         // Redis'teki stok anahtarını başlangıç değeriyle doğrudan ayarla
         redisTemplate.opsForValue().set("v4:inventory:stock:" + testListingId, String.valueOf(initialStock));
+        redisTemplate.delete("v4:inventory:holds:" + testListingId);
         for (long u = 1; u <= numberOfConcurrentUsers; u++) {
             redisTemplate.delete("v4:inventory:reservation:" + (1000L + u) + ":" + testListingId);
         }
@@ -215,6 +216,7 @@ public class ConcurrentStockAndPaymentIntegrationTest {
             Assertions.assertEquals("0", remainingRedisStock, "Redis'te kalan stok tam 0 olmalıdır.");
         } finally {
             redisTemplate.delete("v4:inventory:stock:" + testListingId);
+            redisTemplate.delete("v4:inventory:holds:" + testListingId);
             for (long u = 1; u <= numberOfConcurrentUsers; u++) {
                 redisTemplate.delete("v4:inventory:reservation:" + (1000L + u) + ":" + testListingId);
             }

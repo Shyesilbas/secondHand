@@ -781,7 +781,9 @@ def redis_section():
         f"Birden fazla Redis komutunun tek atomik adım olması gereken yerlerde Lua scripti kullanılır. Redis tek iş parçacıklı çalıştığı için bir script "
         f"çalışırken başka komut araya giremez. Kaynakta {len(LUA)} script vardır (src/main/resources/scripts):"))
     lua_doc = {
-        "reserve_stock_with_ttl.lua": "Checkout'ta stoğu atomik düşer ve kullanıcı rezervasyon anahtarını TTL ile yazar. Aynı adetle tekrar çağrıda TTL sıfırlanmaz; adet artarsa yalnızca fark düşülür. Yetersiz stokta -1 döner.",
+        "reserve_stock_with_ttl.lua": "Checkout'ta stoğu atomik düşer ve kullanıcı rezervasyon anahtarını TTL ile yazar. Düşülen adedi holds hash'ine de yazar. Aynı adetle tekrar çağrıda TTL sıfırlanmaz; adet artarsa yalnızca fark düşülür. Yetersiz stokta -1 döner.",
+        "reclaim_expired_holds.lua": "Süresi dolmuş ayırmaların adedini stoğa geri verir; stok yetmediğinde ve mutabakat işinde çalışır. Stoğu PostgreSQL adedi eksi süren ayırmaların üstüne çıkarmaz.",
+        "consume_reservation.lua": "Checkout commit olunca ayırmayı pending işaretine tek adımda çevirir.",
         "cancel_user_reservation.lua": "Rezervasyon anahtarını siler ve adedi stoğa geri ekler. Stok anahtarı yoksa yeniden oluşturmaz.",
         "reserve_stock.lua": "TTL'siz rezervasyon (serviste tanımlı, checkout akışı kullanmaz).",
         "release_stock.lua": "Stoğa adet geri ekler; anahtar yoksa oluşturmaz (-1 döner), çünkü gerçek değer script tarafından bilinemez.",
@@ -948,11 +950,12 @@ def stock_section():
         ["Satılabilir stok", f"Redis, {c('v4:inventory:stock:{listingId}')}", "Checkout anında hızlı atomik kontrol; satır kilidi beklenmez"],
         ["Kalıcı stok", "PostgreSQL, Inventory.availableQuantity", "Asıl kayıt; ödeme sonrası Kafka tüketicisiyle koşullu UPDATE ile düşülür"],
     ], [3.2, 6.2, 7.0])
-    s.append(para("İki kayıt aynı anda güncellenmediği için aralarında kısa süreli fark olması normaldir. Farkın kimin elinde olduğu iki yardımcı anahtarla izlenir:"))
+    s.append(para("İki kayıt aynı anda güncellenmediği için aralarında kısa süreli fark olması normaldir. Farkın kimin elinde olduğu yardımcı anahtarlarla izlenir:"))
     s += table([
         ["Anahtar", "TTL", "Anlam"],
         [c("v4:inventory:stock:{listingId}"), "yok", "Şu an kimsenin tutmadığı satılabilir adet"],
         [c("v4:inventory:reservation:{userId}:{listingId}"), f"{human(RESERVATION_TTL)} (app.checkout.reservation-ttl-seconds)", "Kullanıcının checkout sırasında tuttuğu adet; süre dolunca Redis siler"],
+        [c("v4:inventory:holds:{listingId}"), "yok", "Kullanıcı bazında stoktan düşülmüş adetler; adet geri verilene ya da satın alınana kadar kalır"],
         [c("v4:inventory:pending:{orderItemId}:{listingId}"), f"{PENDING_TTL_H} saat (yalnızca emniyet)", "Ödemesi alınmış ama PostgreSQL'den henüz düşülmemiş adet"],
     ], [6.4, 4.6, 5.4])
     s.append(Paragraph("Akış", H3))
@@ -960,18 +963,18 @@ def stock_section():
         ["Adım", "Ne olur"],
         ["1. Rezervasyon", "reserve_stock_with_ttl.lua her sepet satırı için çalışır. Stok yeterliyse düşer ve rezervasyon anahtarı 15 dk TTL ile yazılır; yetersizse INSUFFICIENT_STOCK. Bir satır başarısız olursa o ana kadar alınanlar geri bırakılır."],
         ["2. Vazgeçme", "DELETE /api/checkout/reservation/{listingId} cancel_user_reservation.lua'yı çağırır; adet stoğa döner. Checkout hatasında da aynı script çalışır."],
-        ["3. Süre dolması", "Rezervasyon anahtarı TTL ile silinir ama stok sayacı kendiliğinden artmaz. Adedi geri veren şey mutabakat işidir."],
-        ["4. Satın alma", "Transaction commit olunca rezervasyon pending işaretine çevrilir (önce pending yazılır, sonra rezervasyon silinir; böylece iş araya girip adedi yanlış geri vermez). Redis stoğu değişmez."],
+        ["3. Süre dolması", "Rezervasyon anahtarı TTL ile silinir, adet holds hash'inde kalır. Aynı alıcı onu yeniden alabilir; stok yetmediği için reddedilecek bir istek önce süresi dolmuş adetleri geri verir ve yeniden dener. Kimse istemezse mutabakat işi geri verir."],
+        ["4. Satın alma", "Transaction commit olunca rezervasyon pending işaretine çevrilir (consume_reservation.lua, tek adım; böylece iş araya girip adedi yanlış geri vermez). Redis stoğu değişmez."],
         ["5. PostgreSQL düşümü", "InventoryKafkaConsumer payment.completed.v1'i dinler; deductIfAvailable ile koşullu UPDATE yapar ve commit olursa pending işaretini siler. Başarısızlıkta Kafka 2 kez yeniden dener, sonra DLT."],
         ["6. İptal / iade", "Stok senkron geri alınır: aynı transaction'da PostgreSQL, commit sonrası Redis (release_stock.lua). Gayrimenkul ve araç ilanlarında stok geri alınmaz."],
     ], [3.2, 13.2])
     s.append(Paragraph("Mutabakat işi (StockReservationReconciliationScheduler)", H3))
     s.append(para(
-        f"İş {human(RECON_DELAY)}'da bir çalışır (sabit gecikme, ilk çalışma açılıştan 60 sn sonra) ve ShedLock'ludur. Kural: <b>Redis stoğu + rezervasyonlar + pending "
+        f"İş {human(RECON_DELAY)}'da bir çalışır (sabit gecikme, ilk çalışma açılıştan 60 sn sonra) ve ShedLock'ludur. Kural: <b>Redis stoğu + ayrılmış adetler + pending "
         f"işaretleri = PostgreSQL stoğu</b> olmalıdır. Fark varsa ve açıklanamıyorsa Redis stoğu düzeltilir."))
     s += bullets([
         f"Anahtarlar KEYS ile değil SCAN ile ({RECON_SCAN}'lük sayımla) gezilir; Redis bloklanmaz.",
-        "Okuma sırası: önce stok, sonra rezervasyonlar, sonra pending işaretleri, en son PostgreSQL. Okumalar arasında yer değiştiren bir adet en kötü ihtimalle iki kez sayılır (düzeltme eksik kalır, sonraki turda tamamlanır); hiç sayılmaması mümkün değildir.",
+        "Okuma sırası: önce stok, sonra ayırmalar, sonra pending işaretleri, en son PostgreSQL. Okumalar arasında yer değiştiren bir adet en kötü ihtimalle iki kez sayılır (düzeltme eksik kalır, sonraki turda tamamlanır); hiç sayılmaması mümkün değildir.",
         "Yazma compare-and-set'tir (compare_and_set_stock.lua): iş çalışırken yapılan bir rezervasyon ya da iptal ezilmez.",
         "Sayısal olmayan bir değer görülürse o ilan atlanır; eksik sayımla düzeltme yapılmaz.",
         "Stok anahtarı olmayan ilanlar kapsam dışıdır; anahtar ilk rezervasyonda PostgreSQL'den yüklenerek oluşur.",
@@ -980,7 +983,7 @@ def stock_section():
     s += table([
         ["Senaryo", "Redis'te ne olur", "Kim düzeltir"],
         ["Ödeme başarılı", "Rezervasyon pending olur; tüketici düşümü commit edince pending silinir", "Düzeltme gerekmez"],
-        ["Kullanıcı sekmeyi kapattı", "Rezervasyon 15 dk sonra silinir, stok düşük kalır", "Mutabakat, sonraki turda"],
+        ["Kullanıcı sekmeyi kapattı", "Rezervasyon 15 dk sonra silinir, adet holds hash'inde kalır", "Ürünü isteyen ilk alıcının isteği; kimse istemezse mutabakat"],
         ["Pending yazılamadı", "Rezervasyon TTL'ine kadar adedi tutar", "Rezervasyon bitince beklenen = gözlenen"],
         ["Tüketici hata aldı (DLT)", "Pending işareti kalır, adet tutulur", f"Mesaj yeniden işlenince; {PENDING_TTL_H} saati geçerse elle"],
         ["DB stoğu elle değişti", "Redis eski değerde kalır", "Mutabakat, en geç bir tur sonra"],

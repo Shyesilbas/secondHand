@@ -100,7 +100,7 @@ Liste ekranlarında sayılar tek tek değil, Redis pipeline ile toplu okunur (`g
 
 - Sayfa yenilenirse script aynı adet için rezervasyonu **yeniden başlatmaz**; `remainingTtlSeconds` kaldığı yerden gelir (ayrıntı: [stok dokümanı §3.1](stock-reservation-and-reconciliation.md#31-rezervasyon-reserve_stock_with_ttllua)).
 - Frontend bitiş zamanını `sessionStorage`'da `checkout_reservation_expiry` olarak saklar; backend cevabı gelene kadar sayaç bu değerden devam eder.
-- Rezervasyon alınamazsa (stok bitti vb.) sayfa hata mesajını gösterir ve ödemeye izin vermez.
+- Rezervasyon alınamazsa (stok bitti vb.) sayfa hata mesajını ve "yeniden dene" seçeneğini gösterir. Ödeme kapanmaz: checkout stoğu kendisi ayırır, ayıramazsa siparişi reddeder.
 - `DELETE /api/checkout/reservation/{listingId}` rezervasyonu elle bırakır.
 
 ---

@@ -16,6 +16,7 @@ public final class RedisKeys {
     /** Prefixes the stock reconciliation scans. */
     public static final String STOCK_PREFIX = "v4:inventory:stock:";
     public static final String STOCK_RESERVATION_PREFIX = "v4:inventory:reservation:";
+    public static final String STOCK_HOLDS_PREFIX = "v4:inventory:holds:";
     public static final String STOCK_PENDING_PURCHASE_PREFIX = "v4:inventory:pending:";
 
     public static final String COMPLAINT_QUEUE = "v4:complaints:delayed_queue";
@@ -43,6 +44,14 @@ public final class RedisKeys {
 
     public static String stockReservation(Long userId, UUID listingId) {
         return STOCK_RESERVATION_PREFIX + userId + ":" + listingId;
+    }
+
+    /**
+     * Hash of userId to the units that user's reservation took from stock. The reservation key ends with its TTL;
+     * the entry stays until the units are given back or bought, so they are never lost or returned twice.
+     */
+    public static String stockHolds(UUID listingId) {
+        return STOCK_HOLDS_PREFIX + listingId;
     }
 
     public static String stockPendingPurchase(Long orderItemId, UUID listingId) {

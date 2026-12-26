@@ -24,7 +24,7 @@ Manages buyer-seller price negotiations (`offers` table), counter-offer chains, 
 - **Change rule:** deadlines and limits come from `OfferConfigProperties`.
 
 ## Redis
-- No own keys. The stock hold is the buyer's inventory reservation `v4:inventory:reservation:{userId}:{listingId}` (via `InventoryRedisReservationService.reserveStockWithTtl`), with TTL = time left to the payment deadline, so the reconciliation job counts it like any checkout reservation.
+- No own keys. The stock hold is the buyer's inventory reservation `v4:inventory:reservation:{userId}:{listingId}` (via `InventoryRedisReservationService.reserveStockForAtLeast`), with TTL = time left to the payment deadline (a running checkout hold of the buyer is extended to it), so the reconciliation job counts it like any checkout reservation.
 - Known limits: expiry cancels the buyer's whole reservation on that listing; a failed release comes back at the TTL.
 
 ## API (`OfferController`, `/api/v1/offers`)

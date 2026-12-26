@@ -20,7 +20,7 @@ Orchestrates converting a buyer's cart (and optional accepted offer) into seller
 - **Post-Payment Finalization:** Redeems the coupon once, linked to the first order that received part of its discount (`CouponService.redeem`, which also snapshots the total coupon discount into `coupon_redemptions.discount_amount`), marks any accepted offer `OfferStatus.COMPLETED`, deletes the buyer's cart, and publishes `OrderCreatedEvent` after commit.
 
 ## Redis, Outbox & Kafka
-- Delegates stock reservation keys (`v4:inventory:reservation:{userId}:{listingId}`, `v4:inventory:stock:{listingId}`, `v4:inventory:pending:{orderItemId}:{listingId}`) and Lua scripts to [`inventory/README.md`](../inventory/README.md).
+- Delegates stock reservation keys (`v4:inventory:reservation:{userId}:{listingId}`, `v4:inventory:holds:{listingId}`, `v4:inventory:stock:{listingId}`, `v4:inventory:pending:{orderItemId}:{listingId}`) and Lua scripts to [`inventory/README.md`](../inventory/README.md).
 
 ## API
 - `POST /api/checkout/initiate` (`CheckoutReservationController`) — reserves cart stock in Redis for the checkout timer window.

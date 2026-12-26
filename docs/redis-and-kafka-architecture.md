@@ -68,7 +68,7 @@ Redis projemizde iki ana amaçla kullanılır:
 
 | Alan / Key Prefix | Sahip Sınıf & Lua Script | Detaylı Kurallar (Modül Hub & Deep Dive) |
 | :--- | :--- | :--- |
-| `v4:inventory:stock:{listingId}`<br/>`v4:inventory:reservation:{userId}:{listingId}`<br/>`v4:inventory:pending:{orderItemId}:{listingId}` | `InventoryRedisReservationService`<br/>`StockReservationReconciliationScheduler`<br/>(`reserve_stock_with_ttl.lua`, `cancel_user_reservation.lua`, `release_stock.lua`, `compare_and_set_stock.lua`, `reserve_stock.lua`) | [`inventory/README.md`](../src/main/java/com/serhat/secondhand/inventory/README.md) · [`stock-reservation-and-reconciliation.md`](stock-reservation-and-reconciliation.md) |
+| `v4:inventory:stock:{listingId}`<br/>`v4:inventory:reservation:{userId}:{listingId}`<br/>`v4:inventory:holds:{listingId}`<br/>`v4:inventory:pending:{orderItemId}:{listingId}` | `InventoryRedisReservationService`<br/>`StockReservationReconciliationScheduler`<br/>(`reserve_stock_with_ttl.lua`, `reclaim_expired_holds.lua`, `consume_reservation.lua`, `cancel_user_reservation.lua`, `release_stock.lua`, `compare_and_set_stock.lua`, `reserve_stock.lua`) | [`inventory/README.md`](../src/main/java/com/serhat/secondhand/inventory/README.md) · [`stock-reservation-and-reconciliation.md`](stock-reservation-and-reconciliation.md) |
 | `v4:payment:idempotency:{key}` | `PaymentRedisIdempotencyService` (`PaymentProcessingConstants`) | [`payment/README.md`](../src/main/java/com/serhat/secondhand/payment/README.md) · [`payment-strategy-and-provider-extension-guide.md`](payment-strategy-and-provider-extension-guide.md) |
 | `v4:coupon:usage:global:{CODE}`<br/>`v4:coupon:usage:user:{CODE}:{userId}` | `CouponRedisLimiterService`<br/>(`apply_coupon_with_limit.lua`, `release_coupon_usage.lua`) | [`coupon/README.md`](../src/main/java/com/serhat/secondhand/coupon/README.md) · [`pricing-coupon-and-campaign-architecture.md`](pricing-coupon-and-campaign-architecture.md) |
 | `v4:listing:showcase:active:{listingId}` | `ShowcaseRedisManagerService` | [`showcase/README.md`](../src/main/java/com/serhat/secondhand/showcase/README.md) · [`social-proof-and-urgency-metrics-architecture.md`](social-proof-and-urgency-metrics-architecture.md) |
@@ -210,7 +210,7 @@ Bütün topic'ler aynı partition ve replica sayısıyla açılır: `app.kafka.t
 | İhtiyaç / Senaryo | Çözüm Bileşeni | Sağlanan Güvence |
 | :--- | :--- | :--- |
 | **Yüksek Trafikte Hızlı Stok Kontrolü** | Redis + Lua (`reserve_stock_with_ttl.lua`) | Sub-millisecond hız, Sıfır Over-Selling, DB kilidi yok. |
-| **Checkout'ta Ürün Bekletme & Hoarding Önleme** | Rezervasyon key'i (TTL 15 dk) + reconciliation job'u | Süresi dolan rezervasyonun adedi bir sonraki reconciliation turunda stoğa döner. |
+| **Checkout'ta Ürün Bekletme & Hoarding Önleme** | Rezervasyon key'i (TTL 15 dk) + `holds` hash'i | Süresi dolan rezervasyonun adedi, ürünü isteyen ilk alıcıya hemen geçer; kimse istemezse reconciliation turunda stoğa döner. |
 | **Ödeme Esnasında Çift Çekim Önleme** | Redis `SET NX` + DB `idempotencyKey` kontrolü | Aynı istek işlenirken 1 saat, tamamlandıktan sonra 24 saat boyunca tekrar çekim yapılmaz. |
 | **DB & Kafka Dual-Write Tutarlılığı** | Transactional Outbox Pattern | Veritabanı transaction'ı rollback olursa Kafka'ya event gitmez. |
 | **Mükerrer Kafka Mesajı Tüketimi** | `ProcessedKafkaEvent` (PostgreSQL Deduplication) | At-least-once teslimat üzerinde uygulama seviyesinde effectively-once işleme. |

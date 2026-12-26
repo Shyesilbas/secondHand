@@ -116,10 +116,11 @@ saved = offerRepository.save(offer);   // çakışmada offerStockHoldService.rel
 
 ### Stok tutma
 
-[`OfferStockHoldService`](../src/main/java/com/serhat/secondhand/offer/application/OfferStockHoldService.java) ayrı bir key kullanmaz; alıcının normal checkout rezervasyonunu yazar: `InventoryRedisReservationService.reserveStockWithTtl(buyerId, listingId, quantity, ttl)`, yani `v4:inventory:reservation:{userId}:{listingId}`, TTL = ödeme süresine kalan süre.
+[`OfferStockHoldService`](../src/main/java/com/serhat/secondhand/offer/application/OfferStockHoldService.java) ayrı bir key kullanmaz; alıcının normal checkout rezervasyonunu yazar: `InventoryRedisReservationService.reserveStockForAtLeast(buyerId, listingId, quantity, ttl)`, yani `v4:inventory:reservation:{userId}:{listingId}`, TTL = ödeme süresine kalan süre.
 
 - Stok yetmezse `accept` `INVENTORY_INSUFFICIENT_STOCK`, Redis hatasında `OFFER_STOCK_HOLD_FAILED` döner; teklif `PENDING` kalır.
 - Transaction rollback olursa (`afterCompletion`) ya da `save` optimistic lock çakışması verirse tutulan adet hemen geri verilir.
+- Alıcı kabul anında zaten checkout'taysa süren 15 dakikalık ayırması ödeme süresine uzatılır. Sonradan checkout'ta adedi artırması da bu süreyi kısaltmaz.
 - Diğer alıcıların checkout'u düşük Redis stoğunu görür; ilanı liste fiyatından alamazlar. `StockReservationReconciliationScheduler` bu key'i diğer rezervasyonlar gibi sayar.
 - Teklifli checkout aynı adedi tekrar ister; `reserve_stock_with_ttl.lua` yalnızca farkı aldığı için ek stok düşmez. `CheckoutOrchestrator` teklif ilanını bırakılacak rezervasyonlardan çıkarır: başarısız checkout tutmayı silmez, alıcı yeniden deneyebilir. Başarıda `consumeReservationsOnSuccess` rezervasyonu pending'e çevirir.
 - Teklif süresi dolunca (§7) tutma commit sonrası `cancelUserReservation` ile bırakılır.

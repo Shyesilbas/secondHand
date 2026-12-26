@@ -36,12 +36,14 @@ public class StockReservationReconciliationScheduler {
 
     /**
      * Periodic sweeper ({@code app.inventory.reconciliation.interval}) that heals drift between Redis stock and PostgreSQL inventory,
-     * mainly the units of reservations whose TTL expired without a purchase or a cancellation.
+     * for example after a lost Redis write or a stock change made directly in PostgreSQL. It first gives back the
+     * units of ended reservations nobody has asked for since (a refused reservation reclaims them itself).
      * <p>
-     * Expected Redis stock = PostgreSQL available quantity − active reservations − pending purchases
+     * Expected Redis stock = PostgreSQL available quantity − holds − pending purchases
      * (paid, not yet deducted in PostgreSQL by InventoryKafkaConsumer).
      * <p>
-     * Read order matters: the stock value is observed first, then reservations, then pending purchases,
+     * A hold counts until its units are given back, even when its reservation key has just ended.
+     * Read order matters: the stock value is observed first, then holds, then pending purchases,
      * then PostgreSQL. A hold that moves between these reads is counted twice at worst (correction too low,
      * fixed on the next run), never missed. The write is a Lua compare-and-set against the observed value,
      * so a reservation, cancellation or release made during the run is never overwritten.
@@ -50,6 +52,8 @@ public class StockReservationReconciliationScheduler {
     @SchedulerLock(name = "stockReservationReconciliationScheduler", lockAtMostFor = "PT4M30S", lockAtLeastFor = "PT30S")
     public void reconcileOrphanedStockReservations() {
         try {
+            reclaimExpiredHolds();
+
             // SCAN instead of KEYS (KEYS blocks Redis)
             Map<String, String> observedStock = new LinkedHashMap<>();
             readValues(scan(RedisKeys.STOCK_PREFIX + "*")).forEach((stockKey, value) ->
@@ -57,8 +61,8 @@ public class StockReservationReconciliationScheduler {
 
             Map<String, Integer> heldByListing = new HashMap<>();
             Set<String> unreadableListings = new HashSet<>();
-            sumByListing(scan(RedisKeys.STOCK_RESERVATION_PREFIX + "*"), heldByListing, unreadableListings);
-            sumByListing(scan(RedisKeys.STOCK_PENDING_PURCHASE_PREFIX + "*"), heldByListing, unreadableListings);
+            sumByListing(readHolds(), heldByListing, unreadableListings);
+            sumByListing(readValues(scan(RedisKeys.STOCK_PENDING_PURCHASE_PREFIX + "*")), heldByListing, unreadableListings);
 
             Map<UUID, Inventory> inventoryByListing = loadInventories(observedStock.keySet());
             observedStock.forEach((listingIdStr, observed) -> {
@@ -72,6 +76,28 @@ public class StockReservationReconciliationScheduler {
         } catch (Exception ex) {
             log.error("Error during stock reservation reconciliation", ex);
         }
+    }
+
+    private void reclaimExpiredHolds() {
+        Set<String> listingIds = new HashSet<>();
+        scan(RedisKeys.STOCK_HOLDS_PREFIX + "*").forEach(key ->
+                listingIds.add(key.substring(RedisKeys.STOCK_HOLDS_PREFIX.length())));
+        loadInventories(listingIds).forEach((listingId, inventory) ->
+                redisReservationService.reclaimExpiredHolds(listingId, inventory.getAvailableQuantity()));
+    }
+
+    /**
+     * Units taken from stock per reservation key. The holds hash is the record; a reservation key without an
+     * entry (written before the hash existed) counts with its own value.
+     */
+    private Map<String, String> readHolds() {
+        Map<String, String> holds = new HashMap<>(readValues(scan(RedisKeys.STOCK_RESERVATION_PREFIX + "*")));
+        for (String holdsKey : scan(RedisKeys.STOCK_HOLDS_PREFIX + "*")) {
+            String listingId = holdsKey.substring(RedisKeys.STOCK_HOLDS_PREFIX.length());
+            redisTemplate.<String, String>opsForHash().entries(holdsKey).forEach((userId, quantity) ->
+                    holds.put(RedisKeys.STOCK_RESERVATION_PREFIX + userId + ":" + listingId, quantity));
+        }
+        return holds;
     }
 
     // One IN query per batch instead of one query per stock key.
@@ -127,8 +153,8 @@ public class StockReservationReconciliationScheduler {
     }
 
     // Reservation and pending-purchase keys both end with ":{listingId}" and hold a quantity
-    private void sumByListing(List<String> keys, Map<String, Integer> heldByListing, Set<String> unreadableListings) {
-        readValues(keys).forEach((key, value) -> {
+    private void sumByListing(Map<String, String> quantityByKey, Map<String, Integer> heldByListing, Set<String> unreadableListings) {
+        quantityByKey.forEach((key, value) -> {
             String listingIdStr = key.substring(key.lastIndexOf(':') + 1);
             try {
                 heldByListing.merge(listingIdStr, Integer.parseInt(value), Integer::sum);

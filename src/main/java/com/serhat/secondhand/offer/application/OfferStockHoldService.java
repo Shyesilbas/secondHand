@@ -33,7 +33,7 @@ public class OfferStockHoldService {
         UUID listingId = offer.getListing().getId();
         long ttlSeconds = Math.max(1, Duration.between(LocalDateTime.now(), paymentDeadline).toSeconds());
         try {
-            inventoryReservation.reserveStockWithTtl(buyerId, listingId, offer.getQuantity(), ttlSeconds);
+            inventoryReservation.reserveStockForAtLeast(buyerId, listingId, offer.getQuantity(), ttlSeconds);
         } catch (BusinessException e) {
             log.warn("Offer {} accept: stock hold refused for listing {}: {}", offer.getId(), listingId, e.getMessage());
             return Result.error(e.getMessage(), e.getErrorCode());

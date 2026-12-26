@@ -74,7 +74,7 @@ class OfferStockHoldTest {
         assertFalse(offerService.accept(2L, offer.getId()).isError());
 
         ArgumentCaptor<Long> ttl = ArgumentCaptor.forClass(Long.class);
-        verify(inventory).reserveStockWithTtl(eq(1L), eq(offer.getListing().getId()), eq(2), ttl.capture());
+        verify(inventory).reserveStockForAtLeast(eq(1L), eq(offer.getListing().getId()), eq(2), ttl.capture());
         assertTrue(Math.abs(ttl.getValue() - 5 * 3600L) < 60, "hold TTL must match the payment deadline, was " + ttl.getValue());
     }
 
@@ -83,7 +83,7 @@ class OfferStockHoldTest {
         Offer offer = offer(OfferStatus.PENDING, LocalDateTime.now().plusHours(1));
         stubAccept(offer);
         doThrow(new BusinessException(InventoryErrorCodes.INSUFFICIENT_STOCK))
-                .when(inventory).reserveStockWithTtl(any(), any(), anyInt(), any());
+                .when(inventory).reserveStockForAtLeast(any(), any(), anyInt(), anyLong());
 
         Result<?> result = offerService.accept(2L, offer.getId());
 

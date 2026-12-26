@@ -20,6 +20,7 @@ class RedisKeysTest {
     void stockKeys() {
         assertThat(RedisKeys.stock(LISTING)).isEqualTo("v4:inventory:stock:" + ID);
         assertThat(RedisKeys.stockReservation(7L, LISTING)).isEqualTo("v4:inventory:reservation:7:" + ID);
+        assertThat(RedisKeys.stockHolds(LISTING)).isEqualTo("v4:inventory:holds:" + ID).startsWith(RedisKeys.STOCK_HOLDS_PREFIX);
         assertThat(RedisKeys.stockPendingPurchase(77L, LISTING)).isEqualTo("v4:inventory:pending:77:" + ID);
         assertThat(RedisKeys.stock(LISTING)).startsWith(RedisKeys.STOCK_PREFIX);
         assertThat(RedisKeys.stockReservation(7L, LISTING)).startsWith(RedisKeys.STOCK_RESERVATION_PREFIX);

@@ -73,7 +73,7 @@ sequenceDiagram
 ### 2.2. Kilitsiz Stok Rezervasyonu (`CheckoutStockReservationService`)
 - Her ilanın `ListingStatus.ACTIVE` olduğu teyit edilir.
 - PostgreSQL seviyesinde `PESSIMISTIC_WRITE` (satır kilidi) alınmaz; bunun yerine Redis üzerinde çalışan atomik `reserve_stock_with_ttl.lua` script'i çağrılır.
-- **15 Dakikalık Anti-Hoarding TTL:** Rezerve edilen adetler `v4:inventory:reservation:{userId}:{listingId}` anahtarında `app.checkout.reservation-ttl-seconds` (varsayılan 900 sn) TTL ile tutulur.
+- **15 Dakikalık Anti-Hoarding TTL:** Rezerve edilen adetler `v4:inventory:reservation:{userId}:{listingId}` anahtarında `app.checkout.reservation-ttl-seconds` (varsayılan 900 sn) TTL ile tutulur. Süresi dolan ayırma, aynı ürünü isteyen ilk alıcıya hemen geçer ([stok dokümanı §3.2](stock-reservation-and-reconciliation.md#32-vazgeçme-ve-süre-dolması)).
 - Eğer sepetteki herhangi bir kalemde yetersiz stok çıkarsa (veya ilan `ACTIVE` değilse: `INVALID_LISTING_STATUS`), o ana kadar ayrılmış tüm rezervasyonlar `cancel_user_reservation.lua` ile anında serbest bırakılır ve işlem iptal edilir. Beklenmeyen Redis hatası `STOCK_RESERVATION_ERROR` döner.
 - **Teklifli checkout:** Kabul edilen teklifin adedi kabul anından beri aynı rezervasyon key'inde ödeme süresi TTL'i ile tutulur (`OfferStockHoldService`); script yalnızca farkı aldığı için ek stok düşmez. `CheckoutOrchestrator` teklif ilanını bırakılacak rezervasyon listesinden çıkarır, böylece başarısız checkout teklifin stok tutmasını silmez.
 
@@ -149,13 +149,15 @@ Eğer tüm adımlar başarılı geçmesine rağmen PostgreSQL `commit` anında b
 | Redis Anahtarı | Tip | TTL | Görevi |
 | :--- | :--- | :--- | :--- |
 | `v4:inventory:reservation:{userId}:{listingId}` | String (Integer) | 900 sn (15 dk); teklif tutmasında ödeme süresi | Kullanıcının checkout'ta ya da kabul edilen teklif için tuttuğu rezerve adedi gösterir. |
+| `v4:inventory:holds:{listingId}` | Hash (`userId` → adet) | Yok | Stoktan düşülmüş adetlerin kaydı; adet geri verilince ya da satın alınınca silinir. |
 | `v4:inventory:stock:{listingId}` | String (Integer) | Kalıcı / Cache | İlanın anlık satılabilir Redis stok bakiyesidir. |
 | `v4:inventory:pending:{orderItemId}:{listingId}` | String (Integer) | 86400 sn (24 saat) | DB mutabakatı öncesi kesinleşen satın alımları tutar (`InventoryRedisReservationService`). |
 
 ### Lua Script Görevleri:
 - `reserve_stock_with_ttl.lua`: `available_stock >= qty` kontrolünü atomik yapar, stoku düşer ve 15 dk TTL ile rezervasyon anahtarını oluşturur.
-- `cancel_user_reservation.lua`: Rezervasyon anahtarını siler ve rezerve edilen miktarı stok key'ine atomik olarak geri ekler (stok key'i yoksa yeniden oluşturmaz).
-- Lua yok: commit sonrası `consumeReservationOnPurchase` iki düz Redis komutu çalıştırır (önce pending key `SET`, sonra reservation key `DELETE`), böylece reconciliation job ikisini birden göremez duruma düşmez.
+- `reclaim_expired_holds.lua`: Süresi dolmuş ayırmaların adedini stoğa geri verir; stok yetmediğinde ve reconciliation job'unda çalışır.
+- `cancel_user_reservation.lua`: Rezervasyon anahtarını ve `holds` satırını siler, rezerve edilen miktarı stok key'ine atomik olarak geri ekler (stok key'i yoksa yeniden oluşturmaz).
+- `consume_reservation.lua`: Commit sonrası ayırmayı pending işaretine tek adımda çevirir; reconciliation job ikisini birden göremez duruma düşmez.
 
 ---
 
