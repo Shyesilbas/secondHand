@@ -39,12 +39,12 @@ const AdminActionReasonModal = ({
   return (
     <Modal
       isOpen={open}
-      onClose={isPending ? undefined : onClose}
+      onClose={isPending ? () => {} : onClose}
       title={title}
       size="md"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={isPending}>
+          <Button variant="soft" onClick={onClose} disabled={isPending}>
             {t('cancel', 'Vazgeç')}
           </Button>
           <Button type="submit" form="admin-action-reason-form" variant={confirmVariant} disabled={isPending}>
@@ -57,7 +57,7 @@ const AdminActionReasonModal = ({
         {description && <p className="text-sm text-text-secondary">{description}</p>}
 
         <div>
-          <label htmlFor="admin-action-reason" className="block text-sm font-medium text-text-primary mb-1.5">
+          <label htmlFor="admin-action-reason" className="block text-sm font-semibold text-text-primary mb-1.5">
             {t('admin_reason_label', 'İşlem Gerekçesi (Denetim Kaydı İçin Zorunlu)')}
           </label>
           <textarea

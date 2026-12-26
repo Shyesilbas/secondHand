@@ -22,7 +22,7 @@ const PageHeader = ({
               <p className="mb-1.5 text-sm font-medium text-text-tertiary">{eyebrow}</p>
             )}
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className={`text-2xl font-semibold tracking-tight text-text-primary ${titleClassName}`.trim()}>
+              <h1 className={`text-2xl font-bold tracking-tight sm:text-3xl text-text-primary ${titleClassName}`.trim()}>
                 {title}
               </h1>
               {badge}

@@ -8,6 +8,7 @@ export const NotificationProvider = ({ children }) => {
  const [notifications, setNotifications] = useState([]);
  const [toasts, setToasts] = useState([]);
 
+ // Dialog by default; `toast: true` shows a corner message that does not interrupt.
  const addNotification = useCallback((notification) => {
  const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substr(2, 9);
  if (notification.toast) {
@@ -21,7 +22,6 @@ export const NotificationProvider = ({ children }) => {
  autoClose: true,
  autoCloseDelay: 9000,
  showCloseButton: true,
- size: 'md',
  ...notification
  };
  setNotifications(prev => [...prev, newNotification]);
@@ -38,11 +38,11 @@ export const NotificationProvider = ({ children }) => {
  }, []);
 
  const showSuccess = useCallback((title, message, options = {}) => {
- return addNotification({ type: 'success', title: title || i18n.t('success', 'Başarılı'), message, autoCloseDelay: 2000, ...options });
+ return addNotification({ type: 'success', title: title || i18n.t('success', 'Başarılı'), message, toast: true, ...options });
  }, [addNotification]);
 
  const showError = useCallback((title, message, options = {}) => {
- const { errorCode, validationErrors, details, ...restOptions } = options;
+ const { validationErrors, ...restOptions } = options;
  
  let fullMessage = message;
  if (validationErrors && Object.keys(validationErrors).length > 0) {
@@ -52,26 +52,21 @@ export const NotificationProvider = ({ children }) => {
  fullMessage = `${message}\n\n${validationText}`;
  }
  
- const baseTitle = title || i18n.t('error', 'Hata');
- const fullTitle = errorCode ? `${baseTitle} (${errorCode})` : baseTitle;
- 
  return addNotification({ 
  type: 'error', 
- title: fullTitle, 
+ title: title || i18n.t('error', 'Hata'),
  message: fullMessage, 
  autoClose: false,
- showDetails: !!details,
- errorDetails: details,
  ...restOptions 
  });
  }, [addNotification]);
 
  const showWarning = useCallback((title, message, options = {}) => {
- return addNotification({ type: 'warning', title: title || i18n.t('warning', 'Uyarı'), message, autoCloseDelay: 2000, ...options });
+ return addNotification({ type: 'warning', title: title || i18n.t('warning', 'Uyarı'), message, toast: true, ...options });
  }, [addNotification]);
 
  const showInfo = useCallback((title, message, options = {}) => {
- return addNotification({ type: 'info', title: title || i18n.t('information', 'Bilgi'), message, autoCloseDelay: 2000, ...options });
+ return addNotification({ type: 'info', title: title || i18n.t('information', 'Bilgi'), message, toast: true, ...options });
  }, [addNotification]);
 
  const showNotification = useCallback((notification) => {
@@ -89,10 +84,11 @@ export const NotificationProvider = ({ children }) => {
  }
  }, [showSuccess, showError, showWarning, showInfo]);
 
+ // `danger: true` turns the confirming button red: use it for deletes and other losses.
  const showConfirmation = useCallback((title, message, onConfirm, options = {}) => {
- const { confirmLabel = i18n.t('confirm', 'Onayla'), cancelLabel = i18n.t('cancel', 'İptal') } = options;
+ const { confirmLabel = i18n.t('confirm', 'Onayla'), cancelLabel = i18n.t('give_up', 'Vazgeç'), danger = false } = options;
  const id = addNotification({
- type: 'info',
+ type: 'confirm',
  title,
  message,
  autoClose: false,
@@ -104,6 +100,7 @@ export const NotificationProvider = ({ children }) => {
  {
  label: confirmLabel,
  primary: true,
+ danger,
  onClick: () => {
  void Promise.resolve(onConfirm?.()).finally(() => {
  removeNotification(id);
@@ -123,11 +120,6 @@ export const NotificationProvider = ({ children }) => {
  {
  errorCode: parsedError.errorCode,
  validationErrors: parsedError.validationErrors,
- details: options.showDetails ? {
- status: parsedError.statusCode,
- timestamp: parsedError.timestamp,
- path: parsedError.path
- } : null,
  ...options
  }
  );
@@ -169,15 +161,17 @@ export const NotificationProvider = ({ children }) => {
  onClose={() => removeNotification(notification.id)}
  />
  ))}
- <div className="fixed bottom-4 right-4 z-tooltip flex flex-col gap-2">
+ <div className="pointer-events-none fixed inset-x-4 bottom-4 z-tooltip flex flex-col items-end gap-2 sm:left-auto sm:right-6 sm:bottom-6">
  {toasts.map(toast => (
  <Toast
  key={toast.id}
+ id={toast.id}
+ type={toast.type}
  title={toast.title}
  message={toast.message}
- autoClose={toast.autoClose ?? true}
- autoCloseDelay={toast.autoCloseDelay ?? 2500}
- onClose={() => removeNotification(toast.id)}
+ autoClose={toast.autoClose}
+ autoCloseDelay={toast.autoCloseDelay}
+ onClose={removeNotification}
  />
  ))}
  </div>

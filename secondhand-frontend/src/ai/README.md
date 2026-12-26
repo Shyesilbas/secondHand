@@ -18,7 +18,7 @@ Aura, the shopping assistant: full chat page, floating widget, listing and selle
 |---|---|
 | `AuraChatWidget` | Floating launcher, loaded lazily by `MainLayout`. |
 | `AuraMessageContent` | Renders an answer; includes `AuraPriceAdvisorGauge` and `AuraSuggestedListingChips` when the answer carries them. |
-| `AuraMemoryProfileHub` | Dialog on `AuraChatPage` to view, edit or delete what Aura remembers. |
+| `AuraMemoryProfileHub` | Dialog on `AuraChatPage` to view, edit or delete what Aura remembers. It opens with a fresh answer, because Aura adds to the memory while chatting; every change saves the whole form. |
 | `AuraSummary` (`common/components`) | Aura analysis on the listing detail page. |
 
 ## 2. React Query Keys
@@ -27,14 +27,16 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 
 | Query key | Defined in |
 |---|---|
-| `QUERY_KEYS.ai.memory` | `AuraMemoryProfileHub.jsx` |
+| `QUERY_KEYS.ai.memory` | `useAuraMemory.js` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `QUERY_KEYS.ai.memory` | `AuraMemoryProfileHub.jsx` |
+| `QUERY_KEYS.ai.memory` | `useAuraMemory.js` |
 | `QUERY_KEYS.membership.statuses` | `useAuraChat.js` |
 
 ## 3. Module Rules
+- **Chat page:** without messages the question field sits under the title, with the example questions and one line on what Aura remembers; the first message moves it to the bottom bar. A conversation about a listing shows that listing beside the chat and keeps offering the questions not asked yet.
+- **Suggested listings:** `AuraSuggestedListingChips` draws photo tiles on the page (`tiles`) and rows in the widget.
 - **UI context:** `buildAuraWidgetUiContext` (`auraWidgetContext.js`) sends `uiContext` with `currentPage`, `route`, optional `listingId` (from `/listings/:id`) and `filters` from query params (max 12 entries, keys 64 chars, values 120 chars).
 - **One request per question:** `sendAuraRequest` never retries; a timed-out agent call may still be answered and counted server-side.
 - **Quota:** every sent message refreshes the membership status, so the remaining daily questions stay right. `AURA_LIMIT_EXCEEDED` opens the premium upgrade modal.

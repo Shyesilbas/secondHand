@@ -102,7 +102,9 @@ export const AuthProvider = ({ children }) => {
  setUser(userData);
  setAuthState({ user: userData, isAuthenticated: true, isLoading: false });
  }
- }, []);
+ // Read as a guest, the forum carries no own votes and hides who wrote the user's anonymous posts.
+ queryClient.invalidateQueries({ queryKey: QUERY_KEYS.forum.all });
+ }, [queryClient]);
 
  const logout = useCallback(async () => {
  try {

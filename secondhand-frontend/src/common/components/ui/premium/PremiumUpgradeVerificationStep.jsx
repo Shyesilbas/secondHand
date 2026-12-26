@@ -19,9 +19,9 @@ const PremiumUpgradeVerificationStep = ({
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h3 className="text-sm font-medium text-text-primary">{t('email_verification')}</h3>
+        <h3 className="text-base font-bold tracking-tight text-text-primary">{t('email_verification')}</h3>
         <p className="mt-1 text-sm text-text-secondary">
           {t(
             'enter_verification_code_sent_to_email',
@@ -42,14 +42,14 @@ const PremiumUpgradeVerificationStep = ({
         )}
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4 rounded-lg bg-background-tertiary px-5 py-4">
         <div>
-          <p className="text-sm font-medium text-text-primary">{t('premium_membership')}</p>
+          <p className="text-base font-semibold text-text-primary">{t('premium_membership')}</p>
           <p className="text-sm tabular-nums text-text-secondary">
             {t('my_ewallet')}: {formatCurrency(Number(walletBalance || 0), 'TRY')}
           </p>
         </div>
-        <span className="text-lg font-semibold tabular-nums text-text-primary">
+        <span className="text-2xl font-bold tracking-tight tabular-nums text-text-primary">
           {premiumPrice != null ? formatCurrency(premiumPrice, 'TRY') : '—'}
         </span>
       </div>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { EyeOff, PlayCircle } from 'lucide-react';
 import Modal from '../../common/components/ui/Modal.jsx';
 import Button from '../../common/components/ui/Button.jsx';
+import { ChoiceTile } from '../../common/components/forms/FormPrimitives.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { parseError } from '../../common/errorHandler.js';
 import { listingService } from '../services/listingService.js';
@@ -70,7 +71,7 @@ const MyListingsStatusModal = ({ isOpen, onClose, onDone }) => {
       description={t('status_update_desc')}
       footer={
         <>
-          <Button variant="secondary" onClick={close} disabled={pending}>{t('cancel', 'İptal')}</Button>
+          <Button variant="soft" onClick={close} disabled={pending}>{t('cancel', 'İptal')}</Button>
           <Button onClick={apply} disabled={pending}>{pending ? t('bulk_applying') : t('apply')}</Button>
         </>
       }
@@ -79,28 +80,20 @@ const MyListingsStatusModal = ({ isOpen, onClose, onDone }) => {
         <legend className="sr-only">{t('status_update')}</legend>
         {OPTIONS.map((item) => {
           const Icon = item.icon;
-          const selected = item.id === choice;
           return (
-            <label
+            <ChoiceTile
               key={item.id}
-              className={`flex cursor-pointer items-start gap-3 rounded border p-4 transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus ${
-                selected ? 'border-accent-teal ring-1 ring-accent-teal' : 'border-border hover:border-card-border-hover'
-              }`}
-            >
-              <input
-                type="radio"
-                name="status-update"
-                value={item.id}
-                checked={selected}
-                onChange={() => setChoice(item.id)}
-                className="sr-only"
-              />
-              <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${selected ? 'text-accent-teal' : 'text-text-tertiary'}`} strokeWidth={1.5} aria-hidden />
-              <span className="min-w-0">
-                <span className="block text-sm font-medium text-text-primary">{t(item.title)}</span>
-                <span className="mt-0.5 block text-sm text-text-secondary">{t(item.desc)}</span>
-              </span>
-            </label>
+              name="status-update"
+              checked={item.id === choice}
+              onSelect={() => setChoice(item.id)}
+              title={(
+                <span className="inline-flex items-center gap-2">
+                  <Icon className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
+                  {t(item.title)}
+                </span>
+              )}
+              description={t(item.desc)}
+            />
           );
         })}
       </fieldset>

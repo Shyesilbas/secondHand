@@ -3,13 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import Alert from '../../../common/components/ui/Alert.jsx';
 import Button from '../../../common/components/ui/Button.jsx';
 import Skeleton from '../../../common/components/ui/Skeleton.jsx';
-import EnumDropdown from '../../../common/components/ui/EnumDropdown.jsx';
-import { FieldError, SectionCard } from '../../../common/components/forms/FormPrimitives.jsx';
+import { ChoicePills, FieldError, FieldLabel, FormSection, UnitInput, YesNoRow } from '../../../common/components/forms/FormPrimitives.jsx';
 import { inputError, inputNormal } from '../../../common/components/forms/inputStyles.js';
 import DamageMapField from './DamageMapField.jsx';
 import {
-	BOOLEAN_OPTIONS,
-	attributeLabel,
 	isEmptyAttributeValue,
 	listingLevelDefinitions,
 	valueOptions,
@@ -19,7 +16,7 @@ import {
  * Form section for `listing.attributes`. The section config supplies `definitionsQuery(ctx)` (React Query
  * options returning attribute definitions); answers are kept in `formData.attributes`.
  */
-const ListingAttributeSection = ({ section, ctx, title, description }) => {
+const ListingAttributeSection = ({ id, section, ctx, title, description }) => {
 	const { t } = useTranslation();
 	const query = useQuery(section.definitionsQuery(ctx));
 	// `excludeKeys(ctx)` hides definitions that do not apply right now (e.g. rent-only answers on a sale listing).
@@ -39,67 +36,65 @@ const ListingAttributeSection = ({ section, ctx, title, description }) => {
 
 	const renderInput = (def) => {
 		const value = attributes[def.key];
-		const label = attributeLabel(def);
 		const error = errors[`attributes.${def.key}`];
-		switch (def.dataType) {
-			case 'ENUM_MAP':
-				return (
-					<div key={def.key} className="sm:col-span-2">
-						<DamageMapField definition={def} value={value} label={label} onChange={(v) => setAttribute(def.key, v)} />
-						<FieldError error={error} />
-					</div>
-				);
-			case 'ENUM':
-			case 'MULTI_ENUM':
-			case 'BOOLEAN': {
-				const multiple = def.dataType === 'MULTI_ENUM';
-				const isBoolean = def.dataType === 'BOOLEAN';
-				return (
-					<div key={def.key} className={multiple ? 'sm:col-span-2' : undefined}>
-						<EnumDropdown
-							label={label}
-							options={isBoolean ? BOOLEAN_OPTIONS : valueOptions(def)}
-							multiple={multiple}
-							value={isBoolean ? (value == null ? '' : String(value)) : value ?? (multiple ? [] : '')}
-							onChange={(v) => setAttribute(def.key, isBoolean ? (v === '' ? null : v === 'true') : v)}
-							usePortal
-						/>
-						<FieldError error={error} />
-					</div>
-				);
-			}
-			default: {
-				const numeric = def.dataType === 'INTEGER' || def.dataType === 'DECIMAL';
-				const type = numeric ? 'number' : def.dataType === 'DATE' ? 'date' : 'text';
-				return (
-					<div key={def.key}>
-						<label className="mb-1.5 block text-sm font-medium text-text-primary" htmlFor={`attr-${def.key}`}>{label}</label>
-						<input
-							id={`attr-${def.key}`}
-							type={type}
-							value={value ?? ''}
-							min={def.min ?? undefined}
-							max={def.max ?? undefined}
-							step={def.dataType === 'DECIMAL' ? 'any' : numeric ? 1 : undefined}
-							onChange={(e) => {
-								const raw = e.target.value;
-								if (!numeric) return setAttribute(def.key, raw);
-								const n = raw === '' ? null : Number(raw);
-								return setAttribute(def.key, Number.isFinite(n) ? n : null);
-							}}
-							className={`${error ? inputError : inputNormal} tabular-nums`}
-						/>
-						<FieldError error={error} />
-					</div>
-				);
-			}
+		if (def.dataType === 'ENUM_MAP') {
+			return (
+				<div key={def.key} data-field={`attributes.${def.key}`} className="sm:col-span-2">
+					<DamageMapField definition={def} value={value} label={def.label} onChange={(v) => setAttribute(def.key, v)} />
+					<FieldError error={error} />
+				</div>
+			);
 		}
+		if (def.dataType === 'ENUM' || def.dataType === 'MULTI_ENUM') {
+			const multiple = def.dataType === 'MULTI_ENUM';
+			return (
+				<div key={def.key} data-field={`attributes.${def.key}`} className="sm:col-span-2">
+					<ChoicePills
+						label={def.label}
+						options={valueOptions(def)}
+						multiple={multiple}
+						optional
+						showOptional={false}
+						value={value ?? (multiple ? [] : '')}
+						onChange={(v) => setAttribute(def.key, v)}
+					/>
+					<FieldError error={error} />
+				</div>
+			);
+		}
+		const numeric = def.dataType === 'INTEGER' || def.dataType === 'DECIMAL';
+		const type = numeric ? 'number' : def.dataType === 'DATE' ? 'date' : 'text';
+		return (
+			<div key={def.key} data-field={`attributes.${def.key}`}>
+				<FieldLabel htmlFor={`attr-${def.key}`}>{def.label}</FieldLabel>
+				<UnitInput
+					id={`attr-${def.key}`}
+					type={type}
+					unit={def.unit}
+					value={value ?? ''}
+					min={def.min ?? undefined}
+					max={def.max ?? undefined}
+					step={def.dataType === 'DECIMAL' ? 'any' : numeric ? 1 : undefined}
+					onChange={(e) => {
+						const raw = e.target.value;
+						if (!numeric) return setAttribute(def.key, raw);
+						const n = raw === '' ? null : Number(raw);
+						return setAttribute(def.key, Number.isFinite(n) ? n : null);
+					}}
+					className={`${error ? inputError : inputNormal} tabular-nums`}
+				/>
+				<FieldError error={error} />
+			</div>
+		);
 	};
 
+	const questions = definitions.filter((d) => d.dataType === 'BOOLEAN');
+	const inputs = definitions.filter((d) => d.dataType !== 'BOOLEAN');
+
 	return (
-		<SectionCard title={title} description={description}>
+		<FormSection id={id} title={title} description={description}>
 			{query.isLoading && (
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-busy="true">
+				<div className="grid grid-cols-1 gap-5 sm:grid-cols-2" aria-busy="true">
 					{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}
 				</div>
 			)}
@@ -110,11 +105,21 @@ const ListingAttributeSection = ({ section, ctx, title, description }) => {
 				/>
 			)}
 			{!query.isLoading && !query.isError && (
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					{definitions.map(renderInput)}
-				</div>
+				<>
+					{inputs.length > 0 && <div className="grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2">{inputs.map(renderInput)}</div>}
+					{questions.length > 0 && (
+						<div className="divide-y divide-border-light">
+							{questions.map((def) => (
+								<div key={def.key} data-field={`attributes.${def.key}`}>
+									<YesNoRow label={def.label} value={attributes[def.key] ?? null} onChange={(v) => setAttribute(def.key, v)} />
+									<FieldError error={errors[`attributes.${def.key}`]} />
+								</div>
+							))}
+						</div>
+					)}
+				</>
 			)}
-		</SectionCard>
+		</FormSection>
 	);
 };
 

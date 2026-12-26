@@ -33,6 +33,7 @@ const PATH_MATCHERS = [
  { test: (p) => p === '/fees', page: 'FeesPage' },
  { test: (p) => p === '/profile/orders', page: 'MyOrdersPage' },
  { test: (p) => p === '/profile/i-sold', page: 'ISoldPage' },
+ { test: (p) => /^\/profile\/(orders|i-sold)\/[^/]+$/.test(p), page: 'OrderDetailPage' },
  { test: (p) => p === '/security', page: 'SecurityPage' },
  { test: (p) => p === '/cart', page: 'ShoppingCartPage' },
  { test: (p) => p === '/checkout', page: 'CheckoutPage' },

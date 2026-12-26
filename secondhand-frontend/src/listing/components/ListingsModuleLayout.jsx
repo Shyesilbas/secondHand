@@ -1,4 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import PageContainer from '../../common/components/layout/PageContainer.jsx';
+import Pagination from '../../common/components/ui/Pagination.jsx';
+import FilterStatus from './FilterStatus.jsx';
 import FilterSidebar from './FilterSidebar.jsx';
 import ListingsNavigation from './ListingsNavigation.jsx';
 import ListingsContent from './ListingsContent.jsx';
@@ -18,8 +21,41 @@ const ListingsModuleLayout = ({
 
  if (!engine) return null;
 
+ const categoryLabel = engine.selectedCategory ? getListingTypeLabel(engine.selectedCategory) : null;
+ const pageTitle = mode === 'mine'
+ ? title || t('my_listings', 'İlanlarım')
+ : categoryLabel || title || t('all_listings', 'Tüm ilanlar');
+ const showTotal = !engine.isLoading && !engine.error;
+
  return (
- <div className="min-h-screen bg-background-page lg:flex lg:items-start">
+ <div className="min-h-screen bg-background-page">
+ <PageContainer>
+ <ListingsNavigation
+ title={pageTitle}
+ totalElements={engine.totalElements}
+ showTotal={showTotal}
+ hasActiveFilters={engine.hasActiveFilters}
+ onToggleFilterSidebar={engine.toggleFilterSidebar}
+ engineSearch={engine.search}
+ showSearch={mode === 'mine'}
+ extraActions={extraActions}
+ topSlot={topSlot}
+ tools={(
+ <FilterStatus
+ totalElements={engine.totalElements}
+ filters={engine.filters}
+ onResetFilters={engine.resetFilters}
+ onClearSearch={mode === 'mine' ? null : engine.search?.clear}
+ updateFilters={engine.updateFilters}
+ sortable={mode !== 'mine'}
+ trailing={engine.totalPages > 1 ? (
+ <Pagination variant="compact" page={engine.currentPage || 0} totalPages={engine.totalPages} onPageChange={engine.handlePageChange} className="sm:ml-auto" />
+ ) : null}
+ />
+ )}
+ />
+
+ <div className="lg:flex lg:items-start lg:gap-12">
  <FilterSidebar
  mode={mode}
  isOpen={engine.showFilterSidebar}
@@ -27,26 +63,12 @@ const ListingsModuleLayout = ({
  filters={engine.filters}
  onFiltersChange={engine.updateFilters}
  onReset={engine.resetFilters}
+ hasActiveFilters={engine.hasActiveFilters}
  selectedCategory={engine.selectedCategory}
  onCategoryChange={engine.onCategoryChange}
  selectedStatus={engine.mine?.status || null}
  onStatusChange={engine.mine?.setStatus}
  />
-
- <div className="flex min-w-0 flex-1 flex-col">
- <ListingsNavigation
- totalElements={engine.totalElements}
- selectedCategory={engine.selectedCategory}
- filters={engine.filters}
- getListingTypeLabel={getListingTypeLabel}
- hasActiveFilters={engine.hasActiveFilters}
- onToggleFilterSidebar={engine.toggleFilterSidebar}
- engineSearch={engine.search}
- showTotal={!engine.isLoading && !engine.error}
- title={title || (mode === 'mine' ? t('my_listings', 'İlanlarım') : t('browse_listings', 'İlanlara Gözat'))}
- extraActions={extraActions}
- topSlot={topSlot}
- >
  <ListingsContent
  isLoading={engine.isLoading}
  listings={engine.listings}
@@ -55,23 +77,19 @@ const ListingsModuleLayout = ({
  totalPages={engine.totalPages}
  currentPage={engine.currentPage}
  onPageChange={engine.handlePageChange}
- totalElements={engine.totalElements}
  filters={engine.filters}
  getListingTypeLabel={getListingTypeLabel}
  onResetFilters={engine.resetFilters}
- updateFilters={engine.updateFilters}
  hasActiveFilters={engine.hasActiveFilters}
  onListingChanged={engine.refresh}
  isSelectable={isSelectable}
  selectedIds={selectedIds}
  onToggleSelect={onToggleSelect}
- sortable={mode !== 'mine'}
  />
- </ListingsNavigation>
  </div>
+ </PageContainer>
  </div>
  );
 };
 
 export default ListingsModuleLayout;
-

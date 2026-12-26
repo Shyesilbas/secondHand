@@ -24,7 +24,8 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 |---|---|
 | `QUERY_KEYS.addresses.byUser(user?.id)` | `useAddresses.js` |
 | `QUERY_KEYS.listings.byUser(userId, page, size)` | `useUserListings.js` |
-| `QUERY_KEYS.orders.recent(user?.id, RECENT_ORDERS_SIZE)` | `AccountHubPage.jsx` |
+| `QUERY_KEYS.listings.mine(userId, { page: 0, size: LISTING_COUNT, listingType: null, title: null, status: null })` | `AccountHubListings.jsx` |
+| `QUERY_KEYS.offers.made(PAGE, PAGE_SIZE)`, `QUERY_KEYS.offers.received(PAGE, PAGE_SIZE)` | `useAccountTasks.js` |
 | `QUERY_KEYS.reviews.receivedAll(profileUserId)` | `UserReviews.jsx` |
 | `QUERY_KEYS.users.blockStatus(userId)` | `useBlocking.js` |
 | `QUERY_KEYS.users.blocked` | `useBlocking.js` |
@@ -43,7 +44,10 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 | `QUERY_KEYS.users.settings` | `useBlocking.js` |
 
 ## 3. Module Rules
-- **Account hub:** `accountHubSections.js` lists the sidebar links; `AccountHubRecentOrders` and `AccountHubPlanCard` are the summary cards.
+- **Account hub:** what waits for the user first (`AccountHubTasks`), then the wallet, the newest listings, one membership line and `AccountHubDirectory`, the always open link list from `accountHubSections.js`. The hub has no sidebar.
+- **Tasks:** `useAccountTasks` collects them from the caches of the pages they belong to: pending orders of both sides (`usePendingOrders`), accepted offers to pay and received offers to answer. Only the first page of offers is read.
+- **Own profile:** `ProfilePage` lists its sections beside the content (a scrolling row on small screens); each one is a `?tab=` link.
+- **Public profile:** name, rating, followers and member date share one line without a card. Report and block are in the "more" menu; `GreatSellerProgress` shows only to the owner.
 - **Phone:** `usePhoneUpdate` sends an 11-digit number with the current password (`PUT /v1/users/phone`) and updates the session user.
 - **Addresses:** `AddressForm` requires street, postal code and country; city, district and neighborhood come from `useLocationOptions`. Every change invalidates the address list that checkout also reads.
 - **Badges:** `userBadgesService` answers all header counts in one request; read them through `useBadgeCounts`.

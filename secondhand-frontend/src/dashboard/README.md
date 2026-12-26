@@ -26,4 +26,5 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 ## 3. Module Rules
 - **Data:** `useDashboard` loads both dashboards; the numbers are computed on the backend and only formatted here.
 - **Range:** `TimeRangeSelector` offers 7, 30, 90, 180 and 365 days or two dates, sent as `startDate` / `endDate`; both are part of the query key.
+- **Layout (`DashboardUi`):** `MetricOverview` puts one `LeadMetric` on the white panel and the other figures in `MetricRow`s; everything below is a boxless `DashboardSection`.
 - **Charts:** `chart.js` is its own chunk and loads only with these pages.

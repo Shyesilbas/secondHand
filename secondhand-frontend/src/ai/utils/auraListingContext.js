@@ -18,7 +18,7 @@ const STATUS_LABELS = {
   [LISTING_STATUS.DRAFT]: 'Draft',
 };
 
-export function listingTypeLabel(type) {
+function listingTypeLabel(type) {
   if (!type) return null;
   return TYPE_LABELS[type] || type;
 }
@@ -29,7 +29,7 @@ export function listingStatusLabel(status) {
 }
 
 /** Fiyat etiketi (görünüm + API metni için). */
-export function formatListingPriceLabel(price, currency) {
+function formatListingPriceLabel(price, currency) {
   if (price == null || price === '') return null;
   const n = typeof price === 'string' ? parsePrice(price) : Number(price);
   if (n == null || Number.isNaN(n)) return `${price} ${currency || ''}`.trim();

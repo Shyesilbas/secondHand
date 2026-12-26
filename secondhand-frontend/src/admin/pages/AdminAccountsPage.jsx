@@ -150,7 +150,7 @@ const AdminAccountsPage = () => {
                     </Button>
                     {!isSelf && (
                       <Button
-                        variant={nextStatus === 'SUSPENDED' ? 'danger' : 'secondary'}
+                        variant={nextStatus === 'SUSPENDED' ? 'destructive' : 'secondary'}
                         size="sm"
                         onClick={() => setStatusTarget({ account: acc, nextStatus })}
                       >
@@ -173,12 +173,12 @@ const AdminAccountsPage = () => {
       {/* Create Admin Account Modal */}
       <Modal
         isOpen={createOpen}
-        onClose={createMutation.isPending ? undefined : () => setCreateOpen(false)}
+        onClose={createMutation.isPending ? () => {} : () => setCreateOpen(false)}
         title={t('admin_acc_create_title', 'Yeni Yönetici Hesabı Oluştur')}
         size="md"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setCreateOpen(false)} disabled={createMutation.isPending}>
+            <Button variant="soft" onClick={() => setCreateOpen(false)} disabled={createMutation.isPending}>
               {t('cancel', 'Vazgeç')}
             </Button>
             <Button type="submit" form="admin-create-form" disabled={createMutation.isPending}>
@@ -190,7 +190,7 @@ const AdminAccountsPage = () => {
         <form id="admin-create-form" onSubmit={handleCreateSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-text-primary mb-1">
+              <label className="block text-sm font-semibold text-text-primary mb-1.5">
                 {t('admin_acc_fullname', 'Ad Soyad')}
               </label>
               <input
@@ -202,7 +202,7 @@ const AdminAccountsPage = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-text-primary mb-1">
+              <label className="block text-sm font-semibold text-text-primary mb-1.5">
                 {t('admin_acc_email', 'Kurumsal E-posta')}
               </label>
               <input
@@ -217,7 +217,7 @@ const AdminAccountsPage = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-text-primary mb-1">
+              <label className="block text-sm font-semibold text-text-primary mb-1.5">
                 {t('admin_acc_department', 'Departman')}
               </label>
               <select
@@ -233,7 +233,7 @@ const AdminAccountsPage = () => {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-text-primary mb-1">
+              <label className="block text-sm font-semibold text-text-primary mb-1.5">
                 {t('admin_acc_title_field', 'Ünvan (İsteğe Bağlı)')}
               </label>
               <input
@@ -247,7 +247,7 @@ const AdminAccountsPage = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-text-primary mb-1">
+            <label className="block text-sm font-semibold text-text-primary mb-1.5">
               {t('admin_acc_password', 'Geçici Şifre (En az 8 karakter)')}
             </label>
             <input
@@ -261,7 +261,7 @@ const AdminAccountsPage = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-text-primary mb-1">
+            <label className="block text-sm font-semibold text-text-primary mb-1.5">
               {t('admin_acc_reason', 'Oluşturma Gerekçesi (Denetim Kaydı)')}
             </label>
             <input
@@ -302,13 +302,13 @@ const AdminAccountsPage = () => {
                 const widthPct = Math.round((item.closedCount / maxStatCount) * 100);
                 return (
                   <div key={item.yearMonth} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-sm">
                       <span className="font-medium text-text-primary tabular-nums">{item.yearMonth}</span>
                       <span className="text-text-secondary tabular-nums">{t('admin_acc_stat_count', '{{n}} görev', { n: item.closedCount })}</span>
                     </div>
-                    <div className="h-2 w-full rounded bg-background-secondary overflow-hidden">
+                    <div className="h-2.5 w-full rounded-full bg-background-tertiary overflow-hidden">
                       <div
-                        className="h-full bg-accent-teal transition duration-150"
+                        className="h-full rounded-full bg-accent-teal transition duration-150"
                         style={{ width: `${widthPct}%` }}
                       />
                     </div>
@@ -346,7 +346,7 @@ const AdminAccountsPage = () => {
             ? t('admin_acc_suspend', 'Askıya al')
             : t('admin_acc_activate', 'Aktifleştir')
         }
-        confirmVariant={statusTarget?.nextStatus === 'SUSPENDED' ? 'danger' : 'primary'}
+        confirmVariant={statusTarget?.nextStatus === 'SUSPENDED' ? 'destructive' : 'primary'}
         isPending={statusMutation.isPending}
         onClose={() => setStatusTarget(null)}
         onConfirm={(reason) => {

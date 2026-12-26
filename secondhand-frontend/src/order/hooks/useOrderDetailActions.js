@@ -7,14 +7,11 @@ import { getErrorMessage } from '../../common/utils/errorUtils.js';
 export const useOrderDetailActions = ({
   isSellerView,
   selectedOrder,
-  orderName,
   orderNotes,
   selectedShippingAddressId,
   selectedBillingAddressId,
-  onReviewSuccess,
+  onChanged,
   notification,
-  setIsEditingName,
-  setOrderName,
   setIsEditingAddress,
   setIsEditingNotes,
 }) => {
@@ -24,29 +21,26 @@ export const useOrderDetailActions = ({
   const [isSavingAddress, setIsSavingAddress] = useState(false);
   const [isSavingNotes, setIsSavingNotes] = useState(false);
 
-  const handleSaveName = useCallback(async () => {
-    if (isSellerView) return;
-    if (orderName.length > ORDER_LIMITS.ORDER_NAME_MAX_LENGTH) {
+  /** Resolves true when the name was saved, so the caller can close its input. */
+  const handleSaveName = useCallback(async (name) => {
+    if (isSellerView) return false;
+    if (name.length > ORDER_LIMITS.ORDER_NAME_MAX_LENGTH) {
       notification.showError(null, t('order_msg_name_too_long', { defaultValue: 'Sipariş adı en fazla {{max}} karakter olabilir.', max: ORDER_LIMITS.ORDER_NAME_MAX_LENGTH }));
-      return;
+      return false;
     }
     setIsSavingName(true);
     try {
-      await orderService.updateOrderName(selectedOrder.id, orderName);
-      setIsEditingName(false);
+      await orderService.updateOrderName(selectedOrder.id, name);
       notification.showSuccess(null, t('order_msg_name_updated', 'Sipariş adı güncellendi.'));
-      if (onReviewSuccess) onReviewSuccess();
+      if (onChanged) onChanged();
+      return true;
     } catch (error) {
       notification.showError(null, getErrorMessage(error, t('order_msg_update_name_failed', 'Sipariş adı güncellenemedi.')));
+      return false;
     } finally {
       setIsSavingName(false);
     }
-  }, [isSellerView, orderName, notification, onReviewSuccess, selectedOrder?.id, setIsEditingName, t]);
-
-  const handleCancelEditName = useCallback(() => {
-    setOrderName(selectedOrder?.name || '');
-    setIsEditingName(false);
-  }, [selectedOrder?.name, setOrderName, setIsEditingName]);
+  }, [isSellerView, notification, onChanged, selectedOrder?.id, t]);
 
   const handleCancelOrder = useCallback(async (payload) => {
     if (isSellerView || isProcessing) return;
@@ -54,14 +48,14 @@ export const useOrderDetailActions = ({
     try {
       await orderService.cancelOrder(selectedOrder.id, payload);
       notification.showSuccess(null, t('order_msg_cancelled', 'Sipariş iptal edildi.'));
-      if (onReviewSuccess) onReviewSuccess();
+      if (onChanged) onChanged();
     } catch (error) {
       notification.showError(null, getErrorMessage(error, t('order_msg_cancel_order_failed', 'Sipariş iptal edilemedi.')));
       throw error;
     } finally {
       setIsProcessing(false);
     }
-  }, [isProcessing, isSellerView, notification, onReviewSuccess, selectedOrder?.id, t]);
+  }, [isProcessing, isSellerView, notification, onChanged, selectedOrder?.id, t]);
 
   const handleRefundOrder = useCallback(async (payload) => {
     if (isSellerView || isProcessing) return;
@@ -69,38 +63,14 @@ export const useOrderDetailActions = ({
     try {
       await orderService.refundOrder(selectedOrder.id, payload);
       notification.showSuccess(null, t('order_msg_refund_requested', 'İade talebiniz alındı.'));
-      if (onReviewSuccess) onReviewSuccess();
+      if (onChanged) onChanged();
     } catch (error) {
       notification.showError(null, getErrorMessage(error, t('order_msg_request_refund_failed', 'İade talebi oluşturulamadı.')));
       throw error;
     } finally {
       setIsProcessing(false);
     }
-  }, [isProcessing, isSellerView, notification, onReviewSuccess, selectedOrder?.id, t]);
-
-  const handleCompleteOrder = useCallback(() => {
-    if (isSellerView || isProcessing) return;
-    notification.showConfirmation(
-      t('order_msg_confirm_order_modal_title', 'Siparişi onaylıyor musunuz?'),
-      t('order_msg_confirm_order_modal_body', 'Siparişi teslim aldığınızı onaylamak üzeresiniz. Onayladıktan sonra bu ekrandan siparişi iptal edemez veya iade talep edemezsiniz. Devam etmeden önce üründen memnun olduğunuzdan emin olun.'),
-      async () => {
-        setIsProcessing(true);
-        try {
-          await orderService.completeOrder(selectedOrder.id);
-          notification.showSuccess(null, t('order_msg_completed', 'Sipariş onaylandı.'));
-          if (onReviewSuccess) onReviewSuccess();
-        } catch (error) {
-          notification.showError(null, getErrorMessage(error, t('order_msg_complete_order_failed', 'Sipariş onaylanamadı.')));
-        } finally {
-          setIsProcessing(false);
-        }
-      },
-      {
-        confirmLabel: t('order_msg_confirm_order_button', 'Siparişi onayla'),
-        cancelLabel: t('order_msg_cancel_order_button', 'Vazgeç'),
-      }
-    );
-  }, [isProcessing, isSellerView, notification, onReviewSuccess, selectedOrder?.id, t]);
+  }, [isProcessing, isSellerView, notification, onChanged, selectedOrder?.id, t]);
 
   const handleSaveAddress = useCallback(async () => {
     if (!selectedShippingAddressId) {
@@ -112,7 +82,7 @@ export const useOrderDetailActions = ({
       await orderService.updateOrderAddress(selectedOrder.id, selectedShippingAddressId, selectedBillingAddressId);
       setIsEditingAddress(false);
       notification.showSuccess(null, t('order_msg_address_updated', 'Sipariş adresi güncellendi.'));
-      if (onReviewSuccess) onReviewSuccess();
+      if (onChanged) onChanged();
     } catch (error) {
       notification.showError(null, getErrorMessage(error, t('order_msg_update_address_failed', 'Adres güncellenemedi.')));
     } finally {
@@ -120,7 +90,7 @@ export const useOrderDetailActions = ({
     }
   }, [
     notification,
-    onReviewSuccess,
+    onChanged,
     selectedBillingAddressId,
     selectedOrder?.id,
     selectedShippingAddressId,
@@ -138,13 +108,13 @@ export const useOrderDetailActions = ({
       await orderService.updateOrderNotes(selectedOrder.id, orderNotes);
       setIsEditingNotes(false);
       notification.showSuccess(null, t('order_msg_notes_updated', 'Sipariş notu güncellendi.'));
-      if (onReviewSuccess) onReviewSuccess();
+      if (onChanged) onChanged();
     } catch (error) {
       notification.showError(null, getErrorMessage(error, t('order_msg_update_notes_failed', 'Sipariş notu güncellenemedi.')));
     } finally {
       setIsSavingNotes(false);
     }
-  }, [orderNotes, notification, onReviewSuccess, selectedOrder?.id, setIsEditingNotes, t]);
+  }, [orderNotes, notification, onChanged, selectedOrder?.id, setIsEditingNotes, t]);
 
   const handleShipOrder = useCallback(async (payload) => {
     if (!isSellerView || isProcessing) return;
@@ -152,14 +122,14 @@ export const useOrderDetailActions = ({
     try {
       await orderService.shipOrder(selectedOrder.id, payload);
       notification.showSuccess(null, t('order_msg_shipped', 'Sipariş kargoya verildi olarak işaretlendi.'));
-      if (onReviewSuccess) onReviewSuccess();
+      if (onChanged) onChanged();
     } catch (error) {
       notification.showError(null, getErrorMessage(error, t('order_msg_ship_failed', 'Sipariş kargoya verildi olarak işaretlenemedi.')));
       throw error;
     } finally {
       setIsProcessing(false);
     }
-  }, [isProcessing, isSellerView, notification, onReviewSuccess, selectedOrder?.id, t]);
+  }, [isProcessing, isSellerView, notification, onChanged, selectedOrder?.id, t]);
 
   return {
     flags: {
@@ -170,10 +140,8 @@ export const useOrderDetailActions = ({
     },
     actions: {
       handleSaveName,
-      handleCancelEditName,
       handleCancelOrder,
       handleRefundOrder,
-      handleCompleteOrder,
       handleSaveAddress,
       handleSaveNotes,
       handleShipOrder,

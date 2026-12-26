@@ -23,7 +23,7 @@ export const resolveRgbColor = (cssVarName, fallbackHex, alpha = 1) => {
   const raw = readCssVar(cssVarName);
   const tuple = raw
     ? raw.replace(/\s+/g, ', ')
-    : hexToRgbTuple(fallbackHex) || '15, 23, 42';
+    : hexToRgbTuple(fallbackHex) || '31, 27, 22';
   return alpha < 1 ? `rgba(${tuple}, ${alpha})` : `rgb(${tuple})`;
 };
 

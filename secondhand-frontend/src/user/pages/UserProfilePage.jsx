@@ -12,7 +12,7 @@ import { usePagedUserReceivedReviews, useUserReviewStats } from '../../reviews/i
 import { useUserFavoriteLists, FavoriteListCard, FavoriteListModal } from '../../favoritelist/index.js';
 import ListingCard from '../../listing/components/ListingCard.jsx';
 import { LISTING_GRID_COLUMNS, LISTING_GRID_GAP } from '../../listing/components/listingGridLayout.js';
-import UserProfileHeader, { UserProfileHeaderSkeleton } from '../components/UserProfileHeader.jsx';
+import UserProfileHeader, { GreatSellerProgress, UserProfileHeaderSkeleton } from '../components/UserProfileHeader.jsx';
 import UserReviews from '../components/UserReviews.jsx';
 import Pagination from '../../common/components/ui/Pagination.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
@@ -32,7 +32,7 @@ const LIST_SKELETON_KEYS = ['a', 'b', 'c'];
 
 const TABS = [
  { key: 'listings', labelKey: 'listings', defaultLabel: 'İlanlar' },
- { key: 'reviews', labelKey: 'reviews', defaultLabel: 'Değerlendirmeler' },
+ { key: 'reviews', labelKey: 'profile_tab_reviews', defaultLabel: 'Değerlendirmeler' },
  { key: 'lists', labelKey: 'lists', defaultLabel: 'Listeler' }
 ];
 
@@ -81,7 +81,7 @@ const UserProfilePage = () => {
  const unblockUser = useUnblockUser();
  const { user, isLoading: userLoading, error: userError } = useUserProfile(userId);
 
- // Listing and list counts are shown on the tabs and in the header, so these load up front.
+ // The tabs show listing and list counts, so these load up front.
  const {
  listings,
  isLoading: listingsLoading,
@@ -97,8 +97,7 @@ const UserProfilePage = () => {
  isFetching: receivedReviewsFetching,
  error: receivedReviewsError,
  pagination: reviewsPagination,
- loadPage: loadReviewsPage,
- handlePageSizeChange: handleReviewsPageSizeChange
+ loadPage: loadReviewsPage
  } = usePagedUserReceivedReviews(userId, { enabled: activeTab === 'reviews', size: 10 });
 
  const { stats: reviewStats } = useUserReviewStats(userId, { enabled: Boolean(userId) });
@@ -155,23 +154,23 @@ const UserProfilePage = () => {
  const isBlocked = !isOwnProfile && Boolean(blockStatus?.eitherBlocked);
  const blockedMe = Boolean(blockStatus?.blockedMe);
  const blockedByMe = Boolean(blockStatus?.blockedByMe);
- const activeListingCount = listingsLoading ? null : pagination.totalElements;
  const tabCounts = {
- listings: activeListingCount ?? 0,
+ listings: listingsLoading ? 0 : pagination.totalElements,
  reviews: Number(reviewStats?.totalReviews ?? 0),
  lists: favoriteLists.length
  };
 
  return (
  <div className="bg-background-page pb-16">
- <PageContainer className="py-6 sm:py-8">
+ <PageContainer className="py-8 sm:py-10">
  <UserProfileHeader
  user={user}
  isOwnProfile={isOwnProfile}
  reviewStats={reviewStats}
  greatSeller={greatSeller}
- activeListingCount={activeListingCount}
  />
+
+ {isOwnProfile && greatSeller && <div className="mt-8"><GreatSellerProgress greatSeller={greatSeller} /></div>}
 
  <div className="mt-8">
  {isBlocked ? (
@@ -233,7 +232,6 @@ const UserProfilePage = () => {
  receivedReviewsError={receivedReviewsError}
  pagination={reviewsPagination}
  loadPage={loadReviewsPage}
- handlePageSizeChange={handleReviewsPageSizeChange}
  reviewStats={reviewStats}
  isOwnProfile={isOwnProfile}
  />
@@ -243,7 +241,7 @@ const UserProfilePage = () => {
  <>
  {isOwnProfile && favoriteLists.length > 0 && (
  <div className="mb-4 flex justify-end">
- <Button variant="secondary" size="sm" onClick={() => setShowCreateListModal(true)}>
+ <Button variant="secondary" size="lg" onClick={() => setShowCreateListModal(true)}>
  <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
  <span>{t("new_list", "Yeni Liste")}</span>
  </Button>

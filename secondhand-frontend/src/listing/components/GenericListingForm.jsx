@@ -1,52 +1,42 @@
-import { useTranslation } from "react-i18next";
-import React, { useEffect, useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { listingService } from '../services/listingService.js';
-import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
-import { useEnums } from '../../common/hooks/useEnums.js';
-import { useFormState } from '../../common/forms/hooks/useFormState.js';
-import { useFormSubmission } from '../../common/forms/hooks/useFormSubmission.js';
-import { useNotification } from '../../notification/NotificationContext.jsx';
-import ListingWizard from './ListingWizard.jsx';
+import { useAuthState } from '../../auth/AuthContext.jsx';
+import ImageUpload from '../../common/components/ImageUpload.jsx';
+import { FormSection, LockedFacts } from '../../common/components/forms/FormPrimitives.jsx';
 import ListingBasics from '../../common/components/forms/ListingBasics.jsx';
 import LocationFields from '../../common/components/forms/LocationFields.jsx';
-import ImageUpload from '../../common/components/ImageUpload.jsx';
-import EnumDropdown from '../../common/components/ui/EnumDropdown.jsx';
-import SearchableDropdown from '../../common/components/ui/SearchableDropdown.jsx';
-import { getCreateFlowSelectorSteps, getListingConfig } from '../config/listingConfig.js';
-import { fieldLabel, formText } from '../config/listingFormCopy.js';
-import { PREFILTER_CATEGORY_COPY } from '../config/prefilterCopy.js';
-import { isPrefilterValueFilled } from '../utils/prefilterSelection.js';
 import Button from '../../common/components/ui/Button.jsx';
-import { validationRegistry } from '../validation/ValidationRegistry.js';
-import { resolveEnumLabel, toDisplayText } from '../utils/listingDisplayFormat.js';
 import { ROUTES } from '../../common/constants/routes.js';
-import { useAuthState } from '../../auth/AuthContext.jsx';
+import { useFormState } from '../../common/forms/hooks/useFormState.js';
+import { useFormSubmission } from '../../common/forms/hooks/useFormSubmission.js';
+import { useEnums } from '../../common/hooks/useEnums.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { useNotification } from '../../notification/NotificationContext.jsx';
+import { getCreateFlowSelectorSteps, getListingConfig } from '../config/listingConfig.js';
+import { formText } from '../config/listingFormCopy.js';
+import { listingService } from '../services/listingService.js';
+import { detailSectionId, fieldFact, isVisible, scrollToField } from '../utils/formFields.js';
+import { resolveEnumLabel } from '../utils/listingDisplayFormat.js';
 import { removeListingDraft, saveListingDraft } from '../utils/listingDraft.js';
-import { FieldError, OptionToggle, SectionCard, SectionStack } from '../../common/components/forms/FormPrimitives.jsx';
-import ListingAttributeSection from './attributes/ListingAttributeSection.jsx';
-import ListingAttributeSummary from './attributes/ListingAttributeSummary.jsx';
-import { inputError, inputNormal } from '../../common/components/forms/inputStyles.js';
-import { formatCurrency, parsePrice } from '../../common/formatters.js';
+import { isPrefilterValueFilled } from '../utils/prefilterSelection.js';
+import { validationRegistry } from '../validation/ValidationRegistry.js';
+import FormErrorNote from './form/FormErrorNote.jsx';
+import ListingDetailSections from './form/ListingDetailSections.jsx';
+import ListingPreviewPanel from './form/ListingPreviewPanel.jsx';
+import ListingReview from './form/ListingReview.jsx';
+import PublishTerms from './form/PublishTerms.jsx';
+import ListingEditor from './ListingEditor.jsx';
+import ListingWizard from './ListingWizard.jsx';
 
-/* ── Small UI Primitives ───────────────────────────────────── */
+const PHOTO_SECTION = 'listing-form-photo';
+const LOCATION_SECTION = 'listing-form-location';
 
-const ToggleCardField = ({
-  name,
-  label,
-  description,
-  value,
-  onToggle
-}) => (
-  <OptionToggle name={name} checked={Boolean(value)} onChange={() => onToggle()} label={label} description={description} />
-);
-
-/* ── Input Classes ─────────────────────────────────────────── */
-
-
-/* ── Main Form ─────────────────────────────────────────────── */
-
+/**
+ * Listing form of every category, drawn from the vertical's `formSchema`. A new listing goes step by step
+ * (`ListingWizard`) and ends in a review; an existing one is edited on a single page (`ListingEditor`).
+ */
 const GenericListingForm = ({
   listingType,
   onBack,
@@ -63,12 +53,10 @@ const GenericListingForm = ({
   const navigate = useNavigate();
   const { user } = useAuthState();
   const notification = useNotification();
-  const {
-    enums
-  } = useEnums();
+  const { enums, getListingTypeLabel } = useEnums();
   const listingConfig = useMemo(() => getListingConfig(listingType), [listingType]);
-  const createMutation = useMutation({
-    mutationFn: (data) => listingConfig.service.create(data)
+  const submitMutation = useMutation({
+    mutationFn: (data) => (isEdit && onUpdate ? onUpdate(data) : listingConfig.service.create(data))
   });
   const formSchema = listingConfig?.formSchema || null;
   const wizardSteps = useMemo(() => {
@@ -76,15 +64,14 @@ const GenericListingForm = ({
     if (!steps.length) return steps;
     const maxId = Math.max(...steps.map(s => Number(s?.id ?? 0)));
     const summaryId = Number.isFinite(maxId) ? maxId + 1 : steps.length + 1;
-    const localized = steps.map(s => ({ ...s, title: formText(s.title), description: formText(s.description) }));
+    const localized = steps.map(s => ({ ...s, title: formText(s.title) }));
     return [...localized, {
       id: summaryId,
       title: t('listing_review_title', 'Kontrol et ve yayınla'),
-      description: t('listing_review_desc', 'Bilgileri son kez gözden geçir; yayınla ya da taslak olarak kaydet.'),
       kind: 'summary'
     }];
   }, [formSchema?.steps, t]);
-  // Answers given on the category screen (/listings/prefilter) are shown once as a summary, not asked again.
+  // Answers given on the category screen (/listings/prefilter) are shown under the title, not asked again.
   const lockedFieldNames = useMemo(() => {
     if (isEdit || !initialData) return new Set();
     return new Set(getCreateFlowSelectorSteps(listingType)
@@ -119,12 +106,20 @@ const GenericListingForm = ({
   });
   // Vehicle and real estate pay a creation fee; every other type is free to list and pays commission on sale.
   const requiresListingFee = (enums?.listingFeeConfig?.feeBearingTypes || []).includes(listingType);
-  const submitIntentRef = React.useRef('DRAFT');
+  const submitIntentRef = useRef('DRAFT');
   const {
     handleSubmit
   } = useFormSubmission({
-    submitFunction: isEdit && onUpdate ? onUpdate : createMutation.mutateAsync,
+    submitFunction: submitMutation.mutateAsync,
     formState,
+    validateAll: data => validationRegistry.getAllErrors(listingType, data, enums),
+    // Leads to the first thing to fix; a new listing has to open its step first.
+    onInvalid: invalid => {
+      const faultyStep = isEdit ? null : (formSchema?.steps || [])
+        .find(step => Object.keys(validationRegistry.getStepErrors(listingType, step.id, formState.formData, enums)).length > 0);
+      if (faultyStep) formState.goToStep(Number(faultyStep.id));
+      requestAnimationFrame(() => scrollToField(Object.keys(invalid)[0]));
+    },
     // A getter: the message must follow the button that was just pressed, not the last render.
     successMessage: () => {
       if (submitIntentRef.current === 'DRAFT') return t('listing_saved_draft', 'İlan taslak olarak kaydedildi.');
@@ -196,6 +191,7 @@ const GenericListingForm = ({
       setValue,
       setChecked,
       getName,
+      onInputChange: handleInputChange,
       isEdit
     };
   }, [enums, errors, formData, handleDropdownChange, handleInputChange, isEdit]);
@@ -225,366 +221,144 @@ const GenericListingForm = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData, formSchema, enums]);
 
-  /* ── Field Renderer ────────────────────────────────────── */
+  if (!formSchema) return null;
 
-  const isFieldShown = field => {
-    if (lockedFieldNames.has(field.name)) return false;
-    return typeof field.visibleWhen === 'function' ? Boolean(field.visibleWhen(ctx)) : true;
-  };
-  // A field's hint: static `description`, or `getDescription(ctx)` for hints that depend on the form state.
-  const fieldHint = field => (typeof field.getDescription === 'function' ? field.getDescription(ctx) : null) || field.description;
-  const renderField = field => {
-    if (!isFieldShown(field)) return null;
-    const value = formData?.[field.name];
-    const isRequired = Boolean(field.required) || (typeof field.requiredWhen === 'function' ? Boolean(field.requiredWhen(ctx)) : false);
-    const label = isRequired ? `${fieldLabel(field)} *` : fieldLabel(field);
-    const error = errors?.[field.name];
-    if (field.type === 'enum') {
-      const options = typeof field.getOptions === 'function' ? field.getOptions(ctx) : null;
-      const disabled = typeof field.disabledWhen === 'function' ? field.disabledWhen(ctx) : Boolean(field.disabled);
-      return (
-        <div key={field.name} data-field={field.name} data-has-error={Boolean(error) || undefined}>
-          <EnumDropdown
-            label={label}
-            enumKey={field.enumKey}
-            value={value}
-            onChange={v => {
-              if (typeof field.onChange === 'function') {
-                field.onChange({ value: v, ctx });
-              } else {
-                handleDropdownChange(field.name, v);
-              }
-            }}
-            options={options}
-            disabled={disabled}
-            usePortal={true}
-          />
-          {fieldHint(field) && <p className="mt-1 text-xs text-text-tertiary">{formText(fieldHint(field))}</p>}
-          <FieldError error={error} />
-        </div>
-      );
-    }
-    if (field.type === 'searchable') {
-      const options = typeof field.getOptions === 'function' ? field.getOptions(ctx) : [];
-      const disabled = typeof field.disabledWhen === 'function' ? field.disabledWhen(ctx) : Boolean(field.disabled);
-      return (
-        <div key={field.name} data-field={field.name} data-has-error={Boolean(error) || undefined}>
-          <SearchableDropdown
-            label={label}
-            options={options}
-            disabled={disabled}
-            selectedValues={value ? [value] : []}
-            onSelectionChange={values => {
-              const v = values?.[0] ?? '';
-              if (typeof field.onChange === 'function') {
-                field.onChange({ value: v, ctx });
-              } else {
-                handleDropdownChange(field.name, v);
-              }
-            }}
-            placeholder={field.placeholder || t("select", "Seç")}
-            searchPlaceholder={field.searchPlaceholder || t("search", "Arama")}
-            multiple={false}
-            usePortal={true}
-          />
-          <FieldError error={error} />
-        </div>
-      );
-    }
-    if (field.type === 'toggle') {
-      return (
-        <div key={field.name} data-field={field.name} data-has-error={Boolean(error) || undefined}>
-          <ToggleCardField
-            name={field.name}
-            label={fieldLabel(field)}
-            description={formText(field.description)}
-            value={Boolean(value)}
-            onToggle={() => {
-              const next = !value;
-              if (typeof field.onChange === 'function') {
-                field.onChange({ value: next, ctx });
-              } else {
-                ctx.setChecked(field.name, next);
-              }
-            }}
-          />
-          <FieldError error={error} />
-        </div>
-      );
-    }
-    if (field.type === 'textarea') {
-      return (
-        <div key={field.name} data-field={field.name} data-has-error={Boolean(error) || undefined} className={field.fullWidth ? 'sm:col-span-2' : undefined}>
-          <label className="mb-1.5 block text-sm font-medium text-text-primary">{label}</label>
-          <textarea
-            name={field.name}
-            value={value || ''}
-            onChange={handleInputChange}
-            rows={field.rows || 3}
-            placeholder={field.placeholder || ''}
-            className={`${error ? inputError : inputNormal} resize-none`}
-          />
-          <FieldError error={error} />
-        </div>
-      );
-    }
-    const inputType = field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text';
-    const inputDisabled = typeof field.disabledWhen === 'function' ? Boolean(field.disabledWhen(ctx)) : Boolean(field.disabled);
-    return (
-      <div key={field.name} data-field={field.name} data-has-error={Boolean(error) || undefined}>
-        <label className="mb-1.5 block text-sm font-medium text-text-primary">{label}</label>
-        <input
-          type={inputType}
-          name={field.name}
-          value={value ?? ''}
-          onChange={handleInputChange}
-          min={field.min}
-          max={field.max}
-          step={field.step}
-          placeholder={field.placeholder || ''}
-          disabled={inputDisabled}
-          className={`${error ? inputError : inputNormal}${inputDisabled ? ' cursor-not-allowed bg-background-secondary hover:border-border' : ''}`}
-        />
-        {fieldHint(field) && <p className="mt-1 text-xs text-text-tertiary">{formText(fieldHint(field))}</p>}
-        <FieldError error={error} />
-      </div>
-    );
-  };
+  const isSaving = submitMutation.isPending;
+  const publishes = !isEdit || isDraft;
+  const showQuantity = Boolean(wizardSteps.find(step => step.kind === 'basics')?.showQuantity);
+  const detailSteps = wizardSteps.filter(step => step.kind === 'details');
+  const mediaStepIndex = wizardSteps.findIndex(step => step.kind === 'mediaLocation');
 
-  /* ── Step Renderers ────────────────────────────────────── */
-
-  // Display label of a chosen option. Never falls back to the raw id: an unresolved value is left out.
-  const optionLabelFor = (field, value) => {
-    const options = (typeof field.getOptions === 'function' ? field.getOptions(ctx) : null) || enums?.[field.enumKey] || [];
-    const opt = options.find(o => String(o?.id ?? o?.value ?? '') === String(value));
-    return opt?.label || opt?.name || resolveEnumLabel(enums, field.enumKey, value) || '';
-  };
-  const renderLockedSummary = step => {
-    const fields = (step?.sections || []).flatMap(section => section.fields || []).filter(f => lockedFieldNames.has(f.name));
-    const labels = fields.map(f => optionLabelFor(f, formData?.[f.name])).filter(Boolean);
-    if (!labels.length) return null;
-    return (
-      <div className="flex items-center justify-between gap-4 rounded bg-background-secondary px-4 py-3">
-        <div className="min-w-0">
-          <p className="text-sm text-text-tertiary">{t('your_selections', 'Seçimlerin')}</p>
-          <p className="mt-0.5 text-sm font-medium text-text-primary">
-            {labels.join(' · ')}
-          </p>
-        </div>
-        <Button variant="ghost" size="sm" onClick={onBack} className="shrink-0">{t('change', 'Değiştir')}</Button>
-      </div>
-    );
-  };
-  const renderDetailsStep = step => {
-    const sections = step?.sections || [];
-    return (
-      <div className="space-y-6">
-        {renderLockedSummary(step)}
-        <SectionStack>
-        {sections.map(section => {
-          const isVisible = typeof section.visibleWhen === 'function' ? section.visibleWhen(ctx) : true;
-          if (!isVisible) return null;
-          if (section.kind === 'attributes') {
-            return <ListingAttributeSection key={section.id} section={section} ctx={ctx} title={formText(section.title)} description={formText(section.description)} />;
-          }
-          if (section.kind === 'component') {
-            const SectionComponent = section.component;
-            return (
-              <SectionCard key={section.id} title={formText(section.title)} description={formText(section.description)}>
-                <SectionComponent ctx={ctx} section={section} />
-              </SectionCard>
-            );
-          }
-          if (!(section.fields || []).some(isFieldShown)) return null;
-          return (
-            <SectionCard key={section.id || section.title} title={formText(section.title)} description={formText(section.description)}>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {(section.fields || []).map(renderField)}
-              </div>
-            </SectionCard>
-          );
-        })}
-        </SectionStack>
-      </div>
-    );
-  };
-  const renderMediaLocationStep = () => {
-    return (
-      <SectionStack>
-        <SectionCard title={t("photos", "Fotoğraflar")} description={t("photos_description", "Net ve iyi ışıklı bir fotoğraf ekle.")}>
-          <ImageUpload onImageUpload={imageUrl => ctx.setValue('imageUrl', imageUrl)} onImageRemove={() => ctx.setValue('imageUrl', '')} imageUrl={formData?.imageUrl} disabled={false} />
-        </SectionCard>
-        <SectionCard title={t("location", "Konum")} description={t("location_description", "Ürün nerede bulunuyor?")}>
-          <LocationFields formData={formData} errors={errors} onInputChange={handleInputChange} />
-        </SectionCard>
-      </SectionStack>
-    );
-  };
-  // Fields with their own option list (catalog variants, official colors, filtered models) are not in
-  // the enums map, so their label comes from that list; an unresolved id is left out, never shown raw.
-  const formatSummaryValue = (field, rawValue) => {
-    if (rawValue == null || rawValue === '') return '';
-    if (typeof rawValue === 'boolean') return rawValue ? t('yes', 'Evet') : t('no', 'Hayır');
-    const label = field?.type === 'enum' || field?.type === 'searchable' ? optionLabelFor(field, rawValue) : '';
-    if (label || typeof field?.getOptions === 'function') return label;
-    const text = toDisplayText(rawValue, enums, field?.enumKey);
-    return text ?? '';
-  };
-  const renderSummaryStep = () => {
-    const locationRows = [
-      { label: t("city_i_l", "Şehir (İl)"), value: String(formData?.city ?? '') },
-      { label: t("district_i_l_e", "İlçe"), value: String(formData?.district ?? '') },
-      {
-        label: t("neighborhood_mahalle", "Mahalle"),
-        value: formData?.neighborhoodKey ? formData.neighborhoodKey.split('_').pop().replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : ''
-      }
-    ].filter(x => String(x.value || '').trim());
-
-    // Title and price are in the preview above; the rest of the first step joins the details.
-    const quantity = String(formData?.quantity ?? '').trim();
-    const detailFields = quantity ? [{ label: t("quantity", "Miktar"), value: quantity }] : [];
-    const attributeSections = [];
-    (formSchema?.steps || []).forEach(step => {
-      if (step?.kind !== 'details') return;
-      (step?.sections || []).forEach(section => {
-        const sectionVisible = typeof section.visibleWhen === 'function' ? Boolean(section.visibleWhen(ctx)) : true;
-        if (!sectionVisible) return;
-        if (section.kind === 'attributes') {
-          attributeSections.push(section);
-          return;
-        }
-        (section.fields || []).forEach(field => {
-          const visible = typeof field.visibleWhen === 'function' ? Boolean(field.visibleWhen(ctx)) : true;
-          if (!visible) return;
-          const value = formatSummaryValue(field, formData?.[field.name]);
-          if (!value) return;
-          detailFields.push({
-            label: fieldLabel(field),
-            value
-          });
-        });
-      });
-    });
-    const typeLabel = t(`category_${listingType?.toLowerCase()}`, PREFILTER_CATEGORY_COPY[listingType]?.label || listingConfig?.label || listingType);
-    return (
-      <div className="space-y-8">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm text-text-tertiary">{typeLabel}</p>
-            <h2 className="mt-1 text-lg font-semibold text-text-primary">
-              {formData?.title || t("untitled_listing", "İsimsiz İlan")}
-            </h2>
-            {formData?.description && (
-              <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-text-secondary">
-                {formData.description}
-              </p>
-            )}
-            {formData?.price && (
-              <p className="mt-2.5 text-lg font-semibold tabular-nums text-text-price">
-                {formatCurrency(parsePrice(formData.price), formData?.currency)}
-              </p>
-            )}
-          </div>
-          {formData?.imageUrl && (
-            <div className="h-24 w-24 shrink-0 overflow-hidden rounded bg-secondary-200">
-              <img src={formData.imageUrl} alt={t("listing", "İlan")} className="h-full w-full object-cover" />
-            </div>
-          )}
-        </div>
-
-        {locationRows.length > 0 && <SummarySection title={t("location", "Konum")} rows={locationRows} />}
-        {detailFields.length > 0 && <SummarySection title={t("details", "Detaylar")} rows={detailFields} />}
-        {attributeSections.map(section => (
-          <ListingAttributeSummary
-            key={section.id}
-            section={section}
-            ctx={ctx}
-            attributes={formData?.attributes}
-            render={rows => <SummarySection title={formText(section.title)} rows={rows} />}
-          />
-        ))}
-
-          <p className="text-sm text-text-secondary">
-            {requiresListingFee
-              ? t('listing_fee_note', 'Bu ilan türü için yayınlamadan önce ilan oluşturma ücreti ödenir; satışta komisyon kesilmez.')
-              : t('listing_commission_note', 'Bu ilan türünde ilan ücreti alınmaz. Satış gerçekleşince tutara göre komisyon kesilir.')}
-            {' '}
-            <Link to={ROUTES.FEES} className="text-text-link hover:underline">{t('fees_title', 'Komisyon ve ücretler')}</Link>
-          </p>
-      </div>
-    );
-  };
-  const renderStep = stepId => {
-    const step = wizardSteps?.find(s => Number(s.id) === Number(stepId)) || null;
-    const kind = step?.kind || (stepId === 1 ? 'basics' : stepId === totalSteps ? 'mediaLocation' : 'details');
-    if (kind === 'basics') {
-      const showQuantity = Boolean(step?.showQuantity);
-      return <ListingBasics formData={formData} errors={errors} onInputChange={handleInputChange} enums={enums} showQuantity={showQuantity} />;
-    }
-    if (kind === 'mediaLocation') return renderMediaLocationStep();
-    if (kind === 'details') return renderDetailsStep(step);
-    if (kind === 'summary') return renderSummaryStep();
-    return null;
+  const submitAs = intent => event => {
+    submitIntentRef.current = intent;
+    handleSubmit(event);
   };
   const handleNext = () => {
-    const ok = validateCurrentStep();
-    if (ok) {
+    if (validateCurrentStep()) {
       nextStep();
       return;
     }
-    notification.showError(t('missing_information', 'Eksik Bilgi'), t('check_highlighted_fields', 'İşaretli alanları kontrol edip tekrar dene.'));
     // `errors` still holds the previous render's result here, so ask the validator for the current ones.
-    const [firstErrorKey] = Object.keys(validationRegistry.getStepErrors(listingType, currentStep, formData, enums));
-    if (firstErrorKey) {
-      const key = CSS.escape(firstErrorKey);
-      const el = document.querySelector(`[data-field="${key}"], [name="${key}"]`);
-      if (el && typeof el.scrollIntoView === 'function') {
-        el.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center'
-        });
-      }
-    }
+    const [firstError] = Object.keys(validationRegistry.getStepErrors(listingType, currentStep, formData, enums));
+    if (firstError) scrollToField(firstError);
   };
-  if (!formSchema) return null;
-  const categoryLabel = t(`category_${listingType?.toLowerCase()}`, PREFILTER_CATEGORY_COPY[listingType]?.label || listingConfig?.label || listingType);
+
+  // Answers of the category screen, in the order they were given.
+  const allFields = detailSteps.flatMap(step => step.sections || []).flatMap(section => section.fields || []);
+  const answers = getCreateFlowSelectorSteps(listingType)
+    .filter(step => lockedFieldNames.has(step.initialDataKey))
+    .map(step => allFields.find(field => field.name === step.initialDataKey))
+    .filter(Boolean)
+    .map(field => fieldFact(field, ctx, t))
+    .filter(Boolean);
+
+  const basics = <ListingBasics formData={formData} errors={errors} onInputChange={handleInputChange} enums={enums} showQuantity={showQuantity} />;
+  const details = step => <ListingDetailSections key={step.id} step={step} ctx={ctx} answeredFields={lockedFieldNames} />;
+  const media = (
+    <>
+      <FormSection id={PHOTO_SECTION} title={t('photo', 'Fotoğraf')} description={t('photos_description', 'Net ve iyi ışıklı bir fotoğraf ekle.')}>
+        <ImageUpload onImageUpload={imageUrl => ctx.setValue('imageUrl', imageUrl)} onImageRemove={() => ctx.setValue('imageUrl', '')} imageUrl={formData.imageUrl} />
+      </FormSection>
+      <FormSection id={LOCATION_SECTION} title={t('location', 'Konum')} description={t('location_description', 'Ürün nerede bulunuyor?')}>
+        <LocationFields formData={formData} errors={errors} onInputChange={handleInputChange} />
+      </FormSection>
+    </>
+  );
+
+  const publishLabel = requiresListingFee ? t('pay_fee_and_publish', 'Ücreti öde ve yayınla') : t('publish_listing', 'İlanı yayınla');
+  const actions = secondary => (
+    <>
+      <Button size="lg" onClick={submitAs('PUBLISH')} disabled={isSaving} className="w-full">
+        {isSaving ? t('saving', 'Kaydediliyor...') : publishes ? publishLabel : t('save_changes', 'Değişiklikleri Kaydet')}
+      </Button>
+      {publishes ? (
+        <Button variant={secondary} size="lg" onClick={submitAs('DRAFT')} disabled={isSaving} className="w-full">{t('save_draft', 'Taslağı Kaydet')}</Button>
+      ) : (
+        <Button variant={secondary} size="lg" onClick={onBack} disabled={isSaving} className="w-full">{t('discard', 'Vazgeç')}</Button>
+      )}
+    </>
+  );
+
+  if (isEdit) {
+    const sections = [
+      { id: 'listing-form-basics', label: t('title_and_description', 'Başlık ve açıklama') },
+      { id: 'listing-form-sale', label: t('message_and_delivery', 'Mesaj ve teslimat') },
+      ...detailSteps.flatMap(step => step.sections || [])
+        .filter(section => section.title && isVisible(section, ctx))
+        .map(section => ({ id: detailSectionId(section), label: formText(section.title) })),
+      { id: PHOTO_SECTION, label: t('photo', 'Fotoğraf') },
+      { id: LOCATION_SECTION, label: t('location', 'Konum') },
+    ];
+    return (
+      <ListingEditor
+        title={isDraft ? t('complete_draft_title', 'Taslağı tamamla') : t('edit_listing_title', 'İlanı düzenle')}
+        subtitle={isDraft
+          ? t('complete_draft_desc', 'Bu ilan henüz yayında değil.')
+          : t('edit_listing_desc', 'Değişiklikler kaydedince ilanda görünür.')}
+        sections={sections}
+        errors={errors}
+        onBack={onBack}
+        actions={actions('soft')}
+        aside={(
+          <ListingPreviewPanel
+            title={isDraft ? t('preview_after_publish', 'Yayınlayınca böyle görünecek') : t('preview_after_save', 'Kaydedince böyle görünecek')}
+            formData={formData}
+            previousPrice={isDraft ? undefined : initialData?.price}
+          >
+            {isDraft && <div className="border-t border-border-dark/30 pt-5"><PublishTerms requiresListingFee={requiresListingFee} /></div>}
+            <FormErrorNote errors={errors} />
+            {actions('secondary')}
+          </ListingPreviewPanel>
+        )}
+      >
+        {basics}
+        {detailSteps.map(details)}
+        {media}
+      </ListingEditor>
+    );
+  }
+
+  const step = wizardSteps.find(s => Number(s.id) === Number(currentStep));
+  // Every field of the step may already be answered on the category screen.
+  const nothingLeft = step?.kind === 'details' && !(step.sections || []).some(section => isVisible(section, ctx)
+    && (section.kind || (section.fields || []).some(field => !lockedFieldNames.has(field.name) && isVisible(field, ctx))));
+
   return (
     <ListingWizard
-      title={isEdit ? t('edit_listing_title', 'İlanı düzenle') : t('new_listing_in_category', { defaultValue: 'Yeni ilan · {{category}}', category: categoryLabel })}
+      title={t('new_listing', 'Yeni İlan')}
+      answers={[getListingTypeLabel(listingType), ...answers.map(answer => answer.value)]}
+      onChangeAnswers={onBack || (() => navigate(-1))}
       steps={wizardSteps}
       currentStep={currentStep}
-      onBack={onBack || (() => navigate(-1))}
+      errors={errors}
       onNext={handleNext}
       onPrev={prevStep}
-      onSubmit={e => {
-        submitIntentRef.current = 'PUBLISH';
-        handleSubmit(e);
-      }}
-      onSaveDraft={!isEdit || isDraft ? e => {
-        submitIntentRef.current = 'DRAFT';
-        handleSubmit(e);
-      } : undefined}
-      submitLabel={isEdit && !isDraft ? t('save_changes', 'Değişiklikleri Kaydet') : t('publish_now', 'Şimdi yayınla')}
-      isLoading={createMutation.isPending}
-      renderStep={renderStep}
-      onStepPick={isEdit ? undefined : stepId => goToStep(stepId)}
-    />
+      onStepPick={goToStep}
+      finalActions={actions('soft')}
+      aside={step?.kind === 'summary' ? (
+        <div className="rounded-lg border border-border-light bg-background-primary p-6">
+          <PublishTerms requiresListingFee={requiresListingFee} />
+          <div className="mt-6 hidden space-y-2.5 lg:block">{actions('secondary')}</div>
+        </div>
+      ) : (
+        <ListingPreviewPanel
+          title={t('preview_for_buyers', 'Alıcı böyle görecek')}
+          formData={formData}
+          photoStep={currentStep <= mediaStepIndex ? mediaStepIndex + 1 : undefined}
+        />
+      )}
+    >
+      {step?.kind === 'basics' && basics}
+      {step?.kind === 'details' && !nothingLeft && details(step)}
+      {nothingLeft && (
+        <FormSection title={step.title}>
+          <LockedFacts title={t('answered_in_category', 'Bunları kategori seçerken cevapladın')} rows={answers} />
+        </FormSection>
+      )}
+      {step?.kind === 'mediaLocation' && media}
+      {step?.kind === 'summary' && <ListingReview steps={wizardSteps} ctx={ctx} showQuantity={showQuantity} onEdit={goToStep} />}
+    </ListingWizard>
   );
 };
 
-/* ── Summary Section ────────────────────────────────────────── */
-
-const SummarySection = ({ title, rows }) => (
-  <section>
-    <h3 className="text-base font-semibold text-text-primary">{title}</h3>
-    <dl className="mt-2 divide-y divide-border-light">
-      {rows.map((row) => (
-        <div key={`${row.label}-${row.value}`} className="flex items-start justify-between gap-4 py-2.5 text-sm">
-          <dt className="text-text-secondary">{row.label}</dt>
-          <dd className="text-right font-medium tabular-nums text-text-primary">{row.value}</dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-);
 export default GenericListingForm;

@@ -7,10 +7,10 @@ const toTime = (value) => (value ? new Date(value).getTime() : null);
 export const getCampaignStatus = (campaign, now = Date.now()) => {
   const endsAt = toTime(campaign.endsAt);
   const startsAt = toTime(campaign.startsAt);
-  if (endsAt && endsAt <= now) return { key: 'ENDED', label: 'Sona erdi', dot: 'bg-text-muted' };
-  if (!campaign.active) return { key: 'PAUSED', label: 'Durduruldu', dot: 'bg-status-warning' };
-  if (startsAt && startsAt > now) return { key: 'SCHEDULED', label: 'Planlandı', dot: 'bg-primary' };
-  return { key: 'RUNNING', label: 'Yayında', dot: 'bg-status-success' };
+  if (endsAt && endsAt <= now) return { key: 'ENDED', label: 'Sona erdi', variant: 'muted' };
+  if (!campaign.active) return { key: 'PAUSED', label: 'Durduruldu', variant: 'warning' };
+  if (startsAt && startsAt > now) return { key: 'SCHEDULED', label: 'Planlandı', variant: 'info' };
+  return { key: 'RUNNING', label: 'Yayında', variant: 'success' };
 };
 
 /** LISTING when specific listings are picked, TYPE when categories are, otherwise ALL. */

@@ -69,6 +69,7 @@ const OrderSuccessPage = lazy(() => import('../../order/pages/OrderSuccessPage.j
 const MyOrdersPage = lazy(() => import('../../order/pages/MyOrdersPage.jsx'));
 const ISoldPage = lazy(() => import('../../order/pages/ISoldPage.jsx'));
 const OrderShipmentPage = lazy(() => import('../../order/pages/OrderShipmentPage.jsx'));
+const OrderDetailPage = lazy(() => import('../../order/pages/OrderDetailPage.jsx'));
 
 // Favorites & Lists - Lazy loaded
 const FavoritesPage = lazy(() => import('../../favorites/pages/FavoritesPage'));
@@ -228,8 +229,10 @@ const AppRoutes = () => {
           <Route path={ROUTES.AGREEMENTS} element={<AgreementsPage />} />
           <Route path={ROUTES.AGREEMENTS_ALL} element={<AgreementsPage />} />
           <Route path={ROUTES.MY_ORDERS} element={<MyOrdersPage />} />
+          <Route path={ROUTES.MY_ORDER_DETAIL(':orderId')} element={<OrderDetailPage />} />
           <Route path={`${ROUTES.MY_ORDERS}/:orderId/shipment`} element={<OrderShipmentPage />} />
           <Route path={ROUTES.I_SOLD} element={<ISoldPage />} />
+          <Route path={ROUTES.SOLD_ORDER_DETAIL(':orderId')} element={<OrderDetailPage />} />
           <Route path={`${ROUTES.I_SOLD}/:orderId/shipment`} element={<OrderShipmentPage />} />
           <Route path={ROUTES.SECURITY} element={<SecurityPage />} />
           <Route path={ROUTES.SHOPPING_CART} element={<ShoppingCartPage />} />

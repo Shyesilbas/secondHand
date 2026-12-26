@@ -20,8 +20,8 @@ const SKELETON_ROWS = ['a', 'b', 'c', 'd', 'e', 'f'];
 const FeedSkeleton = () => (
   <ul className="divide-y divide-border-light" aria-hidden>
     {SKELETON_ROWS.map((k) => (
-      <li key={k} className="flex items-start gap-3 px-4 py-3">
-        <Skeleton className="h-8 w-8 shrink-0" />
+      <li key={k} className="flex items-start gap-4 px-3 py-4">
+        <Skeleton className="h-11 w-11 shrink-0 rounded-full" />
         <div className="flex-1 space-y-2 pt-0.5">
           <Skeleton className="h-4 w-1/3" />
           <Skeleton className="h-4 w-2/3" />
@@ -54,9 +54,7 @@ const InboxNotificationsPanel = () => {
     content = <FeedSkeleton />;
   } else if (isError) {
     content = (
-      <div className="p-4">
-        <ErrorState size="compact" title={t('notifications_load_failed', 'Bildirimler yüklenemedi')} onRetry={refetch} />
-      </div>
+      <ErrorState title={t('notifications_load_failed', 'Bildirimler yüklenemedi')} onRetry={refetch} />
     );
   } else if (notifications.length === 0) {
     content = (
@@ -75,14 +73,14 @@ const InboxNotificationsPanel = () => {
     content = (
       <>
         {groups.map((group) => (
-          <section key={group.key} aria-labelledby={`notif-group-${group.key}`}>
+          <section key={group.key} className="pb-6" aria-labelledby={`notif-group-${group.key}`}>
             <h2
               id={`notif-group-${group.key}`}
-              className="px-5 pb-1.5 pt-4 text-sm font-medium text-text-tertiary"
+              className="px-3 pb-2 text-xl font-semibold tracking-tight text-text-primary"
             >
               {t(group.labelKey, group.defaultLabel)}
             </h2>
-            <ul>
+            <ul className="divide-y divide-border-light">
               {group.items.map((notification) => (
                 <NotificationRow key={notification.id} notification={notification} onMarkAsRead={markAsRead} />
               ))}
@@ -90,8 +88,8 @@ const InboxNotificationsPanel = () => {
           </section>
         ))}
         {hasNextPage && (
-          <div className="flex justify-center border-t border-border-light p-4">
-            <Button variant="secondary" size="sm" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+          <div className="flex justify-center pb-8">
+            <Button variant="soft" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
               {isFetchingNextPage ? t('loading', 'Yükleniyor') : t('show_more', 'Daha fazla göster')}
             </Button>
           </div>
@@ -101,12 +99,21 @@ const InboxNotificationsPanel = () => {
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col gap-3">
-      <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-text-primary">{t('notifications', 'Bildirimler')}</h1>
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col">
+      <header className="shrink-0 pb-5 pt-4 sm:pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('notifications', 'Bildirimler')}</h1>
+          {unreadCount > 0 && (
+            <Button variant="soft" size="sm" onClick={markAllAsRead}>
+              <CheckCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+              <span>{t('mark_all_read_btn', 'Tümünü okundu yap')}</span>
+            </Button>
+          )}
+        </div>
         <Tabs
           variant="segmented"
           borderBottom={false}
+          className="mt-4"
           ariaLabel={t('notification_views', 'Bildirim görünümü')}
           activeKey={view}
           onChange={setView}
@@ -116,16 +123,10 @@ const InboxNotificationsPanel = () => {
             count: item.key === NOTIFICATION_VIEWS.UNREAD && unreadCount > 0 ? unreadCount : undefined,
           }))}
         />
-        {unreadCount > 0 && (
-          <Button variant="secondary" size="sm" className="ml-auto" onClick={markAllAsRead}>
-            <CheckCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            <span>{t('mark_all_read_btn', 'Tümünü okundu yap')}</span>
-          </Button>
-        )}
       </header>
 
       <div
-        className="min-h-0 flex-1 overflow-y-auto rounded-md border border-border-light bg-background-primary shadow-sm"
+        className="-mx-3 min-h-0 flex-1 overflow-y-auto overscroll-contain"
         aria-busy={isLoading}
       >
         {content}

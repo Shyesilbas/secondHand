@@ -5,7 +5,6 @@ import { formatPhoneForDisplay } from '../../common/utils/phoneFormatter.js';
 import { formatDate } from '../../common/formatters.js';
 import PhoneUpdateModal from '../../common/components/modals/PhoneUpdateModal.jsx';
 import Button from '../../common/components/ui/Button.jsx';
-import { Pencil } from 'lucide-react';
 
 const ProfilePersonalInfo = ({ user, onPhoneUpdate, isUpdatingPhone }) => {
   const { t } = useTranslation();
@@ -45,8 +44,7 @@ const ProfilePersonalInfo = ({ user, onPhoneUpdate, isUpdatingPhone }) => {
     {
       key: 'email',
       label: t('email_address', 'E-posta Adresi'),
-      value: user?.email || null,
-      mono: false
+      value: user?.email || null
     },
     {
       key: 'phone',
@@ -88,35 +86,19 @@ const ProfilePersonalInfo = ({ user, onPhoneUpdate, isUpdatingPhone }) => {
           const hasValue = Boolean(field.value);
 
           return (
-            <div
-              key={field.key}
-              className="py-3.5 first:pt-0 last:pb-0 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4"
-            >
-              <dt className="text-sm font-medium text-text-secondary">
-                {field.label}
-              </dt>
-              <dd className="mt-1 flex items-center justify-between gap-4 sm:col-span-2 sm:mt-0">
+            <div key={field.key} className="flex min-h-14 flex-col justify-center py-3 sm:flex-row sm:items-center sm:justify-start sm:gap-6">
+              <dt className="shrink-0 text-sm text-text-tertiary sm:w-44">{field.label}</dt>
+              <dd className="flex min-w-0 flex-1 items-center justify-between gap-4">
                 <span
-                  className={`text-sm ${
-                    hasValue
-                      ? `font-medium text-text-primary ${field.tabular ? 'tabular-nums' : ''}`
-                      : 'text-text-muted'
+                  className={`min-w-0 break-words text-base ${
+                    hasValue ? `font-medium text-text-primary ${field.tabular ? 'tabular-nums' : ''}` : 'text-text-tertiary'
                   }`}
                 >
                   {hasValue ? field.value : notSpecifiedLabel}
                 </span>
-
                 {field.action && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={field.action.onClick}
-                    title={field.action.title}
-                    className="shrink-0"
-                  >
-                    <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                    <span>{field.action.label}</span>
+                  <Button variant="soft" onClick={field.action.onClick} aria-label={field.action.title} className="shrink-0">
+                    {field.action.label}
                   </Button>
                 )}
               </dd>
@@ -124,6 +106,10 @@ const ProfilePersonalInfo = ({ user, onPhoneUpdate, isUpdatingPhone }) => {
           );
         })}
       </dl>
+
+      <p className="mt-5 max-w-prose text-sm text-text-tertiary">
+        {t('profile_public_hint', 'Herkese açık profilinde adın, üyelik tarihin, ilanların, değerlendirmelerin ve herkese açık listelerin görünür.')}
+      </p>
 
       {showPhoneModal && (
         <PhoneUpdateModal

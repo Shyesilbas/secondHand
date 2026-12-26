@@ -126,32 +126,32 @@ const MakeOfferModal = ({
  }
  };
  return <Modal isOpen={isOpen} onClose={onClose} title={t("make_offer")} size="md" footer={<>
- <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>{t("cancel")}</Button>
+ <Button variant="soft" onClick={onClose} disabled={isSubmitting}>{t("cancel")}</Button>
  <Button type="submit" form="make-offer-form" disabled={isSubmitting}>{isSubmitting ? t("sending", "Gönderiliyor...") : t("send_offer", "Teklifi Gönder")}</Button>
  </>}>
- <p className="mb-4 line-clamp-2 text-sm text-text-secondary">{listingTitle}</p>
+ <p className="mb-5 line-clamp-2 text-base text-text-secondary">{listingTitle}</p>
  <form id="make-offer-form" onSubmit={handleSubmit} noValidate className="space-y-5">
  <div className={`grid grid-cols-1 gap-4 ${stock === 1 ? '' : 'sm:grid-cols-2'}`}>
  {stock !== 1 && <div>
- <label htmlFor="offer-qty" className="mb-1.5 block text-sm font-medium text-text-primary">{t("quantity")}</label>
- <input id="offer-qty" type="number" min={1} max={stock ?? undefined} value={quantity} onChange={handleQuantityChange} className={`${error ? inputError : inputNormal} h-10 tabular-nums`} />
+ <label htmlFor="offer-qty" className="mb-1.5 block text-sm font-semibold text-text-primary">{t("quantity")}</label>
+ <input id="offer-qty" type="number" min={1} max={stock ?? undefined} value={quantity} onChange={handleQuantityChange} className={`${error ? inputError : inputNormal} tabular-nums`} />
  </div>}
  <div>
- <label htmlFor="offer-total" className="mb-1.5 block text-sm font-medium text-text-primary">{t("total_offer_price")}</label>
- <input id="offer-total" type="number" min={0} step="0.01" value={totalPrice} onChange={handleTotalChange} placeholder={t("enter_amount")} className={`${error ? inputError : inputNormal} h-10 tabular-nums`} />
+ <label htmlFor="offer-total" className="mb-1.5 block text-sm font-semibold text-text-primary">{t("total_offer_price")}</label>
+ <input id="offer-total" type="number" min={0} step="0.01" value={totalPrice} onChange={handleTotalChange} placeholder={t("enter_amount")} className={`${error ? inputError : inputNormal} tabular-nums`} />
  </div>
  </div>
 
  {recommendedOffers.length > 0 ? <fieldset>
- <legend className="mb-2 text-sm font-medium text-text-primary">{t("recommended_offer")}</legend>
+ <legend className="mb-2 text-sm font-semibold text-text-primary">{t("recommended_offer")}</legend>
  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
  {recommendedOffers.map(rec => {
  const active = selectedPreset === rec.key;
  const saveVsList = listTotal != null ? roundMoney(listTotal - rec.amount) : null;
- return <button key={rec.key} type="button" aria-pressed={active} onClick={() => applyPreset(rec.key, rec.amount)} className={`flex flex-col rounded border px-4 py-3 text-left transition-colors ${active ? 'border-accent-teal ring-1 ring-accent-teal bg-background-secondary' : 'border-border hover:border-card-border-hover'}`}>
- <span className="text-sm font-medium text-text-secondary">{rec.title}</span>
- <span className="mt-1 text-lg font-semibold tabular-nums text-text-price">{formatCurrency(rec.amount, currency)}</span>
- <span className="mt-1 text-xs text-text-tertiary">
+ return <button key={rec.key} type="button" aria-pressed={active} onClick={() => applyPreset(rec.key, rec.amount)} className={`flex flex-col rounded-lg border px-5 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${active ? 'border-accent-teal ring-1 ring-accent-teal' : 'border-border hover:border-card-border-hover'}`}>
+ <span className="text-sm font-semibold text-text-secondary">{rec.title}</span>
+ <span className="mt-1 text-xl font-bold tracking-tight tabular-nums text-text-price">{formatCurrency(rec.amount, currency)}</span>
+ <span className="mt-1 text-sm text-text-tertiary">
  {rec.hint}
  {saveVsList != null && saveVsList > 0 ? <span className="tabular-nums"> · {t('offer_saves', { defaultValue: '{{amount}} tasarruf', amount: formatCurrency(saveVsList, currency) })}</span> : null}
  </span>
@@ -165,7 +165,7 @@ const MakeOfferModal = ({
  <dt className="text-text-secondary">{t('offer_listing_total', { defaultValue: 'İlan fiyatı ({{count}} adet)', count: qtyNum })}</dt>
  <dd className="text-text-primary">{formatCurrency(listTotal, currency)}</dd>
  </div>
- <div className="flex justify-between gap-4 font-semibold text-text-primary">
+ <div className="flex items-baseline justify-between gap-4 text-xl font-semibold tracking-tight text-text-primary">
  <dt>{t('offer_your_total', 'Teklifin')}</dt>
  <dd>{previewTotal != null ? formatCurrency(previewTotal, currency) : '-'}</dd>
  </div>

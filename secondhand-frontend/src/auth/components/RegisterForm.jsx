@@ -69,8 +69,8 @@ export const RegisterForm = ({
           {t('auth_register_step', { defaultValue: 'Adım {{step}}/2', step })}
         </p>
         <div className="mt-1.5 flex gap-1.5" aria-hidden>
-          <span className="h-1 flex-1 rounded-full bg-primary" />
-          <span className={`h-1 flex-1 rounded-full ${step === 2 ? 'bg-primary' : 'bg-border'}`} />
+          <span className="h-1 flex-1 rounded-full bg-text-primary" />
+          <span className={`h-1 flex-1 rounded-full ${step === 2 ? 'bg-text-primary' : 'bg-border'}`} />
         </div>
       </AuthHeader>
 

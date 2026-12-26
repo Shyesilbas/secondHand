@@ -13,7 +13,9 @@ const ListingQuickActionsModal = lazy(() => import('./ListingQuickActionsModal.j
 const ListingCardActions = ({
   listing,
   onChanged,
-  variant = 'icon'
+  variant = 'icon',
+  // Replaces the look of the icon button (e.g. the round button on a card photo).
+  className = 'inline-flex h-8 w-8 items-center justify-center rounded border border-border bg-background-primary text-text-secondary transition-colors duration-150 ease-out hover:border-card-border-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus'
 }) => {
   const { t } = useTranslation();
   const { user } = useAuthState();
@@ -61,7 +63,7 @@ const ListingCardActions = ({
             e.stopPropagation();
             setIsModalOpen(true);
           }}
-          className="inline-flex h-8 w-8 items-center justify-center rounded border border-border bg-background-primary text-text-secondary transition-colors duration-150 ease-out hover:border-card-border-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+          className={className}
           title={t("manage_listing", "İlanı yönet")}
           aria-label={t("manage_listing", "İlanı yönet")}
         >

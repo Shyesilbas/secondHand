@@ -234,19 +234,21 @@ const ShowcaseModal = ({
         );
       }
 
-      refreshShowcases();
-      refreshWallet();
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.showcases.all }),
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.all })
-      ]);
-
+      setVerificationCode('');
+      setOtpExpiresAtMs(null);
       setSuccessSummary({
         title: listing?.title || listingTitle,
         days,
         pricePaid: totalCost
       });
       setShowSuccessNotification(true);
+
+      refreshShowcases();
+      refreshWallet();
+      Promise.allSettled([
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.showcases.all }),
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.all })
+      ]);
     } catch (err) {
       if (
         err.response?.data?.error === 'SHOWCASE_SLOT_LIMIT_EXCEEDED' ||
@@ -277,10 +279,10 @@ const ShowcaseModal = ({
 
   const renderListingPreviewStrip = () => (
     <div className="flex items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded bg-secondary-200">
+      <div className="flex min-w-0 items-center gap-4">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary-200">
           {resolvedImage ? (
-            <img src={resolvedImage} alt="" className="h-full w-full object-cover" />
+            <img src={resolvedImage} alt="" className="h-full w-full object-contain" />
           ) : (
             <Package className="h-4 w-4 text-text-muted" strokeWidth={1.5} aria-hidden />
           )}
@@ -289,7 +291,7 @@ const ShowcaseModal = ({
           <span className="block text-sm text-text-tertiary">
             {isExtension ? t('listing_to_extend', 'Süresi Uzatılacak İlan') : t('listing_to_promote', 'Vitrine Çıkacak İlan')}
           </span>
-          <h4 className="truncate text-sm font-medium text-text-primary">{resolvedTitle}</h4>
+          <p className="truncate text-base font-semibold text-text-primary">{resolvedTitle}</p>
         </div>
       </div>
 
@@ -329,9 +331,9 @@ const ShowcaseModal = ({
                 type="button"
                 onClick={() => setDays(opt.days)}
                 aria-pressed={isSelected}
-                className={`relative flex flex-col justify-between rounded border p-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isSelected
-                  ? 'border-accent-teal bg-accent-teal-50 ring-1 ring-accent-teal'
-                  : 'border-border-light bg-background-primary hover:border-border'
+                className={`relative flex flex-col justify-between rounded-lg border p-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isSelected
+                  ? 'border-accent-teal ring-1 ring-accent-teal'
+                  : 'border-border hover:border-card-border-hover'
                   }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
@@ -339,18 +341,18 @@ const ShowcaseModal = ({
                     {t('days_count', { count: opt.days, defaultValue: '{{count}} Gün' })}
                   </span>
                   {isSelected ? (
-                    <span className="flex h-4 w-4 items-center justify-center rounded-full bg-accent-teal text-white">
-                      <Check className="h-2.5 w-2.5" strokeWidth={2} aria-hidden />
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-teal text-white">
+                      <Check className="h-3 w-3" strokeWidth={2} aria-hidden />
                     </span>
                   ) : opt.badge ? (
-                    <span className="rounded-sm bg-background-secondary px-1.5 py-0.5 text-xs font-medium text-text-secondary">
+                    <span className="rounded-full bg-background-tertiary px-2 py-0.5 text-xs font-semibold text-text-secondary">
                       {opt.badgeKey ? t(opt.badgeKey, opt.badge) : opt.badge}
                     </span>
                   ) : null}
                 </div>
 
                 <div className="mt-3">
-                  <span className="block text-base font-semibold tabular-nums text-text-primary">
+                  <span className="block text-lg font-bold tracking-tight tabular-nums text-text-primary">
                     {optionTotal != null ? formatCurrency(optionTotal, 'TRY') : '—'}
                   </span>
                   <span className="mt-0.5 block text-sm text-text-tertiary">
@@ -367,7 +369,7 @@ const ShowcaseModal = ({
         <div className="min-w-0">
           <label
             htmlFor="showcase-days"
-            className="block text-sm font-medium text-text-primary"
+            className="block text-sm font-semibold text-text-primary"
           >
             {t('custom_duration', 'Özel Süre Belirle')}
           </label>
@@ -382,12 +384,12 @@ const ShowcaseModal = ({
             onClick={() => setDays((d) => clampDays(d - 1))}
             disabled={days <= 1}
             aria-label={t('decrease_days', 'Günü azalt')}
-            className="flex h-9 w-9 items-center justify-center rounded border border-border bg-background-primary text-text-secondary transition-colors duration-150 hover:border-card-border-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-background-tertiary text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Minus className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <Minus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           </button>
 
-          <div className="flex h-9 items-center gap-1 rounded border border-border bg-background-primary px-2.5 focus-within:border-border-focus focus-within:ring-2 focus-within:ring-border-focus">
+          <div className="flex h-11 items-center gap-1 rounded-md border border-border bg-background-primary px-3 focus-within:border-border-focus focus-within:ring-2 focus-within:ring-border-focus">
             <input
               id="showcase-days"
               type="number"
@@ -405,9 +407,9 @@ const ShowcaseModal = ({
             onClick={() => setDays((d) => clampDays(d + 1))}
             disabled={maxDays != null && days >= maxDays}
             aria-label={t('increase_days', 'Günü artır')}
-            className="flex h-9 w-9 items-center justify-center rounded border border-border bg-background-primary text-text-secondary transition-colors duration-150 hover:border-card-border-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-background-tertiary text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           </button>
         </div>
       </div>
@@ -422,7 +424,7 @@ const ShowcaseModal = ({
     <>
       <div className="sm:mr-auto">
         <span className="block text-sm text-text-tertiary">{t('total_amount_to_pay', 'Toplam Ödenecek Tutar')}</span>
-        <span className="text-xl font-semibold tabular-nums text-text-primary">
+        <span className="text-2xl font-bold tracking-tight tabular-nums text-text-primary">
           {totalCost != null ? formatCurrency(totalCost, 'TRY') : '—'}
         </span>
       </div>
@@ -439,7 +441,7 @@ const ShowcaseModal = ({
 
       {/* Price Breakdown */}
       <div>
-        <h4 className="mb-2 text-sm font-medium text-text-primary">{t('fee_breakdown', 'Ücret Dökümü')}</h4>
+        <h3 className="mb-2 text-base font-bold tracking-tight text-text-primary">{t('fee_breakdown', 'Ücret Dökümü')}</h3>
         <dl className="text-sm">
           <div className="flex justify-between gap-4 py-1.5">
             <dt className="text-text-secondary">{t('selected_showcase_duration', 'Seçilen Vitrin Süresi')}</dt>
@@ -468,8 +470,8 @@ const ShowcaseModal = ({
             </>
           )}
           <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-border-light pt-3">
-            <dt className="font-semibold text-text-primary">{t('grand_total', 'Genel Toplam')}</dt>
-            <dd className="text-base font-semibold tabular-nums text-text-primary">
+            <dt className="text-base font-bold text-text-primary">{t('grand_total', 'Genel Toplam')}</dt>
+            <dd className="text-xl font-bold tracking-tight tabular-nums text-text-primary">
               {totalCost != null ? formatCurrency(totalCost, 'TRY') : '—'}
             </dd>
           </div>
@@ -478,10 +480,10 @@ const ShowcaseModal = ({
 
       {/* E-Wallet Balance Card */}
       <div>
-        <h4 className="mb-2 text-sm font-medium text-text-primary">{t('payment_method', 'Ödeme Yöntemi')}</h4>
+        <h3 className="mb-2 text-base font-bold tracking-tight text-text-primary">{t('payment_method', 'Ödeme Yöntemi')}</h3>
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <div>
-            <p className="font-medium text-text-primary">{t('ewallet_balance', 'E-Cüzdan Bakiyesi')}</p>
+            <p className="text-base font-semibold text-text-primary">{t('ewallet_balance', 'E-Cüzdan Bakiyesi')}</p>
             <p className="mt-0.5 tabular-nums text-text-secondary">
               {t('current_label', 'Mevcut')}: {formatCurrency(Number(eWallet?.balance ?? 0), 'TRY')}
               {hasEnoughBalance && ` · ${t('after_transaction_remaining', 'İşlem sonrası kalan')}: ${formatCurrency(selectedQuote.balanceAfterPayment, 'TRY')}`}
@@ -496,7 +498,7 @@ const ShowcaseModal = ({
             )}
           </div>
           {!hasEnoughBalance && (
-            <Link to={ROUTES.EWALLET} onClick={onClose} className={buttonClasses('secondary', 'sm')}>
+            <Link to={ROUTES.EWALLET} onClick={onClose} className={buttonClasses('soft')}>
               {t('load_balance', 'Bakiye Yükle')}
             </Link>
           )}
@@ -518,7 +520,7 @@ const ShowcaseModal = ({
 
   const step2Footer = (
     <>
-        <Button variant="secondary" className="sm:mr-auto" onClick={() => backTo(1)} disabled={loading}>
+        <Button variant="soft" className="sm:mr-auto" onClick={() => backTo(1)} disabled={loading}>
           <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           <span>{t('change_duration', 'Süreyi Değiştir')}</span>
         </Button>
@@ -537,19 +539,19 @@ const ShowcaseModal = ({
   const renderStep3 = () => (
     <div className="space-y-6">
       {/* Compact Transaction Summary Bar */}
-      <div className="flex items-center justify-between gap-3 text-sm">
-        <span className="truncate font-medium text-text-primary">
+      <div className="flex items-center justify-between gap-4 rounded-lg bg-background-tertiary px-5 py-4 text-sm">
+        <span className="truncate font-semibold text-text-primary">
           {resolvedTitle} · <span className="tabular-nums text-text-secondary">{days} {t('showcase_days', 'Gün Vitrin')}</span>
         </span>
-        <span className="shrink-0 font-semibold tabular-nums text-text-primary">
+        <span className="shrink-0 text-xl font-bold tracking-tight tabular-nums text-text-primary">
           {formatCurrency(totalCost, 'TRY')}
         </span>
       </div>
 
       <div className="py-1 text-center">
-        <h4 className="text-base font-semibold text-text-primary">
+        <h3 className="text-xl font-semibold tracking-tight text-text-primary">
           {t('security_verification_code', 'Güvenlik Doğrulama Kodu')}
-        </h4>
+        </h3>
         <p className="mx-auto mt-1 max-w-sm text-sm text-text-secondary">
           {t('enter_6_digit_code_to_complete_payment', 'Ödemeyi tamamlamak için e-posta adresinize gönderilen 6 haneli doğrulama kodunu girin.')}
         </p>
@@ -564,7 +566,7 @@ const ShowcaseModal = ({
             type="button"
             onClick={handleRequestVerificationCode}
             disabled={loading}
-            className="inline-flex items-center gap-1 rounded font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
           >
             <RotateCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
             <span>{t('send_new_code', 'Yeni Kod Gönder')}</span>
@@ -572,7 +574,7 @@ const ShowcaseModal = ({
         </div>
       </div>
 
-      <div className="mx-auto max-w-xs">
+      <div>
         <OtpDigitInputGroup
           length={OTP_CODE_LENGTH}
           value={verificationCode}
@@ -598,7 +600,7 @@ const ShowcaseModal = ({
 
   const step3Footer = (
     <>
-        <Button variant="secondary" className="sm:mr-auto" onClick={() => backTo(2)} disabled={loading}>
+        <Button variant="soft" className="sm:mr-auto" onClick={() => backTo(2)} disabled={loading}>
           <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           <span>{t('back', 'Geri')}</span>
         </Button>
@@ -646,7 +648,7 @@ const ShowcaseModal = ({
           size="sm"
           footer={
             <>
-              <Button variant="secondary" onClick={onClose}>
+              <Button variant="soft" onClick={onClose}>
                 {t('cancel', 'İptal')}
               </Button>
               <Button
@@ -660,7 +662,7 @@ const ShowcaseModal = ({
             </>
           }
         >
-          <p className="text-sm leading-relaxed text-text-secondary">
+          <p className="text-base text-text-secondary">
             {t('upgrade_plan_showcase_limit_desc', {
               defaultValue: 'Mevcut {{plan}} planınız aynı anda en fazla {{max}} aktif vitrin ilanına izin vermektedir (Şu an aktif: {{current}}). Daha fazla ilanı vitrine çıkarmak için üyelik planınızı yükseltebilirsiniz.',
               plan,
@@ -680,12 +682,12 @@ const ShowcaseModal = ({
           title={t('something_went_wrong', 'Bir şeyler ters gitti')}
           size="sm"
           footer={
-            <Button variant="secondary" onClick={onClose}>
+            <Button variant="soft" onClick={onClose}>
               {t('close', 'Kapat')}
             </Button>
           }
         >
-          <p className="text-sm text-text-secondary">
+          <p className="text-base text-text-secondary">
             {listingError || t('failed_to_load_listing_info', 'İlan bilgileri yüklenemedi.')}
           </p>
         </Modal>
@@ -712,13 +714,13 @@ const ShowcaseModal = ({
                 className="min-w-0"
               >
                 <div
-                  className={`h-1 rounded-full transition-colors duration-150 ${isActive || isDone ? 'bg-accent-teal' : 'bg-border'
+                  className={`h-1 rounded-full transition-colors duration-150 ${isActive || isDone ? 'bg-text-primary' : 'bg-border'
                     }`}
                 />
                 <div className="mt-2 flex items-center gap-1.5">
                   <span
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${isDone
-                      ? 'bg-accent-teal text-white'
+                      ? 'bg-text-primary text-background-primary'
                       : isActive
                         ? 'border border-accent-teal text-accent-teal-800'
                         : 'border border-border text-text-muted'

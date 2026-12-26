@@ -1,327 +1,224 @@
-import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { aiChatService } from '../services/aiChatService';
-import { Plus, X, BrainCircuit } from 'lucide-react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Button from '@/common/components/ui/Button';
-import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
+import { Plus, X } from 'lucide-react';
+import Alert from '../../common/components/ui/Alert.jsx';
+import ErrorState from '../../common/components/ui/ErrorState.jsx';
+import Skeleton from '../../common/components/ui/Skeleton.jsx';
+import { FieldLabel } from '../../common/components/forms/FormPrimitives.jsx';
+import { inputNormal } from '../../common/components/forms/inputStyles.js';
+import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { useAuraMemory, useUpdateAuraMemory } from '../hooks/useAuraMemory.js';
 
-export default function AuraMemoryProfileHub() {
+const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+const CURRENCIES = ['TRY', 'USD', 'EUR'];
+// Limits of UserMemoryDto.
+const LIMITS = { NAME: 60, INTEREST: 60, INTERESTS: 20, NOTES: 500 };
+
+const toAmount = (value) => (value === '' ? null : Number(value));
+
+/** Saved words as removable chips; the add button turns into a field in place. */
+const ChipEditor = ({ label, items, addLabel, placeholder, maxItems, onChange }) => {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const [newInterest, setNewInterest] = useState('');
-  const [newBrand, setNewBrand] = useState('');
+  const labelId = useId();
+  const [adding, setAdding] = useState(false);
+  const [text, setText] = useState('');
 
-  // Local state for editable form fields
-  const [userName, setUserName] = useState('');
-  const [preferredTone, setPreferredTone] = useState('');
-  const [userNotes, setUserNotes] = useState('');
-  const [budgetMin, setBudgetMin] = useState('');
-  const [budgetMax, setBudgetMax] = useState('');
-  const [budgetCurrency, setBudgetCurrency] = useState('TRY');
+  const commit = () => {
+    const value = text.trim();
+    setText('');
+    setAdding(false);
+    if (value && !items.includes(value)) onChange([...items, value]);
+  };
 
-  const { data: memory, isLoading } = useQuery({
-    queryKey: QUERY_KEYS.ai.memory,
-    queryFn: aiChatService.getMemory,
-    select: (res) => res?.data
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: aiChatService.updateMemory,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ai.memory });
+  const onKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commit();
+    } else if (event.key === 'Escape') {
+      // Closes the field, not the dialog around it.
+      event.stopPropagation();
+      event.nativeEvent.stopImmediatePropagation();
+      setText('');
+      setAdding(false);
     }
-  });
-
-  // Sync server data to local inputs
-  useEffect(() => {
-    if (memory) {
-      setUserName(memory.userName || '');
-      setPreferredTone(memory.preferredTone || 'Friendly');
-      setUserNotes(memory.userNotes || '');
-      setBudgetMin(memory.secondHandProfile?.budget?.min ?? '');
-      setBudgetMax(memory.secondHandProfile?.budget?.max ?? '');
-      setBudgetCurrency(memory.secondHandProfile?.budget?.currency || 'TRY');
-    }
-  }, [memory]);
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-8 space-y-3">
-        <BrainCircuit className="h-6 w-6 text-text-muted animate-pulse" strokeWidth={1.5} />
-        <span className="text-sm text-text-muted">{t("loading_ai_memory", "Aura hafızası yükleniyor...")}</span>
-      </div>
-    );
-  }
-
-  const handleSaveField = () => {
-    const updatedProfile = {
-      categories: memory?.secondHandProfile?.categories || [],
-      brands: memory?.secondHandProfile?.brands || [],
-      budget: {
-        min: budgetMin !== '' ? Number(budgetMin) : null,
-        max: budgetMax !== '' ? Number(budgetMax) : null,
-        currency: budgetCurrency
-      }
-    };
-
-    updateMutation.mutate({
-      userName,
-      preferredTone,
-      permanentInterests: memory?.permanentInterests || [],
-      userNotes,
-      secondHandProfile: updatedProfile
-    });
   };
-
-  const handleAddInterest = (e) => {
-    e.preventDefault();
-    if (!newInterest.trim()) return;
-
-    const interests = [...(memory?.permanentInterests || [])];
-    if (!interests.includes(newInterest.trim())) {
-      interests.push(newInterest.trim());
-      updateMutation.mutate({
-        ...memory,
-        userName,
-        preferredTone,
-        userNotes,
-        permanentInterests: interests,
-        secondHandProfile: memory?.secondHandProfile
-      });
-    }
-    setNewInterest('');
-  };
-
-  const handleRemoveInterest = (interestToRemove) => {
-    const interests = (memory?.permanentInterests || []).filter(i => i !== interestToRemove);
-    updateMutation.mutate({
-      ...memory,
-      userName,
-      preferredTone,
-      userNotes,
-      permanentInterests: interests,
-      secondHandProfile: memory?.secondHandProfile
-    });
-  };
-
-  const handleAddBrand = (e) => {
-    e.preventDefault();
-    if (!newBrand.trim()) return;
-
-    const brands = [...(memory?.secondHandProfile?.brands || [])];
-    if (!brands.includes(newBrand.trim())) {
-      brands.push(newBrand.trim());
-      updateMutation.mutate({
-        ...memory,
-        userName,
-        preferredTone,
-        userNotes,
-        secondHandProfile: {
-          ...memory?.secondHandProfile,
-          brands
-        }
-      });
-    }
-    setNewBrand('');
-  };
-
-  const handleRemoveBrand = (brandToRemove) => {
-    const brands = (memory?.secondHandProfile?.brands || []).filter(b => b !== brandToRemove);
-    updateMutation.mutate({
-      ...memory,
-      userName,
-      preferredTone,
-      userNotes,
-      secondHandProfile: {
-        ...memory?.secondHandProfile,
-        brands
-      }
-    });
-  };
-
-  const inputClass = "w-full rounded border border-border bg-background-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:border-border-focus focus:outline-none";
 
   return (
-    <div className="space-y-4 text-left">
-      {/* Name & Tone */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label className="text-sm font-medium text-text-secondary block mb-1">{t("how_to_address_you", "Nasıl Hitap Etsin?")}</label>
+    <div role="group" aria-labelledby={labelId}>
+      <FieldLabel as="span" id={labelId}>{label}</FieldLabel>
+      <div className="flex flex-wrap gap-2">
+        {items.map((item) => (
+          <span key={item} className="inline-flex h-10 min-w-0 max-w-full items-center rounded-full bg-background-tertiary pl-4 text-sm font-medium text-text-primary">
+            <span className="truncate">{item}</span>
+            <button
+              type="button"
+              onClick={() => onChange(items.filter((i) => i !== item))}
+              aria-label={t('remove_interest_item', '{{item}} kaldır', { item })}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-tertiary hover:text-text-primary ${FOCUS}`}
+            >
+              <X className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+            </button>
+          </span>
+        ))}
+        {adding ? (
           <input
-            type="text"
-            value={userName}
-            onChange={(e) => setUserName(e.target.value)}
-            onBlur={handleSaveField}
-            placeholder={t("name_placeholder", "İsim")}
-            className={inputClass}
+            autoFocus
+            value={text}
+            maxLength={LIMITS.INTEREST}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={onKeyDown}
+            onBlur={commit}
+            placeholder={placeholder}
+            aria-label={addLabel}
+            className={`h-10 w-44 rounded-full border border-border bg-background-primary px-4 text-sm text-text-primary placeholder:text-text-muted ${FOCUS}`}
           />
+        ) : items.length < maxItems && (
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-dashed border-border-dark px-4 text-sm font-semibold text-text-secondary hover:bg-background-secondary hover:text-text-primary ${FOCUS}`}
+          >
+            <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+            {addLabel}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const MemoryForm = ({ memory }) => {
+  const { t } = useTranslation();
+  const id = useId();
+  const update = useUpdateAuraMemory();
+  const profile = memory?.secondHandProfile;
+  const [draft, setDraft] = useState({
+    userName: memory?.userName || '',
+    preferredTone: memory?.preferredTone || 'Friendly',
+    interests: memory?.permanentInterests || [],
+    brands: profile?.brands || [],
+    min: profile?.budget?.min ?? '',
+    max: profile?.budget?.max ?? '',
+    currency: profile?.budget?.currency || 'TRY',
+    userNotes: memory?.userNotes || '',
+  });
+
+  const save = (next) => update.mutate({
+    userName: next.userName,
+    preferredTone: next.preferredTone,
+    permanentInterests: next.interests,
+    userNotes: next.userNotes,
+    secondHandProfile: {
+      categories: profile?.categories || [],
+      brands: next.brands,
+      budget: { min: toAmount(next.min), max: toAmount(next.max), currency: next.currency },
+    },
+  });
+  const change = (field) => (e) => setDraft((prev) => ({ ...prev, [field]: e.target.value }));
+  const changeAndSave = (field, value) => {
+    const next = { ...draft, [field]: value };
+    setDraft(next);
+    save(next);
+  };
+  const saveOnBlur = () => save(draft);
+
+  return (
+    <div className="space-y-6 text-left">
+      {update.isError && (
+        <Alert type="error" message={getErrorMessage(update.error, t('aura_memory_save_failed', 'Değişiklik kaydedilemedi. Lütfen tekrar dene.'))} />
+      )}
+
+      <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+        <div>
+          <FieldLabel htmlFor={`${id}-name`}>{t('how_to_address_you', 'Sana nasıl hitap etsin?')}</FieldLabel>
+          <input id={`${id}-name`} type="text" maxLength={LIMITS.NAME} value={draft.userName} onChange={change('userName')} onBlur={saveOnBlur} placeholder={t('name_placeholder', 'İsim')} className={inputNormal} />
         </div>
         <div>
-          <label className="text-sm font-medium text-text-secondary block mb-1">{t("conversation_tone", "Konuşma Tonu")}</label>
-          <select
-            value={preferredTone}
-            onChange={(e) => {
-              setPreferredTone(e.target.value);
-              const updatedProfile = {
-                categories: memory?.secondHandProfile?.categories || [],
-                brands: memory?.secondHandProfile?.brands || [],
-                budget: {
-                  min: budgetMin !== '' ? Number(budgetMin) : null,
-                  max: budgetMax !== '' ? Number(budgetMax) : null,
-                  currency: budgetCurrency
-                }
-              };
-              updateMutation.mutate({
-                userName,
-                preferredTone: e.target.value,
-                permanentInterests: memory?.permanentInterests || [],
-                userNotes,
-                secondHandProfile: updatedProfile
-              });
-            }}
-            className={inputClass}
-          >
-            <option value="Friendly">{t("tone_friendly", "Samimi / Dostça")}</option>
-            <option value="Formal">{t("tone_formal", "Resmi")}</option>
-            <option value="Casual">{t("tone_casual", "Günlük / Rahat")}</option>
-            <option value="Serious">{t("tone_serious", "Ciddi")}</option>
+          <FieldLabel htmlFor={`${id}-tone`}>{t('conversation_tone', 'Konuşma tonu')}</FieldLabel>
+          <select id={`${id}-tone`} value={draft.preferredTone} onChange={(e) => changeAndSave('preferredTone', e.target.value)} className={inputNormal}>
+            <option value="Friendly">{t('tone_friendly', 'Samimi / Dostça')}</option>
+            <option value="Formal">{t('tone_formal', 'Resmi')}</option>
+            <option value="Casual">{t('tone_casual', 'Günlük / Rahat')}</option>
+            <option value="Serious">{t('tone_serious', 'Ciddi')}</option>
           </select>
         </div>
       </div>
 
-      {/* Interests Section */}
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-text-secondary block">{t("interests_label", "İlgi Alanları (Kelime/Kategori)")}</label>
-        <div className="flex flex-wrap gap-1.5">
-          {memory?.permanentInterests?.map(interest => (
-            <span key={interest} className="inline-flex items-center gap-1.5 text-xs font-medium bg-background-tertiary border border-border-light px-2.5 py-1 rounded-sm text-text-primary">
-              {interest}
-              <button type="button" onClick={() => handleRemoveInterest(interest)} aria-label={t('remove_interest_item', '{{item}} kaldır', { item: interest })} className="text-text-muted hover:text-status-error transition-colors">
-                <X className="w-3 h-3" strokeWidth={1.5} />
-              </button>
-            </span>
-          ))}
-          {(!memory?.permanentInterests || memory.permanentInterests.length === 0) && (
-            <span className="text-sm text-text-tertiary">{t("no_saved_interests", "Kayıtlı ilgi alanı yok.")}</span>
-          )}
-        </div>
-        <form onSubmit={handleAddInterest} className="flex gap-2">
-          <input
-            type="text"
-            value={newInterest}
-            onChange={(e) => setNewInterest(e.target.value)}
-            placeholder={t("add_interest_placeholder", "İlgi alanı ekle... (örn: Bisiklet)")}
-            className={inputClass}
-          />
-          <Button type="submit" variant="secondary" size="md">
-            <Plus className="w-4 h-4" strokeWidth={1.5} />
-            <span>{t('add', 'Ekle')}</span>
-          </Button>
-        </form>
-      </div>
+      <ChipEditor
+        label={t('interests_label', 'İlgi alanların')}
+        items={draft.interests}
+        maxItems={LIMITS.INTERESTS}
+        addLabel={t('add_interest', 'İlgi alanı ekle')}
+        placeholder={t('add_interest_placeholder', 'Örneğin: Bisiklet')}
+        onChange={(interests) => changeAndSave('interests', interests)}
+      />
+      <ChipEditor
+        label={t('preferred_brands', 'Sevdiğin markalar')}
+        items={draft.brands}
+        maxItems={LIMITS.INTERESTS}
+        addLabel={t('add_brand', 'Marka ekle')}
+        placeholder={t('add_brand_placeholder', 'Örneğin: Apple')}
+        onChange={(brands) => changeAndSave('brands', brands)}
+      />
 
-      {/* Brands Section */}
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-text-secondary block">{t("preferred_brands", "Tercih Ettiği Markalar")}</label>
-        <div className="flex flex-wrap gap-1.5">
-          {memory?.secondHandProfile?.brands?.map(brand => (
-            <span key={brand} className="inline-flex items-center gap-1.5 text-xs font-medium bg-background-tertiary border border-border-light px-2.5 py-1 rounded-sm text-text-primary">
-              {brand}
-              <button type="button" onClick={() => handleRemoveBrand(brand)} aria-label={t('remove_brand_item', '{{item}} kaldır', { item: brand })} className="text-text-muted hover:text-status-error transition-colors">
-                <X className="w-3 h-3" strokeWidth={1.5} />
-              </button>
-            </span>
-          ))}
-          {(!memory?.secondHandProfile?.brands || memory.secondHandProfile.brands.length === 0) && (
-            <span className="text-sm text-text-tertiary">{t("no_saved_brands", "Kayıtlı marka yok.")}</span>
-          )}
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-semibold text-text-primary">{t('budget_preference', 'Bütçen')}</legend>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+          <label>
+            <span className="mb-1 block text-sm text-text-tertiary">{t('budget_min', 'En az')}</span>
+            <input type="number" min="0" inputMode="numeric" value={draft.min} onChange={change('min')} onBlur={saveOnBlur} className={inputNormal} />
+          </label>
+          <label>
+            <span className="mb-1 block text-sm text-text-tertiary">{t('budget_max', 'En çok')}</span>
+            <input type="number" min="0" inputMode="numeric" value={draft.max} onChange={change('max')} onBlur={saveOnBlur} className={inputNormal} />
+          </label>
+          <label className="col-span-2 sm:col-span-1">
+            <span className="mb-1 block text-sm text-text-tertiary">{t('currency', 'Para Birimi')}</span>
+            <select value={draft.currency} onChange={(e) => changeAndSave('currency', e.target.value)} className={inputNormal}>
+              {CURRENCIES.map((code) => <option key={code} value={code}>{code}</option>)}
+            </select>
+          </label>
         </div>
-        <form onSubmit={handleAddBrand} className="flex gap-2">
-          <input
-            type="text"
-            value={newBrand}
-            onChange={(e) => setNewBrand(e.target.value)}
-            placeholder={t("add_brand_placeholder", "Marka ekle... (örn: Apple)")}
-            className={inputClass}
-          />
-          <Button type="submit" variant="secondary" size="md">
-            <Plus className="w-4 h-4" strokeWidth={1.5} />
-            <span>{t('add', 'Ekle')}</span>
-          </Button>
-        </form>
-      </div>
+      </fieldset>
 
-      {/* Budget Preferences */}
-      <div className="space-y-2">
-        <label className="text-sm font-medium text-text-secondary block">{t("budget_preference", "Bütçe Tercihi")}</label>
-        <div className="flex gap-2 items-center">
-          <input
-            type="number"
-            placeholder={t("min", "Min")}
-            value={budgetMin}
-            onChange={(e) => setBudgetMin(e.target.value)}
-            onBlur={handleSaveField}
-            className={inputClass}
-          />
-          <span className="text-text-tertiary text-sm">–</span>
-          <input
-            type="number"
-            placeholder={t("max", "Max")}
-            value={budgetMax}
-            onChange={(e) => setBudgetMax(e.target.value)}
-            onBlur={handleSaveField}
-            className={inputClass}
-          />
-          <select
-            value={budgetCurrency}
-            onChange={(e) => {
-              setBudgetCurrency(e.target.value);
-              const updatedProfile = {
-                categories: memory?.secondHandProfile?.categories || [],
-                brands: memory?.secondHandProfile?.brands || [],
-                budget: {
-                  min: budgetMin !== '' ? Number(budgetMin) : null,
-                  max: budgetMax !== '' ? Number(budgetMax) : null,
-                  currency: e.target.value
-                }
-              };
-              updateMutation.mutate({
-                userName,
-                preferredTone,
-                permanentInterests: memory?.permanentInterests || [],
-                userNotes,
-                secondHandProfile: updatedProfile
-              });
-            }}
-            className="w-24 rounded border border-border bg-background-primary px-3 py-2 text-sm text-text-primary focus:border-border-focus focus:outline-none"
-          >
-            <option value="TRY">TRY</option>
-            <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-          </select>
-        </div>
-      </div>
-
-      {/* User Notes */}
       <div>
-        <label className="text-sm font-medium text-text-secondary block mb-1">{t("auras_special_notes", "Aura'nın Özel Notları (Hedefler, Tercihler)")}</label>
+        <FieldLabel htmlFor={`${id}-notes`}>{t('auras_special_notes', 'Bilmesini istediklerin')}</FieldLabel>
         <textarea
-          value={userNotes}
-          onChange={(e) => setUserNotes(e.target.value)}
-          onBlur={handleSaveField}
-          placeholder={t("special_notes_placeholder", "İlan arayışları, kargo kısıtlamaları veya özel notlar...")}
+          id={`${id}-notes`}
           rows={3}
-          className={`${inputClass} resize-none`}
+          maxLength={LIMITS.NOTES}
+          value={draft.userNotes}
+          onChange={change('userNotes')}
+          onBlur={saveOnBlur}
+          placeholder={t('special_notes_placeholder', 'Örneğin: Elden teslimi tercih ediyorum.')}
+          className={`${inputNormal} resize-none`}
         />
       </div>
 
-      {updateMutation.isPending && (
-        <div className="flex items-center gap-2 text-sm text-text-secondary">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-          <span>{t("saving", "Kaydediliyor...")}</span>
-        </div>
-      )}
+      <p role="status" className="h-5 text-sm text-text-tertiary">
+        {update.isPending ? t('saving', 'Kaydediliyor...') : update.isSuccess ? t('aura_memory_saved', 'Kaydedildi') : ''}
+      </p>
     </div>
   );
+};
+
+export default function AuraMemoryProfileHub() {
+  const { t } = useTranslation();
+  // Aura adds to the memory while chatting, so the form starts from a fresh answer and not from the cache.
+  const { data: memory, isError, isFetchedAfterMount, refetch } = useAuraMemory({ refetchOnMount: 'always' });
+
+  if (!isFetchedAfterMount) {
+    return (
+      <div className="space-y-6" aria-busy="true" aria-label={t('loading_ai_memory', 'Aura hafızası yükleniyor...')}>
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-24 w-full" />
+      </div>
+    );
+  }
+  if (isError && !memory) {
+    return <ErrorState size="compact" title={t('aura_memory_load_failed', 'Aura hafızası yüklenemedi')} onRetry={refetch} />;
+  }
+  return <MemoryForm memory={memory} />;
 }

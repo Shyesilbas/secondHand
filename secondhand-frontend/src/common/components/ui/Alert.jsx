@@ -18,7 +18,7 @@ const Alert = ({ type = 'error', message, action }) => {
  const Icon = ICONS[type] || ICONS.error;
 
  return (
- <div role="alert" className={`${c.bg} flex flex-col gap-3 rounded px-4 py-3 sm:flex-row sm:items-center`}>
+ <div role="alert" className={`${c.bg} flex flex-col gap-3 rounded-md px-4 py-3.5 sm:flex-row sm:items-center`}>
  <div className="flex min-w-0 flex-1 items-start gap-2.5">
  <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${c.icon}`} strokeWidth={1.5} aria-hidden />
  <p className={`text-sm ${c.text}`}>{message}</p>

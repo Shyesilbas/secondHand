@@ -79,31 +79,31 @@ const CancelRefundModal = ({
  };
  const allItemsSelected = selectedItems.length === openItems.length;
  return <Modal isOpen={isOpen} onClose={isSubmitting ? () => {} : handleClose} title={title} size="lg" footer={<>
- <Button variant="secondary" onClick={handleClose} disabled={isSubmitting}>{t("cancel")}</Button>
+ <Button variant="soft" onClick={handleClose} disabled={isSubmitting}>{t('give_up', 'Vazgeç')}</Button>
  <Button type="submit" form="cancel-refund-form" disabled={isSubmitting || !reason}>{isSubmitting ? t("processing", "İşleniyor…") : submitLabel}</Button>
  </>}>
  <form id="cancel-refund-form" onSubmit={handleSubmit} noValidate className="space-y-5">
  {openItems.length > 0 && <fieldset>
  <div className="mb-2 flex items-center justify-between">
- <legend className="text-sm font-medium text-text-primary">{t("select_items")} <span className="tabular-nums text-text-tertiary">({selectedItems.length} {t("of")} {openItems.length} {t("selected")})</span></legend>
- {openItems.length > 1 && <button type="button" onClick={handleSelectAll} className="text-sm text-text-secondary underline-offset-2 hover:text-text-primary hover:underline">
+ <legend className="text-sm font-semibold text-text-primary">{t("select_items")} <span className="font-normal tabular-nums text-text-tertiary">({selectedItems.length} {t("of")} {openItems.length} {t("selected")})</span></legend>
+ {openItems.length > 1 && <button type="button" onClick={handleSelectAll} className="text-sm font-semibold text-text-link hover:text-text-linkHover">
  {allItemsSelected ? t("deselect_all", "Seçimi Kaldır") : t("select_all", "Tümünü Seç")}
  </button>}
  </div>
  <div className="divide-y divide-border-light">
- {openItems.map(item => <label key={item.id} className="flex cursor-pointer items-center gap-3 py-2.5">
- <input type="checkbox" checked={selectedItems.includes(item.id)} onChange={() => handleItemToggle(item.id)} className="h-4 w-4 rounded-sm border-border text-primary focus:ring-border-focus" />
+ {openItems.map(item => <label key={item.id} className="flex cursor-pointer items-center gap-3 py-3">
+ <input type="checkbox" checked={selectedItems.includes(item.id)} onChange={() => handleItemToggle(item.id)} className="h-5 w-5 shrink-0 accent-accent-teal" />
  <span className="min-w-0 flex-1">
- <span className="block truncate text-sm text-text-primary">{item.listing?.title || item.listing?.listingNo}</span>
- <span className="block text-xs tabular-nums text-text-tertiary">{t("qty")}{item.quantity} · {formatCurrency(item.totalPrice, order.currency)}</span>
+ <span className="block truncate text-base font-semibold text-text-primary">{item.listing?.title || item.listing?.listingNo}</span>
+ <span className="block text-sm tabular-nums text-text-tertiary">{t("qty")}{item.quantity} · {formatCurrency(item.totalPrice, order.currency)}</span>
  </span>
  </label>)}
  </div>
  </fieldset>}
 
  <div>
- <label htmlFor="cancel-refund-reason" className="mb-1.5 block text-sm font-medium text-text-primary">{t("reason")}</label>
- <select id="cancel-refund-reason" value={reason} onChange={e => setReason(e.target.value)} className={`${error && !reason ? inputError : inputNormal} h-10`} required>
+ <label htmlFor="cancel-refund-reason" className="mb-1.5 block text-sm font-semibold text-text-primary">{t("reason")}</label>
+ <select id="cancel-refund-reason" value={reason} onChange={e => setReason(e.target.value)} className={`${error && !reason ? inputError : inputNormal}`} required>
  <option value="">{t("select_a_reason")}</option>
  {Object.keys(CANCEL_REFUND_REASON_LABELS).map((value) => <option key={value} value={value}>
  {getCancelRefundReasonLabel(t, value)}
@@ -112,8 +112,8 @@ const CancelRefundModal = ({
  </div>
 
  <div>
- <label htmlFor="cancel-refund-details" className="mb-1.5 block text-sm font-medium text-text-primary">{t("additional_details_optional")}</label>
- <textarea id="cancel-refund-details" value={reasonText} onChange={e => setReasonText(e.target.value)} rows={4} className={`${inputNormal} resize-none py-2`} placeholder={t("please_provide_more_details_about_your_r")} />
+ <label htmlFor="cancel-refund-details" className="mb-1.5 block text-sm font-semibold text-text-primary">{t("additional_details_optional")}</label>
+ <textarea id="cancel-refund-details" value={reasonText} onChange={e => setReasonText(e.target.value)} rows={4} className={`${inputNormal} resize-none`} placeholder={t("please_provide_more_details_about_your_r")} />
  </div>
 
  <FieldError error={error} />

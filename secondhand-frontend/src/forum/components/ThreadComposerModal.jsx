@@ -1,17 +1,22 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Button, Modal } from '../../common/components/ui/index.js';
-import { FieldError } from '../../common/components/forms/FormPrimitives.jsx';
+import { Chip, FieldError, FieldLabel } from '../../common/components/forms/FormPrimitives.jsx';
 import { inputNormal } from '../../common/components/forms/inputStyles.js';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { getForumVisibilitySettings } from '../utils/forumVisibilitySettings.js';
-import { FORUM_AUTHOR_VISIBILITY, FORUM_CATEGORIES } from '../forumConstants.js';
+import { FORUM_AUTHOR_VISIBILITY, FORUM_CATEGORIES, FORUM_CATEGORY_LABELS } from '../forumConstants.js';
 
-const COMPOSABLE_CATEGORIES = [
-  { id: FORUM_CATEGORIES.SUGGESTIONS, labelKey: 'forum_cat_suggestion_singular', fallback: 'Öneri' },
-  { id: FORUM_CATEGORIES.COMPLAINTS, labelKey: 'forum_cat_complaint_singular', fallback: 'Şikayet' },
-];
+// Same limits as the backend's create request.
+const TITLE = { min: 5, max: 150 };
+const DESCRIPTION = { min: 10, max: 4000 };
+
+const MinLengthHint = ({ length, min }) => {
+  const { t } = useTranslation();
+  if (length === 0 || length >= min) return null;
+  return <p className="mt-1.5 text-sm text-text-tertiary">{t('min_length_hint', { defaultValue: 'En az {{min}} karakter yaz.', min })}</p>;
+};
 
 export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => {
   const { t } = useTranslation();
@@ -34,7 +39,7 @@ export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => 
   }, [isOpen, defaultCategory]);
 
   const canSubmit = useMemo(
-    () => String(title || '').trim().length >= 5 && String(description || '').trim().length >= 10 && !submitting,
+    () => String(title || '').trim().length >= TITLE.min && String(description || '').trim().length >= DESCRIPTION.min && !submitting,
     [description, submitting, title]
   );
 
@@ -97,7 +102,7 @@ export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => 
       size="lg"
       footer={
         <>
-          <Button variant="secondary" onClick={handleClose} disabled={submitting}>
+          <Button variant="soft" onClick={handleClose} disabled={submitting}>
             {t('close', 'Kapat')}
           </Button>
           <Button onClick={handleSubmit} disabled={!canSubmit}>
@@ -106,75 +111,49 @@ export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => 
         </>
       }
     >
-      <div className="space-y-4">
+      <div className="space-y-5">
         <FieldError error={error} />
 
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-text-primary">
+          <legend className="mb-2 text-sm font-semibold text-text-primary">
             {t('forum_category_label', 'Kategori')}
           </legend>
-          <div className="grid grid-cols-2 gap-2">
-            {COMPOSABLE_CATEGORIES.map((item) => {
-              const active = selectedCategory === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelectedCategory(item.id)}
-                  disabled={submitting}
-                  className={`h-10 rounded border px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 ${
-                    active
-                      ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800 ring-1 ring-accent-teal'
-                      : 'border-border bg-background-primary text-text-secondary hover:border-card-border-hover hover:text-text-primary'
-                  }`}
-                >
-                  {t(item.labelKey, item.fallback)}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(FORUM_CATEGORY_LABELS).map(([id, item]) => (
+              <Chip key={id} selected={selectedCategory === id} onClick={() => setSelectedCategory(id)} disabled={submitting}>
+                {t(item.labelKey, item.label)}
+              </Chip>
+            ))}
           </div>
         </fieldset>
 
         <div>
-          <div className="mb-1 flex items-center justify-between">
-            <label htmlFor={titleInputId} className="text-sm font-medium text-text-primary">
-              {t('title', 'Başlık')}
-            </label>
-            <span className={`text-xs tabular-nums ${titleLen >= 5 ? 'text-text-tertiary' : 'text-status-warning-text'}`}>
-              {titleLen}/150
-            </span>
-          </div>
+          <FieldLabel htmlFor={titleInputId} counter={`${titleLen}/${TITLE.max}`}>{t('title', 'Başlık')}</FieldLabel>
           <input
             id={titleInputId}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            maxLength={150}
-            className={`${inputNormal} h-10`}
+            maxLength={TITLE.max}
+            className={inputNormal}
             placeholder={t('write_a_clear_descriptive_title', 'Açık ve açıklayıcı bir başlık yazın')}
             disabled={submitting}
           />
+          <MinLengthHint length={titleLen} min={TITLE.min} />
         </div>
 
         <div>
-          <div className="mb-1 flex items-center justify-between">
-            <label htmlFor={descInputId} className="text-sm font-medium text-text-primary">
-              {t('description', 'Açıklama')}
-            </label>
-            <span className={`text-xs tabular-nums ${descLen >= 10 ? 'text-text-tertiary' : 'text-status-warning-text'}`}>
-              {descLen}/5000
-            </span>
-          </div>
+          <FieldLabel htmlFor={descInputId} counter={`${descLen}/${DESCRIPTION.max}`}>{t('description', 'Açıklama')}</FieldLabel>
           <textarea
             id={descInputId}
             rows={6}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            maxLength={5000}
+            maxLength={DESCRIPTION.max}
             className={`${inputNormal} resize-none`}
             placeholder={t('add_details_about_your_thread', 'Konunuz hakkında detaylar ekleyin...')}
             disabled={submitting}
           />
+          <MinLengthHint length={descLen} min={DESCRIPTION.min} />
         </div>
 
         <p className="text-sm text-text-secondary">

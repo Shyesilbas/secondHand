@@ -1,16 +1,16 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FileText } from 'lucide-react';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useEnums } from '../../common/hooks/useEnums.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { createFormRegistry, isCreateSelectionComplete } from '../config/listingConfig.js';
 import { isSameSelection, readListingDraft, removeListingDraft } from '../utils/listingDraft.js';
+import ResumeDraft from '../components/form/ResumeDraft.jsx';
 import RestrictionBanner from '../../complaint/components/RestrictionBanner.jsx';
 import { useMyRestriction } from '../../complaint/hooks/useComplaints.js';
 import PageContainer from '../../common/components/layout/PageContainer.jsx';
-import { Alert, Button, EmptyState } from '../../common/components/ui/index.js';
+import { Alert, Button } from '../../common/components/ui/index.js';
 import { ROUTES } from '../../common/constants/routes.js';
 
 /** Form only; category + selectors are completed on /listings/prefilter?flow=create */
@@ -65,29 +65,15 @@ const CreateListingPage = () => {
   if (draft && !isSameSelection(listingType, draft.selection, selection)
     && isCreateSelectionComplete(listingType, draft.selection, enums)) {
     return (
-      <PageContainer className="max-w-2xl py-10">
-        <EmptyState
-          icon={FileText}
-          titleAs="h1"
-          title={t('listing_draft_found_title', 'Bu kategoride yarım kalan bir ilanın var')}
-          description={t('listing_draft_found_desc', {
-            defaultValue: '"{{title}}" ilanını tamamlamadın. Yeni ilana başlarsan yarım kalan bilgiler silinir.',
-            title: String(draft.data.title || '').trim() || t('untitled_listing', 'İsimsiz İlan'),
-          })}
-        >
-          <div className="flex flex-col justify-center gap-2 sm:flex-row-reverse">
-            <Button
-              onClick={() => navigate(ROUTES.CREATE_LISTING, {
-                replace: true,
-                state: { fromListingPrefilter: true, listingType, selection: draft.selection },
-              })}
-            >
-              {t('listing_draft_resume', 'Kaldığın yerden devam et')}
-            </Button>
-            <Button variant="secondary" onClick={discardDraft}>{t('listing_draft_start_new', 'Yeni ilana başla')}</Button>
-          </div>
-        </EmptyState>
-      </PageContainer>
+      <ResumeDraft
+        draft={draft}
+        listingType={listingType}
+        onResume={() => navigate(ROUTES.CREATE_LISTING, {
+          replace: true,
+          state: { fromListingPrefilter: true, listingType, selection: draft.selection },
+        })}
+        onStartNew={discardDraft}
+      />
     );
   }
 
@@ -109,7 +95,7 @@ const CreateListingPage = () => {
                     t('listing_draft_restart', 'Baştan başla'),
                     t('listing_draft_restart_confirm', 'Bu ilan için girdiğin bilgiler silinecek. Devam edilsin mi?'),
                     discardDraft,
-                    { confirmLabel: t('listing_draft_restart', 'Baştan başla') },
+                    { confirmLabel: t('listing_draft_restart', 'Baştan başla'), danger: true },
                   )}
                 >
                   {t('listing_draft_restart', 'Baştan başla')}

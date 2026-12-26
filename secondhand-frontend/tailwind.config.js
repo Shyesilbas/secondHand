@@ -190,8 +190,9 @@ export default {
       strokeWidth: { 1.5: '1.5' },
       // Columns that stick below the header (4rem), or below the header and the category bar (another 3rem).
       height: { 'below-header': 'calc(100dvh - 4rem)', 'below-categories': 'calc(100dvh - 7rem)' },
-      // Listing grids fill by card width (about 216-240px), so columns follow the space left by the filter sidebar.
-      gridTemplateColumns: { listing: 'repeat(auto-fill, minmax(13.5rem, 1fr))' },
+      maxHeight: { 'below-header': 'calc(100dvh - 4rem)', 'below-categories': 'calc(100dvh - 7rem)' },
+      // Listing grids fill by card width (about 200-240px), so columns follow the space left by the filter sidebar.
+      gridTemplateColumns: { listing: 'repeat(auto-fill, minmax(12rem, 1fr))' },
       fontFamily: theme.typography.fontFamily,
       fontSize: theme.typography.fontSize,
     },

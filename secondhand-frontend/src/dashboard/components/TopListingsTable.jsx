@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Package } from 'lucide-react';
 import { ROUTES } from '../../common/constants/routes.js';
 import { formatCurrency } from '../../common/formatters.js';
-import { optimizeCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
+import { fitCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
 import { CardEmpty } from './DashboardUi.jsx';
 import { DASHBOARD_CURRENCY } from '../dashboardConstants.js';
 
@@ -21,28 +21,28 @@ const TopListingsTable = ({ listings = [] }) => {
         <li key={listing.listingId}>
           <Link
             to={ROUTES.LISTING_DETAIL(listing.listingId)}
-            className="-mx-2 flex items-center gap-3 rounded px-2 py-2.5 transition-colors duration-150 hover:bg-background-secondary"
+            className="group flex items-center gap-4 rounded-sm py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <span className="w-4 shrink-0 text-right text-sm tabular-nums text-text-tertiary">{index + 1}</span>
             {listing.mainImageUrl ? (
               <img
-                src={optimizeCloudinaryUrl(listing.mainImageUrl, { width: 80, height: 80, crop: 'fill' })}
+                src={fitCloudinaryUrl(listing.mainImageUrl, { width: 160, height: 160 })}
                 alt=""
-                className="h-10 w-10 shrink-0 rounded object-cover"
+                className="h-16 w-16 shrink-0 rounded-md bg-secondary-200 object-contain"
               />
             ) : (
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-background-tertiary">
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md bg-secondary-200">
                 <Package className="h-4 w-4 text-text-muted" strokeWidth={1.5} aria-hidden />
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm text-text-primary">{listing.title}</p>
+              <p className="truncate text-base font-semibold text-text-primary group-hover:underline">{listing.title}</p>
               <p className="text-sm tabular-nums text-text-tertiary">
                 {t('dash_sale_count', { defaultValue: '{{count}} satış', count: listing.orderCount || 0 })}
                 {listing.averageRating > 0 && ` · ${listing.averageRating.toFixed(1)} puan`}
               </p>
             </div>
-            <span className="shrink-0 text-sm font-medium tabular-nums text-text-primary">
+            <span className="shrink-0 text-base font-bold tracking-tight tabular-nums text-text-primary">
               {formatCurrency(listing.revenue, DASHBOARD_CURRENCY)}
             </span>
           </Link>

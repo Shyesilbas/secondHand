@@ -20,19 +20,22 @@ import { inputNormal } from '../../common/components/forms/inputStyles.js';
 import MyListingsBulkBar from '../components/MyListingsBulkBar.jsx';
 import MyListingsStatusModal from '../components/MyListingsStatusModal.jsx';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
-const LowStockRow = ({ listing, onRefresh, showSuccess, showError }) => {
+const LowStockRow = ({ listing, onEdit }) => {
   const { t } = useTranslation();
   return (
-    <li className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="h-10 w-10 shrink-0 overflow-hidden rounded bg-secondary-200">
-          {listing.imageUrl && <img src={listing.imageUrl} alt="" className="h-full w-full object-cover" />}
-        </div>
-        <Link to={ROUTES.EDIT_LISTING(listing.id)} title={t('edit')} className="min-w-0 truncate rounded text-sm font-medium text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+    <li className="flex items-center gap-3 py-3">
+      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-background-tertiary">
+        {listing.imageUrl && <img src={listing.imageUrl} alt="" className="h-full w-full object-contain" />}
+      </div>
+      <div className="min-w-0 flex-1">
+        <Link to={ROUTES.EDIT_LISTING(listing.id)} title={t('edit')} className="block truncate rounded text-base font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
           {listing.title}
         </Link>
+        <p className="text-sm tabular-nums text-text-tertiary">
+          {formatCurrency(listing.price, listing.currency)} · {t('stock_count', '{{count}} adet', { count: listing.quantity })}
+        </p>
       </div>
-      <ListingQuickEdit listing={listing} onChanged={onRefresh} showSuccess={showSuccess} showError={showError} />
+      <Button variant="soft" onClick={() => onEdit(listing)} className="shrink-0">{t('price_and_stock', 'Fiyat ve stok')}</Button>
     </li>
   );
 };
@@ -54,6 +57,7 @@ const MyListingsPage = () => {
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [bulkValue, setBulkValue] = useState('');
   const [saving, setSaving] = useState(false);
+  const [quickEditListing, setQuickEditListing] = useState(null);
   const listings = useMemo(() => lowStock?.listings ?? [], [lowStock]);
 
   // Select mode for batch status changes. The selection maps id -> status, so it survives page changes and
@@ -198,7 +202,7 @@ const MyListingsPage = () => {
               <>
                 <ul className="divide-y divide-border-light">
                   {lowStock.listings.slice(0, 4).map(listing => (
-                    <LowStockRow key={listing.id} listing={listing} onRefresh={engine.refresh} showSuccess={showSuccess} showError={showError} />
+                    <LowStockRow key={listing.id} listing={listing} onEdit={setQuickEditListing} />
                   ))}
                 </ul>
                 <div className="mt-2 flex flex-wrap gap-1">
@@ -238,9 +242,12 @@ const MyListingsPage = () => {
         )}
       </Card>
     );
-  }, [lowStock, bulkMode, bulkValue, selectedIds, saving, applyBulk, clearBulk, listings, toggleSelect, engine.refresh, showSuccess, showError, t]);
+  }, [lowStock, bulkMode, bulkValue, selectedIds, saving, applyBulk, clearBulk, listings, toggleSelect, t]);
   return <div className={`min-h-screen bg-background-page ${selectMode ? 'pb-32' : ''}`}>
     <ListingsModuleLayout mode="mine" title={t("my_listings")} getListingTypeLabel={getListingTypeLabel} engine={engine} extraActions={extraActions} topSlot={topSlot} isSelectable={selectMode} selectedIds={selectedIdSet} onToggleSelect={toggleStatusSelect} />
+    {quickEditListing ? (
+      <ListingQuickEdit listing={quickEditListing} onClose={() => setQuickEditListing(null)} onChanged={engine.refresh} showSuccess={showSuccess} showError={showError} />
+    ) : null}
     <MyListingsStatusModal isOpen={statusModalOpen} onClose={() => setStatusModalOpen(false)} onDone={handleStatusUpdated} />
     {selectMode ? (
       <MyListingsBulkBar

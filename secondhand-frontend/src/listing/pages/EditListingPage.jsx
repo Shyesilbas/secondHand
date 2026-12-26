@@ -6,6 +6,7 @@ import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { listingTypeRegistry, getListingConfig } from '../config/listingConfig.js';
+import PageContainer from '../../common/components/layout/PageContainer.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
 import { ArrowLeft } from 'lucide-react';
 import { Button, ErrorState, Skeleton } from '../../common/components/ui/index.js';
@@ -16,13 +17,18 @@ import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 // --- Components ---
 
 const PageLoader = () => {
- const { t } = useTranslation();
  return (
- <div className="mx-auto max-w-3xl space-y-4 px-4 py-10" aria-busy="true" aria-label={t("loading_listing_details")}>
- <Skeleton className="h-8 w-64" />
+ <PageContainer className="space-y-9 py-10" aria-busy="true">
+ <Skeleton className="h-11 w-72" />
+ <div className="grid grid-cols-1 gap-x-14 gap-y-9 lg:grid-cols-12">
+ <div className="space-y-6 lg:col-span-8">
+ <Skeleton className="h-14 w-full" />
  <Skeleton className="h-40 w-full" />
- <Skeleton className="h-40 w-full" />
+ <Skeleton className="h-14 w-full" />
  </div>
+ <Skeleton className="hidden h-96 rounded-xl lg:col-span-4 lg:block" />
+ </div>
+ </PageContainer>
  );
 };
 const PageError = ({ error, onBack, onRetry }) => {
@@ -116,7 +122,7 @@ const EditListingPage = ({
 
  // 4. Render Form
  // We render the specific form component directly without a wrapping container
- // The form component (e.g. VehicleCreateForm) handles its own layout via ListingWizard
+ // The form component handles its own layout (GenericListingForm via ListingEditor)
 
  const listingType = type || data.type;
  const config = listingTypeRegistry[listingType];

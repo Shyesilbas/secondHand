@@ -72,11 +72,7 @@ const CheckoutStep = ({ step, checkout, cartItems, calculateTotal, onBack, onNex
     }
   };
 
-  return (
-    <div className="overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm">
-      {renderStepContent()}
-    </div>
-  );
+  return renderStepContent();
 };
 
 export default CheckoutStep;

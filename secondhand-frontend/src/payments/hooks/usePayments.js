@@ -7,7 +7,7 @@ import { getErrorMessage } from '../../common/utils/errorUtils.js';
 export const usePayments = () => {
  const { user } = useAuthState();
  const [currentPage, setCurrentPage] = useState(0);
- const [pageSize, setPageSize] = useState(5);
+ const [pageSize, setPageSize] = useState(10);
  const [filters, setFilters] = useState(DEFAULT_PAYMENT_FILTERS);
  const [showFilters, setShowFilters] = useState(false);
  const [selectedPayment, setSelectedPayment] = useState(null);

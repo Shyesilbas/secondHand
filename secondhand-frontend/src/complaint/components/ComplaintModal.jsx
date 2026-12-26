@@ -5,7 +5,7 @@ import { Button, Modal } from '../../common/components/ui/index.js';
 import logger from '../../common/utils/logger.js';
 import { COMPLAINT_DEFAULTS, COMPLAINT_REASON_LABELS, labelOf } from '../complaintConstants.js';
 import EvidenceImagePicker from './EvidenceImagePicker.jsx';
-const FIELD = 'w-full rounded border bg-background-primary px-3 text-sm text-text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus';
+import { inputError, inputNormal } from '../../common/components/forms/inputStyles.js';
 const ComplaintModal = ({
  isOpen,
  onClose,
@@ -91,7 +91,7 @@ const ComplaintModal = ({
  }
  };
  return <Modal isOpen={isOpen} onClose={isLoading ? () => {} : onClose} title={reportedMessage ? t('report_message', 'Mesajı şikayet et') : listingId ? t('report_listing', 'İlanı şikayet et') : t('report_user', 'Kullanıcıyı şikayet et')} size="sm" footer={<>
- <Button variant="secondary" onClick={onClose} disabled={isLoading}>{t("cancel")}</Button>
+ <Button variant="soft" onClick={onClose} disabled={isLoading}>{t("cancel")}</Button>
  <Button type="submit" form="complaint-form" disabled={isLoading || !formData.reason || !formData.description.trim()}>
  {isLoading ? t("submitting") : t("submit_complaint")}
  </Button>
@@ -99,14 +99,14 @@ const ComplaintModal = ({
  <p className="mb-4 text-sm text-text-secondary">
  {t("you_are_reporting")}{' '}<span className="font-medium text-text-primary">{listingId && listingTitle ? listingTitle : targetUserName}</span>
  </p>
- {reportedMessage && <blockquote className="mb-4 border-l-2 border-border pl-3 text-sm text-text-secondary">
+ {reportedMessage && <blockquote className="mb-5 rounded-lg bg-background-tertiary px-5 py-4 text-sm text-text-secondary">
  <span className="mb-1 block text-xs text-text-tertiary">{t('reported_message', 'Şikayet edilen mesaj')}</span>
  <span className="break-words">{reportedMessage.deletedBySender ? <span className="italic">{t('message_deleted_by_sender', 'Bu mesaj gönderen tarafından silindi.')}</span> : reportedMessage.content}</span>
  </blockquote>}
- <form id="complaint-form" onSubmit={handleSubmit} noValidate className="space-y-4">
+ <form id="complaint-form" onSubmit={handleSubmit} noValidate className="space-y-5">
  <div>
- <label htmlFor="complaint-reason" className="mb-1 block text-sm font-medium text-text-primary">{t("reason")}</label>
- <select id="complaint-reason" value={formData.reason} onChange={e => handleInputChange('reason', e.target.value)} aria-invalid={Boolean(errors.reason)} className={`h-10 ${FIELD} ${errors.reason ? 'border-status-error' : 'border-border'}`} disabled={isLoading}>
+ <label htmlFor="complaint-reason" className="mb-1.5 block text-sm font-semibold text-text-primary">{t("reason")}</label>
+ <select id="complaint-reason" value={formData.reason} onChange={e => handleInputChange('reason', e.target.value)} aria-invalid={Boolean(errors.reason)} className={errors.reason ? inputError : inputNormal} disabled={isLoading}>
  <option value="">{t("select_a_reason")}</option>
  {Object.keys(COMPLAINT_REASON_LABELS).map(reason => <option key={reason} value={reason}>
  {labelOf(COMPLAINT_REASON_LABELS, reason, t)}
@@ -116,8 +116,8 @@ const ComplaintModal = ({
  </div>
 
  <div>
- <label htmlFor="complaint-description" className="mb-1 block text-sm font-medium text-text-primary">{t("detailed_description")}</label>
- <textarea id="complaint-description" value={formData.description} onChange={e => handleInputChange('description', e.target.value)} rows={5} aria-invalid={Boolean(errors.description)} className={`resize-none py-2 ${FIELD} ${errors.description ? 'border-status-error' : 'border-border'}`} placeholder={t("please_explain_your_complaint_in_detail")} disabled={isLoading} maxLength={COMPLAINT_DEFAULTS.MAX_DESCRIPTION_LENGTH} />
+ <label htmlFor="complaint-description" className="mb-1.5 block text-sm font-semibold text-text-primary">{t("detailed_description")}</label>
+ <textarea id="complaint-description" value={formData.description} onChange={e => handleInputChange('description', e.target.value)} rows={5} aria-invalid={Boolean(errors.description)} className={`${errors.description ? inputError : inputNormal} resize-none`} placeholder={t("please_explain_your_complaint_in_detail")} disabled={isLoading} maxLength={COMPLAINT_DEFAULTS.MAX_DESCRIPTION_LENGTH} />
  <div className="mt-1 flex items-start justify-between gap-3 text-xs">
  {errors.description ? <p className="text-status-error-text">{errors.description}</p> : <p className="text-text-tertiary">{t("a_detailed_explanation_helps_us_resolve_")}</p>}
  <p className="shrink-0 tabular-nums text-text-tertiary">
@@ -128,8 +128,8 @@ const ComplaintModal = ({
 
  <EvidenceImagePicker urls={formData.evidenceImageUrls} onChange={urls => handleInputChange('evidenceImageUrls', urls)} disabled={isLoading} />
 
- <div className="border-t border-border-light pt-4">
- <h4 className="text-sm font-medium text-text-primary">{t("how_does_the_complaint_process_work")}</h4>
+ <div>
+ <h4 className="text-sm font-semibold text-text-primary">{t("how_does_the_complaint_process_work")}</h4>
  <p className="mt-1 text-sm text-text-secondary">{t("we_will_review_your_complaint_and_get_ba")}</p>
  </div>
  </form>

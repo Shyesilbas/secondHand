@@ -126,15 +126,15 @@ const EmailContent = ({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background-primary">
-      {/* Single compact reading header: subject, date/sender and actions in one row */}
-      <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border-light bg-background-primary px-5 py-3.5 sm:px-6">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-semibold leading-snug text-text-primary">
+      {/* Subject with date and sender below it, actions on the right */}
+      <header className="flex shrink-0 flex-wrap items-start justify-between gap-4 px-5 pb-4 pt-5 sm:px-8 sm:pt-7">
+        <div className="min-w-60 flex-1">
+          <h2 className="break-words text-2xl font-bold tracking-tight text-text-primary">
             {cleanSubject}
           </h2>
 
           {(email.sentAt || showSender) && (
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-text-tertiary">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-text-tertiary">
               {email.sentAt && (
                 <time className="tabular-nums" dateTime={email.sentAt}>
                   {formatFullEmailDate(email.sentAt, dateLocale)}
@@ -153,7 +153,7 @@ const EmailContent = ({
         <div className="flex shrink-0 items-center gap-1">
           {detectedCode && (
             <Button
-              variant="secondary"
+              variant="soft"
               size="sm"
               onClick={handleCopyCode}
               title={t('copy_verification_code', 'Doğrulama kodunu kopyala')}

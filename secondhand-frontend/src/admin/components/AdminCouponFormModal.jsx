@@ -13,7 +13,7 @@ import { useEnums } from '../../common/hooks/useEnums.js';
 import { enumLabel } from '../constants/adminLabels.js';
 
 const inputCn = `${inputNormal} mt-1.5`;
-const LABEL = 'text-sm font-medium text-text-primary';
+const LABEL = 'text-sm font-semibold text-text-primary';
 
 const AdminCouponFormModal = ({
   modal,
@@ -43,7 +43,7 @@ const AdminCouponFormModal = ({
       size="xl"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="soft" onClick={onClose}>
             {t('cancel', 'Vazgeç')}
           </Button>
           <Button type="submit" form="admin-coupon-form" disabled={submitting}>
@@ -176,7 +176,7 @@ const AdminCouponFormModal = ({
                         : t('tamamlanm_demeli_sipari_i_olmayan_kay_tl')}
                 </p>
               </div>
-              <p className="shrink-0 text-xl font-semibold tabular-nums text-text-primary">
+              <p className="shrink-0 text-2xl font-bold tabular-nums text-text-primary">
                 {audienceStatsLoading ? '…' : audienceStats?.eligibleUserCount ?? '—'}{' '}
                 <span className="text-sm font-normal text-text-tertiary">{t('ki_i', 'kişi')}</span>
               </p>

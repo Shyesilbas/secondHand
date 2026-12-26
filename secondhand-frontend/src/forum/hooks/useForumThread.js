@@ -114,6 +114,7 @@ export const useForumThread = (threadId) => {
     thread,
     threadLoading: !!threadId && threadLoading,
     commentTree,
+    commentCount: Number(data?.pages?.at(-1)?.totalElements) || 0,
     commentsLoading: isLoading || isFetchingNextPage,
     commentsError: error ? getErrorMessage(error, t('forum_msg_load_comments_failed', 'Yorumlar yüklenemedi.')) : null,
     commentsHasMore: hasNextPage,

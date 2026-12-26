@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { SlidersHorizontal, X, ArrowUpDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { useEnums } from '../../common/hooks/useEnums.js';
+import { getDefaultFiltersForType } from '../hooks/utils/filterDefaults.js';
 import { LISTING_DEFAULTS, LISTING_SORT_FIELDS } from '../types/index.js';
 
 const GROUPED_FILTERS = [
@@ -82,11 +83,6 @@ const hasMeaningfulValue = (key, value, filters = {}) => {
 
  return true;
 };
-
-const computeActiveFilterCount = (filters = {}) => GROUPED_FILTERS.reduce((count, group) => {
- const hasGroupValue = group.some(key => hasMeaningfulValue(key, filters[key], filters));
- return hasGroupValue ? count + 1 : count;
-}, 0);
 
 const getEnumItemText = item => {
  if (!item) return '';
@@ -232,92 +228,100 @@ const mapGroupToTag = (group, filters, enums) => {
  return `${label}: ${val}`;
 };
 
-// Active filter chips and the sort control. The result count and category live in the page header,
-// so this row only renders when there is something to show.
+// Keys that only exist to resolve the location names; they go together with the city chip.
+const LOCATION_KEYS = ['city', 'district', 'cityKey', 'districtKey', 'neighborhoodKey'];
+// Sizes are listed per size system, so they mean nothing without it.
+const SIZE_KEYS = ['sizeSystem', 'sizes'];
+
+const keysToClear = group => {
+  if (group.includes('city')) return LOCATION_KEYS;
+  if (group.includes('sizeSystem')) return SIZE_KEYS;
+  return group;
+};
+
+const TOOL = 'inline-flex h-10 items-center rounded-full text-sm font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+
+const FilterChip = ({ label, onRemove }) => {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      onClick={onRemove}
+      aria-label={t('remove_filter', { defaultValue: '{{name}} filtresini kaldır', name: label })}
+      className={`${TOOL} max-w-full gap-2 bg-background-tertiary px-3.5 transition-colors duration-150 hover:bg-secondary-200`}
+    >
+      <span className="truncate">{label}</span>
+      <X className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
+    </button>
+  );
+};
+
+// Active filters as chips that remove themselves, then the sort control. Renders nothing when there is nothing to show.
 const FilterStatus = ({
   totalElements,
   filters,
   onResetFilters,
-  hasActiveFilters,
-  getActiveFilterCount,
+  onClearSearch,
   updateFilters,
   sortable = true,
-  trailing = null
+  trailing = null,
 }) => {
   const { t } = useTranslation();
   const { enums } = useEnums();
 
-  const activeCount = typeof getActiveFilterCount === 'function' ? getActiveFilterCount(filters) : computeActiveFilterCount(filters);
-  const canSort = Number(totalElements) > 1;
-  const hasActive = (typeof hasActiveFilters === 'boolean' ? hasActiveFilters : activeCount > 0) && activeCount > 0;
-  const activeTags = GROUPED_FILTERS.map(group => mapGroupToTag(group, filters, enums)).filter(tag => tag !== null);
-  const showSort = sortable && canSort;
-  if (!hasActive && !showSort && !trailing) return null;
+  const defaults = getDefaultFiltersForType(filters.listingType);
+  const chips = GROUPED_FILTERS.map(group => {
+    const label = mapGroupToTag(group, filters, enums);
+    if (!label) return null;
+    return {
+      key: group[0],
+      label,
+      remove: () => updateFilters(Object.fromEntries(keysToClear(group).map(key => [key, defaults[key] ?? null])))
+    };
+  }).filter(Boolean);
+  if (filters.title && onClearSearch) {
+    chips.unshift({ key: 'title', label: t('search_term_chip', { defaultValue: 'Arama: {{term}}', term: filters.title }), remove: onClearSearch });
+  }
 
-  const currentSortBy = filters.sortBy || LISTING_DEFAULTS.SORT_BY;
-  const currentDirection = filters.sortDirection || LISTING_DEFAULTS.SORT_DIRECTION;
+  const showSort = sortable && Number(totalElements) > 1;
+  if (chips.length === 0 && !showSort && !trailing) return null;
+
   const sortOptions = [
     { key: LISTING_SORT_FIELDS.DATE, direction: LISTING_DEFAULTS.SORT_DIRECTION, label: t("sort_newest", "En yeni") },
     { key: LISTING_SORT_FIELDS.PRICE, direction: 'ASC', label: t("sort_price_asc", "En ucuz") },
     { key: LISTING_SORT_FIELDS.PRICE, direction: 'DESC', label: t("sort_price_desc", "En pahalı") }
   ];
+  const currentSort = `${filters.sortBy || LISTING_DEFAULTS.SORT_BY}:${filters.sortDirection || LISTING_DEFAULTS.SORT_DIRECTION}`;
+  const changeSort = event => {
+    const [sortBy, sortDirection] = event.target.value.split(':');
+    updateFilters({ sortBy, sortDirection });
+  };
 
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      {hasActive ? (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-sm border border-accent-teal bg-accent-teal-50 px-2.5 py-1 text-sm font-medium text-accent-teal-800">
-            <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-            {activeCount} {t("filter", "Filtrele")}
-          </span>
-          {activeTags.map((tag, i) => (
-            <span key={i} className="inline-flex items-center rounded-sm border border-border-light bg-background-primary px-2.5 py-1 text-sm text-text-secondary">
-              {tag}
-            </span>
-          ))}
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="ml-1 inline-flex items-center gap-1 rounded-sm px-2 py-1 text-sm font-medium text-text-tertiary transition-colors duration-150 hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-          >
-            <X className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-            {t("clear_all", "Tümünü Temizle")}
-          </button>
-        </div>
-      ) : <span aria-hidden />}
-
-      {(showSort || trailing) && (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          {showSort && (
-            <div className="flex shrink-0 items-center gap-2">
-              <span className="flex items-center gap-1.5 text-sm text-text-tertiary">
-                <ArrowUpDown className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                {t("sort", "Sırala")}
-              </span>
-              <div className="flex items-center gap-0.5 rounded border border-border bg-background-secondary p-0.5">
-                {sortOptions.map(({ key, direction, label }) => {
-                  const active = currentSortBy === key && currentDirection === direction;
-                  return (
-                    <button
-                      key={`${key}-${direction}`}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => updateFilters({ sortBy: key, sortDirection: direction })}
-                      className={`rounded-sm px-2.5 py-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
-                        active ? 'bg-background-primary text-text-primary shadow-sm' : 'text-text-tertiary hover:text-text-primary'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-          {trailing}
-        </div>
+    <>
+      {chips.map(chip => <FilterChip key={chip.key} label={chip.label} onRemove={chip.remove} />)}
+      {chips.length > 1 && (
+        <button type="button" onClick={onResetFilters} className={`${TOOL} px-2 text-text-tertiary hover:text-text-primary`}>
+          {t("clear_all", "Tümünü Temizle")}
+        </button>
       )}
-    </div>
+      {showSort && (
+        <span className="relative inline-flex">
+          <select
+            aria-label={t("sort", "Sırala")}
+            value={currentSort}
+            onChange={changeSort}
+            className={`${TOOL} cursor-pointer appearance-none border border-border bg-background-page pl-4 pr-10 transition-colors duration-150 hover:border-card-border-hover`}
+          >
+            {sortOptions.map(({ key, direction, label }) => (
+              <option key={`${key}:${direction}`} value={`${key}:${direction}`}>{label}</option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-3.5 top-3 h-4 w-4" strokeWidth={1.5} aria-hidden />
+        </span>
+      )}
+      {trailing}
+    </>
   );
 };
 

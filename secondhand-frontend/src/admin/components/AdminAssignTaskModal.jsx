@@ -47,10 +47,10 @@ const AdminAssignTaskModal = ({ task, onClose }) => {
       size="sm"
       footer={
         <div className="flex justify-end gap-2">
-          <Button variant="secondary" size="sm" onClick={onClose} disabled={assign.isPending}>
+          <Button variant="soft" onClick={onClose} disabled={assign.isPending}>
             {t('cancel', 'Vazgeç')}
           </Button>
-          <Button size="sm" onClick={() => assign.mutate()} disabled={assign.isPending || tooShort}>
+          <Button onClick={() => assign.mutate()} disabled={assign.isPending || tooShort}>
             {assign.isPending ? t('saving', 'Kaydediliyor...') : t('admin_task_assign_submit', 'Ata')}
           </Button>
         </div>
@@ -58,7 +58,7 @@ const AdminAssignTaskModal = ({ task, onClose }) => {
     >
       <div className="space-y-4">
         <div>
-          <label htmlFor="assign-target" className="mb-1.5 block text-sm font-medium text-text-primary">
+          <label htmlFor="assign-target" className="mb-1.5 block text-sm font-semibold text-text-primary">
             {t('admin_task_assign_target', 'Atanacak yönetici')}
           </label>
           <select id="assign-target" value={target} onChange={(e) => setTarget(e.target.value)} className={inputNormal}>
@@ -71,7 +71,7 @@ const AdminAssignTaskModal = ({ task, onClose }) => {
           </select>
         </div>
         <div>
-          <label htmlFor="assign-reason" className="mb-1.5 block text-sm font-medium text-text-primary">
+          <label htmlFor="assign-reason" className="mb-1.5 block text-sm font-semibold text-text-primary">
             {t('admin_reason_label_short', 'Gerekçe')}
           </label>
           <textarea

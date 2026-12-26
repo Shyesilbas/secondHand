@@ -21,7 +21,7 @@ import { PriceInput } from '../../common/components/ui/PriceInput.jsx';
 import { listingService } from '../services/listingService.js';
 import { LISTING_STATUS, NON_PURCHASABLE_TYPES } from '../types/index.js';
 import { formatCurrency, formatDate } from '../../common/formatters.js';
-import { optimizeCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
+import { fitCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
 
 const ShowcaseModal = lazy(() => import('../../showcase/components/ShowcaseModal.jsx'));
 
@@ -45,13 +45,13 @@ const ActionRow = ({ icon: Icon, title, description, onClick, danger = false }) 
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full items-center gap-3 rounded px-3 py-2.5 text-left transition-colors duration-150 hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="group flex w-full items-center gap-4 rounded-md px-3 py-3 text-left transition-colors duration-150 hover:bg-background-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
     >
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded ${danger ? 'bg-status-error-bg text-status-error-text' : 'bg-background-secondary text-text-secondary group-hover:bg-background-tertiary'}`}>
-        <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${danger ? 'bg-status-error-bg text-status-error-text' : 'bg-background-tertiary text-text-secondary group-hover:bg-secondary-200'}`}>
+        <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`block text-sm font-medium ${danger ? 'text-status-error-text' : 'text-text-primary'}`}>{title}</span>
+        <span className={`block text-base font-semibold ${danger ? 'text-status-error-text' : 'text-text-primary'}`}>{title}</span>
         {description && <span className="block text-sm text-text-tertiary">{description}</span>}
       </span>
       {!danger && <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" strokeWidth={1.5} aria-hidden />}
@@ -61,8 +61,8 @@ const ActionRow = ({ icon: Icon, title, description, onClick, danger = false }) 
 
 const ActionGroup = ({ title, children }) => (
   <section className="space-y-1">
-    <h3 className="px-3 text-sm font-medium text-text-tertiary">{title}</h3>
-    <ul className="-mx-0.5">{children}</ul>
+    <h3 className="text-base font-bold tracking-tight text-text-primary">{title}</h3>
+    <ul className="-mx-3">{children}</ul>
   </section>
 );
 
@@ -184,11 +184,11 @@ const ListingQuickActionsModal = ({
             </p>
             <div className="flex shrink-0 items-center gap-2">
               {isDirty ? (
-                <Button variant="secondary" onClick={handleReset} disabled={isSaving}>
+                <Button variant="soft" onClick={handleReset} disabled={isSaving}>
                   {t('discard', 'Vazgeç')}
                 </Button>
               ) : (
-                <Button variant="secondary" onClick={onClose}>
+                <Button variant="soft" onClick={onClose}>
                   {t('close', 'Kapat')}
                 </Button>
               )}
@@ -201,18 +201,18 @@ const ListingQuickActionsModal = ({
           </div>
         }
       >
-        <div className="space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded bg-secondary-200">
+        <div className="space-y-8">
+          <div className="flex items-center gap-4">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary-200">
               {imageUrl ? (
-                <img src={optimizeCloudinaryUrl(imageUrl, { width: 120 })} alt="" className="h-full w-full object-cover" />
+                <img src={fitCloudinaryUrl(imageUrl, { width: 160, height: 160 })} alt="" className="h-full w-full object-contain" />
               ) : (
                 <Package className="h-5 w-5 text-text-muted" strokeWidth={1.5} aria-hidden />
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-text-primary">{listing.title}</p>
-              <p className="mt-0.5 flex items-center gap-2 text-sm text-text-secondary">
+              <p className="line-clamp-2 text-base font-semibold text-text-primary">{listing.title}</p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-text-secondary">
                 <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusMeta.dot}`} aria-hidden />
                 <span>{statusMeta.key ? t(statusMeta.key, statusMeta.fallback) : statusMeta.fallback}</span>
                 {listing.listingNo && (
@@ -231,16 +231,16 @@ const ListingQuickActionsModal = ({
                   </>
                 )}
               </p>
-              <p className="mt-0.5 text-sm font-semibold tabular-nums text-text-price">{formatCurrency(baseline.price, currency)}</p>
+              <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-text-price">{formatCurrency(baseline.price, currency)}</p>
             </div>
           </div>
 
           {canEditFields && (
-            <section className="space-y-4 border-t border-border-light pt-5">
-              <h3 className="text-sm font-medium text-text-tertiary">{t('price_and_stock', 'Fiyat ve stok')}</h3>
+            <section className="space-y-4">
+              <h3 className="text-base font-bold tracking-tight text-text-primary">{t('price_and_stock', 'Fiyat ve stok')}</h3>
               <div className={`grid grid-cols-1 gap-5 ${showQty ? 'sm:grid-cols-2' : ''}`}>
                 <div className="space-y-2">
-                  <label htmlFor="quick-price" className="block text-sm font-medium text-text-primary">
+                  <label htmlFor="quick-price" className="block text-sm font-semibold text-text-primary">
                     {t('price', 'Fiyat')} <span className="font-normal text-text-tertiary">({currency})</span>
                   </label>
                   <PriceInput
@@ -249,7 +249,7 @@ const ListingQuickActionsModal = ({
                     onChange={n => setPriceVal(n ?? 0)}
                     onKeyDown={e => e.key === 'Enter' && handleSave()}
                     aria-invalid={priceDirty && !priceValid}
-                    className="h-11 border-border bg-background-primary tabular-nums text-text-primary sm:h-10"
+                    className="h-11 rounded-md border-border bg-background-primary tabular-nums text-text-primary"
                   />
                   <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('quick_discount', 'Hızlı indirim')}>
                     {DISCOUNT_STEPS.map(pct => {
@@ -261,9 +261,9 @@ const ListingQuickActionsModal = ({
                           type="button"
                           onClick={() => setPriceVal(selected ? baseline.price : target)}
                           aria-pressed={selected}
-                          className={`h-8 rounded-sm border px-2.5 text-sm font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${selected
-                            ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800'
-                            : 'border-border bg-background-primary text-text-secondary hover:bg-background-secondary hover:text-text-primary'
+                          className={`h-9 rounded-full px-3.5 text-sm font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${selected
+                            ? 'bg-text-primary text-background-primary'
+                            : 'bg-background-tertiary text-text-secondary hover:bg-secondary-200 hover:text-text-primary'
                             }`}
                         >
                           −%{pct}
@@ -289,7 +289,7 @@ const ListingQuickActionsModal = ({
 
                 {showQty && (
                   <div className="space-y-2">
-                    <label htmlFor="quick-qty" className="block text-sm font-medium text-text-primary">
+                    <label htmlFor="quick-qty" className="block text-sm font-semibold text-text-primary">
                       {t('stock_quantity', 'Stok adedi')}
                     </label>
                     <div className="flex items-center gap-2">
@@ -297,7 +297,7 @@ const ListingQuickActionsModal = ({
                         type="button"
                         onClick={() => changeQty(-1)}
                         disabled={qty != null && qty <= MIN_QUANTITY}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-border bg-background-primary text-text-primary transition-colors hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background-tertiary text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40"
                         aria-label={t('decrease_stock', 'Stoğu azalt')}
                       >
                         <Minus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
@@ -311,12 +311,12 @@ const ListingQuickActionsModal = ({
                         onChange={e => setQtyText(e.target.value.replace(/\D/g, ''))}
                         onKeyDown={e => e.key === 'Enter' && handleSave()}
                         aria-invalid={qtyDirty && !qtyValid}
-                        className="h-11 w-full min-w-0 rounded border border-border bg-background-primary px-3 text-center text-sm tabular-nums text-text-primary transition-colors hover:border-card-border-hover focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-border-focus sm:h-10"
+                        className="h-11 w-full min-w-0 rounded-md border border-border bg-background-primary px-3 text-center text-sm font-semibold tabular-nums text-text-primary transition-colors hover:border-card-border-hover focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-border-focus"
                       />
                       <button
                         type="button"
                         onClick={() => changeQty(1)}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-border bg-background-primary text-text-primary transition-colors hover:bg-background-secondary sm:h-10 sm:w-10"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background-tertiary text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40"
                         aria-label={t('increase_stock', 'Stoğu artır')}
                       >
                         <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
@@ -331,7 +331,7 @@ const ListingQuickActionsModal = ({
             </section>
           )}
 
-          <div className="space-y-4 border-t border-border-light pt-5">
+          <div className="space-y-6">
             {!isSold && (
               <ActionGroup title={t('promote', 'Öne Çıkar')}>
                 {!listingInShowcase ? (

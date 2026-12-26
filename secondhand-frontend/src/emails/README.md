@@ -24,5 +24,5 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 | `QUERY_KEYS.emails.minePage(user?.id, page, filterType)` | `EmailsPage.jsx` |
 
 ## 3. Module Rules
-- Mail HTML is rendered by the backend (Thymeleaf). `EmailContent` shows it in an `iframe` whose `sandbox` does not allow scripts, and grows the frame to the content height.
+- Mail HTML is rendered by the backend (Thymeleaf). `getProcessedContent` (`emails.js`) hides the template header and recolors the mail for the reading pane, so its palette follows the theme tokens in light and dark mode and must change with them. `EmailContent` shows it in an `iframe` whose `sandbox` does not allow scripts, and grows the frame to the content height.
 - Reading or deleting a mail also refreshes the header badge counts.

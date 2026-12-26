@@ -188,38 +188,34 @@ export const extractEmailPreview = (rawContent, subject = '') => {
 // Keep padding on body only (never on html): padding on html inflates documentElement.scrollHeight beyond
 // body.scrollHeight, which traps wheel/trackpad scrolling inside the iframe.
 // Color scheme is passed explicitly rather than relying on prefers-color-scheme inside the iframe (Safari ignores parent color-scheme).
+// The hex values repeat the neutral tokens in common/theme/theme.js and index.css: the frame cannot read them.
 const EMAIL_PALETTES = {
   light: {
     scheme: 'light',
     bg: '#FFFFFF',
-    surface: '#F8FAFC',
-    text: '#334155',
-    heading: '#0F172A',
-    muted: '#586578',
-    border: '#E2E8F0',
+    surface: '#F1F0EF',
+    text: '#44403C',
+    heading: '#1C1917',
+    muted: '#57534E',
+    border: '#E7E5E4',
     accent: '#0F766E',
     warning: '#D97706',
-    buttonBg: '#0F172A',
-    buttonHover: '#293548',
-    buttonBorder: '#0F172A',
-    buttonText: '#FFFFFF',
+    buttonHover: '#115E59',
   },
   dark: {
     scheme: 'dark',
-    bg: '#111827',
-    surface: '#1E293B',
-    text: '#CBD5E1',
-    heading: '#F1F5F9',
-    muted: '#94A3B8',
-    border: '#334155',
+    bg: '#1F1E1D',
+    surface: '#33302D',
+    text: '#D0CDC9',
+    heading: '#F4F3F1',
+    muted: '#B2AEA9',
+    border: '#363432',
     accent: '#2DD4BF',
     warning: '#F59E0B',
-    buttonBg: '#0F766E',
     buttonHover: '#11847B',
-    buttonBorder: '#14B8A6',
-    buttonText: '#FFFFFF',
   },
 };
+const BUTTON_BG = '#0F766E';
 
 const buildEditorialEmailStyle = (colorScheme = 'light') => {
   const p = EMAIL_PALETTES[colorScheme === 'dark' ? 'dark' : 'light'];
@@ -240,10 +236,10 @@ const buildEditorialEmailStyle = (colorScheme = 'light') => {
     height: auto !important;
     min-height: 0 !important;
     margin: 0 !important;
-    padding: 16px 24px 36px !important;
+    padding: 8px 32px 40px !important;
     background-color: ${p.bg} !important;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.6;
     color: ${p.text} !important;
   }
@@ -251,7 +247,7 @@ const buildEditorialEmailStyle = (colorScheme = 'light') => {
     max-width: 100% !important;
   }
   .container, .content, section, article,
-  div:not(.button):not(.code-value),
+  div:not(.amount):not(.code),
   table, tbody, thead, tfoot, tr, td, th, blockquote, pre {
     background-color: transparent !important;
     background-image: none !important;
@@ -306,26 +302,38 @@ const buildEditorialEmailStyle = (colorScheme = 'light') => {
   .note.note-warning, .note-warning {
     border-left-color: ${p.warning} !important;
   }
-  .code-value {
+  /* Shape is repeated here so mails sent with the earlier template look the same. */
+  .amount, .code {
     background-color: ${p.surface} !important;
-    border-color: ${p.border} !important;
+    padding: 20px 24px !important;
+    border-radius: 16px !important;
+  }
+  .code-value {
+    padding: 0 !important;
+    border: none !important;
+    font-family: inherit !important;
   }
   .amount-value, .listing-price {
-    color: ${p.accent} !important;
+    color: ${p.heading} !important;
   }
   .amount-value *, .listing-price * {
     color: inherit !important;
   }
-  table.details td, .signoff {
+  table.details td {
     border-color: ${p.border} !important;
+  }
+  .signoff {
+    border-top: none !important;
   }
   table.details tr.total td {
     border-top-color: ${p.border} !important;
   }
   .button {
-    background-color: ${p.buttonBg} !important;
-    color: ${p.buttonText} !important;
-    border: 1px solid ${p.buttonBorder} !important;
+    background-color: ${BUTTON_BG} !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 999px !important;
+    padding: 12px 24px !important;
   }
   .button * {
     color: inherit !important;
@@ -341,7 +349,7 @@ const buildEditorialEmailStyle = (colorScheme = 'light') => {
   }
   @media (max-width: 640px) {
     body {
-      padding: 16px 20px 32px !important;
+      padding: 8px 20px 32px !important;
     }
   }
 </style>

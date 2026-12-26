@@ -7,29 +7,29 @@
     color-scheme: light dark;
 
     /* Light palette (space-separated RGB channels for Tailwind alpha support) */
-    --color-primary: 15 23 42;
-    --color-primary-hover: 41 53 72;
-    --color-secondary-200: 226 232 240;
+    --color-primary: 15 118 110;
+    --color-primary-hover: 17 94 89;
+    --color-secondary-200: 236 235 233;
 
-    --color-bg-page: 245 247 250;
+    --color-bg-page: 250 250 249;
     --color-bg-primary: 255 255 255;
-    --color-bg-secondary: 248 250 252;
-    --color-bg-tertiary: 241 245 249;
-    --color-bg-dark: 15 23 42;
+    --color-bg-secondary: 245 245 244;
+    --color-bg-tertiary: 241 240 239;
+    --color-bg-dark: 28 25 23;
 
-    --color-text-primary: 15 23 42;
-    --color-text-secondary: 51 65 85;
-    --color-text-tertiary: 88 101 120;
-    --color-text-muted: 88 101 120;
+    --color-text-primary: 28 25 23;
+    --color-text-secondary: 68 64 60;
+    --color-text-tertiary: 87 83 78;
+    --color-text-muted: 87 83 78;
     --color-text-inverse: 255 255 255;
     --color-text-link: 15 118 110;
     --color-text-link-hover: 17 94 89;
-    --color-text-price: 15 118 110;
+    --color-text-price: 28 25 23;
 
-    --color-border-light: 226 232 240;
-    --color-border: 203 213 225;
-    --color-border-hover: 148 163 184;
-    --color-border-dark: 100 116 139;
+    --color-border-light: 231 229 228;
+    --color-border: 214 211 209;
+    --color-border-hover: 168 162 158;
+    --color-border-dark: 113 107 102;
     --color-border-focus: 15 118 110;
 
     --color-accent-teal: 15 118 110;
@@ -60,10 +60,10 @@
     --color-status-info-icon: 2 132 199;
     --color-status-info: 2 132 199;
 
-    --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
-    --shadow-default: 0 2px 6px -1px rgba(15, 23, 42, 0.07), 0 1px 3px 0 rgba(15, 23, 42, 0.05);
-    --shadow-md: 0 8px 20px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
-    --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
+    --shadow-sm: 0 1px 2px 0 rgba(28, 25, 23, 0.05), 0 1px 3px 0 rgba(28, 25, 23, 0.04);
+    --shadow-default: 0 2px 6px -1px rgba(28, 25, 23, 0.07), 0 1px 3px 0 rgba(28, 25, 23, 0.05);
+    --shadow-md: 0 8px 20px -6px rgba(28, 25, 23, 0.12), 0 2px 6px -2px rgba(28, 25, 23, 0.05);
+    --shadow-lg: 0 10px 15px -3px rgba(28, 25, 23, 0.08), 0 4px 6px -4px rgba(28, 25, 23, 0.05);
   }
 
   :root:has(> head > meta[name="color-scheme"][content="dark"]),
@@ -80,27 +80,27 @@
     :root:not([data-theme="light"]) {
       --color-primary: 15 118 110;
       --color-primary-hover: 17 132 123;
-      --color-secondary-200: 36 49 68;
+      --color-secondary-200: 54 52 50;
 
-      --color-bg-page: 11 17 32;
-      --color-bg-primary: 17 24 39;
-      --color-bg-secondary: 30 41 59;
-      --color-bg-tertiary: 38 51 72;
-      --color-bg-dark: 9 14 26;
+      --color-bg-page: 23 22 21;
+      --color-bg-primary: 31 30 29;
+      --color-bg-secondary: 39 38 36;
+      --color-bg-tertiary: 48 46 44;
+      --color-bg-dark: 15 14 13;
 
-      --color-text-primary: 241 245 249;
-      --color-text-secondary: 203 213 225;
-      --color-text-tertiary: 148 163 184;
-      --color-text-muted: 148 163 184;
+      --color-text-primary: 244 243 241;
+      --color-text-secondary: 208 205 201;
+      --color-text-tertiary: 178 174 169;
+      --color-text-muted: 178 174 169;
       --color-text-inverse: 255 255 255;
       --color-text-link: 45 212 191;
       --color-text-link-hover: 94 234 212;
-      --color-text-price: 45 212 191;
+      --color-text-price: 244 243 241;
 
-      --color-border-light: 35 48 68;
-      --color-border: 51 65 85;
-      --color-border-hover: 71 85 105;
-      --color-border-dark: 148 163 184;
+      --color-border-light: 54 52 50;
+      --color-border: 72 69 66;
+      --color-border-hover: 97 93 89;
+      --color-border-dark: 168 162 158;
       --color-border-focus: 45 212 191;
 
       --color-accent-teal: 45 212 191;
@@ -141,27 +141,27 @@
   :root[data-theme="dark"] {
     --color-primary: 15 118 110;
     --color-primary-hover: 17 132 123;
-    --color-secondary-200: 36 49 68;
+    --color-secondary-200: 54 52 50;
 
-    --color-bg-page: 11 17 32;
-    --color-bg-primary: 17 24 39;
-    --color-bg-secondary: 30 41 59;
-    --color-bg-tertiary: 38 51 72;
-    --color-bg-dark: 9 14 26;
+    --color-bg-page: 23 22 21;
+    --color-bg-primary: 31 30 29;
+    --color-bg-secondary: 39 38 36;
+    --color-bg-tertiary: 48 46 44;
+    --color-bg-dark: 15 14 13;
 
-    --color-text-primary: 241 245 249;
-    --color-text-secondary: 203 213 225;
-    --color-text-tertiary: 148 163 184;
-    --color-text-muted: 148 163 184;
+    --color-text-primary: 244 243 241;
+    --color-text-secondary: 208 205 201;
+    --color-text-tertiary: 178 174 169;
+    --color-text-muted: 178 174 169;
     --color-text-inverse: 255 255 255;
     --color-text-link: 45 212 191;
     --color-text-link-hover: 94 234 212;
-    --color-text-price: 45 212 191;
+    --color-text-price: 244 243 241;
 
-    --color-border-light: 35 48 68;
-    --color-border: 51 65 85;
-    --color-border-hover: 71 85 105;
-    --color-border-dark: 148 163 184;
+    --color-border-light: 54 52 50;
+    --color-border: 72 69 66;
+    --color-border-hover: 97 93 89;
+    --color-border-dark: 168 162 158;
     --color-border-focus: 45 212 191;
 
     --color-accent-teal: 45 212 191;
@@ -235,7 +235,7 @@
 select:not([multiple]):not([size]):not(.appearance-none) {
   appearance: none;
   -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236F665B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 1rem 1rem;

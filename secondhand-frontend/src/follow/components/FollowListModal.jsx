@@ -48,7 +48,8 @@ const FollowListModal = memo(({
     return <Modal isOpen={isOpen} onClose={onClose} title={t("connections")} size="sm">
         <Tabs
             fullWidth
-            className="-mx-5 -mt-4 mb-2"
+            variant="segmented"
+            className="mb-4"
             ariaLabel={t("connections")}
             activeKey={activeTab}
             onChange={setActiveTab}
@@ -58,20 +59,20 @@ const FollowListModal = memo(({
             ]}
         />
 
-        {isLoading ? <SkeletonList /> : list.length === 0 ? <EmptyState icon={Users} title={activeTab === 'followers' ? t('followers_empty', 'Henüz takipçi yok') : t('following_empty', 'Takip edilen kimse yok')} /> : <ul className="-mx-5 divide-y divide-border-light">
+        {isLoading ? <SkeletonList /> : list.length === 0 ? <EmptyState icon={Users} title={activeTab === 'followers' ? t('followers_empty', 'Henüz takipçi yok') : t('following_empty', 'Takip edilen kimse yok')} /> : <ul className="-mx-3">
             {list.map(item => {
                 const isFollower = activeTab === 'followers';
                 const personId = isFollower ? item.followerId : item.followedId;
                 const first = isFollower ? item.followerName : item.followedName;
                 const last = isFollower ? item.followerSurname : item.followedSurname;
                 return <li key={item.id}>
-                    <Link to={ROUTES.USER_PROFILE(personId)} onClick={onClose} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-background-secondary">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background-tertiary text-sm font-medium text-text-secondary">
+                    <Link to={ROUTES.USER_PROFILE(personId)} onClick={onClose} className="flex items-center gap-3 rounded-md px-3 py-3 transition-colors hover:bg-background-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary-200 text-sm font-bold text-text-secondary">
                             {`${first?.[0] || ''}${last?.[0] || ''}`.toUpperCase()}
                         </span>
                         <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-medium text-text-primary">{first} {last}</span>
-                            <span className="block text-xs tabular-nums text-text-tertiary">{formatShortDate(item.createdAt)}</span>
+                            <span className="block truncate text-base font-semibold text-text-primary">{first} {last}</span>
+                            <span className="block text-sm tabular-nums text-text-tertiary">{formatShortDate(item.createdAt)}</span>
                         </span>
                     </Link>
                 </li>;

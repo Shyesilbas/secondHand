@@ -72,7 +72,7 @@ const SimilarListings = ({
     }
 
     if (isLoading) {
-        return <section ref={containerRef} className="border-t border-border-light pt-8" aria-busy="true">
+        return <section ref={containerRef} aria-busy="true">
             <Skeleton className="mb-4 h-6 w-40" />
             <div className={`grid ${LISTING_ROW_COLUMNS} ${LISTING_GRID_GAP}`}>
                 {Array.from({ length: LISTING_ROW_SIZE }, (_, i) => <div key={i} className={listingRowItemClass(i)}><SkeletonCard /></div>)}
@@ -80,9 +80,9 @@ const SimilarListings = ({
         </section>;
     }
     if (error || !data || data.length === 0) return null;
-    return <section ref={containerRef} className="border-t border-border-light pt-8" aria-labelledby="similar-listings-title">
+    return <section ref={containerRef} aria-labelledby="similar-listings-title">
         <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 id="similar-listings-title" className="text-lg font-semibold text-text-primary">{t("similar_listings", "Benzer İlanlar")}</h2>
+            <h2 id="similar-listings-title" className="text-xl font-semibold tracking-tight text-text-primary">{t("similar_listings", "Benzer İlanlar")}</h2>
         </div>
 
         <div className={`grid ${LISTING_ROW_COLUMNS} ${LISTING_GRID_GAP}`}>

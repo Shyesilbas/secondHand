@@ -87,6 +87,7 @@ export const ruledByElectronicType = (field, { hideWhenLocked = false } = {}) =>
 	visibleWhen: (ctx) => isElectronicFieldVisible(ctx, field) && !(hideWhenLocked && isCatalogLocked(ctx, field)),
 	requiredWhen: (ctx) => isElectronicFieldRequired(ctx, field) && !isCatalogLocked(ctx, field),
 	disabledWhen: (ctx) => isCatalogLocked(ctx, field),
+	lockedWhen: (ctx) => isCatalogLocked(ctx, field),
 	getDescription: (ctx) => catalogLockedHint(ctx, field),
 });
 

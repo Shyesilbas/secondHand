@@ -5,9 +5,9 @@ import { Copy, Check } from 'lucide-react';
 import { Button, Modal } from '../../common/components/ui/index.js';
 
 const Row = ({ label, children }) => (
-  <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
+  <div className="flex items-start justify-between gap-4 py-3 text-sm">
     <dt className="shrink-0 text-text-secondary">{label}</dt>
-    <dd className="text-right text-text-primary">{children}</dd>
+    <dd className="text-right font-semibold text-text-primary">{children}</dd>
   </div>
 );
 
@@ -42,7 +42,7 @@ const LogDetailModal = ({
       onClose={close}
       title={t("event_details", "Olay Detayları")}
       size="md"
-      footer={<Button onClick={close}>{t("close", "Kapat")}</Button>}
+      footer={<Button variant="soft" onClick={close}>{t("close", "Kapat")}</Button>}
     >
       <dl className="divide-y divide-border-light">
         <Row label={t("event_type", "Olay Türü")}>{getEventTypeDisplay(selectedLog.eventType)}</Row>
@@ -63,7 +63,7 @@ const LogDetailModal = ({
               <button
                 type="button"
                 onClick={handleCopyIp}
-                className="rounded p-1 text-text-tertiary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="rounded-full p-1.5 text-text-tertiary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 aria-label="IP adresini kopyala"
               >
                 {copiedIp ? <Check className="h-4 w-4" strokeWidth={1.5} /> : <Copy className="h-4 w-4" strokeWidth={1.5} />}

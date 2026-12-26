@@ -34,16 +34,18 @@ const SafeMeetupModal = ({ isOpen, onClose }) => {
       title={t('safe_purchase_title', 'Güvenli Alışveriş Nasıl Çalışır')}
       size="sm"
     >
-      <ol className="space-y-5">
+      <ol className="space-y-6">
         {STEPS.map(({ key, Icon, title, body }, idx) => (
-          <li key={key} className="flex gap-3">
-            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent-teal" strokeWidth={1.5} aria-hidden />
+          <li key={key} className="flex gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-teal-50 text-accent-teal-800">
+              <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
+            </span>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-text-primary">
+              <p className="text-base font-bold tracking-tight text-text-primary">
                 <span className="tabular-nums text-text-tertiary">{idx + 1}. </span>
                 {t(title[0], title[1])}
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-text-secondary">{t(body[0], body[1])}</p>
+              <p className="mt-0.5 text-sm text-text-secondary">{t(body[0], body[1])}</p>
             </div>
           </li>
         ))}

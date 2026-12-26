@@ -20,7 +20,7 @@ import { HOUR_MS, DAY_MS } from '../../common/constants/time.js';
 import { ChoiceTile } from '../../common/components/forms/FormPrimitives.jsx';
 import { activeLocale } from '../../common/utils/locale.js';
 
-const label = 'mb-1.5 block text-sm font-medium text-text-primary';
+const label = 'mb-1.5 block text-sm font-semibold text-text-primary';
 
 /** Mirrors SanctionPolicy.followed: at least the suggested actions for at least the suggested days. */
 const isLighterThan = (rec, { accountBlock, actions, end }) => {
@@ -40,10 +40,10 @@ const PolicyHint = ({ t, query, lighter, onApply }) => {
     : rec.actions.map((a) => enumLabel(t, 'restrictedAction', a)).join(', ');
   const period = rec.durationDays ? t('admin_restrict_days', '{{n}} gün', { n: rec.durationDays }) : t('admin_sanction_permanent', 'Süresiz');
   return (
-    <section className="border-l-2 border-accent-teal pl-4 text-sm">
+    <section className="rounded-lg bg-background-tertiary px-5 py-4 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-medium text-text-primary">{t('admin_policy_title', 'Politika önerisi')}</p>
+          <p className="font-bold text-text-primary">{t('admin_policy_title', 'Politika önerisi')}</p>
           <p className="mt-0.5 text-text-primary">{scope} · <span className="tabular-nums">{period}</span>{rec.suspendActiveListings ? ` · ${t('admin_policy_listings', 'ilanlar kaldırılır')}` : ''}</p>
           <p className="mt-0.5 text-text-tertiary">
             {rec.priorCount > 0
@@ -173,10 +173,10 @@ const AdminSanctionModal = ({ open, user, links = {}, defaultAccountBlock = fals
       description={user.email}
       footer={
         <>
-          <Button variant="secondary" size="sm" onClick={onClose} disabled={apply.isPending}>
+          <Button variant="soft" onClick={onClose} disabled={apply.isPending}>
             {t('cancel', 'Vazgeç')}
           </Button>
-          <Button variant={accountBlock ? 'danger' : 'primary'} size="sm" onClick={submit} disabled={apply.isPending || invalid}>
+          <Button variant={accountBlock ? 'destructive' : 'primary'} onClick={submit} disabled={apply.isPending || invalid}>
             {apply.isPending
               ? t('saving', 'Kaydediliyor...')
               : accountBlock
@@ -290,8 +290,8 @@ const AdminSanctionModal = ({ open, user, links = {}, defaultAccountBlock = fals
           </div>
         )}
 
-        <section className="rounded bg-background-secondary px-4 py-3 text-sm">
-          <p className="font-medium text-text-primary">{t('admin_sanction_preview', 'Kullanıcının göreceği')}</p>
+        <section className="rounded-lg bg-background-tertiary px-5 py-4 text-sm">
+          <p className="font-bold text-text-primary">{t('admin_sanction_preview', 'Kullanıcının göreceği')}</p>
           <dl className="mt-2 space-y-1">
             <div className="flex gap-2"><dt className="w-32 shrink-0 text-text-tertiary">{t('admin_sanction_preview_blocked', 'Kısıtlanan')}</dt><dd className="text-text-primary">{blockedText}</dd></div>
             <div className="flex gap-2"><dt className="w-32 shrink-0 text-text-tertiary">{t('admin_restrict_end', 'Bitiş')}</dt><dd className="tabular-nums text-text-primary">{endText}</dd></div>

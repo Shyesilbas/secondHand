@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-const STEP = 'inline-flex h-9 items-center justify-center gap-1 rounded text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40';
-const EDGE = `${STEP} border border-border bg-background-primary px-3 text-text-primary hover:border-card-border-hover hover:bg-background-secondary disabled:hover:border-border disabled:hover:bg-background-primary`;
-const ICON = `${STEP} w-9 border border-border bg-background-primary text-text-primary hover:border-card-border-hover hover:bg-background-secondary disabled:hover:border-border disabled:hover:bg-background-primary`;
+const STEP = 'inline-flex h-9 items-center justify-center gap-1 rounded-full text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40';
+const EDGE = `${STEP} bg-background-tertiary px-4 text-text-primary hover:bg-secondary-200 disabled:hover:bg-background-tertiary`;
+const ICON = `${STEP} w-9 bg-background-tertiary text-text-primary hover:bg-secondary-200 disabled:hover:bg-background-tertiary`;
 const NUMBER = `${STEP} min-w-9 px-2 tabular-nums`;
 const NUMBER_IDLE = 'text-text-secondary hover:bg-background-tertiary hover:text-text-primary';
-const NUMBER_ACTIVE = 'border border-accent-teal bg-accent-teal-50 text-accent-teal-800';
+const NUMBER_ACTIVE = 'bg-text-primary font-semibold text-background-primary';
 
 // First, last and the current page with one neighbour each side; gaps become an ellipsis.
 // 0-based pages in, display items out: numbers or 'gap'.

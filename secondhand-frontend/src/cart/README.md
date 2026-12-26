@@ -37,6 +37,10 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 - `getPricedTotal` returns null until the preview loads; checkout payment stays disabled on null.
 - The cart query uses `keepPreviousData`: while repricing, prices stay dimmed, a line priced for another quantity shows a `Skeleton`, coupon checks wait for real data and checkout is disabled.
 
+### Pages
+- `ShoppingCartPage` lists the items without boxes; `OrderSummary` is the one bordered panel, with the total first and the coupon field behind a link. `CartFavoritesSection` shows the user's favorites that are not in the cart yet, under a filled and an empty cart.
+- `CheckoutPage` replaces the store header (`MainLayout`, `hideHeader`) with its own bar: link back to the cart, the three steps and `ReservationNotice`.
+
 ### 15-Minute Stock Reservation Synchronization
 - When entering `/checkout`, the backend reserves physical stock in Redis for 900 seconds (`reserve_stock_with_ttl.lua`).
 - `useCheckoutReservation` owns the hold: it keeps the expiry time in state and in `sessionStorage` (`STORAGE_KEYS.CHECKOUT_EXPIRY`) and compares it with the clock, so a refresh or a throttled background tab shows the true remaining time. Until the backend answers there is no countdown, never an assumed duration.

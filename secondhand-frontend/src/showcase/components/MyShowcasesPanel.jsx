@@ -176,16 +176,16 @@ const MyShowcasesPanel = ({ userId }) => {
         size="sm"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setConfirmCancelId(null)}>
+            <Button variant="soft" onClick={() => setConfirmCancelId(null)}>
               {t('give_up', 'Vazgeç')}
             </Button>
-            <Button variant="danger" onClick={handleCancel}>
+            <Button variant="destructive" onClick={handleCancel}>
               {t('yes_cancel', 'Evet, iptal et')}
             </Button>
           </>
         }
       >
-        <p className="text-sm text-text-secondary">
+        <p className="text-base text-text-secondary">
           {t(
             'are_you_sure_you_want_to_stop_boosting_t',
             'Bu ilanı öne çıkarmayı durdurmak istediğinize emin misiniz? Bu, ilanı derhal tüm premium vitrin alanlarından kaldıracaktır.'

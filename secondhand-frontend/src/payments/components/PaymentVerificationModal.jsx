@@ -29,7 +29,7 @@ const EWalletPaymentMethod = ({ eWallet, feeQuote }) => {
  if (!eWallet) {
  return (
  <div className="text-sm">
- <p className="mb-1 text-sm font-medium text-text-primary">{t("ewallet_not_found")}</p>
+ <p className="mb-2 text-sm font-semibold text-text-primary">{t("ewallet_not_found")}</p>
  <p className="text-sm text-text-tertiary ">{t("you_need_to_create_an_ewallet_first_to_u")}</p>
  </div>
  );
@@ -40,11 +40,11 @@ const EWalletPaymentMethod = ({ eWallet, feeQuote }) => {
  return (
  <div className="flex items-center justify-between gap-4">
  <div>
- <p className="text-sm font-medium text-text-primary">{t("ewallet")}</p>
+ <p className="text-base font-semibold text-text-primary">{t("ewallet")}</p>
  <p className="text-sm text-text-tertiary">{t("digital_wallet")}</p>
  </div>
  <div className="text-right">
- <p className="text-base font-semibold tabular-nums text-text-primary">{formatPaymentAmount(balance)}</p>
+ <p className="text-base font-bold tabular-nums text-text-primary">{formatPaymentAmount(balance)}</p>
  <p className={`text-sm ${hasSufficientBalance ? 'text-text-secondary' : 'text-status-warning-text'}`}>
  {hasSufficientBalance ? t("sufficient_balance") : t("insufficient_balance")}
  </p>
@@ -195,7 +195,7 @@ const PaymentVerificationModal = ({
  size="md"
  footer={
  <>
- <Button variant="secondary" onClick={handleClose}>{t("cancel")}</Button>
+ <Button variant="soft" onClick={handleClose}>{t("cancel")}</Button>
  {isReview ? (
  <Button onClick={handleStart} disabled={!canStartPayment || isProcessing}>
  {isProcessing ? t('processing', 'İşleniyor…') : t('confirm_and_proceed', 'Onayla ve devam et')}
@@ -208,15 +208,15 @@ const PaymentVerificationModal = ({
  </>
  }
  >
- <div className="space-y-5">
- <dl className="flex items-start justify-between gap-4">
+ <div className="space-y-6">
+ <dl className="flex items-end justify-between gap-4 rounded-lg bg-background-tertiary px-5 py-4">
  <div className="min-w-0">
  <dt className="text-sm text-text-secondary">{t("listing")}</dt>
- <dd className="mt-0.5 truncate text-sm font-medium text-text-primary">{selectedListing?.title}</dd>
+ <dd className="mt-0.5 truncate text-base font-semibold text-text-primary">{selectedListing?.title}</dd>
  </div>
  <div className="shrink-0 text-right">
  <dt className="text-sm text-text-secondary">{t("amount")}</dt>
- <dd className="mt-0.5 text-base font-semibold tabular-nums text-text-primary">
+ <dd className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums text-text-primary">
  {feeConfig ? formatPaymentAmount(feeConfig.totalCreationFee) : ''}
  </dd>
  </div>
@@ -224,7 +224,7 @@ const PaymentVerificationModal = ({
 
  {isReview ? (
  <div className="space-y-3">
- <p className="text-sm font-medium text-text-primary">{t("payment_method")}</p>
+ <p className="text-base font-bold tracking-tight text-text-primary">{t("payment_method")}</p>
  <PaymentMethodDetails
  paymentType={paymentType}
  paymentMethods={paymentMethods}
@@ -240,7 +240,7 @@ const PaymentVerificationModal = ({
  <OtpSuggestionBanner suggestedCode={suggestedFromInbox} onApply={onChangeVerificationCode} />
  )}
  <div className="space-y-3">
- <p className="text-sm font-medium text-text-primary">{t("verification_code")}</p>
+ <p className="text-base font-bold tracking-tight text-text-primary">{t("verification_code")}</p>
  <OtpDigitInputGroup
  value={verificationCode}
  onChange={v => onChangeVerificationCode?.(sanitizeOtpInput(v, OTP_CODE_LENGTH))}
@@ -252,7 +252,7 @@ const PaymentVerificationModal = ({
  type="button"
  onClick={handleResend}
  disabled={isResendingCode}
- className="text-sm rounded-sm text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+ className="text-sm font-semibold rounded-sm text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
  >
  {isResendingCode ? t('sending_code', 'Kod Gönderiliyor…') : t('resend_verification_code', 'Kodu tekrar gönder')}
  </button>

@@ -39,14 +39,14 @@ const ShowcaseSuccessModal = ({
         <div className="space-y-4">
           <div className="flex items-start gap-3">
             <CheckCircle2
-              className="mt-0.5 h-5 w-5 shrink-0 text-status-success"
+              className="mt-0.5 h-6 w-6 shrink-0 text-status-success"
               strokeWidth={1.5}
               aria-hidden
             />
-            <p className="text-sm text-text-secondary leading-relaxed">
+            <p className="text-base text-text-secondary">
               {listingTitle ? (
                 <>
-                  <span className="font-medium text-text-primary">{listingTitle}</span>{' '}
+                  <span className="font-semibold text-text-primary">{listingTitle}</span>{' '}
                 </>
               ) : null}
               {isExtension
@@ -64,17 +64,17 @@ const ShowcaseSuccessModal = ({
           {(days || pricePaid) && (
             <dl className="divide-y divide-border-light text-sm">
               {days && (
-                <div className="flex justify-between py-2.5">
+                <div className="flex items-baseline justify-between py-3">
                   <dt className="text-text-secondary">
                     {isExtension ? t('added_duration', 'Eklenen Süre') : t('showcase_duration', 'Vitrin Süresi')}
                   </dt>
-                  <dd className="font-medium tabular-nums text-text-primary">{t('days_count', { count: days, defaultValue: '{{count}} Gün' })}</dd>
+                  <dd className="font-semibold tabular-nums text-text-primary">{t('days_count', { count: days, defaultValue: '{{count}} Gün' })}</dd>
                 </div>
               )}
               {pricePaid && (
-                <div className="flex justify-between py-2.5">
+                <div className="flex items-baseline justify-between py-3">
                   <dt className="text-text-secondary">{t('amount_paid', 'Ödenen Tutar')}</dt>
-                  <dd className="font-semibold tabular-nums text-text-primary">
+                  <dd className="text-xl font-bold tracking-tight tabular-nums text-text-primary">
                     {formatCurrency(Number(pricePaid), 'TRY')}
                   </dd>
                 </div>
@@ -106,7 +106,7 @@ const ShowcaseSuccessModal = ({
                     <button
                       type="button"
                       onClick={() => setSelectedAgreement(agreement)}
-                      className="shrink-0 font-medium text-text-secondary underline underline-offset-2 hover:text-text-primary cursor-pointer"
+                      className="shrink-0 rounded-sm font-semibold text-text-link hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                     >
                       {t('read', 'Oku')}
                     </button>

@@ -251,11 +251,10 @@ const AdminTasksPage = () => {
         title={t('admin_task_create_title', 'Yeni yönetici görevi')}
         footer={
           <>
-            <Button variant="secondary" size="sm" onClick={() => setCreateOpen(false)} disabled={create.isPending}>
+            <Button variant="soft" onClick={() => setCreateOpen(false)} disabled={create.isPending}>
               {t('cancel', 'Vazgeç')}
             </Button>
             <Button
-              size="sm"
               disabled={create.isPending || !newTask.title.trim()}
               onClick={() =>
                 create.mutate({
@@ -274,7 +273,7 @@ const AdminTasksPage = () => {
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="new-task-type" className="mb-1.5 block text-sm font-medium text-text-primary">
+              <label htmlFor="new-task-type" className="mb-1.5 block text-sm font-semibold text-text-primary">
                 {t('admin_task_type_label', 'Görev tipi')}
               </label>
               <select
@@ -289,7 +288,7 @@ const AdminTasksPage = () => {
               </select>
             </div>
             <div>
-              <label htmlFor="new-task-priority" className="mb-1.5 block text-sm font-medium text-text-primary">
+              <label htmlFor="new-task-priority" className="mb-1.5 block text-sm font-semibold text-text-primary">
                 {t('admin_task_priority_label', 'Öncelik')}
               </label>
               <select
@@ -305,7 +304,7 @@ const AdminTasksPage = () => {
             </div>
           </div>
           <div>
-            <label htmlFor="new-task-title" className="mb-1.5 block text-sm font-medium text-text-primary">
+            <label htmlFor="new-task-title" className="mb-1.5 block text-sm font-semibold text-text-primary">
               {t('admin_task_title_label', 'Başlık')}
             </label>
             <input
@@ -319,7 +318,7 @@ const AdminTasksPage = () => {
             />
           </div>
           <div>
-            <label htmlFor="new-task-desc" className="mb-1.5 block text-sm font-medium text-text-primary">
+            <label htmlFor="new-task-desc" className="mb-1.5 block text-sm font-semibold text-text-primary">
               {t('admin_task_desc_label', 'Açıklama (isteğe bağlı)')}
             </label>
             <textarea

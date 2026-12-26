@@ -10,6 +10,7 @@ import { useOtpValidityCountdown } from '../../../payments/hooks/useOtpValidityC
 import { EMAIL_TYPES } from '../../../emails/emails.js';
 import Button from '../../../common/components/ui/Button.jsx';
 import { formatCurrency } from '../../../common/formatters.js';
+import CheckoutStepHeader from './CheckoutStepHeader.jsx';
 import CheckoutStepFooter from './CheckoutStepFooter.jsx';
 import { logger } from '../../../common/utils/logger.js';
 
@@ -100,14 +101,14 @@ const CheckoutVerificationStep = ({
 
   return (
     <div>
-      <div className="mx-auto max-w-md space-y-5 px-5 py-8 sm:px-6">
-        <div className="text-center">
-          <h2 className="text-lg font-semibold text-text-primary">{t('checkout_verify_title', 'Ödemeyi doğrula')}</h2>
-          <p className="mt-1 text-sm text-text-secondary">
-            {t('checkout_code_sent', { defaultValue: 'E-posta adresine {{length}} haneli bir kod gönderdik.', length: OTP_CODE_LENGTH })}
-          </p>
+      <CheckoutStepHeader
+        title={t('checkout_verify_title', 'Ödemeyi doğrula')}
+        description={t('checkout_code_sent', { defaultValue: 'E-posta adresine {{length}} haneli bir kod gönderdik.', length: OTP_CODE_LENGTH })}
+      />
+      <div className="max-w-md space-y-5 pb-7">
+        <div className="empty:hidden">
           {ttlActive && (
-            <p className={`mt-2 text-sm tabular-nums ${ttlExpired ? 'text-status-error-text' : 'text-text-tertiary'}`}>
+            <p className={`text-sm tabular-nums ${ttlExpired ? 'text-status-error-text' : 'text-text-tertiary'}`}>
               {ttlExpired
                 ? t('checkout_code_expired', 'Kodun süresi doldu, yeni kod iste.')
                 : t('checkout_code_time_left', { defaultValue: 'Kodun kalan süresi {{time}}', time: ttlFormatted })}
@@ -127,6 +128,7 @@ const CheckoutVerificationStep = ({
         />
 
         <Button
+          size="xl"
           onClick={onCheckout}
           disabled={proceedDisabled || isCheckingOut || !isCodeComplete || ttlExpired}
           className="w-full"
@@ -145,8 +147,8 @@ const CheckoutVerificationStep = ({
           )}
         </Button>
 
-        <div className="text-center">
-          <Button variant="ghost" size="sm" onClick={handleResendCode} disabled={!canResend || isResending}>
+        <div>
+          <Button variant="ghost" className="-ml-5" onClick={handleResendCode} disabled={!canResend || isResending}>
             <RotateCw className={`h-4 w-4 ${isResending ? 'animate-spin' : ''}`} strokeWidth={1.5} aria-hidden />
             <span className="tabular-nums">{resendLabel}</span>
           </Button>

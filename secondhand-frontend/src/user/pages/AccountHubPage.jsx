@@ -1,228 +1,65 @@
-import PageContainer from '@/common/components/layout/PageContainer';
 import { useTranslation } from 'react-i18next';
-import { useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Plus } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { usePlan } from '@/common/hooks/usePlan';
-import PremiumUpgradeModal from '@/common/components/ui/PremiumUpgradeModal';
-import Alert from '@/common/components/ui/Alert';
-import Button, { buttonClasses } from '@/common/components/ui/Button';
-import Modal from '@/common/components/ui/Modal';
-import Skeleton from '@/common/components/ui/Skeleton';
-import { useAuthState } from '../../auth/AuthContext.jsx';
+import { Link } from 'react-router-dom';
+import PageContainer from '../../common/components/layout/PageContainer.jsx';
+import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
-import { getAccountHubNavGroups } from '../utils/accountHubSections.js';
-import { isAdminUser } from '../../common/utils/admin.js';
-import { orderService } from '../../order/services/orderService.js';
-import MyShowcasesPanel from '../../showcase/components/MyShowcasesPanel.jsx';
-import { useMyShowcases } from '../../showcase/hooks/useMyShowcases.js';
-import { useRestrictionFlags } from '../../complaint/hooks/useComplaints.js';
-import AccountHubSidebar from '../components/hub/AccountHubSidebar.jsx';
-import AccountHubRecentOrders from '../components/hub/AccountHubRecentOrders.jsx';
-import AccountHubPlanCard from '../components/hub/AccountHubPlanCard.jsx';
-import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
-import { MINUTE_MS, DAY_MS } from '../../common/constants/time.js';
-import { formatDate } from '../../common/formatters.js';
+import { useAuthState } from '../../auth/AuthContext.jsx';
+import AccountHubDirectory from '../components/hub/AccountHubDirectory.jsx';
+import AccountHubListings from '../components/hub/AccountHubListings.jsx';
+import AccountHubPlanRow from '../components/hub/AccountHubPlanRow.jsx';
+import AccountHubTasks from '../components/hub/AccountHubTasks.jsx';
+import AccountHubWallet from '../components/hub/AccountHubWallet.jsx';
+import { USER_DEFAULTS } from '../userConstants.js';
 
-const RECENT_ORDERS_SIZE = 5;
+const initialsOf = (user) =>
+  [user.name, user.surname].map((part) => part?.trim()?.[0]).filter(Boolean).join('').toLocaleUpperCase('tr') || USER_DEFAULTS.FALLBACK_NAME_INITIAL;
 
 const AccountHubPage = () => {
   const { t } = useTranslation();
-  const restrictionFlags = useRestrictionFlags();
-
   const { user } = useAuthState();
-  const { pathname } = useLocation();
-  // Groups start collapsed; the set holds the ones the user expanded.
-  const [openGroups, setOpenGroups] = useState(() => new Set());
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showUpgrade, setShowUpgrade] = useState(false);
-  const [confirmCancel, setConfirmCancel] = useState(false);
-
-  const navGroups = useMemo(() => {
-    const id = user?.id;
-    return getAccountHubNavGroups(id ?? 0, {
-      isAdmin: isAdminUser(user)
-    });
-  }, [user]);
-
-  const toggleGroup = (id) => {
-    setOpenGroups((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
-  const {
-    data: ordersData,
-    isLoading: ordersLoading,
-    isError: ordersError,
-    refetch: refetchOrders
-  } = useQuery({
-    queryKey: QUERY_KEYS.orders.recent(user?.id, RECENT_ORDERS_SIZE),
-    queryFn: () => orderService.myOrders(0, RECENT_ORDERS_SIZE),
-    enabled: Boolean(user?.id),
-    staleTime: MINUTE_MS,
-    gcTime: 10 * MINUTE_MS,
-  });
-  const recentOrders = useMemo(() => ordersData?.content || [], [ordersData]);
-
-  const {
-    plan,
-    isPremium,
-    expirationDate,
-    dailyAuraUsage,
-    dailyAuraLimit,
-    maxShowcaseSlots,
-    estimatedShippingDays,
-    autoRenew,
-    cancelSubscription,
-    isCancelling,
-    toggleAutoRenew,
-    isTogglingAutoRenew
-  } = usePlan();
-
-  const { showcases } = useMyShowcases(user?.id);
-  const activeShowcasesCount = useMemo(
-    () => (showcases ? showcases.filter((s) => new Date(s.endDate) > new Date()).length : 0),
-    [showcases]
-  );
-
-  const isExpiringSoon = useMemo(() => {
-    if (!isPremium || !expirationDate) return false;
-    const diff = new Date(expirationDate) - new Date();
-    const days = diff / DAY_MS;
-    return days > 0 && days <= 3;
-  }, [isPremium, expirationDate]);
-
-  const fullName = user?.name ? `${user.name}${user.surname ? ` ${user.surname}` : ''}` : t('user', 'Kullanıcı');
-  const firstName = user?.name?.split(' ')[0] || fullName;
 
   if (!user) {
     return (
-      <PageContainer className="py-8">
-        <Skeleton className="h-8 w-64" />
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {['a', 'b', 'c'].map((k) => (
-            <Skeleton key={k} className="h-12" />
-          ))}
+      <PageContainer className="pb-16 pt-8" aria-busy="true">
+        <div className="flex items-center gap-5">
+          <Skeleton className="h-20 w-20 shrink-0 rounded-full" />
+          <Skeleton className="h-9 w-64" />
         </div>
+        <Skeleton className="mt-12 h-48 w-full rounded-xl" />
       </PageContainer>
     );
   }
 
+  const firstName = user.name?.split(' ')[0] || t('user', 'Kullanıcı');
+  // The backend sends dd/MM/yyyy.
+  const memberSince = user.accountCreationDate ? String(user.accountCreationDate).split('/').pop() : null;
+
   return (
     <div className="bg-background-page">
-      <PageContainer className="py-6 lg:py-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
-          <AccountHubSidebar
-            user={user}
-            fullName={fullName}
-            isPremium={isPremium}
-            plan={plan}
-            pathname={pathname}
-            navGroups={navGroups}
-            openGroups={openGroups}
-            toggleGroup={toggleGroup}
-            mobileMenuOpen={mobileMenuOpen}
-            onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
-            onCloseMobileMenu={() => setMobileMenuOpen(false)}
-          />
-
-          <main className="min-w-0 flex-1 space-y-5">
-            {isExpiringSoon && (
-              <Alert
-                type="warning"
-                message={`${t('your_membership_expires_soon')} — ${t('expires_on', {
-                  date: formatDate(expirationDate)
-                })}${!autoRenew ? ` ${t('auto_renew_off_warning')}` : ''}`}
-                action={
-                  <Button variant="secondary" size="sm" onClick={() => setShowUpgrade(true)}>
-                    {t('renew', 'Yenile')}
-                  </Button>
-                }
-              />
+      <PageContainer className="space-y-14 pb-16 pt-8">
+        <header className="flex flex-wrap items-center gap-5">
+          <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary-200 text-2xl font-bold text-text-primary">
+            {user.profilePicture ? <img src={user.profilePicture} alt="" className="h-full w-full object-cover" /> : <span aria-hidden>{initialsOf(user)}</span>}
+          </span>
+          <div className="min-w-0 flex-1 basis-56">
+            <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('hub_greeting', { defaultValue: 'Merhaba {{name}}', name: firstName })}</h1>
+            {memberSince && (
+              <p className="mt-1 text-base text-text-tertiary">{t('member_since_year', { defaultValue: '{{year}} yılından beri üye', year: memberSince })}</p>
             )}
+          </div>
+          <Link to={ROUTES.PROFILE} className={buttonClasses('soft', 'lg')}>{t('edit_profile', 'Profili düzenle')}</Link>
+        </header>
 
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <h1 className="truncate text-2xl font-semibold tracking-tight text-text-primary">
-                  {`${t('welcome', 'Hoş Geldiniz,')} ${firstName}`}
-                </h1>
-                <p className="mt-1 truncate text-sm text-text-tertiary">{t('your_personal_secondhand_space')}</p>
-              </div>
-              {restrictionFlags.canCreateListings ? (
-                <Link to={ROUTES.CREATE_LISTING} className={`${buttonClasses()} shrink-0`}>
-                  <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                  <span>{t('new_listing', 'Yeni İlan')}</span>
-                </Link>
-              ) : (
-                <Button disabled className="shrink-0" title={t('listing_restricted_hint')}>
-                  <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                  <span>{t('new_listing', 'Yeni İlan')}</span>
-                </Button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <AccountHubRecentOrders
-                ordersLoading={ordersLoading}
-                ordersError={ordersError}
-                recentOrders={recentOrders}
-                refetchOrders={refetchOrders}
-              />
-
-              <AccountHubPlanCard
-                plan={plan}
-                isPremium={isPremium}
-                expirationDate={expirationDate}
-                dailyAuraUsage={dailyAuraUsage}
-                dailyAuraLimit={dailyAuraLimit}
-                maxShowcaseSlots={maxShowcaseSlots}
-                activeShowcasesCount={activeShowcasesCount}
-                estimatedShippingDays={estimatedShippingDays}
-                autoRenew={autoRenew}
-                isCancelling={isCancelling}
-                isTogglingAutoRenew={isTogglingAutoRenew}
-                onRequestCancel={() => setConfirmCancel(true)}
-                onToggleAutoRenew={toggleAutoRenew}
-                onOpenUpgrade={() => setShowUpgrade(true)}
-              />
-            </div>
-
-            <MyShowcasesPanel userId={user?.id} />
-          </main>
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
+          <div className="min-w-0 lg:col-span-7"><AccountHubTasks /></div>
+          <div className="min-w-0 lg:col-span-5"><AccountHubWallet /></div>
         </div>
+
+        <AccountHubListings userId={user.id} />
+        <AccountHubPlanRow userId={user.id} />
+        <AccountHubDirectory userId={user.id} />
       </PageContainer>
-
-      <PremiumUpgradeModal isOpen={showUpgrade} onClose={() => setShowUpgrade(false)} />
-
-      <Modal
-        isOpen={confirmCancel}
-        onClose={() => setConfirmCancel(false)}
-        title={t('cancel_subscription', 'Aboneliği İptal Et')}
-        size="sm"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setConfirmCancel(false)}>
-              {t('cancel', 'İptal')}
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                setConfirmCancel(false);
-                cancelSubscription();
-              }}
-            >
-              {t('cancel_subscription', 'Aboneliği İptal Et')}
-            </Button>
-          </>
-        }
-      >
-        <p className="text-sm text-text-secondary">{t('confirm_cancel_subscription')}</p>
-      </Modal>
     </div>
   );
 };

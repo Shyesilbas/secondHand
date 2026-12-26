@@ -66,7 +66,7 @@ const AgreementCard = ({
             ) : (
               <>
                 <Check className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-                <span>{t('accept', 'Kabul Et')}</span>
+                <span>{t('accept', 'Kabul et')}</span>
               </>
             )}
           </Button>

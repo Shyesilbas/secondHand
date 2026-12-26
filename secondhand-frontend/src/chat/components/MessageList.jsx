@@ -70,7 +70,7 @@ const MessageBubble = memo(({
         <div className="mt-1.5 flex items-center justify-end gap-1.5">
           <time
             dateTime={message.createdAt || undefined}
-            className={`text-xs tabular-nums ${isOwnMessage ? 'text-secondary-300' : 'text-text-tertiary'}`}
+            className={`text-xs tabular-nums ${isOwnMessage ? 'text-text-inverse/90' : 'text-text-tertiary'}`}
           >
             {formatRelativeTime(message.createdAt)}
           </time>

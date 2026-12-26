@@ -39,14 +39,14 @@ const BlockedUsersList = ({ isActive = true }) => {
   return (
     <ul className="divide-y divide-border-light">
       {blocked.map((u) => (
-        <li key={u.id} className="flex items-center justify-between gap-4 py-3">
+        <li key={u.id} className="flex items-center justify-between gap-4 py-4">
           <div className="min-w-0">
-            <Link to={ROUTES.USER_PROFILE(u.id)} className="truncate text-sm font-medium text-text-primary transition-colors duration-150 hover:text-text-link">
+            <Link to={ROUTES.USER_PROFILE(u.id)} className="block truncate rounded text-base font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
               {u.name} {u.surname}
             </Link>
             <p className="text-sm text-text-tertiary">{formatDate(u.blockedAt)}</p>
           </div>
-          <Button variant="secondary" size="sm" disabled={unblock.isPending} onClick={() => unblock.mutate(u.id)}>
+          <Button variant="soft" className="shrink-0" disabled={unblock.isPending} onClick={() => unblock.mutate(u.id)}>
             {t('unblock', 'Engeli Kaldır')}
           </Button>
         </li>

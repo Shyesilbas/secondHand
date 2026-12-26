@@ -37,7 +37,9 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 
 ### Exclusive eWallet Payment Method
 - `EWALLET` is the only payment method for listing fees, purchases and escrow payouts; the frontend never handles card numbers.
-- Amounts, fee coverage and statistics come from the backend: the pay button reads `sufficientBalance` from `useListingFeeQuoteQuery`, the stat cards read `PaymentStatisticsDto` fields, and ledger rows are shown as `PaymentDto` sends them. Search, direction and type filters run on the backend.
+- Amounts, fee coverage and statistics come from the backend: the pay button reads `sufficientBalance` from `useListingFeeQuoteQuery`, `PaymentSummaryPanel` reads `PaymentStatisticsDto` (`escrowAmount` is the seller's own income still held, not money the user paid), and ledger rows are shown as `PaymentDto` sends them. Search, direction and type filters run on the backend; type, dates and amounts are set in `PaymentFiltersModal`.
+- `PaymentHistory` writes a status on a row only when it is not settled (escrow, pending, disputed, refunded, failed, cancelled).
+- The wallet page shows the spending warning limit but no spend against it: the statistics endpoint has all-time totals, while the limit is monthly.
 
 ### Two-Factor OTP Verification Protocol
 - Any listing fee payment or wallet withdrawal must execute 2FA:

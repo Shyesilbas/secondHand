@@ -2,9 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { formatPhoneNumber } from '../../utils/phoneFormatter.js';
 import Button from '../ui/Button.jsx';
 import Modal from '../ui/Modal.jsx';
-
-const INPUT =
-  'h-10 w-full rounded border border-border bg-background-primary px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-border-focus';
+import { inputNormal } from '../forms/inputStyles.js';
 
 const PhoneUpdateModal = ({
   isOpen,
@@ -29,7 +27,7 @@ const PhoneUpdateModal = ({
       size="sm"
       footer={
         <>
-          <Button variant="secondary" onClick={closeModal} disabled={isUpdating}>
+          <Button variant="soft" onClick={closeModal} disabled={isUpdating}>
             {t('cancel', 'İptal')}
           </Button>
           <Button type="submit" form="phone-update-form" disabled={isUpdating}>
@@ -44,7 +42,7 @@ const PhoneUpdateModal = ({
         <div>
           <label
             htmlFor="phone-update-new"
-            className="mb-1 block text-sm font-medium text-text-primary"
+            className="mb-1.5 block text-sm font-semibold text-text-primary"
           >
             {t('new_phone_number', 'Yeni Telefon Numarası')}
           </label>
@@ -56,7 +54,7 @@ const PhoneUpdateModal = ({
             onChange={(e) =>
               handleChange('newPhone', formatPhoneNumber(e.target.value, true))
             }
-            className={`${INPUT} tabular-nums`}
+            className={`${inputNormal} tabular-nums`}
             placeholder={t('90_5xx_xxx_xx_xx', '+90 5XX XXX XX XX')}
             required
           />
@@ -64,7 +62,7 @@ const PhoneUpdateModal = ({
         <div>
           <label
             htmlFor="phone-update-password"
-            className="mb-1 block text-sm font-medium text-text-primary"
+            className="mb-1.5 block text-sm font-semibold text-text-primary"
           >
             {t('current_password', 'Mevcut Şifre')}
           </label>
@@ -74,7 +72,7 @@ const PhoneUpdateModal = ({
             autoComplete="current-password"
             value={formData.password}
             onChange={(e) => handleChange('password', e.target.value)}
-            className={INPUT}
+            className={inputNormal}
             placeholder={t('enter_your_password', 'Şifrenizi girin')}
             required
           />

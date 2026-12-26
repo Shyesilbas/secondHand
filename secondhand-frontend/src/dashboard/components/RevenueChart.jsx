@@ -63,11 +63,11 @@ const RevenueChart = ({
         titleColor: colors.tooltipText,
         bodyColor: colors.tooltipText,
         padding: { x: 14, y: 10 },
-        titleFont: { size: 11, weight: '600' },
-        bodyFont: { size: 12, weight: '700' },
-        cornerRadius: 4,
+        titleFont: { size: 13, weight: '600' },
+        bodyFont: { size: 14, weight: '700' },
+        cornerRadius: 12,
         borderColor: colors.tooltipBorder,
-        borderWidth: 1,
+        borderWidth: 0,
         displayColors: false,
         callbacks: {
           label: (context) => `${label}: ${formatCurrency(context.parsed.y, DASHBOARD_CURRENCY)}`
@@ -80,7 +80,7 @@ const RevenueChart = ({
         border: { display: false },
         ticks: {
           callback: (value) => (value >= 1000 ? `${(value / 1000).toFixed(0)}K` : value.toLocaleString(numberLocale)),
-          font: { size: 10, weight: '500' },
+          font: { size: 12, weight: '500' },
           color: colors.tick,
           padding: 8
         },
@@ -92,7 +92,7 @@ const RevenueChart = ({
       x: {
         border: { display: false },
         ticks: {
-          font: { size: 10, weight: '500' },
+          font: { size: 12, weight: '500' },
           color: colors.tick,
           maxTicksLimit: 8,
           padding: 4

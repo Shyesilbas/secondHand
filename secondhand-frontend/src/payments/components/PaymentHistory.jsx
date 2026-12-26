@@ -1,14 +1,15 @@
 import { useTranslation } from "react-i18next";
 import { useMemo } from 'react';
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, Receipt, ShieldCheck } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Receipt, RotateCcw } from 'lucide-react';
 import { formatCurrency, formatLongDate } from '../../common/formatters.js';
-import { PAYMENT_DIRECTIONS, PAYMENT_STATUSES, transactionTypeLabel } from '../paymentSchema.js';
+import { PAYMENT_DIRECTIONS, PAYMENT_STATUSES, PAYMENT_TRANSACTION_TYPES, transactionTypeLabel } from '../paymentSchema.js';
 import { EmptyState, Skeleton } from '../../common/components/ui/index.js';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import { DAY_MS } from '../../common/constants/time.js';
 import { activeLocale } from '../../common/utils/locale.js';
 
 const TIME_ZONE = 'Europe/Istanbul';
+const TRADE_TYPES = [PAYMENT_TRANSACTION_TYPES.ITEM_PURCHASE, PAYMENT_TRANSACTION_TYPES.ITEM_SALE, PAYMENT_TRANSACTION_TYPES.REFUND];
 
 // Calendar day in the marketplace time zone (YYYY-MM-DD), so grouping does not drift with the browser zone.
 const dayKey = (value) => (value ? new Date(value).toLocaleDateString('en-CA', { timeZone: TIME_ZONE }) : '');
@@ -16,72 +17,56 @@ const timeOf = (value) => (value
   ? new Date(value).toLocaleTimeString(activeLocale(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TIME_ZONE })
   : '');
 
-// Status matrix: money held or waiting is warning, settled is success, failed is error, refunds are neutral.
-const STATUS_VARIANTS = {
-  [PAYMENT_STATUSES.ESCROW]: ['warning', 'payment_status_escrow'],
-  [PAYMENT_STATUSES.PENDING]: ['warning', 'payment_status_pending'],
-  [PAYMENT_STATUSES.DISPUTED]: ['warning', 'payment_status_disputed'],
-  [PAYMENT_STATUSES.PAID]: ['success', 'payment_status_completed'],
-  [PAYMENT_STATUSES.COMPLETED]: ['success', 'payment_status_completed'],
-  [PAYMENT_STATUSES.REFUNDED]: ['neutral', 'payment_status_refunded'],
-  [PAYMENT_STATUSES.PARTIALLY_REFUNDED]: ['neutral', 'payment_status_partially_refunded'],
-  [PAYMENT_STATUSES.FAILED]: ['error', 'payment_status_failed'],
-  [PAYMENT_STATUSES.CANCELLED]: ['error', 'payment_status_cancelled'],
+// Only a status that needs attention is written on the row; a settled payment has none.
+const STATUS_NOTES = {
+  [PAYMENT_STATUSES.ESCROW]: ['text-status-warning-text', 'payment_status_escrow'],
+  [PAYMENT_STATUSES.PENDING]: ['text-status-warning-text', 'payment_status_pending'],
+  [PAYMENT_STATUSES.DISPUTED]: ['text-status-warning-text', 'payment_status_disputed'],
+  [PAYMENT_STATUSES.REFUNDED]: ['text-text-tertiary', 'payment_status_refunded'],
+  [PAYMENT_STATUSES.PARTIALLY_REFUNDED]: ['text-text-tertiary', 'payment_status_partially_refunded'],
+  [PAYMENT_STATUSES.FAILED]: ['text-status-error-text', 'payment_status_failed'],
+  [PAYMENT_STATUSES.CANCELLED]: ['text-status-error-text', 'payment_status_cancelled'],
 };
+const SETTLED_STATUSES = [PAYMENT_STATUSES.PAID, PAYMENT_STATUSES.COMPLETED];
 
-const STATUS_DOT = {
-  warning: 'bg-status-warning',
-  success: 'bg-status-success',
-  error: 'bg-status-error',
-  neutral: 'bg-text-tertiary',
-};
-
-const PaymentStatusBadge = ({ payment }) => {
-  const { t } = useTranslation();
-  const [variant, key] = STATUS_VARIANTS[payment.status]
-    ?? (payment.isSuccess ? ['success', 'payment_status_completed'] : ['error', 'payment_status_failed']);
-  return (
-    <span className="inline-flex items-center gap-1.5 text-sm text-text-tertiary">
-      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT[variant]}`} aria-hidden />
-      {t(key)}
-    </span>
-  );
+const statusNote = (payment) => {
+  if (SETTLED_STATUSES.includes(payment.status)) return null;
+  return STATUS_NOTES[payment.status] ?? (payment.isSuccess ? null : STATUS_NOTES[PAYMENT_STATUSES.FAILED]);
 };
 
 const PaymentRow = ({ payment, onShowReceipt }) => {
   const { t } = useTranslation();
   const isIncoming = payment.paymentDirection === PAYMENT_DIRECTIONS.INCOMING;
-  const isEscrow = payment.status === PAYMENT_STATUSES.ESCROW;
-  const Icon = isEscrow ? ShieldCheck : isIncoming ? ArrowDownLeft : ArrowUpRight;
-  const counterpart = isIncoming ? payment.senderDisplayName : payment.receiverDisplayName;
-  const meta = [timeOf(payment.processedAt || payment.createdAt), payment.listingTitle || counterpart].filter(Boolean).join(' · ');
+  const isRefund = payment.transactionType === PAYMENT_TRANSACTION_TYPES.REFUND;
+  const Icon = isRefund ? RotateCcw : isIncoming ? ArrowDownLeft : ArrowUpRight;
+  const type = transactionTypeLabel(t, payment.transactionType);
+  // Fees and wallet movements have no other person worth naming, only trades do.
+  const counterpart = payment.listingTitle && TRADE_TYPES.includes(payment.transactionType)
+    ? (isIncoming ? payment.senderDisplayName : payment.receiverDisplayName)
+    : null;
+  const meta = [payment.listingTitle ? type : null, counterpart, timeOf(payment.processedAt || payment.createdAt)].filter(Boolean).join(' · ');
+  const note = statusNote(payment);
 
   return (
     <li>
       <button
         type="button"
         onClick={() => onShowReceipt(payment)}
-        className="group flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors duration-150 hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus"
+        className="group flex w-full items-center gap-4 rounded-md py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
       >
-        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${isIncoming ? 'bg-status-success-bg text-status-success-text' : 'bg-background-secondary text-text-secondary'}`}>
-          <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${isIncoming ? 'bg-status-success-bg text-status-success-text' : 'bg-background-tertiary text-text-secondary'}`}>
+          <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-text-primary">
-            {transactionTypeLabel(t, payment.transactionType)}
-          </span>
-          <span className="block truncate text-sm text-text-tertiary tabular-nums">{meta}</span>
+          <span className="line-clamp-2 text-base font-semibold text-text-primary group-hover:underline">{payment.listingTitle || type}</span>
+          <span className="block text-sm tabular-nums text-text-tertiary">{meta}</span>
         </span>
-        <span className="hidden shrink-0 sm:block">
-          <PaymentStatusBadge payment={payment} />
-        </span>
-        <span className="flex shrink-0 flex-col items-end">
-          <span className={`text-sm font-semibold tabular-nums ${isIncoming ? 'text-status-success-text' : 'text-text-primary'}`}>
+        <span className="shrink-0 text-right">
+          <span className={`block text-base font-bold tabular-nums tracking-tight sm:text-lg ${isIncoming ? 'text-status-success-text' : 'text-text-primary'}`}>
             {isIncoming ? '+' : '−'}{formatCurrency(payment.amount, payment.currency)}
           </span>
-          <span className="sm:hidden"><PaymentStatusBadge payment={payment} /></span>
+          {note && <span className={`block text-sm font-semibold ${note[0]}`}>{t(note[1])}</span>}
         </span>
-        <ChevronRight className="hidden h-4 w-4 shrink-0 text-text-tertiary transition-colors group-hover:text-text-secondary sm:block" strokeWidth={1.5} aria-hidden />
       </button>
     </li>
   );
@@ -90,8 +75,8 @@ const PaymentRow = ({ payment, onShowReceipt }) => {
 const HistorySkeleton = () => (
   <div className="divide-y divide-border-light" aria-hidden>
     {Array.from({ length: 6 }).map((_, i) => (
-      <div key={i} className="flex items-center gap-3 px-5 py-3.5">
-        <Skeleton className="h-9 w-9 rounded-full" />
+      <div key={i} className="flex items-center gap-4 py-4">
+        <Skeleton className="h-11 w-11 rounded-full" />
         <div className="flex-1 space-y-2">
           <Skeleton className="h-4 w-40" />
           <Skeleton className="h-3.5 w-56" />
@@ -140,13 +125,11 @@ const PaymentHistory = ({ payments, onShowReceipt, hasActiveFilters, onClearFilt
   }
 
   return (
-    <div>
-      {groups.map((group, index) => (
+    <div className="space-y-9">
+      {groups.map((group) => (
         <section key={group.key || 'unknown'} aria-label={group.label}>
-          <h3 className={`px-5 pb-1.5 text-sm font-medium text-text-tertiary ${index > 0 ? 'pt-5' : 'pt-4'}`}>
-            {group.label}
-          </h3>
-          <ul>
+          <h2 className="text-lg font-semibold tracking-tight text-text-primary">{group.label}</h2>
+          <ul className="mt-1 divide-y divide-border-light">
             {group.items.map((payment, idx) => (
               <PaymentRow key={payment.paymentId || payment.id || idx} payment={payment} onShowReceipt={onShowReceipt} />
             ))}

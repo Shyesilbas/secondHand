@@ -1,17 +1,12 @@
 import { useTranslation } from "react-i18next";
-import React, { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Calendar, Clock, Package } from 'lucide-react';
-import { ROUTES } from '../../../common/constants/routes.js';
+import React from 'react';
+import { Calendar, Clock, Package } from 'lucide-react';
 import Badge from '../../../common/components/ui/Badge.jsx';
-import Button, { buttonClasses } from '../../../common/components/ui/Button.jsx';
-import { formatDateTime } from '../../../common/formatters.js';
+import { buttonClasses } from '../../../common/components/ui/Button.jsx';
+import { formatDateTime, resolveEnumLabel } from '../../../common/formatters.js';
 import { useEnums } from '../../../common/hooks/useEnums.js';
 import { getShippingStatusLabel } from '../../utils/statusPresentation.js';
 
-/**
- * internalTracking verildiğinde harici sekme yerine uygulama içi /profile/.../shipment rotasına gider (modal için).
- */
 const linesForDeliveryAddress = (addr) => {
   if (!addr || typeof addr !== 'object') {
     return { primary: '', secondary: '' };
@@ -36,37 +31,25 @@ export const ShippingDetailsSection = React.memo(({
   shipping,
   deliveryAddress,
   CardComponent,
-  internalTracking
+  isSellerView = false
 }) => {
   const { t } = useTranslation();
   const { enums } = useEnums();
-  const navigate = useNavigate();
-
-  const goInternalTracking = useCallback(() => {
-    const id = internalTracking?.orderId;
-    if (!id) return;
-    internalTracking?.onBeforeNavigate?.();
-    const path = internalTracking.isSellerView
-      ? ROUTES.PROFILE_I_SOLD_SHIPMENT(id)
-      : ROUTES.PROFILE_ORDER_SHIPMENT(id);
-    navigate(path);
-  }, [internalTracking, navigate]);
 
   if (!shipping) return null;
 
   const shippingVariant = getShippingStatusVariant(shipping.status);
   const shippingLabel = getShippingStatusLabel(t, enums, shipping.status);
-  const useInternalLinks = Boolean(internalTracking?.orderId);
-  const canOpenCarrier = Boolean(shipping.trackingUrl && !useInternalLinks);
+  const carrierLabel = resolveEnumLabel(enums, 'carriers', shipping.providerName);
   const { primary: addrLine1, secondary: addrLine2 } = linesForDeliveryAddress(deliveryAddress);
   const hasDeliveryAddress = Boolean(addrLine1 || addrLine2);
 
   return (
     <CardComponent>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h3 className="text-base font-semibold text-text-primary">
+        <h2 className="text-xl font-semibold tracking-tight text-text-primary">
           {t('shipping_details', 'Kargo Detayları')}
-        </h3>
+        </h2>
         <Badge variant={shippingVariant} dot>
           {shippingLabel}
         </Badge>
@@ -77,7 +60,7 @@ export const ShippingDetailsSection = React.memo(({
           <div>
             <p className="text-sm text-text-tertiary">{t('carrier', 'Kargo Firması')}</p>
             <p className="mt-0.5 text-sm font-medium text-text-primary">
-              {shipping.carrierName || t('not_assigned', 'Atanmadı')}
+              {carrierLabel || t('not_assigned', 'Atanmadı')}
             </p>
           </div>
 
@@ -88,13 +71,7 @@ export const ShippingDetailsSection = React.memo(({
                 <span className="break-all text-sm font-medium tabular-nums text-text-primary">
                   {shipping.trackingNumber}
                 </span>
-                {useInternalLinks ? (
-                  <Button size="sm" onClick={goInternalTracking}>
-                    {t('track_in_app', 'Uygulamada Takip Et')}
-                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-                  </Button>
-                ) : null}
-                {canOpenCarrier ? (
+                {shipping.trackingUrl ? (
                   <a
                     href={shipping.trackingUrl}
                     target="_blank"
@@ -134,7 +111,7 @@ export const ShippingDetailsSection = React.memo(({
             <div className="flex items-start gap-2.5">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
               <p className="text-sm text-text-secondary">
-                {internalTracking?.isSellerView
+                {isSellerView
                   ? t('waiting_for_you_to_ship_the_items', 'Ürünleri kargoya vermeniz bekleniyor.')
                   : t('waiting_for_seller_to_ship_the_items', 'Satıcının ürünleri kargolaması bekleniyor.')}
               </p>

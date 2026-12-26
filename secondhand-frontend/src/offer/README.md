@@ -10,7 +10,7 @@
 
 | Path | Page | Access |
 |---|---|---|
-| `/offers` | `OffersPage` | Protected |
+| `/offers` | `OffersPage` (`?tab=received` opens the received offers) | Protected |
 
 ## 2. React Query Keys
 

@@ -3,13 +3,13 @@ import { ROUTES } from '../../constants/routes.js';
 
 const SIZES = {
   sm: 'text-base',
-  md: 'text-xl',
+  md: 'text-2xl',
 };
 
 const TONES = {
   // Light surfaces: ink wordmark, accent on the second half.
   default: { base: 'text-text-primary', accent: 'text-accent-teal', focus: 'focus-visible:ring-border-focus focus-visible:ring-offset-2' },
-  // Dark surfaces (footer): white wordmark, the lighter teal keeps contrast on bg-primary.
+  // Dark surfaces (footer): white wordmark, the lighter teal keeps contrast there.
   inverse: { base: 'text-white', accent: 'text-accent-teal-400', focus: 'focus-visible:ring-secondary-300' },
 };
 
@@ -20,7 +20,7 @@ const TONES = {
 const BrandMark = ({ size = 'md', tone = 'default', asLink = true, className = '' }) => {
   const palette = TONES[tone] ?? TONES.default;
   const content = (
-    <span className={`font-semibold tracking-tight ${SIZES[size] ?? SIZES.md} ${palette.base}`}>
+    <span className={`font-extrabold tracking-tight ${SIZES[size] ?? SIZES.md} ${palette.base}`}>
       second<span className={palette.accent}>Hand</span>
     </span>
   );

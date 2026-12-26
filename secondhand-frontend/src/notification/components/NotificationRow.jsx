@@ -22,15 +22,15 @@ const NotificationRow = ({ notification, onMarkAsRead }) => {
 
   const body = (
     <>
-      <p className={`truncate text-base ${isUnread ? 'font-semibold text-text-primary' : 'text-text-secondary'}`}>{title}</p>
+      <p className={`line-clamp-2 text-base ${isUnread ? 'font-bold text-text-primary' : 'text-text-secondary'}`}>{title}</p>
       {message && <p className="mt-0.5 line-clamp-2 text-sm text-text-tertiary">{message}</p>}
     </>
   );
 
   return (
-    <li className="flex items-start gap-3 px-5 py-3.5 transition-colors duration-150 hover:bg-background-secondary">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded bg-background-tertiary text-text-secondary">
-        <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+    <li className="flex items-start gap-4 rounded-md px-3 py-4 transition-colors duration-150 hover:bg-background-tertiary">
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${isUnread ? 'bg-accent-teal-50 text-accent-teal-800' : 'bg-secondary-200 text-text-secondary'}`}>
+        <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
       </span>
 
       {target ? (
@@ -46,20 +46,20 @@ const NotificationRow = ({ notification, onMarkAsRead }) => {
       )}
 
       <div className="flex shrink-0 items-center gap-1 pt-0.5">
-        <time dateTime={notification.createdAt} className="text-xs tabular-nums text-text-tertiary">{time}</time>
+        <time dateTime={notification.createdAt} className="text-sm tabular-nums text-text-tertiary">{time}</time>
         {isUnread ? (
           <button
             type="button"
             onClick={markRead}
-            className="group/mark flex h-6 w-6 items-center justify-center rounded text-text-secondary hover:bg-background-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="group/mark -my-1 flex h-8 w-8 items-center justify-center rounded-full text-text-secondary hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             aria-label={t('mark_as_read', 'Okundu olarak işaretle')}
             title={t('mark_as_read', 'Okundu olarak işaretle')}
           >
-            <span className="h-2 w-2 rounded-full bg-primary group-hover/mark:hidden group-focus-visible/mark:hidden" aria-hidden />
-            <Check className="hidden h-3.5 w-3.5 group-hover/mark:block group-focus-visible/mark:block" strokeWidth={1.5} aria-hidden />
+            <span className="h-2.5 w-2.5 rounded-full bg-accent-teal group-hover/mark:hidden group-focus-visible/mark:hidden" aria-hidden />
+            <Check className="hidden h-4 w-4 group-hover/mark:block group-focus-visible/mark:block" strokeWidth={1.5} aria-hidden />
           </button>
         ) : (
-          <span className="h-6 w-6" aria-hidden />
+          <span className="w-8" aria-hidden />
         )}
       </div>
     </li>

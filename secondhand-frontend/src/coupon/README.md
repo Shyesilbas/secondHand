@@ -32,6 +32,6 @@ Supported discount kinds defined in `couponUiFormat.js` (matching backend `Coupo
 
 ## 4. Page Behavior (`PlatformCouponsPage`)
 
-- **Usable tab:** one card per coupon from `GET /coupons/active` with discount, code, title, description, the user's remaining uses (`usageRemainingPerUser` / `usageLimitPerUser`, shown only when a limit exists) and the end date. A coupon stays listed while any use remains; the backend drops it only when the per-user or global quota is exhausted.
+- **Usable tab:** one row per coupon from `GET /coupons/active` with discount, code, title, description, the user's remaining uses (`usageRemainingPerUser` / `usageLimitPerUser`, shown only when a limit exists) and the end date. A coupon stays listed while any use remains; the backend drops it only when the per-user or global quota is exhausted.
 - **Used tab:** one row per redemption from `GET /coupons/redemptions`, including the snapshotted `discountAmount` and the order link.
-- **Total savings line:** sum of `discountAmount` over the redemptions; the backend snapshot is the source of truth, nothing is recomputed in the UI.
+- **Total savings panel:** sum of `discountAmount` over the redemptions; the backend snapshot is the source of truth, nothing is recomputed in the UI.

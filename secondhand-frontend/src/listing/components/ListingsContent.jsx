@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import React from 'react';
 import ListingGrid from './ListingGrid.jsx';
 import Pagination from '../../common/components/ui/Pagination.jsx';
-import FilterStatus from './FilterStatus.jsx';
 import ListingsSkeleton from './ListingsSkeleton.jsx';
 import { EmptyState, ErrorState } from '../../common/components/ui/index.js';
 import { PackageSearch } from 'lucide-react';
@@ -15,39 +14,21 @@ const ListingsContent = React.memo(({
   totalPages,
   currentPage,
   onPageChange,
-  totalElements,
   filters,
   getListingTypeLabel,
   onResetFilters,
-  updateFilters,
   hasActiveFilters = false,
   onListingChanged,
   isSelectable = false,
   selectedIds = new Set(),
-  onToggleSelect = null,
-  sortable = true
+  onToggleSelect = null
 }) => {
   const { t } = useTranslation();
   const hasSearch = Boolean(filters?.title);
   const categoryLabel = getListingTypeLabel?.(filters?.listingType) || '';
 
-  // w-full: this sits in a flex column, where mx-auto alone would shrink it to its content.
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:px-6 lg:px-8 min-h-[60vh]">
-      {!isLoading && (
-        <FilterStatus
-          totalElements={totalElements}
-          filters={filters}
-          onResetFilters={onResetFilters}
-          updateFilters={updateFilters}
-          hasActiveFilters={hasActiveFilters}
-          sortable={sortable}
-          trailing={totalPages > 1 ? (
-            <Pagination variant="compact" page={currentPage || 0} totalPages={totalPages} onPageChange={onPageChange} />
-          ) : null}
-        />
-      )}
-
+    <div className="min-h-[60vh] min-w-0 flex-1 pb-16">
       {isLoading ? (
         <ListingsSkeleton />
       ) : error ? (

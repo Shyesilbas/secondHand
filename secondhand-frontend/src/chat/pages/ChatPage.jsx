@@ -97,7 +97,8 @@ const ChatPage = ({ embedded = false }) => {
           handleClearSelection();
         }
         deleteConversation(roomId);
-      }
+      },
+      { confirmLabel: t('delete', 'Sil'), danger: true }
     );
   };
 

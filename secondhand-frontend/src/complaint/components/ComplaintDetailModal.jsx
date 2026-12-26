@@ -13,7 +13,7 @@ import {
 } from '../complaintConstants.js';
 
 const SectionTitle = ({ children }) => (
-  <h4 className="mb-2 text-sm text-text-tertiary">{children}</h4>
+  <h3 className="mb-2 text-base font-bold tracking-tight text-text-primary">{children}</h3>
 );
 
 /**
@@ -37,8 +37,8 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={targetTitle} size="md">
       <div className="space-y-6 text-sm">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
-          <span className="inline-flex items-center rounded-sm bg-background-secondary px-2 py-0.5 font-medium">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-text-secondary">
+          <span className="inline-flex items-center rounded-full bg-background-tertiary px-3 py-1 font-semibold">
             {labelOf(COMPLAINT_REASON_LABELS, complaint.reason, t)}
           </span>
           <span>{labelOf(COMPLAINT_STATUS_LABELS, complaint.status, t)}</span>
@@ -49,7 +49,7 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
           <section>
             <SectionTitle>{t('complaint_reported_message', 'Şikayet edilen mesaj')}</SectionTitle>
             {complaint.reportedMessageContent ? (
-              <blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-4 text-base leading-relaxed text-text-primary">
+              <blockquote className="whitespace-pre-wrap break-words rounded-lg bg-background-tertiary px-5 py-4 text-base text-text-primary">
                 {complaint.reportedMessageContent}
               </blockquote>
             ) : (
@@ -67,7 +67,7 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
               <Link
                 to={ROUTES.LISTING_DETAIL(complaint.listingId)}
                 onClick={onClose}
-                className="font-medium text-text-primary underline-offset-2 hover:underline"
+                className="text-base font-semibold text-text-link hover:text-text-linkHover"
               >
                 {complaint.listingTitle}
               </Link>
@@ -89,7 +89,7 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
             <SectionTitle>{t('complaint_evidence_images_short', 'Kanıt görselleri')}</SectionTitle>
             <div className="grid grid-cols-3 gap-2">
               {complaint.evidenceImageUrls.map((url) => (
-                <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded">
+                <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-md">
                   <img src={url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
                 </a>
               ))}

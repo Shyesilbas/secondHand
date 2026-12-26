@@ -81,7 +81,6 @@ export const QUERY_KEYS = Object.freeze({
   orders: {
     all: ['orders'],
     my: (userId, params) => ['orders', 'my', userId, params],
-    recent: (userId, size) => ['orders', 'recent', userId, size],
     myStatusCounts: (userId, deliveryMethod) => ['orders', 'statusCounts', userId, { deliveryMethod }],
     detail: (orderId, isSellerView) => ['orders', 'detail', { orderId, isSellerView }],
     byNumber: (orderNumber) => ['orders', 'byNumber', orderNumber],

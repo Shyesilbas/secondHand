@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { formatPercent } from '../../common/utils/locale.js';
 import { CardEmpty } from './DashboardUi.jsx';
 import { ORDER_STATUS_ROWS } from '../dashboardConstants.js';
 
@@ -25,14 +26,14 @@ const OrderStatusBreakdown = ({ data = {} }) => {
 
       <ul className="divide-y divide-border-light">
         {entries.map(entry => (
-          <li key={entry.key} className="flex items-center justify-between py-2 text-sm">
+          <li key={entry.key} className="flex items-center justify-between py-3 text-sm">
             <span className="flex items-center gap-2 text-text-secondary">
               <span className={`h-1.5 w-1.5 rounded-full ${entry.dot}`} aria-hidden />
               {t(`dash_status_${entry.key.toLowerCase()}`, entry.label)}
             </span>
             <span className="tabular-nums text-text-primary">
               {entry.count}
-              <span className="ml-2 text-xs text-text-tertiary">{`${Math.round((entry.count / total) * 100)}%`}</span>
+              <span className="ml-2 text-text-tertiary">{formatPercent((entry.count / total) * 100)}</span>
             </span>
           </li>
         ))}
@@ -40,7 +41,7 @@ const OrderStatusBreakdown = ({ data = {} }) => {
 
       <div className="mt-2 flex items-center justify-between border-t border-border-light pt-3 text-sm">
         <span className="text-text-tertiary">{t('dash_total', 'Toplam')}</span>
-        <span className="font-semibold tabular-nums text-text-primary">{total}</span>
+        <span className="font-bold tabular-nums text-text-primary">{total}</span>
       </div>
     </div>
   );

@@ -4,8 +4,7 @@ import { Button, Modal } from '../../common/components/ui/index.js';
 import { formatDateTime } from '../../common/formatters.js';
 import { COMPLAINT_DEFAULTS, PENALTY_LABELS, labelOf } from '../complaintConstants.js';
 import { useSubmitAppeal } from '../hooks/useComplaints.js';
-
-const FIELD = 'w-full resize-none rounded border bg-background-primary px-3 py-2 text-sm text-text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus';
+import { inputError, inputNormal } from '../../common/components/forms/inputStyles.js';
 
 /** One appeal per decision, within the appeal window (backend validates both again). */
 const AppealModal = ({ complaint, isOpen, onClose }) => {
@@ -44,7 +43,7 @@ const AppealModal = ({ complaint, isOpen, onClose }) => {
       size="sm"
       footer={(
         <>
-          <Button variant="secondary" onClick={onClose} disabled={appeal.isPending}>{t('cancel')}</Button>
+          <Button variant="soft" onClick={onClose} disabled={appeal.isPending}>{t('cancel')}</Button>
           <Button type="submit" form="appeal-form" disabled={appeal.isPending || !reason.trim()}>
             {appeal.isPending ? t('submitting') : t('submit_appeal', 'İtirazı Gönder')}
           </Button>
@@ -61,7 +60,7 @@ const AppealModal = ({ complaint, isOpen, onClose }) => {
         )}
       </p>
       <form id="appeal-form" onSubmit={handleSubmit} noValidate>
-        <label htmlFor="appeal-reason" className="mb-1 block text-sm font-medium text-text-primary">
+        <label htmlFor="appeal-reason" className="mb-1.5 block text-sm font-semibold text-text-primary">
           {t('appeal_reason', 'Karar neden değiştirilmeli?')}
         </label>
         <textarea
@@ -75,7 +74,7 @@ const AppealModal = ({ complaint, isOpen, onClose }) => {
           }}
           disabled={appeal.isPending}
           aria-invalid={Boolean(error)}
-          className={`${FIELD} ${error ? 'border-status-error' : 'border-border'}`}
+          className={`${error ? inputError : inputNormal} resize-none`}
         />
         <div className="mt-1 flex items-start justify-between gap-3 text-xs">
           {error ? (

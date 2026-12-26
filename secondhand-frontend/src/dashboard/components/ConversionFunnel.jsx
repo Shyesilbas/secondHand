@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
-import { formatNumber } from '../../common/utils/locale.js';
+import { formatNumber, formatPercent } from '../../common/utils/locale.js';
 
-const rate = (value) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
+const rate = (value) => formatPercent(value, 1);
 
 /** Views → favorites → offers → sales, with the step-to-step rate between each pair. */
 const ConversionFunnel = ({ funnel }) => {
@@ -24,13 +24,13 @@ const ConversionFunnel = ({ funnel }) => {
             {idx > 0 && <ChevronRight className="mt-1 hidden h-4 w-4 shrink-0 text-text-muted sm:block" strokeWidth={1.5} aria-hidden />}
             <div className="min-w-0">
               <p className="text-sm text-text-tertiary">{step.label}</p>
-              <p className="mt-1 text-xl font-semibold tabular-nums text-text-primary">{formatNumber(step.value)}</p>
+              <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-text-primary">{formatNumber(step.value)}</p>
               {step.rate != null && <p className="text-sm tabular-nums text-text-tertiary">{rate(step.rate)}</p>}
             </div>
           </li>
         ))}
       </ol>
-      <p className="mt-4 border-t border-border-light pt-3 text-sm text-text-secondary">
+      <p className="mt-5 border-t border-border-light pt-3 text-sm text-text-secondary">
         {t('dash_overall_conversion', 'Görüntülenmeden satışa')}
         <span className="ml-2 font-semibold tabular-nums text-text-primary">{rate(funnel.overallConversionRate)}</span>
       </p>

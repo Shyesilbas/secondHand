@@ -93,17 +93,18 @@ const WalletOperationModal = ({
  }
  };
  return <Modal isOpen={isOpen} onClose={handleClose} title={title} size="md" footer={<>
- <Button variant="secondary" onClick={handleClose}>{t("cancel")}</Button>
+ <Button variant="soft" onClick={handleClose}>{t("cancel")}</Button>
  <Button type="submit" form="wallet-operation-form" disabled={loading}>{loading ? t("processing", "İşleniyor…") : submitLabel}</Button>
  </>}>
- <form id="wallet-operation-form" onSubmit={handleSubmit} noValidate className="space-y-4">
- <p className="text-sm text-text-secondary">{description}</p>
- {currentValueLabel && <p className="text-sm text-text-secondary">
- {currentValueLabel} <span className="font-medium tabular-nums text-text-primary">{currentValue}</span>
- </p>}
+ <form id="wallet-operation-form" onSubmit={handleSubmit} noValidate className="space-y-5">
+ <p className="text-base text-text-secondary">{description}</p>
+ {currentValueLabel && <div className="rounded-lg bg-background-tertiary px-5 py-4">
+ <p className="text-sm text-text-tertiary">{currentValueLabel}</p>
+ <p className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums text-text-primary">{currentValue}</p>
+ </div>}
  <div>
- <label htmlFor="wallet-operation-amount" className="mb-1.5 block text-sm font-medium text-text-primary">{amountLabel}</label>
- <input id="wallet-operation-amount" type="number" inputMode="decimal" step="0.01" min="0" autoFocus className={`${error ? inputError : inputNormal} h-10 tabular-nums`} placeholder={amountPlaceholder} value={amount} aria-invalid={Boolean(error)} aria-describedby={error ? 'wallet-operation-error' : undefined} onChange={e => {
+ <label htmlFor="wallet-operation-amount" className="mb-1.5 block text-sm font-semibold text-text-primary">{amountLabel}</label>
+ <input id="wallet-operation-amount" type="number" inputMode="decimal" step="0.01" min="0" autoFocus className={`${error ? inputError : inputNormal} tabular-nums`} placeholder={amountPlaceholder} value={amount} aria-invalid={Boolean(error)} aria-describedby={error ? 'wallet-operation-error' : undefined} onChange={e => {
  setAmount(e.target.value);
  setError('');
  }} />

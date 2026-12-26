@@ -9,10 +9,8 @@ const FORUM_SORTS = Object.freeze({
   TOP: 'TOP',
 });
 
-export const FORUM_LIST_TABS = Object.freeze({
-  ALL: 'ALL',
-  LIKED: 'LIKED',
-});
+/** Filter next to the categories: threads the viewer liked, picked from the loaded ones. */
+export const FORUM_LIKED_FILTER = 'LIKED';
 
 export const FORUM_THREAD_STATUSES = Object.freeze({
   OPEN: 'OPEN',
@@ -36,7 +34,6 @@ export const FORUM_DEFAULTS = Object.freeze({
   PAGE_SIZE: 20,
   CATEGORY: FORUM_CATEGORIES.ALL,
   SORT: FORUM_SORTS.NEW,
-  LIST_TAB: FORUM_LIST_TABS.ALL,
 });
 
 export const FORUM_CATEGORY_OPTIONS = Object.freeze([
@@ -44,6 +41,12 @@ export const FORUM_CATEGORY_OPTIONS = Object.freeze([
   { id: FORUM_CATEGORIES.SUGGESTIONS, labelKey: 'forum_cat_suggestions', label: 'Öneriler' },
   { id: FORUM_CATEGORIES.COMPLAINTS, labelKey: 'forum_cat_complaints', label: 'Şikayetler' },
 ]);
+
+/** Name of one thread's category; the options above name the groups. */
+export const FORUM_CATEGORY_LABELS = Object.freeze({
+  [FORUM_CATEGORIES.SUGGESTIONS]: { labelKey: 'forum_cat_suggestion_singular', label: 'Öneri' },
+  [FORUM_CATEGORIES.COMPLAINTS]: { labelKey: 'forum_cat_complaint_singular', label: 'Şikayet' },
+});
 
 export const FORUM_SORT_OPTIONS = Object.freeze([
   { id: FORUM_SORTS.NEW, labelKey: 'forum_sort_new', label: 'En yeni' },

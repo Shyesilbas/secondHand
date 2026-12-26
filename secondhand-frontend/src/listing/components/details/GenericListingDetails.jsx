@@ -4,7 +4,7 @@ import { getListingConfig } from '../../config/listingConfig.js';
 import { toDisplayText } from '../../utils/listingDisplayFormat.js';
 import ListingAttributeDetails from '../attributes/ListingAttributeDetails.jsx';
 import { detailLabel } from '../../config/listingFormCopy.js';
-import { DETAIL_GRID } from './detailGrid.js';
+import { DETAIL_LIST } from './detailGrid.js';
 
 const getValueByPath = (obj, path) => {
   if (!obj || !path) return undefined;
@@ -17,9 +17,9 @@ const getValueByPath = (obj, path) => {
 };
 
 const DetailRow = ({ label, value }) => (
-  <div className="min-w-0">
-    <dt className="text-sm text-text-tertiary">{detailLabel(label)}</dt>
-    <dd className="mt-1 break-words text-sm font-medium tabular-nums text-text-primary">{value}</dd>
+  <div className="grid grid-cols-5 gap-4 py-3 text-sm">
+    <dt className="col-span-2 text-text-tertiary">{detailLabel(label)}</dt>
+    <dd className="col-span-3 min-w-0 break-words font-semibold tabular-nums text-text-primary">{value}</dd>
   </div>
 );
 
@@ -66,7 +66,7 @@ const GenericListingDetails = ({ listing }) => {
       const rows = toRows(section.fields);
       return rows.length > 0 ? {
         section,
-        content: <dl className={DETAIL_GRID}>{rows.map(({ key, label, value }) => <DetailRow key={key} label={label} value={value} />)}</dl>,
+        content: <dl className={DETAIL_LIST}>{rows.map(({ key, label, value }) => <DetailRow key={key} label={label} value={value} />)}</dl>,
       } : null;
     })
     .filter(Boolean);
@@ -79,7 +79,7 @@ const GenericListingDetails = ({ listing }) => {
     <div className="space-y-8">
       {groups.map(({ section, content }) => (
         <div key={section.id}>
-          {groups.length > 1 && <h3 className="mb-4 text-sm font-semibold text-text-primary">{detailLabel(section.label)}</h3>}
+          {groups.length > 1 && <h3 className="mb-1 text-base font-semibold text-text-primary">{detailLabel(section.label)}</h3>}
           {content}
         </div>
       ))}

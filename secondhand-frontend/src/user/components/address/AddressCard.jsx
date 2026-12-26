@@ -45,75 +45,53 @@ const AddressCard = ({ address, onEdit, onDelete, onSelectAsMain }) => {
     address.state || address.district,
     address.city
   ].filter(Boolean);
-  const postalCountryParts = [address.postalCode, address.country].filter(Boolean);
+  const postalCountry = [address.postalCode, address.country].filter(Boolean).join(', ');
+  const typeLabel = getAddressTypeLabel(address.addressType);
+  const iconButton = 'flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 
   return (
-    <div className="py-5 first:pt-0 last:pb-0">
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <Icon
-              className="h-4 w-4 shrink-0 text-text-secondary"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-            <h3 className="truncate text-sm font-semibold text-text-primary">
-              {getAddressTypeLabel(address.addressType)}
-            </h3>
-            {address.mainAddress && (
-              <span className="inline-flex items-center gap-1.5 text-sm text-text-tertiary">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-status-success" aria-hidden />
-                {t('main', 'Ana')}
-              </span>
-            )}
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              onClick={() => onEdit(address)}
-              className="flex h-8 w-8 items-center justify-center rounded text-text-muted transition-colors duration-150 hover:bg-background-tertiary hover:text-text-primary"
-              title={t('update_address', 'Adresi Güncelle')}
-              aria-label={t('update_address', 'Adresi Güncelle')}
-            >
-              <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onDelete(address.id, address.addressType)}
-              className="flex h-8 w-8 items-center justify-center rounded text-text-muted transition-colors duration-150 hover:bg-status-error-bg hover:text-status-error-text"
-              title={t('delete_address', 'Adresi Sil')}
-              aria-label={t('delete_address', 'Adresi Sil')}
-            >
-              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-2.5 space-y-1 text-sm text-text-secondary">
-          <p className="font-medium text-text-primary leading-snug">{address.addressLine}</p>
-          {locationParts.length > 0 && <p>{locationParts.join(', ')}</p>}
-          {postalCountryParts.length > 0 && (
-            <p className="text-sm text-text-tertiary tabular-nums">
-              {postalCountryParts.join(' · ')}
-            </p>
+    <div className="flex gap-4 py-5">
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-text-secondary" strokeWidth={1.5} aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <h3 className="text-base font-semibold text-text-primary">
+          {typeLabel}
+          {address.mainAddress && (
+            <span className="ml-2 text-sm font-medium text-text-tertiary">{t('main_address', 'Ana adres')}</span>
           )}
+        </h3>
+        <div className="mt-1 break-words text-base text-text-secondary">
+          <p>{address.addressLine}</p>
+          {locationParts.length > 0 && <p>{locationParts.join(', ')}</p>}
+          {postalCountry && <p className="tabular-nums">{postalCountry}</p>}
         </div>
-      </div>
-
-      {!address.mainAddress && (
-        <div className="mt-2">
+        {!address.mainAddress && (
           <button
             type="button"
             onClick={() => onSelectAsMain(address.id)}
-            className="cursor-pointer text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover"
-            title={t('set_as_main_address', 'Ana Adres Olarak Belirle')}
+            className="mt-1 min-h-10 rounded text-sm font-semibold text-text-link hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            {t('set_main', 'Ana Yap')}
+            {t('set_main', 'Ana adres yap')}
           </button>
-        </div>
-      )}
+        )}
+      </div>
+      <div className="flex shrink-0">
+        <button
+          type="button"
+          onClick={() => onEdit(address)}
+          className={`${iconButton} hover:bg-background-tertiary hover:text-text-primary`}
+          aria-label={`${typeLabel}: ${t('update_address', 'Adresi Güncelle')}`}
+        >
+          <Pencil className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onDelete(address.id, address.addressType)}
+          className={`${iconButton} hover:bg-status-error-bg hover:text-status-error-text`}
+          aria-label={`${typeLabel}: ${t('delete_address', 'Adresi Sil')}`}
+        >
+          <Trash2 className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 };

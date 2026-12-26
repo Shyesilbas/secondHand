@@ -25,6 +25,12 @@ export const formatCurrency = (value, currency = 'TRY', options = {}) => {
     return `${sym}${formatted}`;
 };
 
+/** Listing price for cards and the listing page: whole amounts without ",00". Order and payment amounts keep `formatCurrency`. */
+export const formatListingPrice = (value, currency = 'TRY') => {
+    const amount = typeof value === 'string' ? parsePrice(value) : value;
+    return formatCurrency(value, currency, { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 });
+};
+
 /** Formats raw unformatted monetary patterns in text, e.g. "10000000 TRY" -> "10.000.000,00 TRY". */
 export const formatMonetaryAmountsInText = (text) => {
     if (!text || typeof text !== 'string') return text || '';

@@ -14,7 +14,7 @@ import { MINUTE_MS } from '../../common/constants/time.js';
 import { inputNormal } from '../../common/components/forms/inputStyles.js';
 import { Chip, ChoiceTile } from '../../common/components/forms/FormPrimitives.jsx';
 
-const LABEL = 'mb-1.5 block text-sm font-medium text-text-primary';
+const LABEL = 'mb-1.5 block text-sm font-semibold text-text-primary';
 
 const defaultForm = {
  name: '',
@@ -166,7 +166,7 @@ const CreateCampaignModal = ({
       size="lg"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>{t('cancel')}</Button>
+          <Button variant="soft" onClick={onClose}>{t('cancel')}</Button>
           <Button onClick={save} disabled={isSaving}>
             {isSaving ? t('saving_progress', 'Kaydediliyor…') : editingCampaign ? t('save_changes', 'Değişiklikleri Kaydet') : t('campaign_launch', 'Kampanyayı başlat')}
           </Button>
@@ -247,8 +247,8 @@ const CreateCampaignModal = ({
               <ul className="mt-3 divide-y divide-border-light">
                 {availableListings.map(l => (
                   <li key={l.id}>
-                    <label className="flex cursor-pointer items-center gap-3 py-2.5 text-sm">
-                      <input type="checkbox" checked={form.eligibleListingIds.includes(l.id)} onChange={() => toggleIn('eligibleListingIds', l.id)} className="h-4 w-4 shrink-0 accent-accent-teal" />
+                    <label className="flex cursor-pointer items-center gap-3 py-3 text-sm">
+                      <input type="checkbox" checked={form.eligibleListingIds.includes(l.id)} onChange={() => toggleIn('eligibleListingIds', l.id)} className="h-5 w-5 shrink-0 accent-accent-teal" />
                       <span className="min-w-0 flex-1 truncate text-text-primary">{l.title}</span>
                       <span className="shrink-0 tabular-nums text-text-tertiary">{formatCurrency(l.price, l.currency)}</span>
                     </label>
@@ -270,9 +270,9 @@ const CreateCampaignModal = ({
         )}
 
         <label className="flex cursor-pointer items-start gap-3 text-sm">
-          <input type="checkbox" checked={form.active} onChange={e => set({ active: e.target.checked })} className="mt-0.5 h-4 w-4 shrink-0 accent-accent-teal" />
+          <input type="checkbox" checked={form.active} onChange={e => set({ active: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 accent-accent-teal" />
           <span>
-            <span className="block font-medium text-text-primary">{t('active_status')}</span>
+            <span className="block font-semibold text-text-primary">{t('active_status')}</span>
             <span className="block text-text-secondary">{t('campaign_will_be_visible_once_saved')}</span>
           </span>
         </label>

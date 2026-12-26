@@ -103,7 +103,7 @@ export const useListingActions = ({
  handleApiError(t('mark_as_sold_failed', 'İlan satıldı olarak işaretlenemedi'), err);
  }
  },
- () => {}
+ { confirmLabel: t('mark_as_sold', 'Satıldı Olarak İşaretle'), danger: true }
  );
  }, [dismiss, fireChanged, handleApiError, listingId, notification, t]);
 
@@ -138,7 +138,7 @@ export const useListingActions = ({
  handleApiError(t('delete_failed', 'İlan silinemedi'), err);
  }
  },
- () => {}
+ { confirmLabel: t('delete', 'Sil'), danger: true }
  );
  }, [dismiss, fireChanged, handleApiError, listingId, notification, t]);
 

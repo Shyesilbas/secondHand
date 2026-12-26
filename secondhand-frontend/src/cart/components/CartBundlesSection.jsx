@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
-import { Card } from '../../common/components/ui/index.js';
 import { buttonClasses } from '../../common/components/ui/Button.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
 import { formatCurrency } from '../../common/formatters.js';
@@ -15,11 +14,7 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
       {unlockedBundles.length > 0 && (
         <div className="space-y-2.5">
           {unlockedBundles.map((a) => (
-            <Card
-              key={a.campaignId}
-              padding="compact"
-              className="flex items-center justify-between gap-3 text-sm"
-            >
+            <div key={a.campaignId} className="flex items-center justify-between gap-3 text-sm">
               <div className="flex min-w-0 items-center gap-2.5">
                 <Check className="h-4 w-4 shrink-0 text-status-success-icon" strokeWidth={1.5} aria-hidden />
                 <div className="min-w-0">
@@ -41,7 +36,7 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
               >
                 {t('view_seller', 'Satıcıyı Gör')}
               </Link>
-            </Card>
+            </div>
           ))}
         </div>
       )}
@@ -52,7 +47,7 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
             const progress = Math.min(100, (s.qualifyingQuantity / s.minQuantity) * 100);
             const discountText = formatBundleValue(s, formatCurrency, currency);
             return (
-              <Card key={s.campaignId} padding="normal">
+              <div key={s.campaignId} className="rounded-lg bg-background-tertiary p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 flex-1">
                     <div>
@@ -81,10 +76,10 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
                         aria-valuenow={s.qualifyingQuantity}
                         aria-valuemin={0}
                         aria-valuemax={s.minQuantity}
-                        className="h-1.5 w-full overflow-hidden rounded-sm bg-background-tertiary"
+                        className="h-1.5 w-full overflow-hidden rounded-full bg-secondary-200"
                       >
                         <div
-                          className="h-full bg-primary transition-[width] duration-150"
+                          className="h-full rounded-full bg-primary transition-[width] duration-150"
                           style={{ width: `${progress}%` }}
                         />
                       </div>
@@ -102,7 +97,7 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
                     {t('complete_bundle', 'Paketi Tamamla')}
                   </Link>
                 </div>
-              </Card>
+              </div>
             );
           })}
         </div>

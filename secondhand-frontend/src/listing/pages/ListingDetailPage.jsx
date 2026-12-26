@@ -21,7 +21,7 @@ import { useLoginPrompt } from '../../auth/hooks/useLoginPrompt.js';
 import { useRestrictionFlags } from '../../complaint/hooks/useComplaints.js';
 import { useCart } from '../../cart/hooks/useCart.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
-import { formatCurrency } from '../../common/formatters.js';
+import { formatCurrency, formatListingPrice } from '../../common/formatters.js';
 import AuraSummary from '../../common/components/AuraSummary.jsx';
 import ContactSellerButton from '../../chat/components/ContactSellerButton.jsx';
 import SimilarListings from '../components/SimilarListings.jsx';
@@ -52,24 +52,23 @@ const discountPercent = (original, sale) => {
 
 /* ── Sub-components ──────────────────────────────────────── */
 
-const CARD = 'rounded-md border border-border-light bg-background-primary shadow-sm';
-
-// Mirrors the final geometry: gallery + sections on the left, buy box + seller card on the right.
+// Mirrors the final geometry: photo on the left, price and actions on the right, sections below.
 const DetailSkeleton = () => (
   <div className="min-h-screen bg-background-page pb-24">
     <PageContainer className="pt-4">
       <Skeleton className="mb-4 h-5 w-64" />
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 xl:gap-8">
-        <div className="space-y-6 lg:col-span-7">
-          <Skeleton className="aspect-4/3 w-full" />
-          <div className="hidden gap-2 sm:flex">
-            {['a', 'b', 'c', 'd'].map(k => <Skeleton key={k} className="h-16 w-16 shrink-0" />)}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-x-12 xl:gap-x-14">
+        <div className="space-y-4 lg:col-span-7">
+          <Skeleton className="aspect-square w-full rounded-xl" />
+          <div className="hidden gap-3 sm:flex">
+            {['a', 'b', 'c', 'd'].map(k => <Skeleton key={k} className="h-20 w-20 shrink-0 rounded-md" />)}
           </div>
-          <Skeleton className="h-48 w-full" />
         </div>
-        <div className="space-y-4 lg:col-span-5">
-          <Skeleton className="h-96 w-full" />
-          <Skeleton className="h-32 w-full" />
+        <div className="space-y-6 lg:col-span-5">
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-12 w-48" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-16 w-full" />
         </div>
       </div>
     </PageContainer>
@@ -96,9 +95,9 @@ const DetailError = ({ error, onRetry }) => {
 };
 
 const DetailSection = ({ id, title, action, children }) => (
-  <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-32 p-5">
-    <div className="mb-4 flex items-center justify-between gap-4">
-      <h2 id={`${id}-title`} className="text-lg font-semibold text-text-primary">{title}</h2>
+  <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-32">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight text-text-primary">{title}</h2>
       {action}
     </div>
     {children}
@@ -240,10 +239,10 @@ const ListingDetailPage = () => {
   const stock = !hasStockInfo || !isPurchasableType
     ? null
     : stockCount === 0
-      ? { dot: 'bg-text-muted', label: t('out_of_stock', 'Tükendi') }
+      ? { label: t('out_of_stock', 'Tükendi') }
       : stockCount < LOW_STOCK_LIMIT
-        ? { dot: 'bg-status-warning', label: t('stock_last_n', { defaultValue: 'Son {{count}} adet', count: stockCount }) }
-        : { dot: 'bg-status-success', label: t('stock_in_n', { defaultValue: 'Stokta, {{count}} adet', count: stockCount }) };
+        ? { isUrgent: true, label: t('stock_last_n', { defaultValue: 'Son {{count}} adet', count: stockCount }) }
+        : { label: t('stock_in_n', { defaultValue: 'Stokta, {{count}} adet', count: stockCount }) };
 
   const socialProof = [
     cartReservations > 0 && t('social_in_carts', { defaultValue: '{{count}} kişinin sepetinde', count: cartReservations }),
@@ -304,14 +303,12 @@ const ListingDetailPage = () => {
           </div>
         )}
 
-        {/* DOM order is gallery -> buy box -> details so mobile reads top to bottom;
-            on desktop the aside spans both rows and stays sticky beside the details. */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 xl:gap-8">
-          <div className="lg:col-span-7 lg:row-start-1">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-x-12 xl:gap-x-14">
+          <div className="min-w-0 lg:col-span-7">
             <ListingGallery key={listing.id} images={images} title={listing.title} />
           </div>
 
-          <aside className="space-y-4 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start lg:sticky lg:top-32">
+          <aside className="min-w-0 lg:col-span-5">
             <ListingBuyBox
               listing={listing}
               locationLabel={locationLabel}
@@ -331,59 +328,64 @@ const ListingDetailPage = () => {
             />
             <ListingSellerCard listing={listing} isOwner={isOwner} />
           </aside>
+        </div>
 
-          <div className="lg:col-span-7 lg:row-start-2">
-            <div className={`${CARD} divide-y divide-border-light`}>
-              {DetailsComponent && (
-                <DetailSection id="specs" title={t("specifications", "Özellikler")}>
-                  <DetailsComponent key={listing.id} listing={listing} />
-                </DetailSection>
-              )}
-
-              <DetailSection id="description" title={t("about_this_item", "Bu ürün hakkında")}>
-                <p
-                  className={`max-w-prose whitespace-pre-wrap break-words text-base leading-relaxed text-text-secondary ${shouldClampDescription && !isDescriptionExpanded ? 'line-clamp-6' : ''
-                    }`}
-                >
-                  {listing.description || t("no_description_provided", "Bu ilan için açıklama girilmemiş.")}
-                </p>
-                {shouldClampDescription && (
-                  <button
-                    type="button"
-                    onClick={() => setIsDescriptionExpanded(v => !v)}
-                    aria-expanded={isDescriptionExpanded}
-                    className="mt-3 text-sm font-medium text-text-primary hover:underline"
-                  >
-                    {isDescriptionExpanded ? t("show_less", "Daha az göster") : t("read_more", "Daha fazla oku")}
-                  </button>
-                )}
-              </DetailSection>
-
-              <DetailSection
-                id="aura"
-                title={hasReviews ? t('aura_listing_analysis', 'Aura analizi') : t('aura_listing_question', 'Bu ilanı Aura ile değerlendir')}
-                action={
-                  <Button variant="secondary" size="sm" onClick={openAura}>
-                    <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                    <span>{t('ask_aura', "Aura'ya Sor")}</span>
-                  </Button>
-                }
+        {/* On phones: description, specs, reviews. From lg up the specs sit beside the other two. */}
+        <div className="mt-12 grid grid-cols-1 gap-x-12 gap-y-12 lg:mt-16 lg:grid-cols-12 lg:grid-rows-[auto_1fr] xl:gap-x-14">
+          <div className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-1">
+            <DetailSection id="description" title={t("about_this_item", "Bu ürün hakkında")}>
+              <p
+                className={`max-w-prose whitespace-pre-wrap break-words text-base leading-relaxed text-text-secondary ${shouldClampDescription && !isDescriptionExpanded ? 'line-clamp-6' : ''
+                  }`}
               >
-                {hasReviews
-                  ? <AuraSummary type="listing" id={listing.id} textClassName="text-base" />
-                  : <p className="text-sm text-text-secondary">{t('aura_listing_question_desc', 'Fiyatını, durumunu ve benzer ilanları sorabilirsin.')}</p>}
-              </DetailSection>
-
-              {isPurchasableType && (
-                <DetailSection id="reviews" title={t('product_reviews', 'Ürün Değerlendirmeleri')}>
-                  <ListingReviewsSection listing={listing} />
-                </DetailSection>
+                {listing.description || t("no_description_provided", "Bu ilan için açıklama girilmemiş.")}
+              </p>
+              {shouldClampDescription && (
+                <button
+                  type="button"
+                  onClick={() => setIsDescriptionExpanded(v => !v)}
+                  aria-expanded={isDescriptionExpanded}
+                  className="mt-3 rounded text-sm font-semibold text-text-link hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                >
+                  {isDescriptionExpanded ? t("show_less", "Daha az göster") : t("read_more", "Daha fazla oku")}
+                </button>
               )}
+            </DetailSection>
+          </div>
+
+          {DetailsComponent && (
+            <div className="min-w-0 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+              <DetailSection id="specs" title={t("specifications", "Özellikler")}>
+                <DetailsComponent key={listing.id} listing={listing} />
+              </DetailSection>
             </div>
+          )}
+
+          <div className="min-w-0 space-y-12 lg:col-span-7 lg:col-start-1">
+            <DetailSection
+              id="aura"
+              title={hasReviews ? t('aura_listing_analysis', 'Aura analizi') : t('aura_listing_question', 'Bu ilanı Aura ile değerlendir')}
+              action={
+                <Button variant="soft" onClick={openAura}>
+                  <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+                  <span>{t('ask_aura', "Aura'ya Sor")}</span>
+                </Button>
+              }
+            >
+              {hasReviews
+                ? <AuraSummary type="listing" id={listing.id} textClassName="text-base" />
+                : <p className="text-base text-text-secondary">{t('aura_listing_question_desc', 'Fiyatını, durumunu ve benzer ilanları sorabilirsin.')}</p>}
+            </DetailSection>
+
+            {isPurchasableType && (
+              <DetailSection id="reviews" title={t('product_reviews', 'Ürün Değerlendirmeleri')}>
+                <ListingReviewsSection listing={listing} />
+              </DetailSection>
+            )}
           </div>
         </div>
 
-        <div className="mt-14 space-y-12">
+        <div className="mt-16 space-y-14">
           <SimilarListings currentListing={listing} />
           <RecentlyViewedSection currentListingId={listing.id} />
         </div>
@@ -394,18 +396,18 @@ const ListingDetailPage = () => {
         <div className="sticky bottom-0 z-40 border-t border-border bg-background-primary px-4 py-3 lg:hidden">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="whitespace-nowrap text-base font-semibold leading-tight tabular-nums text-text-price">
-                {formatCurrency(displayPrice, listing.currency)}
+              <p className="whitespace-nowrap text-lg font-bold leading-tight tracking-tight tabular-nums text-text-price">
+                {formatListingPrice(displayPrice, listing.currency)}
               </p>
               {hasCampaign && (
                 <p className="truncate text-sm tabular-nums text-text-muted line-through">
-                  {formatCurrency(listing.price, listing.currency)}
+                  {formatListingPrice(listing.price, listing.currency)}
                 </p>
               )}
             </div>
             {canPurchase ? (
               <div className="flex shrink-0 items-center gap-2">
-                <Button variant="secondary" className="h-11 !px-3" onClick={openOffer} disabled={!canMakeOffers}>
+                <Button variant="soft" className="h-11 !px-3" onClick={openOffer} disabled={!canMakeOffers}>
                   {t('make_offer', 'Teklif Ver')}
                 </Button>
                 <Button className="h-11 !px-3" onClick={handleCartClick} disabled={isAddingToCart || !canCheckout}>

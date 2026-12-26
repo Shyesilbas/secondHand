@@ -1,24 +1,25 @@
-import PageContainer from '@/common/components/layout/PageContainer';
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Download, Search, Wallet, SlidersHorizontal } from 'lucide-react';
+import { Download, SlidersHorizontal } from 'lucide-react';
+import PageContainer from '@/common/components/layout/PageContainer';
 import PaymentReceiptModal from '../../common/components/modals/PaymentReceiptModal.jsx';
 import PaymentHistory from '../components/PaymentHistory.jsx';
-import PaymentNavigation from '../components/PaymentNavigation.jsx';
+import PaymentFiltersModal from '../components/PaymentFiltersModal.jsx';
+import PaymentSummaryPanel from '../components/PaymentSummaryPanel.jsx';
 import { usePayments } from '../hooks/usePayments.js';
-import { usePaymentStatisticsQuery } from '../hooks/queries.js';
 import { PAYMENT_DIRECTIONS, transactionTypeLabel } from '../paymentSchema.js';
 import { useDebouncedValue } from '../../common/hooks/useDebouncedValue.js';
-import { formatCurrency } from '../../common/formatters.js';
-import { ROUTES } from '../../common/constants/routes.js';
 import PageHeader from '../../common/components/ui/PageHeader.jsx';
+import Tabs from '../../common/components/ui/Tabs.jsx';
+import DataPagination from '../../common/components/ui/DataPagination.jsx';
+import { SearchPill } from '../../common/components/ui/PillControls.jsx';
 import { buttonClasses } from '../../common/components/ui/Button.jsx';
-import Pagination from '../../common/components/ui/Pagination.jsx';
-import Skeleton from '../../common/components/ui/Skeleton.jsx';
-import Card from '../../common/components/ui/Card.jsx';
-import { inputNormal, selectCompact } from '../../common/components/forms/inputStyles.js';
 import { PAGE_SIZE_OPTIONS_5_10_20_50 } from '../../common/constants/pagination.js';
+
+const ALL_DIRECTIONS = 'ALL';
+// Set in the filter dialog; the dot on its button counts only these, not the search or the direction.
+const PANEL_FILTERS = ['transactionType', 'dateFrom', 'dateTo', 'amountMin', 'amountMax'];
+
 const PaymentsPage = () => {
  const {
  t
@@ -47,19 +48,6 @@ const PaymentsPage = () => {
  setShowFilters
  } = usePayments();
  const [searchTerm, setSearchTerm] = useState('');
- const {
- data: paymentStats
- } = usePaymentStatisticsQuery(undefined, {
- enabled: true
- });
- const toggleFilterSidebar = useCallback(() => setShowFilters(!showFilters), [showFilters, setShowFilters]);
- const closeFilterSidebar = useCallback(() => setShowFilters(false), [setShowFilters]);
- const summary = [
- { key: 'total', label: t('payments_total_volume'), value: paymentStats?.totalAmount },
- { key: 'in', label: t('incoming'), value: paymentStats?.incomingAmount },
- { key: 'out', label: t('outgoing'), value: paymentStats?.outgoingAmount },
- { key: 'escrow', label: t('payments_escrow_protection'), value: paymentStats?.escrowAmount },
- ];
  // Search and direction run on the backend (`searchTerm`, `paymentDirection`) across every page.
  // Only a change in this box writes the filter, so the sidebar's seller input is not overwritten.
  const debouncedSearch = useDebouncedValue(searchTerm, 300);
@@ -70,6 +58,7 @@ const PaymentsPage = () => {
  handleFilterChange('seller', debouncedSearch.trim());
  }, [debouncedSearch, handleFilterChange]);
  const directionFilter = filters.paymentDirection || '';
+ const hasPanelFilters = PANEL_FILTERS.some(key => Boolean(filters[key]));
  // Resetting also empties the search box, which writes the `seller` filter.
  const resetAll = useCallback(() => {
  lastSentSearch.current = '';
@@ -92,76 +81,64 @@ const PaymentsPage = () => {
  const startItem = totalElements === 0 ? 0 : currentPage * pageSize + 1;
  const endItem = Math.min((currentPage + 1) * pageSize, totalElements);
 
- return <div className="bg-background-page">
- <PaymentNavigation showFilters={showFilters} onCloseFilters={closeFilterSidebar} filters={filters} onFilterChange={handleFilterChange} onResetFilters={resetAll} hasActiveFilters={hasActiveFilters} />
-
- <div className={`flex flex-col ${showFilters ? 'lg:ml-80' : ''}`}>
- <PageContainer className="py-8">
+ return <div className="min-h-screen bg-background-page">
+ <PageContainer className="pb-16 pt-8">
  <PageHeader
- title={t("finances")}
- subtitle={t("payments_page_subtitle")}
+ title={t('payment_history')}
+ subtitle={t('payments_page_subtitle')}
  actions={
- <>
- <button type="button" onClick={exportCsv} disabled={!payments.length} className={`${buttonClasses('secondary')} hidden sm:inline-flex`}>
- <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden />{t("export")}</button>
- <Link to={`${ROUTES.PAYMENT_METHODS}?tab=ewallet`} className={buttonClasses()}>
- <Wallet className="h-4 w-4" strokeWidth={1.5} aria-hidden />{t("my_wallet")}</Link>
- </>
+ <button type="button" onClick={exportCsv} disabled={!payments.length} className={buttonClasses('soft')}>
+ <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden />{t('export')}</button>
  }
  />
 
- {/* Summary: one panel, four figures. Only incoming is tinted; outgoing is normal spending, not an error. */}
- <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
- {summary.map(item => <Card key={item.key} shadow={false} padding="compact">
- <dt className="text-sm text-text-tertiary">{item.label}</dt>
- <dd className={`mt-1 text-xl font-semibold tabular-nums tracking-tight ${item.key === 'in' ? 'text-status-success-text' : 'text-text-primary'}`}>
- {paymentStats ? formatCurrency(item.value) : <Skeleton className="h-7 w-28" />}
- </dd>
- </Card>)}
- </dl>
+ {/* The summary is first in the source, so phones show it above the list; from lg it sits on the right. */}
+ <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-3 lg:gap-12">
+ <div className="lg:order-2"><PaymentSummaryPanel /></div>
 
- {/* Toolbar: filters and search on the left, direction on the right. */}
- <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
- <div className="flex min-w-0 flex-1 items-center gap-2">
- <button type="button" onClick={toggleFilterSidebar} aria-expanded={showFilters} className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded border border-border bg-background-primary px-3 text-sm font-medium text-text-primary transition-colors duration-150 hover:border-card-border-hover hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+ <div className="min-w-0 lg:order-1 lg:col-span-2">
+ <div className="flex flex-wrap items-center gap-3">
+ <Tabs
+ variant="segmented"
+ ariaLabel={t('payment_direction')}
+ activeKey={directionFilter || ALL_DIRECTIONS}
+ onChange={key => handleFilterChange('paymentDirection', key === ALL_DIRECTIONS ? '' : key)}
+ items={[
+ { key: ALL_DIRECTIONS, label: t('all') },
+ { key: PAYMENT_DIRECTIONS.INCOMING, label: t('incoming') },
+ { key: PAYMENT_DIRECTIONS.OUTGOING, label: t('outgoing') },
+ ]}
+ />
+ <SearchPill value={searchTerm} onChange={setSearchTerm} placeholder={t('search_by_transaction_or_listing')} className="flex-1 basis-48" />
+ <button type="button" onClick={() => setShowFilters(true)} aria-haspopup="dialog" className={`${buttonClasses('soft')} h-11`}>
  <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} aria-hidden />
- <span className="hidden sm:inline">{t("filters")}</span>
- <span className="sr-only sm:hidden">{t("filters")}</span>
- {hasActiveFilters ? <span className="h-2 w-2 rounded-full bg-accent-teal" aria-hidden /> : null}
+ {t('filters')}
+ {hasPanelFilters ? <span className="h-2 w-2 rounded-full bg-accent-teal" aria-hidden /> : null}
  </button>
- <div className="relative min-w-0 flex-1 md:max-w-md">
- <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" strokeWidth={1.5} aria-hidden />
- <input type="search" placeholder={t("search_by_transaction_or_listing")} aria-label={t("search_by_transaction_or_listing")} value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className={`${inputNormal} h-10 pl-10`} />
- </div>
- </div>
- <div className="flex items-center gap-0.5 self-start rounded border border-border bg-background-secondary p-0.5 md:self-auto" role="group" aria-label={t("payment_direction")}>
- {[{ id: '', label: t('all') }, { id: PAYMENT_DIRECTIONS.INCOMING, label: t('incoming') }, { id: PAYMENT_DIRECTIONS.OUTGOING, label: t('outgoing') }].map(tab => <button key={tab.id || 'all'} onClick={() => handleFilterChange('paymentDirection', tab.id)} type="button" aria-pressed={directionFilter === tab.id} className={`rounded-sm px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${directionFilter === tab.id ? 'bg-background-primary text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}>
- {tab.label}
- </button>)}
- </div>
  </div>
 
- {/* Transactions */}
- <div className="mt-4 overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm">
+ <div className="mt-8">
  <PaymentHistory payments={payments} onShowReceipt={showReceipt} hasActiveFilters={hasActiveFilters} onClearFilters={resetAll} isLoading={isLoading} error={error} onRetry={refetch} />
  </div>
 
- {shouldShowPagination && totalPages > 1 && <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
- <p className="text-sm tabular-nums text-text-tertiary">
- {t('payments_range', { start: startItem, end: endItem, total: totalElements })}
- </p>
- <Pagination page={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
- <label className="flex items-center gap-2 text-sm text-text-tertiary">
- {t("per_page")}
- <select value={pageSize} onChange={e => handlePageSizeChange(Number(e.target.value))} className={selectCompact}>
- {PAGE_SIZE_OPTIONS_5_10_20_50.map(size => <option key={size} value={size}>{size}</option>)}
- </select>
- </label>
- </div>}
+ {!isLoading && !error && <DataPagination
+ shouldShowPagination={shouldShowPagination}
+ currentPage={currentPage}
+ totalPages={totalPages}
+ startItem={startItem}
+ endItem={endItem}
+ totalItems={totalElements}
+ pageSize={pageSize}
+ pageSizeOptions={PAGE_SIZE_OPTIONS_5_10_20_50}
+ onPageChange={handlePageChange}
+ onPageSizeChange={handlePageSizeChange}
+ />}
+ </div>
+ </div>
  </PageContainer>
 
+ <PaymentFiltersModal isOpen={showFilters} onClose={() => setShowFilters(false)} filters={filters} onFilterChange={handleFilterChange} onReset={resetAll} hasActiveFilters={hasActiveFilters} />
  <PaymentReceiptModal isOpen={isReceiptModalOpen} onClose={closeReceipt} payment={selectedPayment} />
- </div>
  </div>;
 };
 export default PaymentsPage;

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { formatPercent } from '../../common/utils/locale.js';
 import { formatCurrency } from '../../common/formatters.js';
 import { PREFILTER_CATEGORY_COPY } from '../../listing/config/prefilterCopy.js';
 import { CardEmpty } from './DashboardUi.jsx';
@@ -30,25 +31,25 @@ const CategoryBreakdown = ({ data = {}, currency = DASHBOARD_CURRENCY, label }) 
   const maxValue = entries[0].value;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {entries.map(entry => (
         <div key={entry.key}>
           <div className="mb-1 flex items-center justify-between gap-3 text-sm">
             <span className="truncate text-text-secondary">{categoryLabel(entry.key, t)}</span>
             <span className="shrink-0 tabular-nums text-text-primary">
               {formatCurrency(entry.value, currency)}
-              <span className="ml-2 text-sm text-text-tertiary">{`${Math.round((entry.value / total) * 100)}%`}</span>
+              <span className="ml-2 text-sm text-text-tertiary">{formatPercent((entry.value / total) * 100)}</span>
             </span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-background-tertiary" aria-hidden>
-            <div className="h-full rounded-full bg-primary" style={{ width: `${(entry.value / maxValue) * 100}%` }} />
+            <div className="h-full rounded-full bg-text-secondary" style={{ width: `${(entry.value / maxValue) * 100}%` }} />
           </div>
         </div>
       ))}
 
       <div className="flex items-center justify-between border-t border-border-light pt-3 text-sm">
         <span className="text-text-tertiary">{label || t('dash_total', 'Toplam')}</span>
-        <span className="font-semibold tabular-nums text-text-primary">{formatCurrency(total, currency)}</span>
+        <span className="font-bold tabular-nums text-text-primary">{formatCurrency(total, currency)}</span>
       </div>
     </div>
   );

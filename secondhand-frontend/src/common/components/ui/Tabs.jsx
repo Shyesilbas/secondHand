@@ -4,7 +4,7 @@ const UNDERLINE_TAB =
   '-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50';
 
 const SEGMENTED_TAB =
-  'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50';
 
 /**
  * Shared accessible tab bar with roving tabindex, arrow-key navigation and scroll-into-view.
@@ -64,7 +64,7 @@ const Tabs = ({
 
   const isSegmented = variant === 'segmented';
   const containerClass = isSegmented
-    ? `inline-flex max-w-full overflow-x-auto items-center gap-1 rounded border border-border bg-background-secondary p-1 ${fullWidth ? 'flex w-full' : ''} ${className}`.trim()
+    ? `inline-flex max-w-full overflow-x-auto items-center gap-1 rounded-full bg-background-tertiary p-1 ${fullWidth ? 'flex w-full' : ''} ${className}`.trim()
     : `flex overflow-x-auto ${borderBottom ? 'border-b border-border-light' : ''} ${className}`.trim();
 
   return (
@@ -125,12 +125,14 @@ const Tabs = ({
             <span>{item.label}</span>
             {count != null && (!item.hideZeroCount || count > 0) && (
               <span
-                className={`rounded-sm px-1.5 text-xs font-medium tabular-nums ${
+                className={`min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums ${
                   item.highlight
                     ? 'bg-status-warning-bg text-status-warning-text'
                     : isSegmented && active
                       ? 'bg-primary text-text-inverse'
-                      : 'bg-background-tertiary text-text-secondary'
+                      : isSegmented
+                        ? 'bg-secondary-200 text-text-secondary'
+                        : 'bg-background-tertiary text-text-secondary'
                 }`}
               >
                 {count}

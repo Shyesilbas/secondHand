@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { useCallback, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Handshake, Search } from 'lucide-react';
+import { Handshake } from 'lucide-react';
 import PageContainer from '../../common/components/layout/PageContainer.jsx';
 import { EmptyState, PageHeader, Skeleton } from '../../common/components/ui/index.js';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import Pagination from '../../common/components/ui/Pagination.jsx';
 import Tabs from '../../common/components/ui/Tabs.jsx';
-import { inputNormal, selectCompact } from '../../common/components/forms/inputStyles.js';
+import { FilterPills, SearchPill, SelectPill } from '../../common/components/ui/PillControls.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { offerService } from '../services/offerService.js';
@@ -27,8 +27,8 @@ const STATUS_FILTERS = [ALL, OFFER_STATUSES.PENDING, OFFER_STATUSES.ACCEPTED, OF
 const RowsSkeleton = () => (
   <ul className="divide-y divide-border-light" aria-hidden>
     {Array.from({ length: 4 }).map((_, i) => (
-      <li key={i} className="flex items-center gap-4 px-5 py-4">
-        <Skeleton className="h-16 w-16" />
+      <li key={i} className="flex items-center gap-4 py-5 sm:gap-6">
+        <Skeleton className="h-20 w-20 shrink-0 rounded-lg sm:h-24 sm:w-24" />
         <div className="flex-1 space-y-2">
           <Skeleton className="h-4 w-56" />
           <Skeleton className="h-3.5 w-40" />
@@ -46,7 +46,9 @@ const OffersPage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [activeTab, setActiveTab] = useState(OFFER_TABS.MADE);
+  // `?tab=received` opens the received offers (link from the account hub).
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => (searchParams.get('tab') === OFFER_TABS.RECEIVED ? OFFER_TABS.RECEIVED : OFFER_TABS.MADE));
   const [pages, setPages] = useState({ [OFFER_TABS.MADE]: OFFER_DEFAULTS.PAGE, [OFFER_TABS.RECEIVED]: OFFER_DEFAULTS.PAGE });
   const [counterTarget, setCounterTarget] = useState(null);
   const [statusFilter, setStatusFilter] = useState(ALL);
@@ -158,68 +160,44 @@ const OffersPage = () => {
 
   return (
     <div className="min-h-screen bg-background-page">
-      <PageContainer className="py-8">
-        <PageHeader title={t('offers', 'Teklifler')} subtitle={t('offers_page_subtitle', 'Gönderdiğin ve aldığın teklifleri buradan takip et.')} />
+      <PageContainer className="pb-16 pt-8">
+        <PageHeader
+          title={t('offers', 'Teklifler')}
+          subtitle={t('offers_page_subtitle', 'Gönderdiğin ve aldığın teklifleri buradan takip et.')}
+          actions={
+            <Tabs
+              variant="segmented"
+              ariaLabel={t('offers', 'Teklifler')}
+              activeKey={activeTab}
+              onChange={changeTab}
+              items={[
+                { key: OFFER_TABS.MADE, label: t('offers_tab_made', 'Gönderdiğim'), count: madeQuery.data?.totalElements },
+                { key: OFFER_TABS.RECEIVED, label: t('offers_tab_received', 'Aldığım'), count: receivedQuery.data?.totalElements },
+              ]}
+            />
+          }
+        />
 
-        <div className="mt-6">
-          <Tabs
-            ariaLabel={t('offers', 'Teklifler')}
-            activeKey={activeTab}
-            onChange={changeTab}
-            items={[
-              { key: OFFER_TABS.MADE, label: t('offers_tab_made', 'Gönderdiğim'), count: madeQuery.data?.totalElements },
-              { key: OFFER_TABS.RECEIVED, label: t('offers_tab_received', 'Aldığım'), count: receivedQuery.data?.totalElements },
-            ]}
+        <div className="mb-3 mt-8 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <FilterPills
+            label={t('status', 'Durum')}
+            activeKey={statusFilter}
+            onChange={setStatusFilter}
+            items={STATUS_FILTERS.map((key) => ({ key, label: key === ALL ? t('all', 'Tümü') : t(OFFER_STATUS_PRESENTATION[key].labelKey) }))}
           />
-        </div>
-
-        <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div role="radiogroup" aria-label={t('status', 'Durum')} className="inline-flex max-w-full overflow-x-auto rounded border border-border bg-background-secondary p-0.5">
-            {STATUS_FILTERS.map((key) => {
-              const selected = statusFilter === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setStatusFilter(key)}
-                  className={`shrink-0 rounded-sm px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
-                    selected ? 'bg-background-primary text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
-                  }`}
-                >
-                  {key === ALL ? t('all', 'Tümü') : t(OFFER_STATUS_PRESENTATION[key].labelKey)}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" strokeWidth={1.5} aria-hidden />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t('search_listing_or_name')}
-                aria-label={t('search_listing_or_name')}
-                className={`${inputNormal} pl-9`}
-              />
-            </div>
-            <label className="sr-only" htmlFor="offer-sort">{t('sort')}</label>
-            <select id="offer-sort" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className={selectCompact}>
+          <div className="flex items-center gap-2">
+            <SearchPill value={searchQuery} onChange={setSearchQuery} placeholder={t('search_listing_or_name')} className="flex-1 sm:w-64 sm:flex-none" />
+            <SelectPill label={t('sort')} value={sortBy} onChange={setSortBy}>
               <option value={SORT.NEWEST}>{t('newest_first')}</option>
               <option value={SORT.EXPIRING}>{t('expiring_soon')}</option>
-            </select>
+            </SelectPill>
           </div>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm">
-          {body}
-        </div>
+        {body}
 
         {totalElements > 0 && !active.isLoading && !error && (
-          <div className="mt-4 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+          <div className="mt-6 flex flex-col items-center gap-4 border-t border-border-light pt-6 sm:flex-row sm:justify-between">
             <p className="text-sm tabular-nums text-text-tertiary">
               {t('offers_range', { defaultValue: '{{from}}–{{to}} / {{total}} teklif', from: pageFrom, to: pageTo, total: totalElements })}
             </p>

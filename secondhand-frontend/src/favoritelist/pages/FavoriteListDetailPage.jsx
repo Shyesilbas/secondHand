@@ -57,7 +57,7 @@ const FavoriteListDetailPage = () => {
             } catch (err) {
                 logger.error('Error deleting list:', err);
             }
-        });
+        }, { confirmLabel: t('delete', 'Sil'), danger: true });
         setShowMenu(false);
     };
     const handleRemoveItem = listingId => {
@@ -70,7 +70,7 @@ const FavoriteListDetailPage = () => {
             } catch (err) {
                 logger.error('Error removing item:', err);
             }
-        });
+        }, { confirmLabel: t('remove', 'Kaldır'), danger: true });
     };
     const handleShare = async () => {
         const url = window.location.href;

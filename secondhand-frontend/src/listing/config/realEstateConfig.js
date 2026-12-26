@@ -213,10 +213,10 @@ export const realEstateConfig = {
 	createFlow: {
 		subtypeSelector: {
 			options: [
-				{ value: 'KONUT', label: 'Konut (Residential)', description: 'Daire, rezidans, müstakil ev, villa...' },
-				{ value: 'ISYERI', label: 'İşyeri (Commercial)', description: 'Ofis, dükkan, mağaza, depo, fabrika...' },
-				{ value: 'ARSA', label: 'Arsa (Land)', description: 'Konut imarlı arsa, tarla, zeytinlik, bağ...' },
-				{ value: 'DIGER', label: 'Diğer (Other)', description: 'Otopark ve diğer tüm gayrimenkuller...' }
+				{ value: 'KONUT', label: 'Konut', description: 'Daire, rezidans, müstakil ev, villa' },
+				{ value: 'ISYERI', label: 'İşyeri', description: 'Ofis, dükkan, mağaza, depo, fabrika' },
+				{ value: 'ARSA', label: 'Arsa', description: 'Konut imarlı arsa, tarla, zeytinlik, bağ' },
+				{ value: 'DIGER', label: 'Diğer', description: 'Otopark ve diğer tüm gayrimenkuller' }
 			],
 			queryParamKey: 'realEstateCategory',
 			initialDataKey: 'realEstateCategory',

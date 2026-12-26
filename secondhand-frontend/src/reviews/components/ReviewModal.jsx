@@ -45,21 +45,21 @@ const ReviewModal = ({
  });
  };
  return <Modal isOpen={isOpen} onClose={onClose} title={t("product_review")} size="sm" footer={<>
- <Button variant="secondary" onClick={onClose}>{t("cancel")}</Button>
+ <Button variant="soft" onClick={onClose}>{t("cancel")}</Button>
  <Button type="submit" form="review-form" disabled={loading || rating < REVIEW_LIMITS.MIN_RATING}>
  {loading ? t('review_msg_sending', 'Gönderiliyor...') : t('review_msg_send_review', 'Değerlendirmeyi gönder')}
  </Button>
  </>}>
- <div className="mb-5 border-b border-border-light pb-4">
- <p className="text-sm font-medium text-text-primary">
+ <div className="mb-6">
+ <p className="text-base font-semibold text-text-primary">
  {orderItem?.listing?.title || orderItem?.listing?.listingNo || t("product_fallback", "Ürün")}
  </p>
- <p className="text-sm tabular-nums text-text-secondary">{t("order_no")}{orderItem?.orderId}</p>
+ <p className="text-sm tabular-nums text-text-tertiary">{t("order_no")}{orderItem?.orderId}</p>
  </div>
 
  <form id="review-form" onSubmit={handleSubmit} className="space-y-5">
  <fieldset>
- <legend className="mb-2 text-sm font-medium text-text-primary">{t("your_rate")}</legend>
+ <legend className="mb-2 text-sm font-semibold text-text-primary">{t("your_rate")}</legend>
  <InteractiveStarRating value={rating} onChange={setRating} variant="modal" allowDeselect className="gap-2" />
  <p className="mt-1 text-sm tabular-nums text-text-secondary">
  {rating === REVIEW_DEFAULTS.INITIAL_RATING ? t("click_stars_to_rate", "Puanlamak için yıldızlara tıklayın") : `${rating}/${REVIEW_LIMITS.MAX_RATING} ${t("stars", "yıldız")}`}
@@ -67,8 +67,8 @@ const ReviewModal = ({
  </fieldset>
 
  <div>
- <label htmlFor="review-comment" className="mb-1.5 block text-sm font-medium text-text-primary">{t("comment")}</label>
- <textarea id="review-comment" value={comment} onChange={e => setComment(e.target.value)} rows={4} maxLength={REVIEW_LIMITS.MAX_COMMENT_LENGTH} className={`${error ? inputError : inputNormal} resize-none py-2`} placeholder={t("share_your_thoughts_about_this_product")} />
+ <label htmlFor="review-comment" className="mb-1.5 block text-sm font-semibold text-text-primary">{t("comment")}</label>
+ <textarea id="review-comment" value={comment} onChange={e => setComment(e.target.value)} rows={4} maxLength={REVIEW_LIMITS.MAX_COMMENT_LENGTH} className={`${error ? inputError : inputNormal} resize-none`} placeholder={t("share_your_thoughts_about_this_product")} />
  <p className="mt-1 text-right text-xs tabular-nums text-text-tertiary">
  {comment.length}/{REVIEW_LIMITS.MAX_COMMENT_LENGTH}{t("characters")}</p>
  </div>

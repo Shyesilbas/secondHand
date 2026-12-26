@@ -88,7 +88,8 @@ export const useAuraChat = ({
  }, []);
 
  useEffect(() => {
- queueMicrotask(scrollToBottom);
+ // Without messages the list shows the intro, which starts at its top.
+ if (messages.length > 0) queueMicrotask(scrollToBottom);
  }, [messages.length, scrollToBottom]);
 
  const addTyping = useCallback(() => {

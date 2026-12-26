@@ -16,8 +16,7 @@ import { EmailListSkeleton, EmailsPageFeedback } from '../components/EmailListFe
 import EmailReadingPane from '../components/EmailReadingPane.jsx';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { extractEmailPreview } from '../emails.js';
-import { EMAIL_DEFAULTS, EMAIL_FILTERS, EMAIL_QUERY_STALE_MS, getEmailFolderLabel } from '../emailConstants.js';
-import { EMAIL_FILTER_TYPE_MAP } from '../emailFilterMap.js';
+import { EMAIL_DEFAULTS, EMAIL_FILTERS, EMAIL_QUERY_STALE_MS } from '../emailConstants.js';
 import { useBadgeCounts } from '../../common/hooks/useBadgeCounts.js';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
@@ -29,7 +28,6 @@ const EmailsPage = ({ embedded = false }) => {
   const { user, isAuthenticated } = useAuthState();
 
   const [selectedEmail, setSelectedEmail] = useState(null);
-  const [filterType, setFilterType] = useState(EMAIL_FILTERS.ALL);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isMarkingAllRead, setIsMarkingAllRead] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -40,12 +38,9 @@ const EmailsPage = ({ embedded = false }) => {
 
   useEffect(() => {
     setSelectedEmail(null);
-    setFilterType(EMAIL_FILTERS.ALL);
     setSearchTerm('');
     setPage(EMAIL_DEFAULTS.PAGE);
   }, [user?.id]);
-
-  const activeTypes = useMemo(() => EMAIL_FILTER_TYPE_MAP[filterType] || [], [filterType]);
 
   const {
     data: emailPage,
@@ -54,8 +49,8 @@ const EmailsPage = ({ embedded = false }) => {
     error,
     refetch
   } = useQuery({
-    queryKey: QUERY_KEYS.emails.minePage(user?.id, page, filterType),
-    queryFn: async () => emailService.getMyEmails(page, pageSize, activeTypes),
+    queryKey: QUERY_KEYS.emails.minePage(user?.id, page, EMAIL_FILTERS.ALL),
+    queryFn: async () => emailService.getMyEmails(page, pageSize),
     enabled: !!(isAuthenticated && user?.id),
     placeholderData: (previousData) => previousData,
     staleTime: EMAIL_QUERY_STALE_MS,
@@ -85,10 +80,10 @@ const EmailsPage = ({ embedded = false }) => {
   }, [emails, searchTerm]);
 
   const handleDelete = useCallback(
-    async ({ title, deleteFunc, onSuccess }) => {
+    ({ title, message, deleteFunc, onSuccess }) => {
       notification.showConfirmation(
-        `${title} Sil`,
-        `"${title}" öğesini silmek istediğinize emin misiniz?`,
+        title,
+        message,
         async () => {
           try {
             setIsDeleting(true);
@@ -103,17 +98,21 @@ const EmailsPage = ({ embedded = false }) => {
           } finally {
             setIsDeleting(false);
           }
-        }
+        },
+        { confirmLabel: t('delete', 'Sil'), danger: true }
       );
     },
-    [notification]
+    [notification, t]
   );
 
   const handleDeleteEmail = useCallback(
     (emailId, subject) => {
       if (!emailId) return;
       handleDelete({
-        title: subject || 'E-posta',
+        title: t('email_delete_title', 'E-posta silinsin mi?'),
+        message: subject
+          ? t('email_delete_body', { defaultValue: '"{{subject}}" kalıcı olarak silinecek.', subject })
+          : t('email_delete_body_untitled', 'Bu e-posta kalıcı olarak silinecek.'),
         deleteFunc: () => emailService.deleteEmail(emailId),
         onSuccess: () => {
           setSelectedEmail((prev) => (prev?.id === emailId ? null : prev));
@@ -122,12 +121,13 @@ const EmailsPage = ({ embedded = false }) => {
         }
       });
     },
-    [handleDelete, queryClient, user?.id]
+    [handleDelete, queryClient, user?.id, t]
   );
 
   const handleDeleteAllEmails = () =>
     handleDelete({
-      title: 'Tüm e-postalar',
+      title: t('email_delete_all_title', 'Tüm e-postalar silinsin mi?'),
+      message: t('email_delete_all_body', 'Posta kutundaki bütün e-postalar kalıcı olarak silinecek.'),
       deleteFunc: () => emailService.deleteAll(),
       onSuccess: () => {
         setSelectedEmail(null);
@@ -142,7 +142,7 @@ const EmailsPage = ({ embedded = false }) => {
 
     try {
       setIsMarkingAllRead(true);
-      queryClient.setQueryData(QUERY_KEYS.emails.minePage(user?.id, page, filterType), (oldData) => {
+      queryClient.setQueryData(QUERY_KEYS.emails.minePage(user?.id, page, EMAIL_FILTERS.ALL), (oldData) => {
         if (!oldData || !oldData.content) return oldData;
         return {
           ...oldData,
@@ -161,15 +161,7 @@ const EmailsPage = ({ embedded = false }) => {
     } finally {
       setIsMarkingAllRead(false);
     }
-  }, [globalUnreadCount, filteredEmails, queryClient, user?.id, page, filterType, notification]);
-
-  const selectedFolderLabel = useMemo(() => getEmailFolderLabel(filterType), [filterType]);
-
-  const handleFolderSelect = useCallback((folderId) => {
-    setFilterType(folderId);
-    setSelectedEmail(null);
-    setPage(0);
-  }, []);
+  }, [globalUnreadCount, filteredEmails, queryClient, user?.id, page, notification]);
 
   const onSelectEmail = useCallback(
     async (email) => {
@@ -177,7 +169,7 @@ const EmailsPage = ({ embedded = false }) => {
       setSelectedEmail(email);
 
       if (!email.read && !email.isRead) {
-        queryClient.setQueryData(QUERY_KEYS.emails.minePage(user?.id, page, filterType), (oldData) => {
+        queryClient.setQueryData(QUERY_KEYS.emails.minePage(user?.id, page, EMAIL_FILTERS.ALL), (oldData) => {
           if (!oldData || !oldData.content) return oldData;
           return {
             ...oldData,
@@ -197,7 +189,7 @@ const EmailsPage = ({ embedded = false }) => {
         }
       }
     },
-    [queryClient, user?.id, page, filterType]
+    [queryClient, user?.id, page]
   );
 
   useEffect(() => {
@@ -257,15 +249,13 @@ const EmailsPage = ({ embedded = false }) => {
     <div
       className={
         embedded
-          ? 'flex h-full min-h-0 w-full flex-col overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm'
-          : 'flex h-dvh min-h-0 flex-col overflow-hidden bg-background-page'
+          ? 'flex h-full min-h-0 w-full flex-col overflow-hidden'
+          : 'flex h-dvh min-h-0 flex-col overflow-hidden bg-background-page px-4 pb-4 sm:px-6'
       }
     >
       <EmailListToolbar
         embedded={embedded}
         onBack={() => navigate(-1)}
-        filterType={filterType}
-        onSelectFolder={handleFolderSelect}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onClearSearch={() => setSearchTerm('')}
@@ -280,10 +270,10 @@ const EmailsPage = ({ embedded = false }) => {
         disableDeleteAll={isDeleting || filteredEmails.length === 0}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:grid lg:grid-cols-12 lg:grid-rows-1">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:grid lg:grid-cols-12 lg:grid-rows-1 lg:gap-6">
         <section
-          aria-label={selectedFolderLabel}
-          className={`h-full min-h-0 w-full min-w-0 flex-col overflow-hidden border-border-light bg-background-primary lg:col-span-5 lg:border-r xl:col-span-4 ${
+          aria-label={t('mailbox', 'Posta Kutusu')}
+          className={`h-full min-h-0 w-full min-w-0 flex-col overflow-hidden lg:col-span-5 xl:col-span-4 ${
             selectedEmail ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -295,13 +285,13 @@ const EmailsPage = ({ embedded = false }) => {
                 <EmailsPageFeedback
                   error={loadErrorMessage}
                   emails={filteredEmails}
-                  filterType={filterType}
+                  filterType={EMAIL_FILTERS.ALL}
                   searchTerm={searchTerm}
                   onRetry={() => refetch()}
                   onClearSearch={() => setSearchTerm('')}
                 />
                 {filteredEmails.length > 0 && (
-                  <ul className="divide-y divide-border-light">
+                  <ul className="space-y-1">
                     {filteredEmails.map((email) => (
                       <EmailListItem
                         key={email.id}
@@ -319,13 +309,13 @@ const EmailsPage = ({ embedded = false }) => {
           </div>
 
           {pageInfo.totalElements > 0 && (
-            <footer className="flex shrink-0 items-center justify-between border-t border-border-light bg-background-primary px-4 py-2">
-              <span className="text-xs tabular-nums text-text-tertiary">
-                {selectedFolderLabel} · {pageInfo.totalElements}
+            <footer className="flex shrink-0 items-center justify-between pl-4 pt-3">
+              <span className="text-sm tabular-nums text-text-tertiary">
+                {pageInfo.totalElements}
               </span>
               <div className="flex items-center gap-1">
                 <Button
-                  variant="ghost"
+                  variant="soft"
                   size="icon"
                   onClick={() => setPage((p) => p - 1)}
                   disabled={pageInfo.page === 0}
@@ -333,11 +323,11 @@ const EmailsPage = ({ embedded = false }) => {
                 >
                   <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                 </Button>
-                <span className="px-1 text-xs tabular-nums text-text-secondary">
+                <span className="px-1 text-sm font-semibold tabular-nums text-text-primary">
                   {pageInfo.page + 1} / {Math.max(pageInfo.totalPages, 1)}
                 </span>
                 <Button
-                  variant="ghost"
+                  variant="soft"
                   size="icon"
                   onClick={() => setPage((p) => p + 1)}
                   disabled={pageInfo.page + 1 >= pageInfo.totalPages}

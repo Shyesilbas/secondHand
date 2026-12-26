@@ -63,25 +63,26 @@ export const booksConfig = {
  {
  id: 'books-details', title: 'Book Details', description: 'Book information and features',
  fields: [
- { name: 'author', label: 'Author', type: 'text', required: true, disabledWhen: catalogLocked },
- { name: 'publisher', label: 'Publisher', type: 'text', disabledWhen: catalogLocked },
- { name: 'translator', label: 'Translator', type: 'text', disabledWhen: catalogLocked },
+ { name: 'author', label: 'Author', type: 'text', required: true, lockedWhen: catalogLocked, disabledWhen: catalogLocked },
+ { name: 'publisher', label: 'Publisher', type: 'text', lockedWhen: catalogLocked, disabledWhen: catalogLocked },
+ { name: 'translator', label: 'Translator', type: 'text', lockedWhen: catalogLocked, disabledWhen: catalogLocked },
  {
- name: 'bookTypeId', label: 'Book Type', type: 'enum', enumKey: 'bookTypes', required: true, disabledWhen: catalogLocked,
+ name: 'bookTypeId', label: 'Book Type', type: 'enum', enumKey: 'bookTypes', required: true, lockedWhen: catalogLocked, disabledWhen: catalogLocked,
  // Attribute answers are defined per book type; answers of the previous type would be rejected.
  onChange: ({ value, ctx }) => { ctx.setValue('bookTypeId', value); ctx.setValue('genreId', ''); ctx.setValue('attributes', {}); },
  },
  {
  name: 'genreId', label: 'Genre', type: 'enum', enumKey: 'bookGenres', required: true,
+ lockedWhen: catalogLocked,
  disabledWhen: (ctx) => !ctx.formData?.bookTypeId || catalogLocked(ctx),
  getOptions: (ctx) => (ctx.enums?.bookGenres || []).filter((g) => !ctx.formData?.bookTypeId || String(g?.bookTypeId ?? '') === String(ctx.formData?.bookTypeId)),
  },
- { name: 'languageId', label: 'Language', type: 'enum', enumKey: 'bookLanguages', required: true, disabledWhen: catalogLocked },
- { name: 'publicationYear', label: 'Publication Year', type: 'number', required: true, disabledWhen: catalogLocked },
- { name: 'pageCount', label: 'Page Count', type: 'number', required: true, min: 1, disabledWhen: catalogLocked },
- { name: 'formatId', label: 'Format', type: 'enum', enumKey: 'bookFormats', required: true, disabledWhen: catalogLocked },
+ { name: 'languageId', label: 'Language', type: 'enum', enumKey: 'bookLanguages', required: true, lockedWhen: catalogLocked, disabledWhen: catalogLocked },
+ { name: 'publicationYear', label: 'Publication Year', type: 'number', required: true, lockedWhen: catalogLocked, disabledWhen: catalogLocked },
+ { name: 'pageCount', label: 'Page Count', type: 'number', required: true, min: 1, lockedWhen: catalogLocked, disabledWhen: catalogLocked },
+ { name: 'formatId', label: 'Format', type: 'enum', enumKey: 'bookFormats', required: true, lockedWhen: catalogLocked, disabledWhen: catalogLocked },
  { name: 'conditionId', label: 'Condition', type: 'enum', enumKey: 'bookConditions', required: true },
- { name: 'isbn', label: 'ISBN', type: 'text', placeholder: 'ISBN-10 veya ISBN-13', disabledWhen: catalogLocked },
+ { name: 'isbn', label: 'ISBN', type: 'text', placeholder: 'ISBN-10 veya ISBN-13', lockedWhen: catalogLocked, disabledWhen: catalogLocked },
  ],
  },
  {

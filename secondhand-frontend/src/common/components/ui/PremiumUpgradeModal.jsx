@@ -236,7 +236,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
 
   const footer = (
     <>
-      <Button variant="secondary" onClick={handleBack}>
+      <Button variant="soft" onClick={handleBack}>
         {step > 1 ? t('back_button', 'Geri') : t('cancel', 'İptal')}
       </Button>
       {step === 1 ? (

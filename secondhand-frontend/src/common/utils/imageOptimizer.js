@@ -109,6 +109,13 @@ export const compressImage = (file, options = {}) => {
 };
 
 /**
+ * Fits the whole photo into a frame of the given size: nothing is cut off, and the space beside it
+ * takes the photo's own edge color. Pair it with `object-contain` for images from other hosts.
+ */
+export const fitCloudinaryUrl = (url, { width, height }) =>
+ optimizeCloudinaryUrl(url, { width, height, crop: 'pad', background: 'auto' });
+
+/**
  * Optimizes a Cloudinary image URL by adding dynamic transformation parameters.
  * 
  * @param {string} url The original image URL
@@ -117,6 +124,7 @@ export const compressImage = (file, options = {}) => {
  * @param {number} [options.height] Target height of the image
  * @param {string} [options.crop='fill'] Cloudinary crop mode (e.g. 'fill', 'limit', 'thumb', 'scale')
  * @param {string} [options.gravity] Cloudinary gravity for crop positioning (e.g. 'auto', 'center')
+ * @param {string} [options.background] Fill color for `pad` ('auto' picks the photo's edge color)
  * @returns {string} The optimized image URL
  */
 export const optimizeCloudinaryUrl = (url, options = {}) => {
@@ -127,7 +135,7 @@ export const optimizeCloudinaryUrl = (url, options = {}) => {
  return url;
  }
 
- const { width, height, crop = 'fill', gravity } = options;
+ const { width, height, crop = 'fill', gravity, background } = options;
 
  // Build the transformation string
  // q_auto: automatic quality compression
@@ -137,6 +145,7 @@ export const optimizeCloudinaryUrl = (url, options = {}) => {
  if (width || height) {
  transformations += `,c_${crop}`;
  if (gravity) transformations += `,g_${gravity}`;
+ if (background) transformations += `,b_${background}`;
  if (width) transformations += `,w_${width}`;
  if (height) transformations += `,h_${height}`;
  }

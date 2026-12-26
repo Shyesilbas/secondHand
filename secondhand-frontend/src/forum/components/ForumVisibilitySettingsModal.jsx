@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
+import { Chip } from '../../common/components/forms/FormPrimitives.jsx';
 import { Button, Modal } from '../../common/components/ui/index.js';
 import {
   getForumVisibilitySettings,
@@ -12,22 +13,6 @@ const normalize = (value) =>
   value === FORUM_AUTHOR_VISIBILITY.DISPLAY_NAME
     ? FORUM_AUTHOR_VISIBILITY.DISPLAY_NAME
     : FORUM_AUTHOR_VISIBILITY.ANONYMOUS;
-
-const ChoiceButton = ({ active, disabled, onClick, children }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    aria-pressed={active}
-    className={`h-10 rounded border px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 ${
-      active
-        ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800 ring-1 ring-accent-teal'
-        : 'border-border bg-background-primary text-text-secondary hover:border-card-border-hover hover:text-text-primary'
-    }`}
-  >
-    {children}
-  </button>
-);
 
 export const ForumVisibilitySettingsModal = ({ isOpen, onClose }) => {
   const { t } = useTranslation();
@@ -58,7 +43,7 @@ export const ForumVisibilitySettingsModal = ({ isOpen, onClose }) => {
       title={t('forum_settings', 'Forum ayarları')}
       size="md"
       footer={
-        <Button variant="secondary" onClick={handleClose}>
+        <Button variant="soft" onClick={handleClose}>
           {t('done', 'Bitti')}
         </Button>
       }
@@ -71,42 +56,42 @@ export const ForumVisibilitySettingsModal = ({ isOpen, onClose }) => {
       </p>
       <div className="mt-5 space-y-5">
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-text-primary">
+          <legend className="mb-2 text-sm font-semibold text-text-primary">
             {t('new_thread_author', 'Yeni konu yazarı')}
           </legend>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <ChoiceButton
-              active={threadVisibility === FORUM_AUTHOR_VISIBILITY.ANONYMOUS}
+          <div className="flex flex-wrap gap-2">
+            <Chip
+              selected={threadVisibility === FORUM_AUTHOR_VISIBILITY.ANONYMOUS}
               onClick={() => setThread(FORUM_AUTHOR_VISIBILITY.ANONYMOUS)}
             >
               {t('anonymous', 'Anonim')}
-            </ChoiceButton>
-            <ChoiceButton
-              active={threadVisibility === FORUM_AUTHOR_VISIBILITY.DISPLAY_NAME}
+            </Chip>
+            <Chip
+              selected={threadVisibility === FORUM_AUTHOR_VISIBILITY.DISPLAY_NAME}
               onClick={() => setThread(FORUM_AUTHOR_VISIBILITY.DISPLAY_NAME)}
             >
               {t('display_name', 'Görünen ad')}
-            </ChoiceButton>
+            </Chip>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-text-primary">
+          <legend className="mb-2 text-sm font-semibold text-text-primary">
             {t('comment_author', 'Yorum yazarı')}
           </legend>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <ChoiceButton
-              active={commentVisibility === FORUM_AUTHOR_VISIBILITY.ANONYMOUS}
+          <div className="flex flex-wrap gap-2">
+            <Chip
+              selected={commentVisibility === FORUM_AUTHOR_VISIBILITY.ANONYMOUS}
               onClick={() => setComment(FORUM_AUTHOR_VISIBILITY.ANONYMOUS)}
             >
               {t('anonymous', 'Anonim')}
-            </ChoiceButton>
-            <ChoiceButton
-              active={commentVisibility === FORUM_AUTHOR_VISIBILITY.DISPLAY_NAME}
+            </Chip>
+            <Chip
+              selected={commentVisibility === FORUM_AUTHOR_VISIBILITY.DISPLAY_NAME}
               onClick={() => setComment(FORUM_AUTHOR_VISIBILITY.DISPLAY_NAME)}
             >
               {t('display_name', 'Görünen ad')}
-            </ChoiceButton>
+            </Chip>
           </div>
         </fieldset>
       </div>

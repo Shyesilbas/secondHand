@@ -6,7 +6,7 @@ import { EMAIL_FILTERS } from '../emailConstants.js';
 export const EmailListSkeleton = () => {
   const { t } = useTranslation();
   return (
-    <div className="divide-y divide-border-light" aria-busy="true" aria-label={t('loading_emails', 'E-postalar yükleniyor')}>
+    <div className="space-y-1" aria-busy="true" aria-label={t('loading_emails', 'E-postalar yükleniyor')}>
       {[1, 2, 3, 4, 5, 6].map((row) => (
         <div key={row} className="px-4 py-3.5">
           <div className="flex items-center justify-between gap-2">

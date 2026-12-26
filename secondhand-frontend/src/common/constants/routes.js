@@ -15,6 +15,8 @@ export const ROUTES = {
  LISTINGS: '/listings',
  LISTINGS_PREFILTER: '/listings/prefilter',
  /** İlan oluşturma akışı: kategori + filtreler bu sayfada */
+ /** Browse questions of one category, with the category already picked. */
+ LISTINGS_PREFILTER_CATEGORY: (type) => `/listings/prefilter?category=${type}`,
  LISTINGS_PREFILTER_CREATE: '/listings/prefilter?flow=create',
  FORUM: '/forum',
  MY_LISTINGS: '/my-listings',
@@ -47,9 +49,11 @@ export const ROUTES = {
  ORDER_SUCCESS: '/orders/success',
  OFFERS: '/offers',
  MY_ORDERS: '/profile/orders',
+ MY_ORDER_DETAIL: (orderId) => `/profile/orders/${orderId}`,
  /** Sipariş kargo takip (alıcı — uygulama içi sayfa). */
  PROFILE_ORDER_SHIPMENT: (orderId) => `/profile/orders/${orderId}/shipment`,
  I_SOLD: '/profile/i-sold',
+ SOLD_ORDER_DETAIL: (orderId) => `/profile/i-sold/${orderId}`,
  /** Sipariş kargo takip (satıcı). */
  PROFILE_I_SOLD_SHIPMENT: (orderId) => `/profile/i-sold/${orderId}/shipment`,
  USER_REVIEWS: (userId) => `/users/${userId}/reviews`,

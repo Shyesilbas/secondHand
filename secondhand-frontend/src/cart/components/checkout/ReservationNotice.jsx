@@ -13,7 +13,7 @@ const ReservationNotice = ({ secondsLeft }) => {
   return (
     <p
       role="timer"
-      className={`mt-2 flex items-start gap-1.5 text-sm tabular-nums ${isEnding ? 'font-medium text-status-warning-text' : 'text-text-secondary'}`}
+      className={`flex items-start gap-1.5 text-sm tabular-nums ${isEnding ? 'font-medium text-status-warning-text' : 'text-text-secondary'}`}
     >
       <Clock className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
       <span>

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../auth/AuthContext.jsx';
 import { ROUTES } from '../../constants/routes.js';
@@ -9,12 +9,13 @@ import HeaderAuthActions from './header/HeaderAuthActions.jsx';
 import HeaderGuestActions from './header/HeaderGuestActions.jsx';
 import HeaderMobileMenu from './header/HeaderMobileMenu.jsx';
 import { HEADER_ATTENTION_DOT_CLASS, headerIconTriggerClass } from './header/HeaderIconButton.jsx';
+import { useHeaderMenus } from './header/useHeaderMenus.js';
 import { useOrderAttention } from './header/useOrderAttention.js';
 import LanguageSwitcher from './header/LanguageSwitcher.jsx';
 import ThemeToggle from './header/ThemeToggle.jsx';
 import CategorySubHeader from './header/CategorySubHeader.jsx';
-import { useDropdownManager } from '../../hooks/useDropdownManager.js';
-import { useClickOutside } from '../../hooks/useClickOutside.js';
+import { hasCategoryBar } from './header/headerMenuConfig.js';
+import { useEscapeKey } from '../../hooks/useEscapeKey.js';
 import { useBadgeCounts } from '../../hooks/useBadgeCounts.js';
 import { AlertTriangle, Menu, Plus, X } from 'lucide-react';
 import BrandMark from './BrandMark.jsx';
@@ -30,38 +31,15 @@ const Header = () => {
   const { pathname } = useLocation();
   const notification = useNotification();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const dropdowns = useDropdownManager();
-  const listingsMenuOpen = dropdowns.isOpen('listings');
-  const paymentsMenuOpen = dropdowns.isOpen('payments');
-  const profileMenuOpen = dropdowns.isOpen('profile');
-  const inboxMenuOpen = dropdowns.isOpen('inbox');
-  const listingsMenuRef = useRef(null);
-  const paymentsMenuRef = useRef(null);
-  const profileMenuRef = useRef(null);
-  const inboxMenuRef = useRef(null);
-
-  useClickOutside(listingsMenuRef, dropdowns.closeAll, listingsMenuOpen);
-  useClickOutside(paymentsMenuRef, dropdowns.closeAll, paymentsMenuOpen);
-  useClickOutside(profileMenuRef, dropdowns.closeAll, profileMenuOpen);
-  useClickOutside(inboxMenuRef, dropdowns.closeAll, inboxMenuOpen);
+  const menus = useHeaderMenus();
+  const { closeAll: closeMenus } = menus;
 
   useEffect(() => {
     setMobileMenuOpen(false);
-    dropdowns.closeAll();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+    closeMenus();
+  }, [pathname, closeMenus]);
 
-  useEffect(() => {
-    if (!mobileMenuOpen && !listingsMenuOpen && !paymentsMenuOpen && !profileMenuOpen && !inboxMenuOpen) return;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setMobileMenuOpen(false);
-        dropdowns.closeAll();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen, listingsMenuOpen, paymentsMenuOpen, profileMenuOpen, inboxMenuOpen, dropdowns]);
+  useEscapeKey(() => setMobileMenuOpen(false), mobileMenuOpen);
 
   const { emailCount, chatCount, cartCount, orderCount } = useBadgeCounts({
     enabled: isAuthenticated,
@@ -70,6 +48,7 @@ const Header = () => {
 
   const attention = useOrderAttention(orderCount);
   const MenuIcon = mobileMenuOpen ? X : Menu;
+  const categoryBar = hasCategoryBar(pathname);
 
   const handleLogout = async () => {
     notification.showConfirmation(
@@ -78,7 +57,8 @@ const Header = () => {
       async () => {
         await logout();
         navigate(ROUTES.HOME);
-      }
+      },
+      { confirmLabel: t('sign_out', 'Çıkış Yap') }
     );
   };
 
@@ -100,38 +80,39 @@ const Header = () => {
         </div>
       )}
 
-      {/* Fixed height and one light bottom border so scroll never flickers or shifts content. */}
-      <header className="sticky top-0 z-dropdown w-full border-b border-border-light bg-background-primary">
+      {/* Fixed height so scroll never shifts content. From `lg` up the category bar below draws the bottom line itself. */}
+      <header className={`sticky top-0 z-dropdown w-full border-b border-border-light bg-background-page ${categoryBar ? 'lg:border-transparent' : ''}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
+          <div className="flex h-16 items-center gap-2 sm:gap-4">
             {/* Brand + Desktop Nav */}
             <div className="flex items-center gap-3">
               <BrandMark />
 
-              <nav
-                aria-label={t('primary_navigation', 'Ana gezinme')}
-                className="hidden items-center gap-1 lg:flex"
-              >
-                <Link to={ROUTES.LISTINGS_PREFILTER} className={buttonClasses('ghost', 'sm')}>
-                  {t('categories', 'Kategoriler')}
-                </Link>
-                {isAuthenticated && (
-                  <Link to={ROUTES.LISTINGS_PREFILTER_CREATE} className={buttonClasses('primary', 'sm')}>
-                    <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                    {t('sell', 'Sat')}
+              {/* The category bar already lists the categories where it shows. */}
+              {!categoryBar && (
+                <nav aria-label={t('primary_navigation', 'Ana gezinme')} className="hidden lg:block">
+                  <Link to={ROUTES.LISTINGS_PREFILTER} className={buttonClasses('ghost', 'sm')}>
+                    {t('categories', 'Kategoriler')}
                   </Link>
-                )}
-              </nav>
+                </nav>
+              )}
             </div>
 
-            {/* Center: Dual Search */}
-            <div className="hidden max-w-xl flex-1 items-center justify-center md:flex">
-              <UnifiedSearchBar className="w-full" />
+            {/* Sell and search, right after the brand */}
+            <div className="hidden min-w-0 flex-1 items-center gap-2 md:flex">
+              {isAuthenticated && (
+                <Link to={ROUTES.LISTINGS_PREFILTER_CREATE} className={`${buttonClasses('primary')} shrink-0`}>
+                  <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+                  {t('sell', 'Sat')}
+                </Link>
+              )}
+              <UnifiedSearchBar className="min-w-0 max-w-md flex-1" />
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-1">
-              <div className="hidden items-center gap-1 lg:flex">
+            <div className="ml-auto flex items-center gap-1 lg:gap-2 xl:gap-3">
+              {/* Signed-in users have more icons, so between `lg` and `xl` these two stay in their profile menu. */}
+              <div className={`hidden items-center gap-2 xl:flex xl:gap-3 ${isAuthenticated ? '' : 'lg:flex'}`}>
                 <ThemeToggle />
                 <LanguageSwitcher />
               </div>
@@ -142,19 +123,7 @@ const Header = () => {
                   chatCount={chatCount}
                   cartCount={cartCount}
                   attention={attention}
-                  paymentsMenuOpen={paymentsMenuOpen}
-                  listingsMenuOpen={listingsMenuOpen}
-                  profileMenuOpen={profileMenuOpen}
-                  inboxMenuOpen={inboxMenuOpen}
-                  onTogglePaymentsMenu={() => dropdowns.toggle('payments')}
-                  onToggleListingsMenu={() => dropdowns.toggle('listings')}
-                  onToggleProfileMenu={() => dropdowns.toggle('profile')}
-                  onToggleInboxMenu={() => dropdowns.toggle('inbox')}
-                  closeAllDropdowns={dropdowns.closeAll}
-                  paymentsMenuRef={paymentsMenuRef}
-                  listingsMenuRef={listingsMenuRef}
-                  profileMenuRef={profileMenuRef}
-                  inboxMenuRef={inboxMenuRef}
+                  menus={menus}
                   onLogout={handleLogout}
                 />
               ) : (
@@ -168,15 +137,15 @@ const Header = () => {
                 className={`lg:hidden ${headerIconTriggerClass(mobileMenuOpen)}`}
               >
                 <MenuIcon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-                {attention.needsAttention && !mobileMenuOpen && <span className={HEADER_ATTENTION_DOT_CLASS} aria-hidden />}
+                {attention.total > 0 && !mobileMenuOpen && <span className={HEADER_ATTENTION_DOT_CLASS} aria-hidden />}
               </button>
             </div>
           </div>
         </div>
 
         {/* Mobile Search Row */}
-        <div className="border-t border-border-light bg-background-primary md:hidden">
-          <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
+        <div className="bg-background-page md:hidden">
+          <div className="mx-auto max-w-7xl px-4 pb-3 sm:px-6 lg:px-8">
             <UnifiedSearchBar className="w-full" />
           </div>
         </div>

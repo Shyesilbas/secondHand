@@ -1,25 +1,36 @@
-import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useEnums } from '../../common/hooks/useEnums.js';
 import { OrdersListLayout } from '../components/shared';
 import { useOrderFlow } from '../hooks/useOrderFlow.js';
 import { ROUTES } from '../../common/constants/routes.js';
-import { ORDER_DEFAULTS, ORDER_VIEW_MODES } from '../constants/orderUiConstants.js';
-const MyOrdersPage = () => {
- const {
- t
- } = useTranslation();
- const {
- enums
- } = useEnums();
- const flow = useOrderFlow({
- viewMode: ORDER_VIEW_MODES.BUYER,
- initialPage: ORDER_DEFAULTS.INITIAL_PAGE,
- initialSize: ORDER_DEFAULTS.INITIAL_PAGE_SIZE
- });
- const navigate = useNavigate();
- const [searchParams] = useSearchParams();
- const highlightOrderId = searchParams.get('orderId');
- return <OrdersListLayout title={t("orders", "Siparişler")} subtitle={t("orders_page_subtitle")} onAnalytics={() => navigate(ROUTES.BUYER_DASHBOARD)} analyticsLabel={t("orders_analytics")} highlightOrderId={highlightOrderId} flow={flow} enums={enums} viewMode={ORDER_VIEW_MODES.BUYER} emptyText={t("orders_empty_title")} emptyAction={() => navigate(ROUTES.LISTINGS)} />;
+import { ORDER_VIEW_MODES } from '../constants/orderUiConstants.js';
+
+const MyOrders = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { enums } = useEnums();
+  const flow = useOrderFlow({ viewMode: ORDER_VIEW_MODES.BUYER });
+
+  return (
+    <OrdersListLayout
+      flow={flow}
+      enums={enums}
+      viewMode={ORDER_VIEW_MODES.BUYER}
+      emptyText={t('orders_empty_title', 'Henüz siparişiniz bulunmuyor')}
+      onStartShopping={() => navigate(ROUTES.LISTINGS)}
+      analyticsPath={ROUTES.BUYER_DASHBOARD}
+      analyticsLabel={t('orders_buyer_analytics', 'Alış analizi')}
+    />
+  );
 };
+
+// `?orderId=` is the older link to one order (stored notifications, mails); it opens the order's own page.
+const MyOrdersPage = () => {
+  const [searchParams] = useSearchParams();
+  const orderId = searchParams.get('orderId');
+  if (orderId) return <Navigate to={ROUTES.MY_ORDER_DETAIL(encodeURIComponent(orderId))} replace />;
+  return <MyOrders />;
+};
+
 export default MyOrdersPage;

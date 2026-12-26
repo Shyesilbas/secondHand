@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import React, { useState } from 'react';
-import { Check, ShieldCheck } from 'lucide-react';
+import { Check, ChevronDown, ShieldCheck } from 'lucide-react';
 import { useRequiredAgreements } from '../../../agreements/hooks/useAgreements.js';
 import { agreementLabel } from '../../../agreements/agreements.js';
 import AgreementModal from '../../../agreements/components/AgreementModal.jsx';
@@ -55,9 +55,9 @@ export const OrderPaymentSummary = React.memo(({
   return (
     <>
       <Card>
-        <h3 className="mb-4 text-base font-semibold text-text-primary">{t('payment_summary', 'Ödeme Özeti')}</h3>
+        <h2 className="mb-4 text-xl font-semibold tracking-tight text-text-primary">{t('payment_summary', 'Ödeme Özeti')}</h2>
 
-        <dl className="space-y-3 text-sm">
+        <dl className="space-y-3 text-base">
           {!isSellerView && subtotal != null ? (
             <Row label={t('subtotal', 'Ara toplam')}>{formatCurrency(subtotal, currency)}</Row>
           ) : null}
@@ -69,7 +69,7 @@ export const OrderPaymentSummary = React.memo(({
           {!isSellerView && shippingFee > 0 ? (
             <Row label={t('shipping_fee', 'Kargo ücreti')}>
               {formatCurrency(shippingFee, currency)}
-              {selectedOrder.shippingFeeRefunded ? ` (${t('refunded', 'iade edildi)')})` : ''}
+              {selectedOrder.shippingFeeRefunded ? ` (${t('refunded', 'iade edildi')})` : ''}
             </Row>
           ) : null}
 
@@ -108,24 +108,25 @@ export const OrderPaymentSummary = React.memo(({
         </dl>
 
         <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-border-light pt-4">
-          <span className="text-sm font-semibold text-text-primary">{isSellerView && hasSellerDeductions ? t('od_net_payout', 'Size aktarılan') : t('od_total', 'Toplam')}</span>
-          <span className="text-xl font-semibold tabular-nums tracking-tight text-text-price">
+          <span className="text-base font-bold text-text-primary">{isSellerView && hasSellerDeductions ? t('od_net_payout', 'Size aktarılan') : t('od_total', 'Toplam')}</span>
+          <span className="text-2xl font-bold tabular-nums tracking-tight text-text-primary sm:text-3xl">
             {total != null ? formatCurrency(total, currency) : '—'}
           </span>
         </div>
 
         {showEscrowNotice && (
-          <div className="mt-4 flex items-start gap-2.5 text-sm text-text-secondary">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
-            <span>{t('od_escrow_note', 'Ödeme, teslimat onaylanana kadar escrow havuzunda tutulur.')}</span>
+          <div className="mt-5 flex items-start gap-2.5 text-sm text-text-secondary">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-accent-teal" strokeWidth={1.5} aria-hidden />
+            <span>{t('od_escrow_note', 'Ödeme güvencede. Teslimat onaylanınca satıcıya aktarılır.')}</span>
           </div>
         )}
 
         {!isSellerView && agreements.length > 0 && (
-          <div className="mt-4 border-t border-border-light pt-4">
-            <p className="mb-2.5 text-sm font-medium text-text-secondary">
+          <details className="group mt-5 border-t border-border-light pt-3">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm text-sm font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus [&::-webkit-details-marker]:hidden">
               {t('od_accepted_agreements', 'Onaylanan sözleşmeler')}
-            </p>
+              <ChevronDown className="h-4 w-4 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" strokeWidth={1.5} aria-hidden />
+            </summary>
             <ul className="space-y-1.5">
               {agreements.map((agreement) => (
                 <li key={agreement.agreementId} className="flex items-start gap-2 text-sm">
@@ -140,7 +141,7 @@ export const OrderPaymentSummary = React.memo(({
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         )}
       </Card>
 

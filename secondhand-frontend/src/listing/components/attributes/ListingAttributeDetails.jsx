@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import ErrorState from '../../../common/components/ui/ErrorState.jsx';
 import Skeleton from '../../../common/components/ui/Skeleton.jsx';
 import { attributeLabel, formatAttributeValue, listingLevelDefinitions } from './attributeValues.js';
-import { DETAIL_GRID } from '../details/detailGrid.js';
+import { DETAIL_LIST } from '../details/detailGrid.js';
 
 /** Detail-page rows for `listing.attributes`; `section.definitionsQuery(listing)` supplies the definitions. */
 const ListingAttributeDetails = ({ section, listing, renderRow }) => {
@@ -12,7 +12,7 @@ const ListingAttributeDetails = ({ section, listing, renderRow }) => {
 
 	if (query.isLoading) {
 		return (
-			<div className={DETAIL_GRID} aria-busy="true">
+			<div className="space-y-2" aria-busy="true">
 				{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}
 			</div>
 		);
@@ -31,7 +31,7 @@ const ListingAttributeDetails = ({ section, listing, renderRow }) => {
 		return <p className="text-sm text-text-muted">{t('seller_no_condition_specified', 'Satıcı durum bilgisi girmemiş.')}</p>;
 	}
 	return (
-		<dl className={DETAIL_GRID}>
+		<dl className={DETAIL_LIST}>
 			{rows.map((row) => renderRow(row))}
 		</dl>
 	);

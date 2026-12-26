@@ -12,7 +12,9 @@
 |---|---|---|
 | `/orders/success` | `OrderSuccessPage` | Protected |
 | `/profile/i-sold` | `ISoldPage` | Protected |
-| `/profile/orders` | `MyOrdersPage` | Protected |
+| `/profile/i-sold/:orderId` | `OrderDetailPage` (seller) | Protected |
+| `/profile/orders` | `MyOrdersPage` (`?orderId=`, the older link to one order, redirects to its page) | Protected |
+| `/profile/orders/:orderId` | `OrderDetailPage` (buyer) | Protected |
 | `/profile/i-sold/:orderId/shipment` | `OrderShipmentPage` (seller) | Protected |
 | `/profile/orders/:orderId/shipment` | `OrderShipmentPage` (buyer) | Protected |
 
@@ -25,24 +27,21 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 | `QUERY_KEYS.escrow.pending(user?.id)` | `useOrderFlow.js` |
 | `QUERY_KEYS.orders.byNumber(navOrderNumber)` | `OrderSuccessPage.jsx` |
 | `QUERY_KEYS.orders.detail(navOrderId, false)` | `OrderSuccessPage.jsx` |
-| `QUERY_KEYS.orders.detail(order.id, !isBuyer)` | `OrdersListLayout.jsx` |
+| `QUERY_KEYS.orders.detail(String(order.id), !isBuyer)` | `OrderRow.jsx` (prefetch on hover) |
 | `QUERY_KEYS.orders.detail(orderId, isSellerView)` | `useOrderDetails.js` |
 | `QUERY_KEYS.orders.itemReviews(ids)` | `useOrderItemReviews.js` |
 | `QUERY_KEYS.orders.meetupQr(order.orderNumber)` | `MeetupHandoverSection.jsx` |
-| `QUERY_KEYS.orders.my(user?.id, listParams)` | `useOrderFlow.js` |
+| `QUERY_KEYS.orders.my(user?.id, listParams)` | `useOrderFlow.js`, `usePendingOrders.js` |
 | `QUERY_KEYS.orders.myStatusCounts(user?.id, deliveryMethod)` | `useOrderFlow.js` |
 | `QUERY_KEYS.orders.shipment(scope, orderId)` | `OrderShipmentPage.jsx` |
-| `QUERY_KEYS.sellerOrders.list(user?.id, listParams)` | `useOrderFlow.js` |
+| `QUERY_KEYS.sellerOrders.list(user?.id, listParams)` | `useOrderFlow.js`, `usePendingOrders.js` |
 | `QUERY_KEYS.sellerOrders.statusCounts(user?.id, 'ALL')` | `useSellerToShipCount.js` |
 | `QUERY_KEYS.sellerOrders.statusCounts(user?.id, deliveryMethod)` | `useOrderFlow.js` |
 
 | Invalidated / updated key | By |
 |---|---|
-| `QUERY_KEYS.escrow.all` | `useOrderFlow.js` |
-| `QUERY_KEYS.orders.all` | `useOrderFlow.js` |
-| `QUERY_KEYS.payments.all` | `useOrderFlow.js` |
-| `QUERY_KEYS.reviews.all` | `useOrderFlow.js` |
-| `QUERY_KEYS.sellerOrders.all` | `useOrderFlow.js` |
+| `QUERY_KEYS.escrow.all`, `orders.all`, `payments.all`, `sellerOrders.all` | `useOrderRefresh.js` (after every order change) |
+| `QUERY_KEYS.reviews.all` | `useOrderFlow.js`, `OrderDetailPage.jsx` (after a review) |
 
 ## 3. Business Invariants & Handover Rules
 
@@ -55,6 +54,12 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
   - Buyer receives a 6-digit OTP code and QR code.
   - At the physical meetup, the seller inputs the code into `MeetupHandoverSection` or scans the QR.
   - If code matches, backend updates status to `HANDOVER_CONFIRMED`.
+
+### List and Detail Pages
+- `OrdersListLayout` serves both sides: `PendingOrderBand` with the most urgent order that waits for the viewer (first page, no filter), status pills with counts, search, then boxless `OrderRow`s with one next step each.
+- `utils/nextStep.js` is the only place that turns `allowedActions` into that next step; the band, the rows, the detail page and the account hub tasks all read it. `usePendingOrders` asks sellers' orders oldest first, because the oldest runs out of shipping time first.
+- `OrderDetailPage`: `OrderStatusPanel` says where the order stands (`utils/orderHeadline.js`), shows the steps and holds the viewer's action (confirm, track, `ShipOrderForm`, `MeetupHandoverSection`). Items, the other party, addresses, note and payment summary follow without boxes.
+- `useCompleteOrder` is the buyer's delivery confirmation for every screen, always behind the confirm dialog. A safe meetup is never completed through it but with `CONFIRM_HANDOVER` in `MeetupHandoverSection`.
 
 ### Labels
 - Status texts and colors come from `utils/statusPresentation.js` (`getOrderStatusLabel`); reason texts from `CANCEL_REFUND_REASON_LABELS`. Never print a raw enum.

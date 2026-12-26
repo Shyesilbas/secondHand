@@ -75,7 +75,7 @@ const MyListingsBulkBar = ({
       t('bulk_mark_sold_confirm_title', { count }),
       t('bulk_mark_sold_confirm_body'),
       () => run(item),
-      () => {},
+      { confirmLabel: t('mark_as_sold', 'Satıldı Olarak İşaretle'), danger: true },
     );
   };
 

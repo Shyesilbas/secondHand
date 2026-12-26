@@ -38,7 +38,7 @@ const applySchemeToDocument = (storedScheme) => {
   const resolved = storedScheme ?? readSystemScheme();
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.setAttribute('content', resolved === 'dark' ? '#0B1120' : '#0F172A');
+    themeColorMeta.setAttribute('content', resolved === 'dark' ? '#171615' : '#FAFAF9');
   }
 };
 

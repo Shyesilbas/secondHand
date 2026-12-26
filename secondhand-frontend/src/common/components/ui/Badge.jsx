@@ -1,15 +1,17 @@
 const VARIANT_CLASSES = {
-  neutral: 'border-border bg-background-secondary text-text-secondary',
-  muted: 'border-border-light bg-background-tertiary text-text-secondary',
-  success: 'border-status-success-border bg-status-success-bg text-status-success-text',
-  warning: 'border-status-warning-border bg-status-warning-bg text-status-warning-text',
-  error: 'border-status-error-border bg-status-error-bg text-status-error-text',
-  primary: 'border-border bg-background-secondary text-primary',
+  neutral: 'bg-background-tertiary text-text-secondary',
+  muted: 'bg-background-tertiary text-text-tertiary',
+  info: 'bg-status-info-bg text-status-info-text',
+  success: 'bg-status-success-bg text-status-success-text',
+  warning: 'bg-status-warning-bg text-status-warning-text',
+  error: 'bg-status-error-bg text-status-error-text',
+  primary: 'bg-background-tertiary text-primary',
 };
 
 const DOT_CLASSES = {
   neutral: 'bg-text-tertiary',
   muted: 'bg-text-tertiary',
+  info: 'bg-status-info',
   success: 'bg-status-success',
   warning: 'bg-status-warning',
   error: 'bg-status-error',
@@ -17,12 +19,12 @@ const DOT_CLASSES = {
 };
 
 const SIZE_CLASSES = {
-  sm: 'px-1.5 py-0.5 text-xs',
-  md: 'px-2 py-0.5 text-xs',
+  sm: 'px-2 py-0.5 text-xs',
+  md: 'px-2.5 py-1 text-xs',
 };
 
 const badgeClasses = ({ variant = 'neutral', size = 'md', className = '' } = {}) =>
-  `inline-flex items-center gap-1.5 rounded-sm border font-medium leading-tight tabular-nums ${
+  `inline-flex items-center gap-1.5 rounded-full font-semibold leading-tight tabular-nums ${
     SIZE_CLASSES[size] || SIZE_CLASSES.md
   } ${VARIANT_CLASSES[variant] || VARIANT_CLASSES.neutral} ${className}`.trim();
 

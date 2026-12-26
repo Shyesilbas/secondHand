@@ -52,7 +52,7 @@ Backend'deki `GET /api/v1/users/me/restriction` ucu ([`UserController`](../src/m
 | Kısıtlama Alanı | Etkilenen Frontend Bileşenleri | Davranış |
 | :--- | :--- | :--- |
 | `canSendMessages === false` | [`ChatWindow`](../secondhand-frontend/src/chat/components/ChatWindow.jsx), [`ContactSellerButton`](../secondhand-frontend/src/chat/components/ContactSellerButton.jsx) | Mesaj kutusu ve iletişim butonları `disabled` yapılır; kısıtlama açıklaması gösterilir. |
-| `canCreateListings === false` | [`UserProfileHeader`](../secondhand-frontend/src/user/components/UserProfileHeader.jsx), [`CreateListingPage`](../secondhand-frontend/src/listing/pages/CreateListingPage.jsx) | İlan oluşturma butonları `disabled` olur; sayfaya doğrudan gidilirse form yerine [`RestrictionBanner`](../secondhand-frontend/src/complaint/components/RestrictionBanner.jsx) gösterilir. |
+| `canCreateListings === false` | [`CreateListingPage`](../secondhand-frontend/src/listing/pages/CreateListingPage.jsx) | İlan oluşturma butonları `disabled` olur; sayfaya doğrudan gidilirse form yerine [`RestrictionBanner`](../secondhand-frontend/src/complaint/components/RestrictionBanner.jsx) gösterilir. |
 | `canMakeOffers === false` | [`ListingBuyBox`](../secondhand-frontend/src/listing/components/ListingBuyBox.jsx), [`ChatHeader`](../secondhand-frontend/src/chat/components/ChatHeader.jsx), [`InChatOfferCard`](../secondhand-frontend/src/chat/components/InChatOfferCard.jsx) | *"Teklif Ver"* ve *"Karşı Teklif"* butonları `disabled` olur. |
 | `canCheckout === false` | [`ListingBuyBox`](../secondhand-frontend/src/listing/components/ListingBuyBox.jsx), sepet ve ödeme adımları | *"Sepete Ekle"* / *"Hemen Al"* ve checkout aksiyonları `disabled` olur. |
 
@@ -116,7 +116,7 @@ CREATE INDEX IF NOT EXISTS idx_user_blocks_blocked ON user_blocks (blocked_id);
   * **Engellenen kullanıcı (`blockedMe === true`) ziyaret ederse:** Ekranda yalnızca sade bir kart içinde *"Bu kullanıcı sizi engelledi."* mesajı gösterilir; ayrıca kullanıcının kendisini engelleyeni de engelleyebilmesi için **"Bu Kullanıcıyı Engelle"** butonu (zaten karşılıklı engellemişse **"Engeli Kaldır"**) sunulur.
   * **Sadece engelleyen (`blockedByMe === true && !blockedMe`) ziyaret ederse:** *"Bu kullanıcıyı engellediniz."* bilgisi ve *"Engeli Kaldır"* butonu gösterilir.
 * [`ProfilePage`](../secondhand-frontend/src/user/pages/ProfilePage.jsx):
-  * **"Engellediğim Kullanıcılar (`blocked`)"** sekmesi ve `BlockedUsersList` bileşeni `GET /api/v1/users/me/blocked-users` listesini gösterir ve tek tıkla engel kaldırma sunar.
+  * **"Engellediklerin (`blocked`)"** bölümü ve `BlockedUsersList` bileşeni `GET /api/v1/users/me/blocked-users` listesini gösterir ve tek tıkla engel kaldırma sunar.
 * [`UserProfileHeader`](../secondhand-frontend/src/user/components/UserProfileHeader.jsx) ve [`ChatHeader`](../secondhand-frontend/src/chat/components/ChatHeader.jsx):
   * *"Kullanıcıyı Engelle"* aksiyonu bulunur; engelleme sonrası ilgili odada [`ChatInput`](../secondhand-frontend/src/chat/components/ChatInput.jsx) kilitlenir.
 

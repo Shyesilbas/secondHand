@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { useState, useMemo, useEffect, memo } from 'react';
-import { ArrowRight, Check, MapPin, Plus } from 'lucide-react';
+import { Check, MapPin, Plus } from 'lucide-react';
 import AddressForm from '../../../user/components/address/AddressForm.jsx';
 import useAddresses from '../../../user/hooks/useAddresses.js';
 import Button from '../../../common/components/ui/Button.jsx';
 import { inputNormal } from '../../../common/components/forms/inputStyles.js';
+import CheckoutSection from './CheckoutSection.jsx';
+import CheckoutStepHeader from './CheckoutStepHeader.jsx';
 import CheckoutStepFooter from './CheckoutStepFooter.jsx';
 import logger from '../../../common/utils/logger.js';
 
@@ -20,7 +22,7 @@ const PREDEFINED_HUBS = [
 const FOCUS = 'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus';
 
 const optionClass = (selected, disabled = false) => {
-  if (disabled) return 'cursor-not-allowed border-border bg-background-secondary opacity-50';
+  if (disabled) return 'cursor-not-allowed border-border opacity-50';
   return selected
     ? `cursor-pointer border-accent-teal ring-1 ring-accent-teal ${FOCUS}`
     : `cursor-pointer border-border hover:border-card-border-hover ${FOCUS}`;
@@ -33,16 +35,6 @@ const RadioDot = ({ selected }) => (
   >
     {selected && <span className="h-1.5 w-1.5 rounded-full bg-background-primary" />}
   </span>
-);
-
-const Section = ({ title, action, children }) => (
-  <section className="px-5 py-5 sm:px-6">
-    <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="text-sm font-semibold text-text-primary">{title}</h2>
-      {action}
-    </div>
-    {children}
-  </section>
 );
 
 const CheckoutAddressStep = ({
@@ -151,7 +143,7 @@ const CheckoutAddressStep = ({
   ];
 
   const addAddressButton = (
-    <Button variant="ghost" size="sm" onClick={() => setIsAddAddressModalOpen(true)}>
+    <Button variant="ghost" size="sm" className="-mr-3" onClick={() => setIsAddAddressModalOpen(true)}>
       <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
       <span>{t('add_address', 'Adres Ekle')}</span>
     </Button>
@@ -159,18 +151,17 @@ const CheckoutAddressStep = ({
 
   return (
     <div>
-      {/* Same step header as the payment and verification steps. */}
-      <div className="px-5 pt-6 sm:px-6">
-        <h2 className="text-lg font-semibold text-text-primary">{t('checkout_delivery_title', 'Teslimat')}</h2>
-        <p className="mt-1 text-sm text-text-secondary">{t('checkout_delivery_desc', 'Ürünlerin nasıl ve nereye ulaşacağını seç.')}</p>
-      </div>
+      <CheckoutStepHeader
+        title={t('checkout_delivery_title', 'Teslimat')}
+        description={t('checkout_delivery_desc', 'Ürünlerin nasıl ve nereye ulaşacağını seç.')}
+      />
       <div>
-        <Section title={t('delivery_method', 'Teslimat yöntemi')}>
+        <CheckoutSection title={t('delivery_method', 'Teslimat yöntemi')}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup">
             {deliveryOptions.map(option => {
               const selected = deliveryMethod === option.value;
               return (
-                <label key={option.value} className={`flex items-start gap-3 rounded border p-4 transition-colors duration-150 ${optionClass(selected, option.disabled)}`}>
+                <label key={option.value} className={`flex items-start gap-3 rounded-lg border bg-background-primary p-5 transition-colors duration-150 ${optionClass(selected, option.disabled)}`}>
                   <input
                     type="radio"
                     name="deliveryMethod"
@@ -182,7 +173,7 @@ const CheckoutAddressStep = ({
                   />
                   <RadioDot selected={selected} />
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium text-text-primary">{option.title}</span>
+                    <span className="block text-base font-semibold text-text-primary">{option.title}</span>
                     <span className="mt-0.5 block text-sm text-text-secondary">{option.body}</span>
                   </span>
                 </label>
@@ -192,7 +183,7 @@ const CheckoutAddressStep = ({
 
           {isMeetup && (
             <div className="mt-4">
-              <p className="mb-2 text-sm font-medium text-text-tertiary">{t('checkout_meetup_point', 'Buluşma noktası')}</p>
+              <p className="mb-2 text-sm font-semibold text-text-primary">{t('checkout_meetup_point', 'Buluşma noktası')}</p>
               <div className="flex flex-wrap gap-2">
                 {PREDEFINED_HUBS.map(hub => {
                   const selected = !customLocationActive && meetupLocation === hub;
@@ -205,7 +196,7 @@ const CheckoutAddressStep = ({
                         setMeetupLocation(hub);
                         setCustomLocationActive(false);
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded border px-3 py-1.5 text-sm transition-colors duration-150 ${
+                      className={`inline-flex items-center min-h-10 gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors duration-150 ${
                         selected ? 'border-accent-teal text-text-primary ring-1 ring-accent-teal' : 'border-border text-text-secondary hover:border-card-border-hover hover:text-text-primary'
                       }`}
                     >
@@ -221,7 +212,7 @@ const CheckoutAddressStep = ({
                     setCustomLocationActive(true);
                     if (PREDEFINED_HUBS.includes(meetupLocation)) setMeetupLocation('');
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded border px-3 py-1.5 text-sm transition-colors duration-150 ${
+                  className={`inline-flex items-center min-h-10 gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors duration-150 ${
                     customLocationActive ? 'border-accent-teal text-text-primary ring-1 ring-accent-teal' : 'border-border text-text-secondary hover:border-card-border-hover hover:text-text-primary'
                   }`}
                 >
@@ -242,16 +233,16 @@ const CheckoutAddressStep = ({
               )}
             </div>
           )}
-        </Section>
+        </CheckoutSection>
 
-        <Section
+        <CheckoutSection
           title={isMeetup ? t('billing_address', 'Fatura adresi') : t('shipping_address', 'Teslimat Adresi')}
           action={hasAddresses ? addAddressButton : null}
         >
           {!hasAddresses ? (
             <div>
               <p className="text-sm text-text-secondary">{t('checkout_add_first_address', 'Siparişi tamamlamak için bir adres ekle.')}</p>
-              <Button size="sm" className="mt-3" onClick={() => setIsAddAddressModalOpen(true)}>
+              <Button variant="soft" className="mt-3" onClick={() => setIsAddAddressModalOpen(true)}>
                 <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                 <span>{t('add_address', 'Adres Ekle')}</span>
               </Button>
@@ -262,7 +253,7 @@ const CheckoutAddressStep = ({
                 {addresses.map(address => {
                   const selected = String(selectedShippingAddressId) === String(address.id);
                   return (
-                    <label key={address.id} className={`flex items-start gap-3 rounded border p-4 transition-colors duration-150 ${optionClass(selected)}`}>
+                    <label key={address.id} className={`flex items-start gap-3 rounded-lg border bg-background-primary p-5 transition-colors duration-150 ${optionClass(selected)}`}>
                       <input
                         type="radio"
                         name="shipping"
@@ -274,7 +265,7 @@ const CheckoutAddressStep = ({
                       <RadioDot selected={selected} />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2">
-                          <span className="truncate text-sm font-medium text-text-primary">{address.title || t('address', 'Adres')}</span>
+                          <span className="truncate text-base font-semibold text-text-primary">{address.title || t('address', 'Adres')}</span>
                           {address.mainAddress && (
                             <span className="inline-flex shrink-0 items-center gap-1.5 text-sm text-text-tertiary">
                               <span className="h-1.5 w-1.5 rounded-full bg-text-tertiary" aria-hidden />
@@ -327,9 +318,9 @@ const CheckoutAddressStep = ({
               )}
             </>
           )}
-        </Section>
+        </CheckoutSection>
 
-        <section className="px-5 py-4 sm:px-6">
+        <section className="border-t border-border-light py-5">
           {extrasOpen ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="block">
@@ -364,9 +355,8 @@ const CheckoutAddressStep = ({
       </div>
 
       <CheckoutStepFooter onBack={onBack} backLabel={t('back_to_cart', 'Sepete dön')} hint={isStepValid ? null : hint}>
-        <Button onClick={onNext} disabled={!isStepValid}>
-          <span>{t('checkout_continue_payment', 'Ödemeye geç')}</span>
-          <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+        <Button size="xl" onClick={onNext} disabled={!isStepValid}>
+          {t('checkout_continue_payment', 'Ödemeye geç')}
         </Button>
       </CheckoutStepFooter>
 

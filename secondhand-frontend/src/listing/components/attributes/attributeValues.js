@@ -17,11 +17,6 @@ export const valueOptions = (definition) =>
 export const keyOptions = (definition) =>
 	(definition?.options || []).filter((o) => o?.group === 'KEY').map((o) => ({ value: o.value, label: o.label }));
 
-export const BOOLEAN_OPTIONS = [
-	{ value: 'true', label: 'Evet' },
-	{ value: 'false', label: 'Hayır' },
-];
-
 export const isEmptyAttributeValue = (value) =>
 	value == null
 	|| (typeof value === 'string' && value.trim() === '')

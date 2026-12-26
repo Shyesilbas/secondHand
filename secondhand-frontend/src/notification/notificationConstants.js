@@ -496,20 +496,25 @@ const LEGACY_ACTION_URLS = {
   '/profile/wallet': ROUTES.EWALLET
 };
 
-const withOrderId = (base, orderId) => (orderId ? `${base}?orderId=${encodeURIComponent(orderId)}` : base);
+const buyerOrderRoute = (orderId) => (orderId ? ROUTES.MY_ORDER_DETAIL(encodeURIComponent(orderId)) : ROUTES.MY_ORDERS);
+const soldOrderRoute = (orderId) => (orderId ? ROUTES.SOLD_ORDER_DETAIL(encodeURIComponent(orderId)) : ROUTES.I_SOLD);
 
 export const getNotificationTargetRoute = (notification) => {
   if (!notification) return ROUTES.HOME;
   const meta = parseNotificationMetadata(notification.metadata);
 
   switch (notification.type) {
-    // Buyer-side order updates: open the purchases list with the order highlighted.
+    // Sent to the buyer only, so they open the buyer's order page.
     case 'ORDER_CREATED':
     case 'ORDER_STATUS_CHANGED':
     case 'ORDER_COMPLETED':
     case 'ORDER_REFUNDED':
-      return withOrderId(ROUTES.MY_ORDERS, meta.orderId);
+      return buyerOrderRoute(meta.orderId);
+    // Both sides get this one; the stored link says which list the recipient belongs to.
+    case 'ORDER_CANCELLED':
+      return notification.actionUrl === ROUTES.I_SOLD ? soldOrderRoute(meta.orderId) : buyerOrderRoute(meta.orderId);
     case 'ORDER_RECEIVED':
+      return soldOrderRoute(meta.orderId);
     case 'LISTING_SOLD':
       return ROUTES.I_SOLD;
     case 'COMPLAINT_REVIEWED':

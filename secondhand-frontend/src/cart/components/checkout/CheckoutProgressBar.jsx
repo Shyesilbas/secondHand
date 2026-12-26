@@ -9,36 +9,35 @@ const CheckoutProgressBar = ({ currentStep, steps, onStepChange }) => {
 
   return (
     <nav aria-label={t('checkout_progress', 'Ödeme ilerlemesi')}>
-      <ol className="hidden items-center gap-2 md:flex">
-        {steps.map((step, idx) => {
+      <ol className="hidden items-center justify-center gap-4 md:flex lg:gap-8">
+        {steps.map((step) => {
           const done = currentStep > step.id;
           const current = currentStep === step.id;
           return (
-            <li key={step.id} className="flex min-w-0 items-center gap-2">
+            <li key={step.id} className="min-w-0">
               <button
                 type="button"
                 onClick={() => done && onStepChange(step.id)}
                 disabled={!done}
                 aria-current={current ? 'step' : undefined}
-                className={`flex items-center gap-2 rounded px-2 py-1.5 text-sm transition-colors duration-150 ${
-                  current ? 'font-medium text-text-primary' : done ? 'text-text-secondary hover:text-text-primary' : 'cursor-default text-text-muted'
+                className={`flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 text-sm transition-colors duration-150 ${
+                  current ? 'font-bold text-text-primary' : done ? 'font-medium text-text-primary hover:text-text-primary' : 'cursor-default text-text-muted'
                 }`}
               >
                 <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums ${
                     done
-                      ? 'bg-primary text-text-inverse'
+                      ? 'bg-text-primary text-background-primary'
                       : current
-                      ? 'border border-primary bg-background-primary text-primary font-semibold'
-                      : 'border border-border text-text-muted'
+                      ? 'bg-text-primary text-background-page'
+                      : 'bg-background-tertiary text-text-tertiary'
                   }`}
                   aria-hidden
                 >
-                  {done ? <Check className="h-3 w-3" strokeWidth={2.5} /> : step.id}
+                  {done ? <Check className="h-4 w-4" strokeWidth={2.5} /> : step.id}
                 </span>
                 <span className="whitespace-nowrap">{t(step.labelKey, step.label)}</span>
               </button>
-              {idx < steps.length - 1 && <span className={`h-px w-6 shrink-0 lg:w-10 ${done ? 'bg-primary' : 'bg-border'}`} aria-hidden />}
             </li>
           );
         })}
@@ -59,7 +58,7 @@ const CheckoutProgressBar = ({ currentStep, steps, onStepChange }) => {
               <span
                 key={step.id}
                 className={`h-1 flex-1 rounded-full transition-colors duration-150 ${
-                  done || current ? 'bg-primary' : 'bg-border'
+                  done || current ? 'bg-text-primary' : 'bg-border'
                 }`}
               />
             );

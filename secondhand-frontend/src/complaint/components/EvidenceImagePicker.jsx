@@ -39,21 +39,21 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
 
   return (
     <div>
-      <div className="mb-1 flex items-center justify-between">
-        <span className="text-sm font-medium text-text-primary">{t('complaint_evidence_images', 'Kanıt görselleri (isteğe bağlı)')}</span>
+      <div className="mb-2 flex items-center justify-between">
+        <span className="text-sm font-semibold text-text-primary">{t('complaint_evidence_images', 'Kanıt görselleri (isteğe bağlı)')}</span>
         <span className="text-xs tabular-nums text-text-tertiary">
           {urls.length}/{COMPLAINT_DEFAULTS.MAX_EVIDENCE_IMAGES}
         </span>
       </div>
       <div className="flex flex-wrap gap-2">
         {urls.map((url) => (
-          <div key={url} className="relative h-16 w-16 overflow-hidden rounded border border-border">
+          <div key={url} className="relative h-20 w-20 overflow-hidden rounded-md">
             <img src={url} alt={t('complaint_evidence_image', 'Kanıt görseli')} className="h-full w-full object-cover" />
             <button
               type="button"
               onClick={() => onChange(urls.filter((u) => u !== url))}
               disabled={disabled}
-              className="absolute right-0.5 top-0.5 rounded-full bg-background-primary p-0.5 text-text-secondary transition-colors duration-150 hover:text-text-primary"
+              className="absolute right-1 top-1 rounded-full bg-background-primary p-1 text-text-secondary transition-colors duration-150 hover:text-text-primary"
               aria-label={t('remove_image', 'Görseli kaldır')}
             >
               <X className="h-3 w-3" strokeWidth={1.5} aria-hidden />
@@ -65,9 +65,9 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={disabled || upload.isPending}
-            className="flex h-16 w-16 flex-col items-center justify-center gap-1 rounded border border-dashed border-border text-xs text-text-tertiary transition-colors duration-150 hover:text-text-primary disabled:opacity-50"
+            className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-md bg-background-tertiary text-xs font-semibold text-text-secondary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
           >
-            <ImagePlus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+            <ImagePlus className="h-5 w-5" strokeWidth={1.5} aria-hidden />
             {upload.isPending ? t('uploading', 'Yükleniyor…') : t('add', 'Ekle')}
           </button>
         )}

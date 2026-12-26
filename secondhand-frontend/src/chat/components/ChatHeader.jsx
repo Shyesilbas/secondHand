@@ -60,7 +60,8 @@ const ChatHeader = ({
             onClose?.();
           }
         });
-      }
+      },
+      { confirmLabel: t('block_user', 'Kullanıcıyı engelle'), danger: true }
     );
     setShowOptions(false);
   };
@@ -91,7 +92,8 @@ const ChatHeader = ({
         onDeleteConversation(selectedChatRoom.id);
         onConversationDeleted?.(selectedChatRoom.id);
         if (!isEmbedded) onClose?.();
-      }
+      },
+      { confirmLabel: t('delete', 'Sil'), danger: true }
     );
     setShowOptions(false);
   };

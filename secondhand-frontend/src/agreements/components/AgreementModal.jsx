@@ -110,7 +110,7 @@ const AgreementModal = ({
             </p>
           )}
           <div className="flex items-center justify-end gap-2">
-            <Button variant="secondary" onClick={onClose}>
+            <Button variant="soft" onClick={onClose}>
               {t('close', 'Kapat')}
             </Button>
             {!readOnly && !isAccepted && (

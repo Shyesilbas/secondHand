@@ -68,7 +68,7 @@ const PaymentAgreementsSection = ({
                 type="checkbox"
                 checked={isChecked}
                 onChange={() => handleAgreementToggle(agreement.agreementId)}
-                className="h-4 w-4 shrink-0 cursor-pointer rounded-sm border-border accent-accent-teal focus-visible:outline-none"
+                className="h-5 w-5 shrink-0 cursor-pointer rounded-sm border-border accent-accent-teal focus-visible:outline-none"
               />
               <span className="text-text-secondary">
                 <span className="font-medium text-text-primary">{agreementName}</span>{' '}
@@ -78,7 +78,7 @@ const PaymentAgreementsSection = ({
             <button
               type="button"
               onClick={() => handleAgreementClick(agreement)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded px-2 py-1 text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded px-2 py-1 text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               <span>{t('read', 'Oku')}</span>
             </button>

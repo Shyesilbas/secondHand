@@ -16,6 +16,8 @@ const MainLayout = () => {
  // Aura and the inbox scroll their own panes; the shell is locked to the viewport so composers and
  // lists end at the screen edge whatever the header height is (verification bar, mobile search row).
  const lockViewport = pathname === ROUTES.AURA_CHAT || pathname === ROUTES.INBOX;
+ // Checkout brings its own bar with the steps, so nothing pulls the buyer away halfway.
+ const hideHeader = pathname === ROUTES.CHECKOUT;
  const hideFooter =
  lockViewport ||
  pathname === ROUTES.CREATE_LISTING ||
@@ -28,7 +30,7 @@ const MainLayout = () => {
  data-page={pageName ?? undefined}
  data-path={pathname}
  >
- <Header />
+ {!hideHeader ? <Header /> : null}
  <main className="flex flex-1 flex-col min-h-0">
  <LazyOutlet />
  </main>

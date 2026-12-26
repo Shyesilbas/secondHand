@@ -33,12 +33,12 @@ const ActiveCouponsModal = ({
     <Modal isOpen={isOpen} onClose={onClose} title={t("platform_coupons", "Kuponlar")} size="lg">
       {isLoading ? (
         <div className="space-y-3" aria-busy="true">
-          {['a', 'b', 'c'].map((k) => <Skeleton key={k} className="h-20 w-full" />)}
+          {['a', 'b', 'c'].map((k) => <Skeleton key={k} className="h-20 w-full rounded-lg" />)}
         </div>
       ) : error ? (
         <div role="alert" className="flex items-center justify-between gap-3">
           <p className="text-sm text-status-error-text">{error}</p>
-          <Button variant="secondary" size="sm" onClick={() => refetch()}>{t("try_again")}</Button>
+          <Button variant="soft" size="sm" onClick={() => refetch()}>{t("try_again")}</Button>
         </div>
       ) : sorted.length === 0 ? (
         <EmptyState
@@ -49,11 +49,11 @@ const ActiveCouponsModal = ({
       ) : (
         <ul className="divide-y divide-border-light">
           {sorted.map(c => (
-            <li key={c.id} className="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
+            <li key={c.id} className="flex flex-col justify-between gap-3 py-5 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-text-primary">{c.code}</span>
-                  <span className="text-sm font-medium text-text-price">
+                  <span className="rounded-full bg-background-tertiary px-3 py-1 text-sm font-bold tracking-wide text-text-primary">{c.code}</span>
+                  <span className="text-base font-bold tabular-nums text-text-price">
                     {formatCouponKindLabel(c.discountKind)}: {formatCouponDiscount(c)}
                   </span>
                 </div>
@@ -65,7 +65,7 @@ const ActiveCouponsModal = ({
                   {c.usageLimitGlobal != null && <span>Kalan limit: {c.usageRemainingGlobal}</span>}
                 </p>
               </div>
-              <Button size="sm" onClick={() => onApply?.(c.code)}>{t("apply", "Uygula")}</Button>
+              <Button variant="soft" onClick={() => onApply?.(c.code)}>{t("apply", "Uygula")}</Button>
             </li>
           ))}
         </ul>

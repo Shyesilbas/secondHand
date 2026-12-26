@@ -114,7 +114,8 @@ const AddressList = memo(({ isActive }) => {
               getErrorMessage(err, t('failed_to_delete_address', 'Adres silinemedi.'))
             );
           }
-        }
+        },
+        { confirmLabel: t('delete', 'Sil'), danger: true }
       );
     },
     [deleteAddress, showConfirmation, showSuccess, showError, t]
@@ -143,16 +144,10 @@ const AddressList = memo(({ isActive }) => {
   return (
     <div>
       {addresses.length > 0 && (
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <p className="text-sm text-text-secondary">
-            <span className="font-semibold tabular-nums text-text-primary">
-              {addresses.length}
-            </span>{' '}
-            {t('saved_addresses_count', 'kayıtlı adres')}
-          </p>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-text-tertiary">{t('main_address_hint', 'Ödemede önce ana adresin seçilir.')}</p>
           <Button
-            variant="secondary"
-            size="sm"
+            size="lg"
             onClick={handleAddClick}
             className="shrink-0"
           >

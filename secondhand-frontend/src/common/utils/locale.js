@@ -10,3 +10,7 @@ export const CONTENT_LOCALE = LOCALES.tr;
 
 /** Count, mileage, amount without currency: "12.500" in Turkish, "12,500" in English. */
 export const formatNumber = (value, options) => Number(value || 0).toLocaleString(activeLocale(), options);
+
+/** Percentage from a 0-100 number: "%12,5" in Turkish, "12.5%" in English. */
+export const formatPercent = (value, maximumFractionDigits = 0) =>
+  (Number(value || 0) / 100).toLocaleString(activeLocale(), { style: 'percent', maximumFractionDigits });

@@ -37,31 +37,21 @@ export const getPaymentProviderLabel = (t, providerName) => {
   return translateIfPresent(t, `payment_provider_${normalized}`) || providerName;
 };
 
-export const getOrderStatusBadgeVariant = (status) => {
-  const value = statusUpper(status);
-  if ([ORDER_STATUSES.COMPLETED, ORDER_STATUSES.DELIVERED].includes(value)) {
-    return 'success';
-  }
-  if ([
-    ORDER_STATUSES.CONFIRMED,
-    ORDER_STATUSES.PROCESSING,
-    ORDER_STATUSES.SHIPPED,
-    ORDER_STATUSES.MEETUP_PENDING,
-    ORDER_STATUSES.HANDOVER_CONFIRMED,
-    ORDER_STATUSES.PENDING
-  ].includes(value)) {
-    return 'warning';
-  }
-  if ([
-    ORDER_STATUSES.CANCELLED,
-    ORDER_STATUSES.REFUNDED,
-    ORDER_STATUSES.VERIFICATION_LOCKED,
-    'FAILED'
-  ].includes(value)) {
-    return 'error';
-  }
-  return 'neutral';
+const ORDER_BADGE_VARIANTS = {
+  [ORDER_STATUSES.PENDING]: 'info',
+  [ORDER_STATUSES.CONFIRMED]: 'info',
+  [ORDER_STATUSES.PROCESSING]: 'info',
+  [ORDER_STATUSES.SHIPPED]: 'info',
+  [ORDER_STATUSES.MEETUP_PENDING]: 'warning',
+  [ORDER_STATUSES.DELIVERED]: 'success',
+  [ORDER_STATUSES.HANDOVER_CONFIRMED]: 'success',
+  [ORDER_STATUSES.COMPLETED]: 'success',
+  [ORDER_STATUSES.VERIFICATION_LOCKED]: 'error',
+  [ORDER_STATUSES.CANCELLED]: 'muted',
+  [ORDER_STATUSES.REFUNDED]: 'muted',
 };
+
+export const getOrderStatusBadgeVariant = (status) => ORDER_BADGE_VARIANTS[statusUpper(status)] || 'neutral';
 
 export const getPaymentStatusIndicatorClass = (status) => {
   const s = statusUpper(status);

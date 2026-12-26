@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useRef, useState } from 'react';
-import { Image as ImageIcon, Upload, X } from 'lucide-react';
+import { Check, Image as ImageIcon, Loader2, X } from 'lucide-react';
+import Button from './ui/Button.jsx';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import logger from '../utils/logger.js';
 import { getErrorMessage } from '../utils/errorUtils.js';
@@ -49,6 +50,8 @@ const ImageUpload = ({
   };
   const handleFileChange = e => {
     const file = e.target.files[0];
+    // Lets the same file be picked again after it was removed or refused.
+    e.target.value = '';
     if (file) {
       handleFileSelect(file);
     }
@@ -75,81 +78,64 @@ const ImageUpload = ({
     e.stopPropagation();
     setDragActive(false);
   };
-  const handleClick = () => {
-    if (!disabled && fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  };
   const handleRemoveImage = () => {
     if (onImageRemove) {
       onImageRemove();
     }
     setError(null);
   };
+  const openPicker = () => fileInputRef.current?.click();
+
   return (
     <div className="w-full">
         {imageUrl ? (
-          <div key="preview" className="relative overflow-hidden rounded border border-border-light bg-background-secondary">
-            <div className="flex h-56 w-full items-center justify-center p-3">
-              <img
-                src={imageUrl}
-                alt={t("uploaded_image_alt", "Yüklenen görsel")}
-                className="h-full w-full object-contain"
-              />
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
+            <div className="aspect-square w-full max-w-md overflow-hidden rounded-xl bg-background-tertiary sm:w-3/5">
+              <img src={imageUrl} alt={t("uploaded_image_alt", "Yüklenen görsel")} className="h-full w-full object-contain" />
             </div>
-            {!disabled && (
-              <div className="flex items-center justify-between border-t border-border-light bg-background-primary px-3.5 py-2">
-                <div className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
-                  <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
-                  <span>{t("uploaded", "Yüklendi")}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleRemoveImage}
-                  className="inline-flex items-center gap-1 rounded border border-border-light bg-background-primary px-2.5 py-1 text-xs font-semibold text-status-error transition-colors hover:bg-background-secondary"
-                >
-                  <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>{t("remove", "Kaldır")}</span>
-                </button>
-              </div>
-            )}
+            <div className="flex flex-col items-start gap-2">
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-status-success-text" role="status">
+                {isUploading ? t("uploading", "Yükleniyor…") : (
+                  <>
+                    <Check className="h-4 w-4" strokeWidth={2} aria-hidden />
+                    {t("uploaded", "Yüklendi")}
+                  </>
+                )}
+              </span>
+              {!disabled && (
+                <>
+                  <Button variant="soft" onClick={openPicker} disabled={isUploading}>{t('change_photo', 'Fotoğrafı değiştir')}</Button>
+                  <Button variant="danger" onClick={handleRemoveImage} disabled={isUploading}>{t("remove", "Kaldır")}</Button>
+                </>
+              )}
+            </div>
           </div>
         ) : (
-          <div
-            key="dropzone"
-            className={`relative flex h-44 w-full cursor-pointer flex-col items-center justify-center rounded border border-dashed transition-colors ${dragActive
-                ? 'border-primary bg-background-secondary'
-                : error
-                  ? 'border-status-error bg-background-secondary'
-                  : 'border-border bg-background-secondary hover:border-card-border-hover hover:bg-background-tertiary'
-              } ${disabled ? 'cursor-not-allowed opacity-50' : ''} ${isUploading ? 'pointer-events-none' : ''}`}
+          <button
+            type="button"
+            disabled={disabled || isUploading}
+            className={`flex min-h-72 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed bg-background-tertiary p-6 text-center transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed ${
+              dragActive ? 'border-accent-teal' : error ? 'border-status-error' : 'border-border'
+            }`}
             onDrop={handleDrop}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
-            onClick={handleClick}
+            onClick={openPicker}
           >
-            {isUploading ? (
-              <div className="flex flex-col items-center text-center">
-                <div className="mb-3 h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
-                <p className="text-sm font-semibold text-text-primary">{t("uploading", "Yükleniyor…")}</p>
-                <p className="mt-0.5 text-xs text-text-tertiary">{t("compressing_and_uploading_your_image", "Resminiz sıkıştırılıyor ve yükleniyor")}</p>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center p-4 text-center">
-                <div className="mb-2 flex h-9 w-9 items-center justify-center rounded bg-background-tertiary text-text-secondary">
-                  {dragActive ? <Upload className="h-4 w-4" strokeWidth={1.5} /> : <ImageIcon className="h-4 w-4" strokeWidth={1.5} />}
-                </div>
-                <p className="text-sm font-semibold text-text-primary">
-                  {dragActive ? t("drop_to_upload", "Yüklemek için bırakın") : t("drag_drop_click", "Görsel yüklemek için sürükleyin veya seçin")}
-                </p>
-                <p className="mt-0.5 text-xs text-text-tertiary">{t("png_jpg_or_gif_max_10mb", "PNG, JPG veya GIF (maks 10MB)")}</p>
-              </div>
-            )}
-          </div>
+            <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-background-primary text-text-primary" aria-hidden>
+              {isUploading ? <Loader2 className="h-7 w-7 animate-spin motion-reduce:animate-none" strokeWidth={1.5} /> : <ImageIcon className="h-7 w-7" strokeWidth={1.5} />}
+            </span>
+            <span className="text-lg font-semibold tracking-tight text-text-primary">
+              {isUploading ? t("uploading", "Yükleniyor…") : dragActive ? t("drop_to_upload", "Yüklemek için bırakın") : t("drag_drop_click", "Fotoğraf seç ya da buraya bırak")}
+            </span>
+            <span className="mt-1 text-sm text-text-tertiary">
+              {t('image_upload_limits', { defaultValue: 'PNG, JPG veya GIF, en fazla {{max}} MB', max: MAX_IMAGE_MB })}
+            </span>
+          </button>
         )}
 
       {error && (
-        <div className="mt-2.5 flex items-start gap-2 rounded border border-border-light bg-background-secondary px-3 py-2 text-sm text-status-error">
+        <div role="alert" className="mt-3 flex items-start gap-2 text-sm font-semibold text-status-error-text">
           <X className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
           <span>{error}</span>
         </div>

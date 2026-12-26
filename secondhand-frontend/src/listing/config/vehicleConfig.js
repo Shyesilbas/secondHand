@@ -62,6 +62,7 @@ const syncModelBrandType = ({ value, ctx }) => {
 
 const lockable = (name) => ({
  disabledWhen: (ctx) => isCatalogLocked(ctx, name),
+ lockedWhen: (ctx) => isCatalogLocked(ctx, name),
  getDescription: (ctx) => catalogLockedHint(ctx, name),
 });
 

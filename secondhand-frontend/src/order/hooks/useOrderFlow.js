@@ -4,11 +4,12 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { orderService } from '../services/orderService.js';
-import { paymentService } from '../../payments/services/paymentService.js';
 import { hasOrderAction } from '../orderConstants.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { orderItemIds, reviewItemKey, useOrderItemReviews } from './useOrderItemReviews.js';
 import { useOrderSearch } from './useOrderSearch.js';
+import { useOrderRefresh } from './useOrderRefresh.js';
+import { useCompleteOrder } from './useCompleteOrder.js';
 import {
  ORDER_ACTIONS,
  ORDER_DEFAULTS,
@@ -22,7 +23,6 @@ import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 const useOrdersListQuery = ({ mode, page, size, sort, direction, deliveryMethod, statuses, orderNumber }) => {
  const { user } = useAuthState();
- const queryClient = useQueryClient();
  const isSeller = mode === ORDER_VIEW_MODES.SELLER;
 
  const queryKey = useMemo(() => {
@@ -68,19 +68,10 @@ const useOrdersListQuery = ({ mode, page, size, sort, direction, deliveryMethod,
  return counts;
  }, [countsQuery.data]);
 
- const refresh = useCallback(() => {
- // The open order's detail lives under `orders` for sellers too.
- queryClient.invalidateQueries({ queryKey: QUERY_KEYS.orders.all });
- if (isSeller) queryClient.invalidateQueries({ queryKey: QUERY_KEYS.sellerOrders.all });
- queryClient.invalidateQueries({ queryKey: QUERY_KEYS.escrow.all });
- queryClient.invalidateQueries({ queryKey: QUERY_KEYS.payments.all });
- }, [queryClient, isSeller]);
-
  return {
  data,
  loading: isLoading,
  error,
- refresh,
  statusCounts,
  countsLoaded: countsQuery.isSuccess,
  countsError: countsQuery.isError,
@@ -132,17 +123,17 @@ export const useOrderFlow = ({
  const [deliveryMethodFilter, setDeliveryMethod] = useState('ALL');
  const [activeTab, setActiveTabState] = useState(ORDER_LIST_TABS.ALL);
 
- const [selectedOrder, setSelectedOrder] = useState(null);
- const [receiptPayment, setReceiptPayment] = useState(null);
  const [quickReviewTarget, setQuickReviewTarget] = useState(null);
 
+ const refresh = useOrderRefresh();
+ const { completeOrder } = useCompleteOrder();
  const search = useOrderSearch();
  // A number search looks across every status, so the tab filter is ignored while it is active.
  const tabStatuses = useMemo(
  () => (search.isSearchMode ? [] : getOrderTabStatuses(activeTab, mode)),
  [activeTab, mode, search.isSearchMode]
  );
- const { data, loading, error, refresh, statusCounts, countsLoaded, countsError } = useOrdersListQuery({
+ const { data, loading, error, statusCounts, countsLoaded, countsError } = useOrdersListQuery({
  mode,
  page,
  size,
@@ -218,19 +209,6 @@ export const useOrderFlow = ({
  if (newDirection !== undefined) setSortDirection(newDirection);
  }, []);
 
- const openReceipt = useCallback(async (paymentReference) => {
- try {
- const payments = await paymentService.getMyPayments(ORDER_DEFAULTS.INITIAL_PAGE, ORDER_DEFAULTS.SEARCH_PAYMENT_FETCH_SIZE);
- const payment = (payments.content || []).find((p) => String(p.paymentId) === String(paymentReference));
- if (payment) setReceiptPayment(payment);
- else notification.showError(t('receipt', 'Makbuz'), t('order_msg_receipt_not_found', 'Bu ödemenin makbuzu son ödemeleriniz arasında bulunamadı.'));
- } catch (err) {
- notification.showError(t('receipt', 'Makbuz'), getErrorMessage(err, t('order_msg_receipt_load_failed', 'Makbuz yüklenemedi. Lütfen tekrar deneyin.')));
- }
- }, [notification, t]);
-
- const closeReceipt = useCallback(() => setReceiptPayment(null), []);
- const closeOrderModal = useCallback(() => setSelectedOrder(null), []);
  const closeQuickReview = useCallback(() => setQuickReviewTarget(null), []);
 
  const openQuickReviewForOrder = useCallback((order) => {
@@ -239,7 +217,6 @@ export const useOrderFlow = ({
  return key && !listReviews[key];
  });
  if (unrated) setQuickReviewTarget({ orderItem: unrated, orderId: order.id });
- else setSelectedOrder(order);
  }, [isBuyer, listReviews]);
 
  // `refresh` covers the order list, detail and item reviews; profile reviews and rating stats have their own key.
@@ -255,23 +232,6 @@ export const useOrderFlow = ({
  );
  handleReviewSuccess();
  }, [handleReviewSuccess, notification, t]);
-
- const completeOrder = useCallback((orderId, e) => {
- e?.stopPropagation?.();
- notification.showConfirmation(
- t('order_msg_confirm_order_modal_title', 'Siparişi onaylıyor musunuz?'),
- t('order_msg_confirm_order_modal_body', 'Siparişi teslim aldığınızı onaylamak üzeresiniz. Onayladıktan sonra bu ekrandan siparişi iptal edemez veya iade talep edemezsiniz. Devam etmeden önce üründen memnun olduğunuzdan emin olun.'),
- async () => {
- try {
- await orderService.completeOrder(orderId);
- refresh();
- } catch (err) {
- notification.showError(null, getErrorMessage(err, t('order_msg_complete_order_failed', 'Sipariş onaylanamadı.')));
- }
- },
- { confirmLabel: t('order_msg_confirm_order_button', 'Siparişi onayla'), cancelLabel: t('order_msg_cancel_order_button', 'Vazgeç') }
- );
- }, [notification, refresh, t]);
 
  const refreshAll = useCallback(() => {
  refresh();
@@ -293,18 +253,6 @@ export const useOrderFlow = ({
  refreshAll,
  search,
  tabs: { activeTab, setActiveTab, getTabCount, statusCounts, countsError },
- modal: {
- selectedOrder,
- orderModalOpen: !!selectedOrder,
- openOrderModal: setSelectedOrder,
- closeOrderModal,
- },
- receipt: {
- receiptOpen: !!receiptPayment,
- receiptPayment,
- openReceipt,
- closeReceipt,
- },
  reviews: { reviewedOrderSummaries },
  reviewQuick: {
  isOpen: !!quickReviewTarget,

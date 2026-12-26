@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Copy, Package } from 'lucide-react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { useEnums } from '../../common/hooks/useEnums.js';
 import { ROUTES } from '../../common/constants/routes.js';
@@ -13,20 +13,17 @@ import { formatCurrency, formatDateTime } from '../../common/formatters.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { getOrderStatusBadgeVariant, getOrderStatusLabel } from '../utils/statusPresentation.js';
 import { ShippingDetailsSection } from '../components/orderDetails/ShippingDetailsSection.jsx';
-import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '../../common/components/ui/index.js';
+import { Badge, Button, EmptyState, ErrorState, PageHeader, Skeleton } from '../../common/components/ui/index.js';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 import { activeLocale } from '../../common/utils/locale.js';
 
-const Panel = ({ children, className = '' }) => (
-  <Card className={className}>{children}</Card>
-);
+const Panel = ({ children }) => <section className="rounded-lg border border-border-light bg-background-primary p-6 sm:p-8">{children}</section>;
 
 /** Uygulama içi sipariş kargo özeti (/profile/orders/... veya /profile/i-sold/... altında kullanılabilir.) */
 const OrderShipmentPage = () => {
   const { t } = useTranslation();
   const { enums } = useEnums();
   const { orderId } = useParams();
-  const navigate = useNavigate();
   const location = useLocation();
   const notification = useNotification();
   const isSellerView = location.pathname.includes(`${ROUTES.I_SOLD}/`);
@@ -39,7 +36,7 @@ const OrderShipmentPage = () => {
     staleTime: ORDER_TIME.ORDERS_LIST_STALE_MS
   });
 
-  const backPath = isSellerView ? ROUTES.I_SOLD : ROUTES.MY_ORDERS;
+  const orderPath = isSellerView ? ROUTES.SOLD_ORDER_DETAIL(orderId) : ROUTES.MY_ORDER_DETAIL(orderId);
   const formattedOrderDate = order?.createdAt
     ? new Date(order.createdAt).toLocaleDateString(activeLocale(), {
         day: 'numeric',
@@ -73,13 +70,13 @@ const OrderShipmentPage = () => {
 
   return (
     <div className="min-h-screen bg-background-page pb-16">
-      <PageContainer narrow className="space-y-6 pt-8 sm:pt-10">
+      <PageContainer narrow className="space-y-8 pt-6">
         <PageHeader
           back={
-            <Button variant="ghost" size="sm" onClick={() => navigate(backPath)}>
+            <Link to={orderPath} className="-ml-1 inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-sm font-semibold text-text-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              <span>{t('back_to_orders', 'Siparişlere geri dön')}</span>
-            </Button>
+              {t('back_to_order', 'Siparişe dön')}
+            </Link>
           }
           title={t('shipment_tracking', 'Kargo takibi')}
           subtitle={title}
@@ -93,11 +90,11 @@ const OrderShipmentPage = () => {
         />
 
         {isLoading ? (
-          <Card className="space-y-4" aria-busy="true" aria-label={t('loading_shipment', 'Kargo yükleniyor…')}>
+          <div className="space-y-4" aria-busy="true" aria-label={t('loading_shipment', 'Kargo yükleniyor…')}>
             <Skeleton className="h-5 w-36" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-2/3" />
-          </Card>
+          </div>
         ) : null}
 
         {errorMessage && !isLoading ? (
@@ -110,30 +107,12 @@ const OrderShipmentPage = () => {
 
         {order && !isLoading ? (
           <>
-            {order.orderItems?.length ? (
-              <Card>
-                <h2 className="mb-3 text-base font-semibold text-text-primary">{t('items', 'ürün')}</h2>
-                <ul className="divide-y divide-border-light">
-                  {order.orderItems.map((item) => (
-                    <li
-                      key={item.id ?? `${item.listing?.id}-${item.quantity}`}
-                      className="flex justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0"
-                    >
-                      <span className="line-clamp-2 font-medium text-text-primary">{item.listing?.title || '—'}</span>
-                      <span className="whitespace-nowrap tabular-nums text-text-secondary">
-                        {formatCurrency(item.totalPrice, order.currency)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            ) : null}
-
             {order.shipping ? (
               <ShippingDetailsSection
                 shipping={order.shipping}
                 deliveryAddress={order.shippingAddress}
                 CardComponent={Panel}
+                isSellerView={isSellerView}
               />
             ) : (
               <EmptyState
@@ -144,24 +123,37 @@ const OrderShipmentPage = () => {
             )}
             {order.shipping?.trackingNumber ? (
               <div className="flex flex-wrap items-center gap-3">
-                <Button variant="secondary" size="sm" onClick={copyTracking}>
+                <Button variant="soft" onClick={copyTracking}>
                   <Copy className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
                   <span>{t('copy_tracking_number', 'Takip numarasını kopyala')}</span>
                 </Button>
               </div>
             ) : null}
 
-            <div className="border-t border-border-light pt-4 text-center">
-              <Link to={backPath} className="text-sm font-medium text-text-link hover:text-text-linkHover hover:underline">
-                {t('view_full_order', 'Siparişlere dön')}
-              </Link>
+            {order.orderItems?.length ? (
+              <section>
+                <h2 className="mb-3 text-xl font-semibold tracking-tight text-text-primary">{t('od_order_items', 'Sipariş ürünleri')}</h2>
+                <ul className="divide-y divide-border-light">
+                  {order.orderItems.map((item) => (
+                    <li
+                      key={item.id ?? `${item.listing?.id}-${item.quantity}`}
+                      className="flex justify-between gap-3 py-2.5 text-base first:pt-0 last:pb-0"
+                    >
+                      <span className="line-clamp-2 font-medium text-text-primary">{item.listing?.title || '—'}</span>
+                      <span className="whitespace-nowrap tabular-nums text-text-secondary">
+                        {formatCurrency(item.totalPrice, order.currency)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            <div className="border-t border-border-light pt-4">
               {order.updatedAt && (
-                <>
-                  <span className="mx-2 text-text-tertiary" aria-hidden>·</span>
-                  <span className="text-sm tabular-nums text-text-tertiary">
-                    {t('last_updated', 'Son Güncelleme')}: {formatDateTime(order.updatedAt)}
-                  </span>
-                </>
+                <span className="text-sm tabular-nums text-text-tertiary">
+                  {t('last_updated', 'Son Güncelleme')}: {formatDateTime(order.updatedAt)}
+                </span>
               )}
             </div>
           </>

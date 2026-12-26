@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { memo, useState } from 'react';
-import { Users } from 'lucide-react';
 import { useFollowStats } from '../hooks/useFollow.js';
 import FollowListModal from './FollowListModal.jsx';
 
@@ -16,7 +15,6 @@ const formatCount = (count) => {
 
 const FollowStats = memo(({
   userId,
-  showIcon = true,
   className = ''
 }) => {
   const { t } = useTranslation();
@@ -36,9 +34,8 @@ const FollowStats = memo(({
 
   if (isLoading) {
     return (
-      <div className={`inline-flex items-center gap-2 text-xs text-text-muted animate-pulse ${className}`}>
+      <div className={`inline-flex items-center gap-2 animate-pulse ${className}`}>
         <div className="h-3.5 w-14 bg-background-secondary rounded" />
-        <span>•</span>
         <div className="h-3.5 w-14 bg-background-secondary rounded" />
       </div>
     );
@@ -46,30 +43,29 @@ const FollowStats = memo(({
 
   return (
     <>
-      <div className={`inline-flex items-center gap-2 text-xs whitespace-nowrap shrink-0 ${className}`}>
-        {showIcon && <Users className="w-3.5 h-3.5 text-text-muted shrink-0" strokeWidth={1.5} />}
+      <div className={`inline-flex items-center gap-2 whitespace-nowrap ${className}`}>
         <button
           type="button"
           onClick={handleFollowersClick}
-          className="inline-flex items-center gap-1 hover:text-primary transition-colors whitespace-nowrap cursor-pointer"
+          className="inline-flex min-h-8 items-center gap-1 rounded hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <span className="font-semibold text-text-primary tabular-nums">
             {formatCount(stats?.followersCount)}
           </span>
-          <span className="text-text-muted hover:text-text-primary">
+          <span className="text-text-secondary">
             {t("followers", "takipçi")}
           </span>
         </button>
-        <span className="text-border select-none" aria-hidden>•</span>
+        <span className="text-text-tertiary" aria-hidden>·</span>
         <button
           type="button"
           onClick={handleFollowingClick}
-          className="inline-flex items-center gap-1 hover:text-primary transition-colors whitespace-nowrap cursor-pointer"
+          className="inline-flex min-h-8 items-center gap-1 rounded hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <span className="font-semibold text-text-primary tabular-nums">
             {formatCount(stats?.followingCount)}
           </span>
-          <span className="text-text-muted hover:text-text-primary">
+          <span className="text-text-secondary">
             {t("following", "takip edilen")}
           </span>
         </button>

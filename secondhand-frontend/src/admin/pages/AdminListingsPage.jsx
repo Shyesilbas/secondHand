@@ -140,7 +140,7 @@ const AdminListingsPage = () => {
         title={t('admin_deactivate_listing_modal_title', 'İlanı pasife al')}
         description={target ? `${target.listingNo} - ${target.title}` : ''}
         confirmLabel={t('admin_deactivate_listing', 'Pasife al')}
-        confirmVariant="danger"
+        confirmVariant="destructive"
         isPending={deactivate.isPending}
         onClose={() => setTarget(null)}
         onConfirm={(reason) => deactivate.mutate({ id: target.id, reason })}

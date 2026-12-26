@@ -8,7 +8,7 @@ const ListingsPage = () => {
   const engine = useListingEngine({ mode: 'browse' });
   const { getListingTypeLabel } = useEnums();
 
-  return <ListingsModuleLayout mode="browse" engine={engine} getListingTypeLabel={getListingTypeLabel} title={t('browse_listings')} />;
+  return <ListingsModuleLayout mode="browse" engine={engine} getListingTypeLabel={getListingTypeLabel} title={t('all_listings', 'Tüm ilanlar')} />;
 };
 
 export default ListingsPage;

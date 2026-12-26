@@ -8,7 +8,6 @@ import { listingService } from '../../listing/services/listingService.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import Button from '../../common/components/ui/Button.jsx';
-import Card from '../../common/components/ui/Card.jsx';
 import PageHeader from '../../common/components/ui/PageHeader.jsx';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
@@ -22,13 +21,15 @@ import { MINUTE_MS } from '../../common/constants/time.js';
 
 const PAGE_SIZE = 10;
 
-const CardSkeleton = () => (
-  <Card shadow={false} className="space-y-3">
-    <Skeleton className="h-3 w-24" />
-    <Skeleton className="h-5 w-48" />
-    <Skeleton className="h-7 w-32" />
-    <Skeleton className="h-20 w-full" />
-  </Card>
+const RowSkeleton = () => (
+  <div className="flex flex-col gap-x-8 gap-y-4 py-6 sm:flex-row">
+    <Skeleton className="h-8 w-32 sm:w-44" />
+    <div className="flex-1 space-y-2.5">
+      <Skeleton className="h-6 w-56 max-w-full" />
+      <Skeleton className="h-4 w-72 max-w-full" />
+      <Skeleton className="h-4 w-40" />
+    </div>
+  </div>
 );
 
 const MyCouponsPage = () => {
@@ -74,7 +75,7 @@ const MyCouponsPage = () => {
       t('campaign_delete_title', 'Kampanya silinsin mi?'),
       t('campaign_delete_text', { defaultValue: '"{{name}}" silinecek ve indirim hemen kalkacak.', name: campaign.name }),
       () => deleteMutation.mutate(campaign.id),
-      { confirmLabel: t('campaign_delete', 'Sil'), cancelLabel: t('cancel', 'İptal') }
+      { confirmLabel: t('campaign_delete', 'Sil'), danger: true }
     );
   };
 
@@ -84,9 +85,9 @@ const MyCouponsPage = () => {
   let content;
   if (isLoading) {
     content = (
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <CardSkeleton />
-        <CardSkeleton />
+      <div className="divide-y divide-border-light" aria-busy="true">
+        <RowSkeleton />
+        <RowSkeleton />
       </div>
     );
   } else if (isError) {
@@ -104,7 +105,7 @@ const MyCouponsPage = () => {
     );
   } else {
     content = (
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <div className="divide-y divide-border-light">
         {campaigns.map(campaign => (
           <CampaignCard key={campaign.id} campaign={campaign} listingsById={listingsById} onEdit={openEdit} onDelete={confirmDelete} />
         ))}
@@ -114,7 +115,7 @@ const MyCouponsPage = () => {
 
   return (
     <div className="min-h-screen bg-background-page">
-      <PageContainer className="space-y-6 py-8">
+      <PageContainer className="space-y-6 pb-16 pt-8">
         <PageHeader
           title={t('campaign_page_title', 'Kampanyalar')}
           subtitle={

@@ -15,12 +15,14 @@ export const useFormSubmission = (config) => {
  errorMessage,
  redirectRoute = ROUTES.MY_LISTINGS,
  onSuccess,
- onError
+ onError,
+ // Called with the field errors when the form cannot be sent.
+ onInvalid
  } = config;
 
  const navigate = useNavigate();
  const notification = useNotification();
- const { formData, errors, goToStep, validateAllSteps, setErrors: setFormErrors } = formState;
+ const { formData, errors, validateAllSteps, setErrors: setFormErrors } = formState;
 
  const handleSubmit = useCallback(async (e) => {
  e.preventDefault();
@@ -44,16 +46,9 @@ export const useFormSubmission = (config) => {
  }
 
  if (!isValid) {
- notification.showError(t('form_missing_title', 'Eksik bilgi'), t('form_missing_body', 'Zorunlu alanları doldurun; konum bilgisi de gereklidir.'));
+ notification.showError(t('form_missing_title', 'Eksik bilgi'), t('form_missing_body', 'İşaretli alanları kontrol edip tekrar dene.'));
 
- const errorFields = Object.keys(newErrors || {});
- if (errorFields.some(field => ['title', 'description', 'price'].includes(field))) {
- goToStep(1);
- } else if (errorFields.some(field => ['brand', 'model', 'year', 'fuelType', 'adType', 'realEstateType', 'heatingType', 'ownerType', 'grossAreaM2', 'roomConfigKey'].includes(field))) {
- goToStep(2);
- } else if (errorFields.some(field => ['city', 'district'].includes(field))) {
- goToStep(3);
- }
+ onInvalid?.(newErrors);
  return;
  }
 
@@ -73,7 +68,7 @@ export const useFormSubmission = (config) => {
  onError(error);
  }
  }
- }, [submitFunction, validateAll, formData, errors, goToStep, notification, successMessage, errorMessage, redirectRoute, navigate, onSuccess, onError, validateAllSteps, setFormErrors, formState, t]);
+ }, [submitFunction, validateAll, formData, errors, notification, successMessage, errorMessage, redirectRoute, navigate, onSuccess, onError, onInvalid, validateAllSteps, setFormErrors, formState, t]);
 
  return {
  handleSubmit

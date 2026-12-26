@@ -12,7 +12,7 @@ Turkish and English dictionaries (`tr/translation.json`, `en/translation.json`).
 | Entry | Role |
 |---|---|
 | `src/i18n.js` | `i18next` setup, language detection, lazy dictionary loading. `i18nReady` resolves when the active language is loaded; `main.jsx` renders after it. |
-| `LanguageSwitcher` | Header menu calling `i18n.changeLanguage`. |
+| `LanguageSwitcher`, `HeaderPreferences` | Header menu for guests, and the language row of the profile and mobile menus; both call `i18n.changeLanguage`. |
 | `common/utils/locale.js` | `activeLocale()` for dates and numbers, `CONTENT_LOCALE` for Turkish casing of listing content. |
 
 ## 2. Module Rules

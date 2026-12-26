@@ -28,11 +28,11 @@ const InfoRow = ({
   value,
   isCopyable,
   copyLabel
-}) => <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
+}) => <div className="flex items-start justify-between gap-4 py-3 text-sm">
     <dt className="shrink-0 text-text-secondary">{label}</dt>
-    <dd className="flex min-w-0 items-center gap-2 text-right text-text-primary">
+    <dd className="flex min-w-0 items-center gap-2 text-right font-semibold text-text-primary">
       <span className="break-all tabular-nums">{value || '-'}</span>
-      {isCopyable && value && <button type="button" onClick={() => navigator.clipboard.writeText(value)} aria-label={copyLabel} className="rounded p-1 text-text-tertiary transition-colors hover:text-text-primary print:hidden">
+      {isCopyable && value && <button type="button" onClick={() => navigator.clipboard.writeText(value)} aria-label={copyLabel} className="rounded-full p-1.5 text-text-tertiary transition-colors hover:text-text-primary print:hidden">
         <Copy className="h-4 w-4" strokeWidth={1.5} />
       </button>}
     </dd>
@@ -61,12 +61,12 @@ const PaymentReceiptModal = ({
 
   return <Modal isOpen={isOpen} onClose={onClose} title={t("digital_invoice")} size="sm" footer={<>
     {supportSubject && <span className="mr-auto print:hidden"><SupportRequestButton subject={supportSubject} /></span>}
-    <Button variant="secondary" onClick={onClose}>{t("back", "Geri")}</Button>
+    <Button variant="soft" onClick={onClose}>{t("back", "Geri")}</Button>
     <Button onClick={() => window.print()}>{t("download_pdf", "PDF İndir")}</Button>
   </>}>
-    <div className="border-b border-border-light pb-4 text-center">
+    <div className="mb-3 rounded-lg bg-background-tertiary px-5 py-6 text-center">
       <p className="text-sm text-text-secondary">{t("total_amount")}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-text-price">
+      <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums text-text-price">
         {isIncoming ? '+' : '-'}{formatCurrency(payment.amount)}
       </p>
       <p className="mt-2 flex items-center justify-center gap-3 text-sm text-text-secondary">

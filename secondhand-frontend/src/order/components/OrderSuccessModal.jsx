@@ -60,11 +60,13 @@ const OrderSuccessModal = ({
     : t('order_success_cargo_body', 'Ödemeniz alındı ve güvenli havuza aktarıldı. Satıcı ürününüzü kargoya vermek üzere hazırlıyor.');
 
   return (
-    <div className="w-full overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm">
+    <div className="w-full overflow-hidden rounded-xl bg-background-primary">
       <div className="px-6 pt-8 text-center sm:px-8 sm:pt-10">
-        <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-status-success" strokeWidth={1.25} aria-hidden />
-        <h1 className="text-2xl font-semibold text-text-primary">{heading}</h1>
-        <p className="mx-auto mt-2 max-w-md text-sm text-text-secondary">{description}</p>
+        <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-status-success-bg text-status-success-text">
+          <CheckCircle2 className="h-8 w-8" strokeWidth={1.5} aria-hidden />
+        </span>
+        <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{heading}</h1>
+        <p className="mx-auto mt-2 max-w-md text-base text-text-secondary">{description}</p>
         {sellerOrderCount > 1 && (
           <p className="mx-auto mt-3 max-w-md text-sm text-text-secondary">
             {t('order_success_split_note', {
@@ -81,7 +83,7 @@ const OrderSuccessModal = ({
             <button
               type="button"
               onClick={handleCopyOrderNumber}
-              className="-m-1 rounded p-2 text-text-tertiary transition-colors hover:text-text-primary"
+              className="-m-1 rounded-full p-2 text-text-tertiary transition-colors hover:text-text-primary"
               aria-label={t('order_success_copy_number', 'Sipariş numarasını kopyala')}
             >
               {copied ? <Check className="h-4 w-4" strokeWidth={1.5} /> : <Copy className="h-4 w-4" strokeWidth={1.5} />}
@@ -105,17 +107,17 @@ const OrderSuccessModal = ({
           </DetailRow>
           {totalAmount != null && (
             <DetailRow label={t('order_success_amount', 'Tahsil edilen tutar')}>
-              <span className="font-semibold tabular-nums text-text-price">{formatCurrency(totalAmount, currency)}</span>
+              <span className="font-bold tabular-nums text-text-price">{formatCurrency(totalAmount, currency)}</span>
             </DetailRow>
           )}
         </dl>
 
         {(isMeetup || isCargo) && (
           <section>
-            <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-text-primary">
+            <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold tracking-tight text-text-primary">
               {isMeetup
-                ? <MapPin className="h-4 w-4 text-text-secondary" strokeWidth={1.5} aria-hidden />
-                : <Truck className="h-4 w-4 text-text-secondary" strokeWidth={1.5} aria-hidden />}
+                ? <MapPin className="h-5 w-5 text-text-secondary" strokeWidth={1.5} aria-hidden />
+                : <Truck className="h-5 w-5 text-text-secondary" strokeWidth={1.5} aria-hidden />}
               {isMeetup ? t('order_success_meetup_heading', 'Buluşma ve doğrulama kodu') : t('order_success_cargo_heading', 'Teslimat bilgileri')}
             </h2>
 
@@ -133,7 +135,7 @@ const OrderSuccessModal = ({
             ) : (
               <div className="space-y-3 text-sm">
                 {shippingAddress ? (
-                  <div className="border-l-2 border-border pl-4">
+                  <div className="rounded-lg bg-background-tertiary px-5 py-4">
                     <p className="font-medium text-text-primary">{shippingAddress.title || t('order_success_address', 'Teslimat adresi')}</p>
                     <p className="mt-0.5 text-text-secondary">{shippingAddress.addressLine}</p>
                     <p className="text-text-tertiary">
@@ -161,7 +163,7 @@ const OrderSuccessModal = ({
         {Array.isArray(orderItems) && orderItems.length > 0 && (
           <section>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-lg font-semibold text-text-primary">{t('order_success_items', 'Sipariş edilen ürünler')}</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-text-primary">{t('order_success_items', 'Sipariş edilen ürünler')}</h2>
               <span className="text-sm tabular-nums text-text-tertiary">
                 {t('order_success_items_count', { defaultValue: '{{count}} ürün', count: orderItems.length })}
               </span>
@@ -174,17 +176,17 @@ const OrderSuccessModal = ({
                 const itemCurrency = item?.currency || currency;
 
                 return (
-                  <li key={item?.id ?? idx} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                  <li key={item?.id ?? idx} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded bg-secondary-200">
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary-200">
                         {image ? (
-                          <img src={image} alt="" className="h-full w-full object-cover" />
+                          <img src={image} alt="" className="h-full w-full object-contain" />
                         ) : (
                           <Package className="h-4 w-4 text-text-muted" strokeWidth={1.5} aria-hidden />
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-text-primary">{title}</p>
+                        <p className="line-clamp-2 text-base font-semibold text-text-primary">{title}</p>
                         {item?.quantity != null && item?.unitPrice != null && (
                           <p className="text-sm tabular-nums text-text-tertiary">
                             {item.quantity} × {formatCurrency(item.unitPrice, itemCurrency)}
@@ -194,7 +196,7 @@ const OrderSuccessModal = ({
                     </div>
 
                     {item?.totalPrice != null && (
-                      <span className="shrink-0 text-sm font-semibold tabular-nums text-text-primary">
+                      <span className="shrink-0 text-base font-bold tabular-nums text-text-primary">
                         {formatCurrency(item.totalPrice, itemCurrency)}
                       </span>
                     )}
@@ -228,12 +230,12 @@ const OrderSuccessModal = ({
         )}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <Link to={ROUTES.LISTINGS} className={buttonClasses('secondary')}>
+          <Link to={ROUTES.LISTINGS} className={buttonClasses('soft', 'lg')}>
             {t('order_success_continue', 'Alışverişe dön')}
           </Link>
           <Link
-            to={orderId ? `${ROUTES.MY_ORDERS}?orderId=${orderId}` : ROUTES.MY_ORDERS}
-            className={buttonClasses('primary')}
+            to={orderId ? ROUTES.MY_ORDER_DETAIL(orderId) : ROUTES.MY_ORDERS}
+            className={buttonClasses('primary', 'lg')}
           >
             {orderId ? t('order_success_view_order', 'Siparişi incele') : t('order_success_my_orders', 'Siparişlerim')}
           </Link>

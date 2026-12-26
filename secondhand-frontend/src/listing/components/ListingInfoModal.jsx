@@ -9,7 +9,7 @@ import { formatCurrency } from '../../common/formatters.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import ExchangeRatesTab from './ExchangeRatesTab.jsx';
 import ViewStatisticsCard from './ViewStatisticsCard.jsx';
-import { optimizeCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
+import { fitCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
 
 const PriceHistoryTab = lazy(() => import('./PriceHistoryTab.jsx'));
 
@@ -55,12 +55,12 @@ const ListingInfoModal = ({ isOpen, onClose, listing, displayPrice, isOwner, vie
       )}
     >
       {!onListingPage && <div className="flex items-center gap-4">
-        <div className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded bg-secondary-200 text-text-muted">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary-200 text-text-muted">
           {listing.imageUrl && listing.imageUrl !== brokenImageUrl ? (
             <img
-              src={optimizeCloudinaryUrl(listing.imageUrl, { width: 160, height: 128 })}
+              src={fitCloudinaryUrl(listing.imageUrl, { width: 160, height: 160 })}
               alt=""
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
               onError={() => setBrokenImageUrl(listing.imageUrl)}
             />
           ) : (
@@ -68,9 +68,9 @@ const ListingInfoModal = ({ isOpen, onClose, listing, displayPrice, isOwner, vie
           )}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-base font-medium text-text-primary">{title}</p>
+          <p className="line-clamp-2 text-base font-semibold text-text-primary">{title}</p>
           <p className="mt-0.5 flex flex-wrap items-baseline gap-2 tabular-nums">
-            <span className="text-lg font-semibold text-text-price">{formatCurrency(price, currency)}</span>
+            <span className="text-xl font-bold tracking-tight text-text-price">{formatCurrency(price, currency)}</span>
             {listPrice > price && (
               <span className="text-sm text-text-tertiary line-through">{formatCurrency(listPrice, currency)}</span>
             )}
@@ -78,7 +78,7 @@ const ListingInfoModal = ({ isOpen, onClose, listing, displayPrice, isOwner, vie
         </div>
       </div>}
 
-      <Tabs ariaLabel={t('listing_insights', 'İlan İçgörüleri')} className={onListingPage ? '' : 'mt-5'} items={tabs} activeKey={active} onChange={setActiveTab} />
+      <Tabs variant="segmented" ariaLabel={t('listing_insights', 'İlan İçgörüleri')} className={onListingPage ? '' : 'mt-5'} items={tabs} activeKey={active} onChange={setActiveTab} />
 
       {/* Tabs differ in height; the floor keeps the dialog from jumping when they change. */}
       <div className="min-h-96 pt-6">

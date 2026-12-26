@@ -108,10 +108,10 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
   };
 
   const footer = openRequest ? (
-    <Button variant="secondary" onClick={onClose}>{t('close', 'Kapat')}</Button>
+    <Button variant="soft" onClick={onClose}>{t('close', 'Kapat')}</Button>
   ) : (
     <>
-      <Button variant="secondary" onClick={onClose} disabled={create.isPending}>{t('cancel', 'İptal')}</Button>
+      <Button variant="soft" onClick={onClose} disabled={create.isPending}>{t('cancel', 'İptal')}</Button>
       <Button type="submit" form="support-request-form" disabled={create.isPending || existing.isLoading}>
         {create.isPending ? t('support_sending', 'Gönderiliyor...') : t('support_send', 'Talebi gönder')}
       </Button>
@@ -133,19 +133,19 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
           <Skeleton className="h-24 w-full" />
         </div>
       ) : openRequest ? (
-        <div className="space-y-3 text-sm">
+        <div className="space-y-4 text-sm">
           <p className="text-text-secondary">
             {t('support_already_open', 'Bu kayıt için açık bir talebiniz var. Yönetici yanıtladığında bildirim alacaksınız.')}
           </p>
-          <div className="border-l-2 border-border pl-4">
+          <div className="rounded-lg bg-background-tertiary px-5 py-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium tabular-nums text-text-primary">{openRequest.requestNo}</span>
+              <span className="font-bold tabular-nums text-text-primary">{openRequest.requestNo}</span>
               <SupportStatusDot status={openRequest.status} />
             </div>
             <p className="mt-1 whitespace-pre-wrap text-text-secondary">{openRequest.message}</p>
             <p className="mt-1 tabular-nums text-text-tertiary">{formatDateTime(openRequest.createdAt)}</p>
           </div>
-          <Link to={ROUTES.SUPPORT_REQUESTS} onClick={onClose} className="text-text-link hover:underline">
+          <Link to={ROUTES.SUPPORT_REQUESTS} onClick={onClose} className="font-semibold text-text-link hover:text-text-linkHover">
             {t('support_see_all', 'Tüm yardım taleplerim')}
           </Link>
         </div>
@@ -153,7 +153,7 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
         <form id="support-request-form" onSubmit={submit} noValidate className="space-y-5">
           {items.length > 0 && (
             <fieldset>
-              <legend className="mb-2 text-sm font-medium text-text-primary">
+              <legend className="mb-2 text-sm font-semibold text-text-primary">
                 {isOrder ? t('support_items_label', 'İlgili ürünler') : t('support_items_label_payment', 'İlgili ürünler (isteğe bağlı)')}
                 {items.length > 1 && (
                   <span className="ml-1 font-normal tabular-nums text-text-tertiary">
@@ -163,16 +163,16 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
               </legend>
               <div className="divide-y divide-border-light">
                 {items.map((item) => (
-                  <label key={item.id} className="flex cursor-pointer items-center gap-3 py-2.5">
+                  <label key={item.id} className="flex cursor-pointer items-center gap-3 py-3">
                     <input
                       type="checkbox"
                       checked={selected.includes(item.id)}
                       onChange={() => toggle(item.id)}
-                      className="h-4 w-4 rounded-sm border-border text-primary focus:ring-border-focus"
+                      className="h-5 w-5 shrink-0 accent-accent-teal"
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm text-text-primary">{item.title}</span>
-                      <span className="block text-xs tabular-nums text-text-tertiary">
+                      <span className="block truncate text-base font-semibold text-text-primary">{item.title}</span>
+                      <span className="block text-sm tabular-nums text-text-tertiary">
                         {t('support_item_meta', '{{q}} adet · {{p}}', { q: item.quantity, p: formatCurrency(item.totalPrice, subject.currency) })}
                       </span>
                     </span>
@@ -184,14 +184,14 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
           )}
 
           <div>
-            <label htmlFor="support-category" className="mb-1.5 block text-sm font-medium text-text-primary">
+            <label htmlFor="support-category" className="mb-1.5 block text-sm font-semibold text-text-primary">
               {t('support_category', 'Konu')}
             </label>
             <select
               id="support-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className={`${touched && errors.category ? inputError : inputNormal} h-10`}
+              className={touched && errors.category ? inputError : inputNormal}
             >
               <option value="">{t('support_category_ph', 'Konu seçin')}</option>
               {categories.map(([value, key, fallback]) => (
@@ -202,7 +202,7 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
           </div>
 
           <div>
-            <label htmlFor="support-message" className="mb-1.5 block text-sm font-medium text-text-primary">
+            <label htmlFor="support-message" className="mb-1.5 block text-sm font-semibold text-text-primary">
               {t('support_message', 'Sorununuzu anlatın')}
             </label>
             <textarea
@@ -211,7 +211,7 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
               maxLength={SUPPORT_MESSAGE_MAX}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className={`${touched && errors.message ? inputError : inputNormal} resize-none py-2`}
+              className={`${touched && errors.message ? inputError : inputNormal} resize-none`}
               placeholder={t('support_message_ph', 'Ne oldu, ne bekliyorsunuz? Ekibimiz siparişinizin tüm kayıtlarını görerek yanıt verecek.')}
             />
             <div className="mt-1 flex items-start justify-between gap-3">
@@ -225,7 +225,7 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
           {pastRequests.length > 0 && (
             <p className="text-sm text-text-tertiary">
               {t('support_past', 'Bu kayıt için daha önce {{n}} talebiniz yanıtlandı.', { n: pastRequests.length })}{' '}
-              <Link to={ROUTES.SUPPORT_REQUESTS} onClick={onClose} className="text-text-link hover:underline">
+              <Link to={ROUTES.SUPPORT_REQUESTS} onClick={onClose} className="font-semibold text-text-link hover:text-text-linkHover">
                 {t('support_see_all', 'Tüm yardım taleplerim')}
               </Link>
             </p>

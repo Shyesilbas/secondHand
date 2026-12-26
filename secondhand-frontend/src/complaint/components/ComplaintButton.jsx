@@ -12,7 +12,9 @@ const ComplaintButton = ({
  targetUser,
  listingId,
  listingTitle,
- className = ""
+ className = "",
+ // Render prop for another trigger, e.g. a menu item: receives the function that opens the dialog.
+ children
 }) => {
  const {
  t
@@ -45,8 +47,8 @@ const ComplaintButton = ({
  });
  };
  return <>
- <button type="button" onClick={handleReportClick} className={`${buttonClasses('ghost', 'sm')} ${className}`} title={t('report_target_title', '{{name}} hakkında şikayet oluştur', { name: targetUserName })}>
- <ExclamationTriangleIcon className="w-4 h-4" strokeWidth={1.5} aria-hidden />{t("report")}</button>
+ {children ? children(handleReportClick) : <button type="button" onClick={handleReportClick} className={`${buttonClasses('ghost', 'sm')} ${className}`} title={t('report_target_title', '{{name}} hakkında şikayet oluştur', { name: targetUserName })}>
+ <ExclamationTriangleIcon className="w-4 h-4" strokeWidth={1.5} aria-hidden />{t("report")}</button>}
 
  <ComplaintModal isOpen={showModal} onClose={() => setShowModal(false)} onSubmit={handleComplaint} targetUserName={targetUserName} targetUserId={targetUserId} listingId={listingId} listingTitle={listingTitle} isLoading={createMutation.isPending} />
  </>;

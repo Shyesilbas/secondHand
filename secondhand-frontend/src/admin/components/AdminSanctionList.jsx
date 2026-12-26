@@ -14,7 +14,7 @@ import AdminStatusDot from './AdminStatusDot.jsx';
 import { AdminComplaintLink, AdminOrderLink, AdminSupportLink, AdminUserLink } from './AdminEntityLink.jsx';
 import { useAdminAuth } from '../context/AdminAuthContext.jsx';
 
-const label = 'mb-1.5 block text-sm font-medium text-text-primary';
+const label = 'mb-1.5 block text-sm font-semibold text-text-primary';
 
 /** Lifts a running sanction or moves its end; both email the user. */
 const SanctionChangeModal = ({ sanction, mode, onClose }) => {
@@ -68,8 +68,8 @@ const SanctionChangeModal = ({ sanction, mode, onClose }) => {
       description={sanction.sanctionNo}
       footer={
         <>
-          <Button variant="secondary" size="sm" onClick={onClose} disabled={change.isPending}>{t('cancel', 'Vazgeç')}</Button>
-          <Button size="sm" onClick={submit} disabled={change.isPending || invalid}>
+          <Button variant="soft" onClick={onClose} disabled={change.isPending}>{t('cancel', 'Vazgeç')}</Button>
+          <Button onClick={submit} disabled={change.isPending || invalid}>
             {change.isPending ? t('saving', 'Kaydediliyor...') : t('admin_save', 'Kaydet')}
           </Button>
         </>
@@ -148,15 +148,15 @@ const SanctionDecisionModal = ({ sanction, mode, onClose }) => {
       description={sanction.sanctionNo}
       footer={
         <>
-          <Button variant="secondary" size="sm" onClick={onClose} disabled={decide.isPending}>{t('cancel', 'Vazgeç')}</Button>
-          <Button variant={approving ? 'danger' : 'primary'} size="sm" onClick={() => decide.mutate(note.trim())} disabled={decide.isPending || note.trim().length < 3}>
+          <Button variant="soft" onClick={onClose} disabled={decide.isPending}>{t('cancel', 'Vazgeç')}</Button>
+          <Button variant={approving ? 'destructive' : 'primary'} onClick={() => decide.mutate(note.trim())} disabled={decide.isPending || note.trim().length < 3}>
             {decide.isPending ? t('saving', 'Kaydediliyor...') : title}
           </Button>
         </>
       }
     >
       <div className="space-y-4">
-        <div className="rounded bg-background-secondary px-4 py-3 text-sm">
+        <div className="rounded-lg bg-background-tertiary px-5 py-4 text-sm">
           <p className="text-text-tertiary">{t('admin_sanction_requested_by', 'Talep eden')}: <span className="text-text-primary">{sanction.createdByLabel || '-'}</span></p>
           <p className="mt-1 text-text-tertiary">{t('admin_sanction_reason_short', 'Gerekçe')}: <span className="text-text-primary">{enumLabel(t, 'sanctionReason', sanction.reasonCategory)}</span></p>
           {sanction.internalNote && <p className="mt-1 whitespace-pre-line text-text-secondary">{sanction.internalNote}</p>}

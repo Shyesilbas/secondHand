@@ -1,98 +1,48 @@
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Check } from 'lucide-react';
-import { ORDER_STATUSES } from '../../constants/orderUiConstants.js';
+import { formatShortDate } from '../../../common/formatters.js';
+import { ORDER_STATUSES as S } from '../../constants/orderUiConstants.js';
 
-const MEETUP_STEPS = [
-  { key: ORDER_STATUSES.PENDING, labelKey: 'order_status_pending', label: 'Beklemede' },
-  { key: ORDER_STATUSES.MEETUP_PENDING, labelKey: 'order_status_meetup_pending', label: 'Buluşma bekleniyor' },
-  { key: ORDER_STATUSES.HANDOVER_CONFIRMED, labelKey: 'order_status_handover_confirmed', label: 'Teslimat doğrulandı' },
-  { key: ORDER_STATUSES.COMPLETED, labelKey: 'order_status_completed', label: 'Tamamlandı' },
-];
+const STEPS = {
+  SAFE_MEETUP: [
+    { key: S.PENDING, labelKey: 'order_status_pending', label: 'Beklemede' },
+    { key: S.MEETUP_PENDING, labelKey: 'order_status_meetup_pending', label: 'Buluşma bekleniyor' },
+    { key: S.HANDOVER_CONFIRMED, labelKey: 'order_status_handover_confirmed', label: 'Teslimat doğrulandı', date: (o) => o.meetupVerifiedAt },
+    { key: S.COMPLETED, labelKey: 'order_status_completed', label: 'Tamamlandı', date: (o) => o.completedAt },
+  ],
+  CARGO: [
+    { key: S.CONFIRMED, labelKey: 'order_status_confirmed', label: 'Onaylandı' },
+    { key: S.PROCESSING, labelKey: 'order_status_processing', label: 'Hazırlanıyor' },
+    { key: S.SHIPPED, labelKey: 'order_status_shipped', label: 'Kargoya verildi', date: (o) => o.shipping?.inTransitAt },
+    { key: S.DELIVERED, labelKey: 'order_status_delivered', label: 'Teslim edildi', date: (o) => o.shipping?.deliveredAt },
+    { key: S.COMPLETED, labelKey: 'order_status_completed', label: 'Tamamlandı', date: (o) => o.completedAt },
+  ],
+};
 
-const CARGO_STEPS = [
-  { key: ORDER_STATUSES.PENDING, labelKey: 'order_status_pending', label: 'Beklemede' },
-  { key: ORDER_STATUSES.CONFIRMED, labelKey: 'order_status_confirmed', label: 'Onaylandı' },
-  { key: ORDER_STATUSES.PROCESSING, labelKey: 'order_status_processing', label: 'Hazırlanıyor' },
-  { key: ORDER_STATUSES.SHIPPED, labelKey: 'order_status_shipped', label: 'Kargoya verildi' },
-  { key: ORDER_STATUSES.DELIVERED, labelKey: 'order_status_delivered', label: 'Teslim edildi' },
-];
-
-const OrderStepper = ({ currentStatus, deliveryMethod, statusLabel }) => {
+/** Progress bars on the status panel; dates only where the backend records one. Phones show the bars alone. */
+const OrderStepper = ({ order }) => {
   const { t } = useTranslation();
-  const steps = deliveryMethod === 'SAFE_MEETUP' ? MEETUP_STEPS : CARGO_STEPS;
-  const isCompleted = currentStatus === ORDER_STATUSES.COMPLETED;
-  const rawIndex = steps.findIndex((s) => s.key === currentStatus);
-  const currentIndex = isCompleted ? steps.length - 1 : rawIndex !== -1 ? rawIndex : 0;
-  const isFailed =
-    currentStatus === ORDER_STATUSES.CANCELLED ||
-    currentStatus === ORDER_STATUSES.REFUNDED ||
-    currentStatus === ORDER_STATUSES.VERIFICATION_LOCKED;
-
-  const desktopGridClass = steps.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-5';
+  const steps = order.deliveryMethod === 'SAFE_MEETUP' ? STEPS.SAFE_MEETUP : STEPS.CARGO;
+  // A locked code entry is still the meetup step; a cargo order that is not confirmed yet has no step.
+  const position = order.status === S.VERIFICATION_LOCKED ? S.MEETUP_PENDING : order.status;
+  const currentIndex = steps.findIndex((step) => step.key === position);
 
   return (
-    <div className="py-0.5">
-      <ol className={`flex flex-col gap-3 md:grid ${desktopGridClass} md:gap-0`}>
-        {steps.map((step, idx) => {
-          const isDone = !isFailed && (isCompleted || idx < currentIndex);
-          const isCurrent = !isFailed && (isCompleted ? idx === steps.length - 1 : idx === currentIndex);
-          const leftActive = !isFailed && idx <= currentIndex;
-          const rightActive = !isFailed && idx < currentIndex;
-
-          return (
-            <li
-              key={step.key}
-              className="relative flex items-center gap-3 md:flex-col md:items-center md:gap-0"
-              aria-current={isCurrent ? 'step' : undefined}
-            >
-              {idx > 0 && (
-                <span
-                  aria-hidden
-                  className={`hidden md:block absolute left-0 right-1/2 top-3.5 h-0.5 transition-colors duration-150 ${
-                    leftActive ? 'bg-primary' : 'bg-border'
-                  }`}
-                />
-              )}
-              {idx < steps.length - 1 && (
-                <span
-                  aria-hidden
-                  className={`hidden md:block absolute left-1/2 right-0 top-3.5 h-0.5 transition-colors duration-150 ${
-                    rightActive ? 'bg-primary' : 'bg-border'
-                  }`}
-                />
-              )}
-              <div
-                className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-colors duration-150 ${
-                  isDone
-                    ? 'border-primary bg-primary text-text-inverse'
-                    : isCurrent
-                      ? 'border-accent-teal bg-background-primary text-text-primary ring-1 ring-accent-teal'
-                      : 'border-border bg-background-primary text-text-tertiary'
-                }`}
-              >
-                {isDone ? <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden /> : idx + 1}
-              </div>
-              <span
-                className={`text-xs md:mt-2 md:px-1 md:text-center ${
-                  isDone || isCurrent
-                    ? 'font-semibold text-text-primary'
-                    : 'font-normal text-text-tertiary'
-                }`}
-              >
-                {t(step.labelKey, step.label)}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-
-      {isFailed && (
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-sm font-medium text-status-error-text">
-          <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
-          <span>{t('status', 'Durum')}: {statusLabel || currentStatus}</span>
-        </p>
-      )}
-    </div>
+    <ol className="flex gap-2" aria-label={t('order_progress', 'Sipariş adımları')}>
+      {steps.map((step, index) => {
+        const isReached = index <= currentIndex;
+        const isCurrent = index === currentIndex;
+        const date = isReached ? step.date?.(order) : null;
+        return (
+          <li key={step.key} className="min-w-0 flex-1" aria-current={isCurrent ? 'step' : undefined}>
+            <span className={`block h-1 rounded-full ${isReached ? 'bg-text-primary' : 'bg-text-primary/15'}`} aria-hidden />
+            <span className={`sr-only text-sm sm:not-sr-only sm:mt-3 sm:block ${isCurrent ? 'font-semibold text-text-primary' : isReached ? 'font-medium text-text-primary' : 'font-medium text-text-secondary'}`}>
+              {t(step.labelKey, step.label)}
+            </span>
+            {date && <span className="hidden text-sm tabular-nums text-text-secondary sm:block">{formatShortDate(date)}</span>}
+          </li>
+        );
+      })}
+    </ol>
   );
 };
 

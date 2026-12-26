@@ -2,7 +2,7 @@ import PageContainer from '@/common/components/layout/PageContainer';
 import { useTranslation } from "react-i18next";
 import { useCallback, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, ShoppingCart } from 'lucide-react';
 import { useCart } from '../hooks/useCart.js';
 import { useCheckout } from '../hooks/useCheckout.js';
@@ -164,7 +164,7 @@ const CheckoutPage = () => {
             label: t('browse_listings', 'İlanlara Gözat'),
             onClick: () => navigate(ROUTES.LISTINGS),
           }}
-          className="w-full max-w-md shadow-sm"
+          className="w-full max-w-md"
         />
       </div>
     );
@@ -178,50 +178,50 @@ const CheckoutPage = () => {
 
   return (
     <div className="text-text-primary">
-      <header className="z-10 bg-background-primary shadow-sm md:sticky md:top-16">
-        <PageContainer className="py-3">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(ROUTES.SHOPPING_CART)}
-              aria-label={t('back_to_cart', 'Sepete dön')}
-              className="shrink-0 !px-2"
-            >
-              <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              <span className="hidden sm:inline">{t('cart', 'Sepet')}</span>
-            </Button>
-
-            <div className="min-w-0 flex-1">
-              <CheckoutProgressBar currentStep={currentStep} steps={steps} onStepChange={handleStepChange} />
-            </div>
+      {/* The site header is hidden here (MainLayout), so this bar is the only way back besides the steps. */}
+      <header className="z-10 border-b border-border-light bg-background-page md:sticky md:top-0">
+        <PageContainer className="flex flex-wrap items-center gap-x-6 gap-y-3 py-3 md:min-h-20">
+          <Link
+            to={ROUTES.SHOPPING_CART}
+            aria-label={t('back_to_cart', 'Sepete dön')}
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full text-sm font-semibold text-text-primary hover:text-text-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          >
+            <ArrowLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden />
+            {t('cart', 'Sepet')}
+          </Link>
+          <div className="min-w-0 flex-1">
+            <CheckoutProgressBar currentStep={currentStep} steps={steps} onStepChange={handleStepChange} />
           </div>
-          {reservation.secondsLeft > 0 && <ReservationNotice secondsLeft={reservation.secondsLeft} />}
+          {reservation.secondsLeft > 0 && (
+            <div className="basis-full xl:basis-auto">
+              <ReservationNotice secondsLeft={reservation.secondsLeft} />
+            </div>
+          )}
         </PageContainer>
       </header>
 
       {/* Mobile: collapsible summary with the total always visible */}
-      <div className="bg-background-primary px-4 py-3 shadow-sm lg:hidden">
+      <div className="border-b border-border-light px-4 py-3 sm:px-6 lg:hidden">
         <button
           type="button"
           onClick={() => setIsOrderSummaryExpanded(!isOrderSummaryExpanded)}
           aria-expanded={isOrderSummaryExpanded}
-          className="flex w-full items-center justify-between text-sm"
+          className="flex min-h-10 w-full items-center justify-between rounded text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <span className="flex items-center gap-1.5 text-text-secondary">
             {isOrderSummaryExpanded ? t('hide_order_summary', 'Sipariş Özetini Gizle') : t('show_order_summary', 'Sipariş Özetini Göster')}
             <ChevronDown className={`h-4 w-4 text-text-tertiary transition-transform duration-150 ${isOrderSummaryExpanded ? 'rotate-180' : ''}`} strokeWidth={1.5} aria-hidden />
           </span>
           {calculateTotal() != null
-            ? <span className="font-semibold tabular-nums text-text-price">{formatCurrency(calculateTotal(), currency)}</span>
+            ? <span className="text-lg font-bold tabular-nums tracking-tight text-text-price">{formatCurrency(calculateTotal(), currency)}</span>
             : <Skeleton className="h-5 w-20" />}
         </button>
         {isOrderSummaryExpanded && <div className="mt-3">{summary}</div>}
       </div>
 
-      <PageContainer className="py-8">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-          <div className="lg:col-span-8">
+      <PageContainer className="pb-16 pt-8 lg:pt-11">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
+          <div className="min-w-0 lg:col-span-7">
             {reservation.error ? (
               <Alert
                 type="error"
@@ -234,7 +234,7 @@ const CheckoutPage = () => {
                 }
               />
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-6">
                 {reservation.secondsLeft === 0 && (
                   <Alert
                     type="warning"
@@ -263,7 +263,7 @@ const CheckoutPage = () => {
             )}
           </div>
 
-          <div className="hidden lg:col-span-4 lg:block">{summary}</div>
+          <div className="hidden min-w-0 lg:col-span-5 lg:block">{summary}</div>
         </div>
       </PageContainer>
     </div>

@@ -18,16 +18,16 @@ const ClearCartModal = ({
       size="sm"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={isClearing}>
-            {t('cancel', 'İptal')}
+          <Button variant="soft" onClick={onClose} disabled={isClearing}>
+            {t('give_up', 'Vazgeç')}
           </Button>
-          <Button variant="danger" onClick={onConfirm} disabled={isClearing}>
+          <Button variant="destructive" onClick={onConfirm} disabled={isClearing}>
             {isClearing ? t('clearing', 'Temizleniyor...') : t('clear_cart', 'Sepeti Temizle')}
           </Button>
         </>
       }
     >
-      <p className="text-sm text-text-secondary">
+      <p className="text-base text-text-secondary">
         {t('are_you_sure_you_want_to_remove_all_item', 'Sepetinizdeki tüm ürünleri kaldırmak istediğinize emin misiniz? Bu işlem geri alınamaz.')}
       </p>
     </Modal>

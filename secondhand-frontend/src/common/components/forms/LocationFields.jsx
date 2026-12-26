@@ -5,10 +5,8 @@ import Skeleton from '../ui/Skeleton.jsx';
 import { useLocationOptions } from '../../hooks/useLocationOptions.js';
 import useAddresses from '../../../user/hooks/useAddresses.js';
 import { FieldError } from './FormPrimitives.jsx';
-import { inputError as baseError, inputNormal as baseNormal } from './inputStyles.js';
+import { inputError, inputNormal } from './inputStyles.js';
 
-const inputNormal = `${baseNormal} pl-10 pr-8 appearance-none`;
-const inputError = `${baseError} pl-10 pr-8 appearance-none`;
 const LocationFields = ({
   formData,
   errors = {},
@@ -127,7 +125,7 @@ const LocationFields = ({
       {/* Saved addresses fill the fields below with one tap. */}
       {addresses.length > 0 && (
         <div>
-          <p className="mb-2 text-sm font-medium text-text-primary">{t('saved_addresses', 'Kayıtlı Adreslerinizden Seçin')}</p>
+          <p className="mb-2 text-sm font-semibold text-text-primary">{t('saved_addresses', 'Kayıtlı Adreslerinizden Seçin')}</p>
           <div className="flex flex-wrap items-center gap-2">
             {addresses.map(addr => {
               const isSelected = selectedAddressId === addr.id ||
@@ -142,9 +140,9 @@ const LocationFields = ({
                   key={addr.id}
                   type="button"
                   onClick={() => handleSelectSavedAddress(addr)}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors ${isSelected
-                      ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800'
-                      : 'border-border text-text-primary hover:border-card-border-hover'
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isSelected
+                      ? 'bg-text-primary text-background-primary'
+                      : 'bg-background-tertiary text-text-secondary hover:bg-secondary-200 hover:text-text-primary'
                     }`}
                 >
                   {addr.addressType === 'HOME' ? (
@@ -170,12 +168,12 @@ const LocationFields = ({
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* City Select */}
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-text-primary">
-            {t("city_i_l", "Şehir (İl)")}<span className="text-status-error">*</span>
+        <div data-field="city">
+          <label className="mb-1.5 block text-sm font-semibold text-text-primary">
+            {t("city_i_l", "Şehir (İl)")}
           </label>
           {loadingCities ? (
-            <Skeleton className="h-10 w-full rounded" />
+            <Skeleton className="h-11 w-full rounded-md" />
           ) : (
             <div className="relative">
               <select
@@ -197,12 +195,12 @@ const LocationFields = ({
         </div>
 
         {/* District Select */}
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-text-primary">
-            {t("district_i_l_e", "İlçe")}<span className="text-status-error">*</span>
+        <div data-field="district">
+          <label className="mb-1.5 block text-sm font-semibold text-text-primary">
+            {t("district_i_l_e", "İlçe")}
           </label>
           {loadingDistricts ? (
-            <Skeleton className="h-10 w-full rounded" />
+            <Skeleton className="h-11 w-full rounded-md" />
           ) : (
             <div className="relative">
               <select
@@ -226,12 +224,12 @@ const LocationFields = ({
 
         {/* Neighborhood Select */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-text-primary">
+          <label className="mb-1.5 block text-sm font-semibold text-text-primary">
             {t("neighborhood_mahalle", "Mahalle")}{' '}
-            <span className="font-normal text-text-muted">({t("optional", "(İsteğe bağlı)")})</span>
+            <span className="font-normal text-text-tertiary">{t('field_optional', 'isteğe bağlı')}</span>
           </label>
           {loadingNeighborhoods ? (
-            <Skeleton className="h-10 w-full rounded" />
+            <Skeleton className="h-11 w-full rounded-md" />
           ) : (
             <div className="relative">
               <select

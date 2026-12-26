@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, Search } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import Alert from '../../common/components/ui/Alert.jsx';
 import Button from '../../common/components/ui/Button.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
-import { inputNormal } from '../../common/components/forms/inputStyles.js';
+import { SearchPill } from '../../common/components/ui/PillControls.jsx';
 import { useDebouncedValue } from '../../common/hooks/useDebouncedValue.js';
 import { bookEditionLookupQuery } from '../services/bookCatalogQuery.js';
 import { applyBookEdition, clearBookEdition } from '../utils/bookEdition.js';
@@ -15,7 +15,7 @@ const editionMeta = (e, t) => [e.publisher, e.publicationYear, e.pageCount ? `${
 	.join(' · ');
 
 const Cover = ({ url }) => (
-	<div className="flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border-light bg-background-tertiary">
+	<div className="flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-secondary-200">
 		{url ? <img src={url} alt="" className="h-full w-full object-cover" loading="lazy" /> : <BookOpen className="h-4 w-4 text-text-tertiary" strokeWidth={1.5} />}
 	</div>
 );
@@ -57,13 +57,13 @@ const BookEditionPicker = ({ ctx }) => {
 	if (editionId) {
 		const e = picked && String(picked.id) === String(editionId) ? picked : null;
 		return (
-			<div className="flex items-start justify-between gap-4 rounded border border-border-light bg-background-secondary p-4">
+			<div className="flex flex-col items-start justify-between gap-4 rounded-lg p-5 ring-2 ring-inset ring-accent-teal sm:flex-row sm:items-center">
 				<div className="flex min-w-0 items-start gap-3">
 					<Cover url={e?.coverUrl || ctx.formData?.imageUrl} />
 					<div className="min-w-0">
-						<p className="truncate text-sm font-medium text-text-primary">{e?.title || ctx.formData?.title}</p>
-						<p className="truncate text-sm text-text-secondary">{ctx.formData?.author}</p>
-						<p className="mt-1 text-xs text-text-tertiary tabular-nums">
+						<p className="text-lg font-semibold tracking-tight text-text-primary">{e?.title || ctx.formData?.title}</p>
+						<p className="text-base text-text-secondary">{ctx.formData?.author}</p>
+						<p className="mt-0.5 text-sm text-text-tertiary tabular-nums">
 							{t('from_catalog', 'Katalogdan')} · {[ctx.formData?.publisher, ctx.formData?.publicationYear].filter(Boolean).join(' · ')}
 							{ctx.formData?.isbn ? ` · ISBN ${ctx.formData.isbn}` : ''}
 						</p>
@@ -79,17 +79,7 @@ const BookEditionPicker = ({ ctx }) => {
 	const showResults = debounced.trim().length >= 2;
 	return (
 		<div className="space-y-3">
-			<div className="relative">
-				<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" strokeWidth={1.5} />
-				<input
-					type="text"
-					value={term}
-					onChange={(event) => setTerm(event.target.value)}
-					placeholder={t('book_search_placeholder', 'ISBN, kitap adı veya yazar')}
-					aria-label={t('search_book_in_catalog', 'Katalogda kitap ara')}
-					className={`${inputNormal} pl-9`}
-				/>
-			</div>
+			<SearchPill value={term} onChange={setTerm} placeholder={t('book_search_placeholder', 'ISBN, kitap adı veya yazar')} />
 			{showResults && query.isLoading && (
 				<div className="space-y-2" aria-busy="true">
 					{['first', 'second', 'third'].map((slot) => (
@@ -114,7 +104,7 @@ const BookEditionPicker = ({ ctx }) => {
 				<p className="text-sm text-text-secondary">{t('book_not_found_manual_hint', 'Katalogda bulunamadı. Kitap bilgilerini aşağıya elle girebilirsin; ilan doğrulanmamış olarak görünür.')}</p>
 			)}
 			{showResults && results.length > 0 && (
-				<ul className="max-h-80 divide-y divide-border-light overflow-y-auto rounded border border-border">
+				<ul className="max-h-80 divide-y divide-border-light overflow-y-auto">
 					{results.map((edition) => (
 						<EditionRow
 							key={edition.id}

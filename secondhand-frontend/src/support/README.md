@@ -14,7 +14,7 @@
 
 | Embedded entry | Where |
 |---|---|
-| `SupportRequestButton` (subject `ORDER`, every order line selectable) | `OrderDetailsModal` footer |
+| `SupportRequestButton` (subject `ORDER`, every order line selectable) | `OrderDetailPage` |
 | `SupportRequestButton` (subject `PAYMENT`, category preset to payment issue) | `PaymentReceiptModal` footer |
 | `SupportRequestModal` (subject `SANCTION`, category fixed to `SANCTION_APPEAL`) | `MyRestrictionsPage` appeal button |
 
@@ -37,4 +37,4 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 - **One open request per record:** the modal first loads `GET /v1/support-requests/me` for the record and shows the open request instead of the form while one exists.
 - **Limits:** message length `SUPPORT_MESSAGE_MIN`..`SUPPORT_MESSAGE_MAX` (10..2000), mirrored from `CreateSupportRequestRequest`.
 - **Answer:** the admin reply arrives as a `SUPPORT_REQUEST_RESOLVED` notification that opens `/support-requests`.
-- **Entry points:** the header profile menu and the account hub sidebar link `/support-requests` (`headerMenuConfig.js`, `accountHubSections.js`), and the header search finds it through `APP_PAGES` ("yardım talebi").
+- **Entry points:** the header profile menu and the account hub directory link `/support-requests` (`headerMenuConfig.js`, `accountHubSections.js`), and the header search finds it through `APP_PAGES` ("yardım talebi").

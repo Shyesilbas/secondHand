@@ -105,8 +105,11 @@ export const useEWallet = (options = {}) => {
 
  return {
  eWallet,
+ isLoading: walletLoading,
  loading: walletLoading || isPending,
  error: walletError ? getErrorMessage(walletError, t('ewallet_load_failed', 'Cüzdan bilgisi yüklenemedi.')) : null,
+ // 404 means the user has not opened a wallet yet, which is not a failure.
+ hasNoWallet: walletError?.response?.status === 404,
  createEWallet: (opts) => createMutation.mutateAsync(opts),
  updateLimits: (newLimit) => updateLimitsMutation.mutateAsync(newLimit),
  updateSpendingWarningLimit: (newLimit) => updateSpendingWarningMutation.mutateAsync(newLimit),

@@ -48,7 +48,7 @@ const FavoriteListCard = ({
  } catch (error) {
  logger.error('Error deleting list:', error);
  }
- });
+ }, { confirmLabel: t('delete', 'Sil'), danger: true });
  setShowMenu(false);
  };
  const cover = list.previewImageUrl || list.coverImageUrl;

@@ -119,36 +119,36 @@ const CompareModal = memo(() => {
  }
  return null;
  };
- return <Modal isOpen={isModalOpen} onClose={closeModal} title={`${t("compare")} (${getListingTypeLabel(category)}) · ${items.length} ${t("items_selected")}`} size="2xl" footer={<>
- <p className="mr-auto flex flex-wrap items-center gap-x-4 gap-y-1 self-center text-xs text-text-tertiary">
+ return <Modal isOpen={isModalOpen} onClose={closeModal} title={`${t("compare")} (${getListingTypeLabel(category)}) · ${items.length} ${t("items_selected")}`} size="2xl" flush footer={<>
+ <p className="mr-auto flex flex-wrap items-center gap-x-4 gap-y-1 self-center text-sm text-text-tertiary">
  <span className="inline-flex items-center gap-1"><Award className="h-4 w-4 text-status-success" strokeWidth={1.5} aria-hidden />{t("highest_best")}</span>
  <span className="inline-flex items-center gap-1"><TrendingDown className="h-4 w-4 text-status-success" strokeWidth={1.5} aria-hidden />{t("lowest_better")}</span>
  </p>
- <Button variant="secondary" onClick={closeModal}>{t("close")}</Button>
+ <Button variant="soft" onClick={closeModal}>{t("close")}</Button>
  </>}>
- <div className="-mx-5 -my-4 overflow-x-auto">
+ <div className="overflow-x-auto pb-4">
  <table className="w-full border-collapse text-sm">
- <thead className="sticky top-0 z-10 bg-background-secondary border-b border-border-light">
+ <thead className="border-b border-border-light">
  <tr>
- <th className="w-44 lg:w-52 p-3 sm:p-4 text-left align-bottom">
- <span className="text-xs font-semibold text-text-tertiary">{t("specification")}</span>
+ <th className="w-44 lg:w-52 py-4 pl-6 pr-3 text-left align-bottom sm:pl-8">
+ <span className="text-sm font-semibold text-text-tertiary">{t("specification")}</span>
  </th>
- {items.map(item => <th key={item.id} className="min-w-44 p-3 sm:p-4 border-l border-border-light align-bottom">
+ {items.map(item => <th key={item.id} className="min-w-44 p-3 sm:p-4 align-bottom">
  <div className="flex flex-col items-center gap-2">
- <div className="relative group w-full max-w-28">
- <div className="aspect-square overflow-hidden rounded border border-border-light bg-background-tertiary">
- {item.imageUrl ? <img src={item.imageUrl} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center">
+ <div className="relative group w-full max-w-36">
+ <div className="aspect-square overflow-hidden rounded-lg bg-secondary-200">
+ {item.imageUrl ? <img src={item.imageUrl} alt="" className="w-full h-full object-contain" /> : <div className="w-full h-full flex items-center justify-center">
  <ImageIcon className="h-5 w-5 text-text-muted" strokeWidth={1.5} />
  </div>}
  </div>
- <button type="button" onClick={() => removeFromComparison(item.id)} className="absolute right-1 top-1 rounded border border-border bg-background-primary p-1 text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" aria-label={t("remove_from_comparison")}>
+ <button type="button" onClick={() => removeFromComparison(item.id)} className="absolute right-1.5 top-1.5 rounded-full bg-background-primary p-1.5 shadow-sm text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" aria-label={t("remove_from_comparison")}>
  <X className="h-4 w-4" strokeWidth={1.5} />
  </button>
  </div>
- <h3 className="text-sm font-medium text-text-primary line-clamp-2 w-full" title={item.title}>
+ <h3 className="text-base font-bold text-text-primary line-clamp-2 w-full" title={item.title}>
  {item.title}
  </h3>
- <Link to={ROUTES.LISTING_DETAIL(item.id)} onClick={closeModal} className="inline-flex items-center gap-1 text-xs font-medium text-text-secondary hover:text-text-primary">{t("view_details")}<ExternalLink className="h-4 w-4" strokeWidth={1.5} />
+ <Link to={ROUTES.LISTING_DETAIL(item.id)} onClick={closeModal} className="inline-flex items-center gap-1 text-sm font-semibold text-text-link hover:text-text-linkHover">{t("view_details")}<ExternalLink className="h-4 w-4" strokeWidth={1.5} />
  </Link>
  </div>
  </th>)}
@@ -156,9 +156,9 @@ const CompareModal = memo(() => {
  </thead>
  <tbody className="divide-y divide-border-light">
  {fields.map(field => <tr key={field.key}>
- <td className="p-3 sm:p-4 align-middle">
+ <td className="py-4 pl-6 pr-3 align-middle sm:pl-8">
  <div className="flex items-center gap-2">
- <span className="font-medium text-text-secondary">{detailLabel(field.label)}</span>
+ <span className="text-text-secondary">{detailLabel(field.label)}</span>
  {field.highlight !== HIGHLIGHT_RULES.NONE && <span className="opacity-70">{getHighlightIcon(field)}</span>}
  </div>
  </td>
@@ -166,9 +166,9 @@ const CompareModal = memo(() => {
  const highlighted = isHighlighted(field, item.id);
  const content = formatValue(field, item);
  const showAward = highlighted && field.highlight !== HIGHLIGHT_RULES.BOOLEAN_TRUE;
- return <td key={item.id} className="p-3 sm:p-4 text-center align-middle border-l border-border-light">
- <div className={`${highlighted ? 'font-semibold text-text-primary' : 'text-text-primary'}
- ${field.key === 'price' ? 'text-base font-semibold tabular-nums text-text-price' : ''}
+ return <td key={item.id} className="p-3 sm:p-4 text-center align-middle">
+ <div className={`${highlighted ? 'font-bold text-text-primary' : 'text-text-primary'}
+ ${field.key === 'price' ? 'text-lg font-bold tracking-tight tabular-nums text-text-price' : ''}
  `}>
  {showAward ? <span className="inline-flex items-center justify-center gap-1.5 flex-wrap">
  <Award className="h-4 w-4 shrink-0 text-status-success" strokeWidth={1.5} aria-label={t("highest_best")} />

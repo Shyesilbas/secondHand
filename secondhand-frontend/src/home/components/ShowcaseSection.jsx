@@ -7,12 +7,16 @@ import ListingCard from '../../listing/components/ListingCard.jsx';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import HomeSection from './HomeSection.jsx';
-import { HOME_GRID_COLUMNS, HOME_GRID_GAP, HOME_GRID_SIZE } from './homeLayout.js';
+import { HOME_GRID_COLUMNS, HOME_GRID_GAP, HOME_SHOWCASE_QUERY } from './homeLayout.js';
 
 const ShowcaseSection = () => {
   const { t } = useTranslation();
   const { user } = useAuthState();
-  const { showcases, loading, error, refetch } = useShowcaseQueries({ enabled: true, page: 0, size: HOME_GRID_SIZE });
+  const { showcases, loading, error, refetch } = useShowcaseQueries(HOME_SHOWCASE_QUERY);
+
+  // The first one is the hero of the page.
+  const rest = showcases.slice(1);
+  if (showcases.length === 1) return null;
 
   let content;
   if (loading) {
@@ -33,7 +37,7 @@ const ShowcaseSection = () => {
   } else {
     content = (
       <div className={`grid ${HOME_GRID_GAP} ${HOME_GRID_COLUMNS}`}>
-        {showcases.map(showcase => (
+        {rest.map(showcase => (
           <ListingCard
             key={showcase.id}
             listing={showcase.listing}
@@ -49,7 +53,6 @@ const ShowcaseSection = () => {
   return (
     <HomeSection
       title={t('featured_listings', 'Öne Çıkan İlanlar')}
-      description={t('home_showcase_desc', 'Satıcıların öne çıkardığı ilanlar.')}
       linkTo={ROUTES.LISTINGS}
       linkLabel={t('see_all', 'Tümünü gör')}
     >

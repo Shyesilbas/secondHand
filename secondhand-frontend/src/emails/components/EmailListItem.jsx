@@ -4,13 +4,7 @@ import { Trash2 } from 'lucide-react';
 import { Button } from '../../common/components/ui/index.js';
 import { EMAIL_TYPE_LABELS, extractEmailPreview, stripEmailEmojis } from '../emails.js';
 
-const EmailListItem = ({
-  email,
-  isSelected,
-  onSelect,
-  onDelete,
-  isDeleting
-}) => {
+const EmailListItem = ({ email, isSelected, onSelect, onDelete, isDeleting }) => {
   const { t } = useTranslation();
 
   const isUnread = !email.read && !email.isRead;
@@ -24,63 +18,34 @@ const EmailListItem = ({
         type="button"
         aria-current={isSelected ? 'true' : undefined}
         onClick={() => onSelect(email)}
-        className={`block w-full border-l-2 px-4 py-3.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus ${
-          isSelected
-            ? 'border-l-accent-teal bg-accent-teal-50'
-            : 'border-l-transparent bg-background-primary hover:bg-background-secondary'
+        className={`block w-full rounded-lg px-4 py-3.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus ${
+          isSelected ? 'bg-secondary-200' : 'hover:bg-background-tertiary'
         }`}
       >
-        <div className="flex items-center justify-between gap-3">
-          <span className="flex min-w-0 items-center gap-1.5">
+        <span className="flex items-center justify-between gap-3">
+          <span className="flex min-w-0 items-center gap-2">
             {isUnread && (
-              <span
-                className="h-2 w-2 shrink-0 rounded-full bg-accent-teal"
-                aria-label={t('unread', 'Okunmadı')}
-              />
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent-teal" role="img" aria-label={t('unread', 'Okunmadı')} />
             )}
-            <span
-              className={`truncate text-xs ${
-                isSelected
-                  ? 'font-medium text-accent-teal-800'
-                  : isUnread
-                    ? 'font-medium text-text-secondary'
-                    : 'font-normal text-text-tertiary'
-              }`}
-            >
-              {categoryLabel}
-            </span>
+            <span className="truncate text-sm text-text-tertiary">{categoryLabel}</span>
           </span>
 
           <time
             dateTime={email.sentAt || undefined}
-            className={`shrink-0 text-xs tabular-nums transition-opacity duration-150 md:group-hover:opacity-0 md:group-focus-within:opacity-0 ${
-              isUnread ? 'font-medium text-text-primary' : 'font-normal text-text-tertiary'
-            }`}
+            className="shrink-0 text-sm tabular-nums text-text-tertiary transition-opacity duration-150 md:group-focus-within:opacity-0 md:group-hover:opacity-0"
           >
             {formatSmartEmailDate(email.sentAt) || formatDateTime(email.sentAt)}
           </time>
-        </div>
+        </span>
 
-        <p
-          className={`mt-1 line-clamp-1 text-sm leading-snug ${
-            isUnread
-              ? 'font-semibold text-text-primary'
-              : isSelected
-                ? 'font-medium text-text-primary'
-                : 'font-normal text-text-primary'
-          }`}
-        >
+        <span className={`mt-0.5 line-clamp-1 text-base text-text-primary ${isUnread ? 'font-bold' : 'font-medium'}`}>
           {cleanSubject}
-        </p>
+        </span>
 
-        {previewText && (
-          <p className="mt-0.5 line-clamp-1 text-sm text-text-tertiary">
-            {previewText}
-          </p>
-        )}
+        {previewText && <span className="mt-0.5 line-clamp-1 text-sm text-text-tertiary">{previewText}</span>}
       </button>
 
-      <div className="pointer-events-none absolute right-2.5 top-2.5 hidden opacity-0 transition-opacity duration-150 md:block group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+      <div className="pointer-events-none absolute right-2.5 top-2.5 hidden opacity-0 transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 md:block">
         <Button
           variant="danger"
           size="icon"
@@ -89,7 +54,7 @@ const EmailListItem = ({
           title={t('delete', 'Sil')}
           aria-label={`${t('delete_email', 'E-postayı sil')}: ${cleanSubject}`}
         >
-          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
+          <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
         </Button>
       </div>
     </li>

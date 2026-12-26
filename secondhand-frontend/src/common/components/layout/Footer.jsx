@@ -15,16 +15,9 @@ const AgreementModal = lazy(() => import('../../../agreements/components/Agreeme
 
 // The footer sits on a dark surface in both color schemes, so it uses the light end of the secondary scale
 // instead of the text-text-* tokens, which are tuned for light surfaces and fall below 4.5:1 here.
-const LINK = 'rounded text-left text-sm text-secondary-300 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-300 disabled:opacity-50';
-
-const FooterColumn = ({ title, children }) => (
-  <div>
-    <h2 className="text-sm font-semibold text-white">{title}</h2>
-    <ul className="mt-3 space-y-2.5">{children}</ul>
-  </div>
-);
-
-const FooterLink = ({ to, children }) => <li><Link to={to} className={LINK}>{children}</Link></li>;
+const LINK_BASE = 'rounded text-left text-secondary-300 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-300 disabled:opacity-50';
+const LINK = `text-sm ${LINK_BASE}`;
+const LEGAL_LINK = `text-xs ${LINK_BASE}`;
 
 const Footer = () => {
   const { t } = useTranslation();
@@ -52,45 +45,42 @@ const Footer = () => {
 
   return (
     <footer className="bg-background-dark text-secondary-300">
-      <PageContainer className="py-10">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4 lg:grid-cols-6">
-          <div className="col-span-2 md:col-span-4 lg:col-span-2">
-            <BrandMark tone="inverse" />
-            <p className="mt-2 max-w-xs text-sm leading-relaxed text-secondary-400">
-              {t('hero.subtitle_short', 'Ödemen, ürünü teslim aldığını onaylayana kadar güvencede kalır.')}
-            </p>
-          </div>
+      <PageContainer className="py-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <BrandMark size="sm" tone="inverse" />
 
-          <FooterColumn title={t('footer_explore', 'Keşfet')}>
-            <FooterLink to={ROUTES.LISTINGS}>{t('all_listings', 'Tüm ilanlar')}</FooterLink>
-            <FooterLink to={ROUTES.LISTINGS_PREFILTER}>{t('categories', 'Kategoriler')}</FooterLink>
-            <FooterLink to={ROUTES.FORUM}>{t('footer_forum', 'Forum')}</FooterLink>
-          </FooterColumn>
-
-          <FooterColumn title={t('footer_selling', 'Satış')}>
-            <FooterLink to={ROUTES.LISTINGS_PREFILTER_CREATE}>{t('prefilter_title_create', 'İlan ver')}</FooterLink>
-            <FooterLink to={ROUTES.FEES}>{t('fees_title', 'Komisyon ve ücretler')}</FooterLink>
-          </FooterColumn>
-
-          <FooterColumn title={t('footer_company', 'Kurumsal')}>
-            <FooterLink to={ROUTES.ABOUT}>{t('footer_about', 'Hakkımızda')}</FooterLink>
-            {isAuthenticated && <FooterLink to={ROUTES.SUPPORT_REQUESTS}>{t('support_my_title', 'Yardım taleplerim')}</FooterLink>}
-          </FooterColumn>
-
-          <FooterColumn title={t('footer_legal', 'Yasal')}>
-            {Object.values(AGREEMENT_TYPES).map((type) => (
-              <li key={type}>
-                <button type="button" onClick={() => openLegalDocument(type)} disabled={loadingType === type} className={LINK}>
-                  {agreementLabel(t, type)}
-                </button>
-              </li>
-            ))}
-          </FooterColumn>
+          <nav aria-label={t('footer_nav', 'Alt menü')} className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <Link to={ROUTES.LISTINGS} className={LINK}>{t('all_listings', 'Tüm ilanlar')}</Link>
+            <Link to={ROUTES.LISTINGS_PREFILTER} className={LINK}>{t('categories', 'Kategoriler')}</Link>
+            <Link to={ROUTES.FORUM} className={LINK}>{t('footer_forum', 'Forum')}</Link>
+            <Link to={ROUTES.LISTINGS_PREFILTER_CREATE} className={LINK}>{t('prefilter_title_create', 'İlan ver')}</Link>
+            <Link to={ROUTES.FEES} className={LINK}>{t('fees_title', 'Komisyon ve ücretler')}</Link>
+            <Link to={ROUTES.ABOUT} className={LINK}>{t('footer_about', 'Hakkımızda')}</Link>
+            {isAuthenticated && (
+              <Link to={ROUTES.SUPPORT_REQUESTS} className={LINK}>{t('support_my_title', 'Yardım taleplerim')}</Link>
+            )}
+          </nav>
         </div>
 
-        <p className="mt-10 border-t border-primary-600 pt-5 text-xs tabular-nums text-secondary-400">
-          &copy; {new Date().getFullYear()} secondHand. {t('footer_rights', 'Tüm hakları saklıdır.')}
-        </p>
+        <div className="mt-4 flex flex-col gap-2 border-t border-primary-600 pt-3.5 text-xs text-secondary-400 sm:flex-row sm:items-center sm:justify-between">
+          <p className="tabular-nums">
+            &copy; {new Date().getFullYear()} secondHand. {t('footer_rights', 'Tüm hakları saklıdır.')}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {Object.values(AGREEMENT_TYPES).map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => openLegalDocument(type)}
+                disabled={loadingType === type}
+                className={LEGAL_LINK}
+              >
+                {agreementLabel(t, type)}
+              </button>
+            ))}
+          </div>
+        </div>
       </PageContainer>
 
       {openAgreement && (

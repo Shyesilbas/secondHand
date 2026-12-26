@@ -19,4 +19,4 @@ One page for e-mails, notifications and chat.
 
 ## 2. Module Rules
 - **Tab in the URL:** `normalizeInboxTab` accepts `emails`, `notifications` and `chat`; anything else opens `emails`. The page mounts only the active panel (`EmailsPage`, `InboxNotificationsPanel`, `ChatPage`).
-- **Navigation and badges** are in the header menu (`HeaderInboxMenu`), fed by `useBadgeCounts`. The module has no queries of its own.
+- **Navigation and badges** are in the header menu (the inbox menu of `HeaderAuthActions`), fed by `useBadgeCounts`. The module has no queries of its own.

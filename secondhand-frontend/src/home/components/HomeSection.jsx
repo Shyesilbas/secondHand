@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import PageContainer from '../../common/components/layout/PageContainer.jsx';
 import { SkeletonGrid } from '../../common/components/ui/Skeleton.jsx';
 import { HOME_GRID_COLUMNS, HOME_GRID_GAP, HOME_GRID_SIZE } from './homeLayout.js';
@@ -9,18 +8,17 @@ import { HOME_GRID_COLUMNS, HOME_GRID_GAP, HOME_GRID_SIZE } from './homeLayout.j
 const HomeSection = ({ title, description, linkTo, linkLabel, children }) => (
   <section>
     <PageContainer>
-      <div className="mb-5 flex items-end justify-between gap-4">
+      <div className="mb-6 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold tracking-tight text-text-primary sm:text-xl">{title}</h2>
+          <h2 className="text-xl font-semibold tracking-tight text-text-primary">{title}</h2>
           {description && <p className="mt-1 text-sm text-text-secondary">{description}</p>}
         </div>
         {linkTo && (
           <Link
             to={linkTo}
-            className="inline-flex shrink-0 items-center gap-1 text-sm text-text-secondary transition-colors duration-150 hover:text-text-primary"
+            className="inline-flex shrink-0 items-center gap-1 text-base font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover"
           >
             {linkLabel}
-            <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           </Link>
         )}
       </div>

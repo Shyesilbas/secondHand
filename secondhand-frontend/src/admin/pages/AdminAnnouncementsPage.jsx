@@ -219,7 +219,7 @@ const AdminAnnouncementsPage = () => {
 
           <form onSubmit={handleBroadcastSubmit} className="space-y-4">
             <div>
-              <label htmlFor="broadcast-title" className="block text-sm font-medium text-text-primary mb-1.5">
+              <label htmlFor="broadcast-title" className="block text-sm font-semibold text-text-primary mb-1.5">
                 {t('admin_broadcast_title_label', 'Başlık')}
               </label>
               <input
@@ -235,7 +235,7 @@ const AdminAnnouncementsPage = () => {
             </div>
 
             <div>
-              <label htmlFor="broadcast-message" className="block text-sm font-medium text-text-primary mb-1.5">
+              <label htmlFor="broadcast-message" className="block text-sm font-semibold text-text-primary mb-1.5">
                 {t('admin_broadcast_message_label', 'Mesaj')}
               </label>
               <textarea
@@ -362,13 +362,13 @@ const AdminAnnouncementsPage = () => {
 
       <Modal
         isOpen={confirmBroadcastOpen}
-        onClose={broadcastMutation.isPending ? undefined : () => setConfirmBroadcastOpen(false)}
+        onClose={broadcastMutation.isPending ? () => {} : () => setConfirmBroadcastOpen(false)}
         title={t('admin_broadcast_confirm_title', 'Sistem Bildirimini Onayla')}
         size="sm"
         footer={
           <>
             <Button
-              variant="secondary"
+              variant="soft"
 
               onClick={() => setConfirmBroadcastOpen(false)}
               disabled={broadcastMutation.isPending}
@@ -388,7 +388,7 @@ const AdminAnnouncementsPage = () => {
               'Bu bildirim tüm kullanıcılara gönderilecek ve geri alınamaz. Devam etmek istiyor musunuz?'
             )}
           </p>
-          <div className="space-y-1 border-l-2 border-border pl-4">
+          <div className="space-y-1 rounded-lg bg-background-tertiary px-5 py-4">
             <p className="text-sm font-medium text-text-primary">{title.trim()}</p>
             <p className="text-sm text-text-secondary">{message.trim()}</p>
           </div>
@@ -397,13 +397,13 @@ const AdminAnnouncementsPage = () => {
 
       <Modal
         isOpen={confirmCommissionOpen}
-        onClose={commissionMutation.isPending ? undefined : () => setConfirmCommissionOpen(false)}
+        onClose={commissionMutation.isPending ? () => {} : () => setConfirmCommissionOpen(false)}
         title={t('admin_commission_confirm_title', 'Komisyon Duyurusunu Onayla')}
         size="sm"
         footer={
           <>
             <Button
-              variant="secondary"
+              variant="soft"
 
               onClick={() => setConfirmCommissionOpen(false)}
               disabled={commissionMutation.isPending}

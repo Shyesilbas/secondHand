@@ -1,75 +1,73 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Button from '../../../common/components/ui/Button.jsx';
-import { keyOptions, valueOptions } from './attributeValues.js';
+import { ChoicePills } from '../../../common/components/forms/FormPrimitives.jsx';
 import { CONTENT_LOCALE } from '../../../common/utils/locale.js';
+import CarDamageMap, { canDrawDamageMap } from './CarDamageMap.jsx';
+import { keyOptions, valueOptions } from './attributeValues.js';
 
 /**
  * ENUM_MAP input (e.g. body parts -> Orijinal / Boyalı / Değişmiş). A part left unmarked is "not answered".
+ * Car body parts are picked on a drawing; any other key set falls back to one row of choices per part.
  */
 const DamageMapField = ({ definition, value, onChange, label }) => {
-	const parts = keyOptions(definition);
-	const choices = valueOptions(definition);
-	const current = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-	const firstChoice = choices[0]?.value;
+  const { t } = useTranslation();
+  const parts = keyOptions(definition);
+  const choices = valueOptions(definition);
+  const current = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const [selected, setSelected] = useState(null);
+  const selectedPart = parts.find((part) => part.value === selected);
+  const drawn = canDrawDamageMap(parts, choices);
 
-	const setPart = (part, choice) => {
-		const next = { ...current };
-		if (next[part] === choice) delete next[part];
-		else next[part] = choice;
-		onChange(next);
-	};
+  const setPart = (part, choice) => {
+    const next = { ...current };
+    if (choice) next[part] = choice;
+    else delete next[part];
+    onChange(next);
+  };
 
-	const markAll = () => {
-		if (!firstChoice) return;
-		const next = {};
-		parts.forEach((p) => { next[p.value] = current[p.value] ?? firstChoice; });
-		onChange(next);
-	};
+  const markRest = () => {
+    onChange(Object.fromEntries(parts.map((part) => [part.value, current[part.value] ?? choices[0].value])));
+  };
 
-	return (
-		<div>
-			<div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-				<span className="text-sm font-medium text-text-primary">{label}</span>
-				<div className="flex items-center gap-1">
-					{firstChoice && (
-						<Button variant="ghost" size="sm" onClick={markAll}>
-							Kalanları {choices[0].label.toLocaleLowerCase(CONTENT_LOCALE)} işaretle
-						</Button>
-					)}
-					{Object.keys(current).length > 0 && (
-						<Button variant="ghost" size="sm" onClick={() => onChange({})}>Temizle</Button>
-					)}
-				</div>
-			</div>
-			<div className="divide-y divide-border-light">
-				{parts.map((part) => (
-					<div key={part.value} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-						<span className="text-sm text-text-secondary">{part.label}</span>
-						<div className="flex flex-wrap gap-1" role="radiogroup" aria-label={part.label}>
-							{choices.map((choice) => {
-								const selected = current[part.value] === choice.value;
-								return (
-									<button
-										key={choice.value}
-										type="button"
-										role="radio"
-										aria-checked={selected}
-										onClick={() => setPart(part.value, choice.value)}
-										className={`min-h-11 sm:min-h-9 rounded-sm border px-2.5 text-xs font-medium transition-colors ${
-											selected
-												? 'border-primary bg-background-secondary text-text-primary'
-												: 'border-border-light text-text-secondary hover:border-card-border-hover hover:text-text-primary'
-										}`}
-									>
-										{choice.label}
-									</button>
-								);
-							})}
-						</div>
-					</div>
-				))}
-			</div>
-		</div>
-	);
+  const partChoice = (part) => (
+    <ChoicePills
+      key={part.value}
+      label={part.label}
+      options={choices}
+      value={current[part.value]}
+      optional
+      showOptional={false}
+      onChange={(choice) => setPart(part.value, choice)}
+    />
+  );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <p className="text-sm font-semibold text-text-primary">
+          {label}
+          {drawn && <span className="font-normal text-text-tertiary"> {t('damage_pick_part', 'Parçaya dokun, durumunu seç')}</span>}
+        </p>
+        <div className="flex items-center gap-1">
+          {choices.length > 0 && Object.keys(current).length < parts.length && (
+            <Button variant="ghost" size="sm" onClick={markRest}>
+              {t('damage_mark_rest', { defaultValue: 'Kalanları {{choice}} işaretle', choice: choices[0].label.toLocaleLowerCase(CONTENT_LOCALE) })}
+            </Button>
+          )}
+          {Object.keys(current).length > 0 && (
+            <Button variant="ghost" size="sm" onClick={() => onChange({})}>{t('orders_ui_clear', 'Temizle')}</Button>
+          )}
+        </div>
+      </div>
+      {drawn ? (
+        <>
+          <CarDamageMap parts={parts} choices={choices} value={current} selected={selected} onSelect={setSelected} />
+          {selectedPart && partChoice(selectedPart)}
+        </>
+      ) : parts.map(partChoice)}
+    </div>
+  );
 };
 
 export default DamageMapField;

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { formatPercent } from '../../common/utils/locale.js';
 
 /**
  * Offer numbers as a row of label/value pairs. Seller stats carry `totalOffersReceived` and
@@ -19,7 +20,7 @@ const OfferAnalyticsCard = ({ offerStats }) => {
     { id: 'accepted', label: t('dash_offers_accepted', 'Kabul edilen'), value: offerStats.acceptedOffers || 0 },
   ];
   if (isSeller) {
-    items.push({ id: 'rate', label: t('dash_offers_rate', 'Kabul oranı'), value: `${offerStats.acceptanceRate || 0}%` });
+    items.push({ id: 'rate', label: t('dash_offers_rate', 'Kabul oranı'), value: formatPercent(offerStats.acceptanceRate, 1) });
   }
 
   return (
@@ -27,7 +28,7 @@ const OfferAnalyticsCard = ({ offerStats }) => {
       {items.map(item => (
         <div key={item.id}>
           <dt className="text-sm text-text-tertiary">{item.label}</dt>
-          <dd className={`mt-1 text-xl font-semibold tabular-nums ${item.warn ? 'text-status-warning-text' : 'text-text-primary'}`}>
+          <dd className={`mt-1 text-xl font-bold tracking-tight tabular-nums ${item.warn ? 'text-status-warning-text' : 'text-text-primary'}`}>
             {item.value}
           </dd>
         </div>

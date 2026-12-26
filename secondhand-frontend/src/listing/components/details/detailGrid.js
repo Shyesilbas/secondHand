@@ -1,3 +1,2 @@
-// Spec grid on the listing detail page: label above value, so long values wrap left-aligned
-// instead of squeezing next to the label.
-export const DETAIL_GRID = 'grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3';
+// Specs on the listing detail page read as a two-column table: label left, value right, one line between rows.
+export const DETAIL_LIST = 'divide-y divide-border-light border-b border-border-light';

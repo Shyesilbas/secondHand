@@ -39,7 +39,7 @@ const EmailBody = ({ content }) => {
       referrerPolicy="no-referrer"
       onLoad={fitHeight}
       style={{ height, colorScheme }}
-      className="block w-full rounded bg-background-primary"
+      className="block w-full rounded-md bg-background-primary"
     />
   );
 };
@@ -70,19 +70,19 @@ const OtpSuggestionBanner = ({ suggestedCode, sourceEmail, onApply, appliedCode 
   const isApplied = appliedCode === code;
 
   return (
-    <div className="rounded bg-background-secondary text-left">
-      <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-        <Mail className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
+    <div className="rounded-lg bg-background-tertiary text-left">
+      <div className="flex flex-wrap items-center gap-4 px-5 py-4">
+        <Mail className="h-5 w-5 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-text-tertiary">
+          <p className="text-sm text-text-tertiary">
             {[t('otp_code_in_email', 'E-postandaki kod'), sentAtText].filter(Boolean).join(' · ')}
           </p>
-          <p className="text-lg font-semibold tracking-widest tabular-nums text-text-primary" aria-label={t('suggested_verification_code', 'Önerilen doğrulama kodu')}>
+          <p className="text-xl font-bold tracking-widest tabular-nums text-text-primary" aria-label={t('suggested_verification_code', 'Önerilen doğrulama kodu')}>
             {code}
           </p>
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" onClick={copy} aria-label={t('copy', 'Kopyala')} className="!px-2">
+          <Button variant="ghost" size="sm" onClick={copy} aria-label={t('copy', 'Kopyala')} className="!w-9 !px-0 hover:bg-secondary-200">
             <Copy className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           </Button>
           <Button variant={isApplied ? 'secondary' : 'primary'} size="sm" onClick={() => onApply?.(code)} disabled={isApplied}>
@@ -98,7 +98,7 @@ const OtpSuggestionBanner = ({ suggestedCode, sourceEmail, onApply, appliedCode 
             type="button"
             onClick={() => setEmailOpen(open => !open)}
             aria-expanded={emailOpen}
-            className="flex w-full items-center justify-between gap-2 px-4 pb-3 pt-0.5 text-left text-sm text-text-secondary transition-colors duration-150 hover:text-text-primary"
+            className="flex w-full items-center justify-between gap-2 px-5 pb-4 text-left text-sm text-text-secondary transition-colors duration-150 hover:text-text-primary"
           >
             <span className="truncate">
               {emailOpen ? t('hide_email', 'E-postayı gizle') : t('show_email', 'E-postayı göster')}

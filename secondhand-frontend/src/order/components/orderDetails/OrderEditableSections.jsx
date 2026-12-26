@@ -9,8 +9,8 @@ const AddressText = ({ address, fallback }) => {
   if (!address) return <p className="mt-1 text-sm text-text-tertiary">{fallback}</p>;
   return (
     <>
-      <p className="mt-1 text-sm font-medium text-text-primary">{address.addressLine}</p>
-      <p className="mt-0.5 text-sm text-text-secondary">{[address.city, address.postalCode].filter(Boolean).join(', ')}</p>
+      <p className="mt-1 text-base font-medium text-text-primary">{address.addressLine}</p>
+      <p className="mt-0.5 text-base text-text-secondary">{[address.city, address.postalCode].filter(Boolean).join(', ')}</p>
     </>
   );
 };
@@ -45,14 +45,15 @@ export const AddressSection = React.memo(({
   handleStartEditAddress,
   isSavingAddress,
   selectedOrder,
-  isModifiable
+  isModifiable,
+  showBilling = true
 }) => {
   const { t } = useTranslation();
 
   if (isEditingAddress) {
     return (
       <Card>
-        <h3 className="mb-4 text-base font-semibold text-text-primary">{t('edit_addresses', 'Adresleri Düzenle')}</h3>
+        <h2 className="mb-4 text-xl font-semibold tracking-tight text-text-primary">{t('edit_addresses', 'Adresleri Düzenle')}</h2>
         {addressesLoading ? (
           <div className="space-y-4">
             <Skeleton className="h-10 w-full" />
@@ -91,7 +92,7 @@ export const AddressSection = React.memo(({
   return (
     <Card>
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h3 className="text-base font-semibold text-text-primary">{t('od_addresses', 'Adresler')}</h3>
+        <h2 className="text-xl font-semibold tracking-tight text-text-primary">{t('od_addresses', 'Adresler')}</h2>
         {isModifiable ? (
           <Button variant="ghost" size="sm" onClick={handleStartEditAddress}>
             {t('change_address', 'Adresi Değiştir')}
@@ -103,10 +104,12 @@ export const AddressSection = React.memo(({
           <p className="text-sm text-text-tertiary">{t('shipping_address', 'Teslimat Adresi')}</p>
           <AddressText address={selectedOrder.shippingAddress} fallback="—" />
         </div>
-        <div className="min-w-0">
-          <p className="text-sm text-text-tertiary">{t('od_billing_address', 'Fatura adresi')}</p>
-          <AddressText address={selectedOrder.billingAddress} fallback={t('same_as_shipping', 'Teslimat ile aynı')} />
-        </div>
+        {showBilling && (
+          <div className="min-w-0">
+            <p className="text-sm text-text-tertiary">{t('od_billing_address', 'Fatura adresi')}</p>
+            <AddressText address={selectedOrder.billingAddress} fallback={t('same_as_shipping', 'Teslimat ile aynı')} />
+          </div>
+        )}
       </div>
     </Card>
   );
@@ -132,7 +135,7 @@ export const NotesSection = React.memo(({
   if (isEditingNotes) {
     return (
       <Card>
-        <label htmlFor={notesInputId} className="mb-3 block text-base font-semibold text-text-primary">
+        <label htmlFor={notesInputId} className="mb-3 block text-xl font-semibold tracking-tight text-text-primary">
           {t('edit_order_notes', 'Sipariş Notlarını Düzenle')}
         </label>
         <textarea
@@ -164,8 +167,8 @@ export const NotesSection = React.memo(({
   if (!selectedOrder.notes) {
     return isModifiable ? (
       <Card>
-        <Button variant="ghost" size="sm" onClick={handleStartEditNotes} className="-ml-3">
-          {t('od_add_note', 'Not ekle')}
+        <Button variant="ghost" size="sm" onClick={handleStartEditNotes} className="-ml-4">
+          {t('od_add_note', 'Siparişe not ekle')}
         </Button>
       </Card>
     ) : null;
@@ -174,7 +177,7 @@ export const NotesSection = React.memo(({
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between gap-4">
-        <h3 className="text-base font-semibold text-text-primary">{t('order_notes', 'Sipariş Notları')}</h3>
+        <h2 className="text-xl font-semibold tracking-tight text-text-primary">{t('order_notes', 'Sipariş Notları')}</h2>
         {isModifiable ? (
           <Button variant="ghost" size="sm" onClick={handleStartEditNotes}>
             {t('od_edit_note', 'Notu düzenle')}

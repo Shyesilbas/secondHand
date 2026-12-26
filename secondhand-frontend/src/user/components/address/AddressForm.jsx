@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { Button, Modal } from '../../../common/components/ui/index.js';
 import { USER_ADDRESS_TYPES } from '../../userConstants.js';
+import { inputNormal } from '../../../common/components/forms/inputStyles.js';
 import LocationFields from '../../../common/components/forms/LocationFields.jsx';
 
 const defaultAddress = {
@@ -17,9 +18,6 @@ const defaultAddress = {
   addressType: USER_ADDRESS_TYPES.HOME,
   mainAddress: false
 };
-
-const inputClass =
-  'h-10 w-full rounded border border-border bg-background-primary px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-border-focus';
 
 const AddressForm = ({
   isOpen,
@@ -83,7 +81,7 @@ const AddressForm = ({
       size="md"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="soft" onClick={onClose}>
             {t('cancel', 'İptal')}
           </Button>
           <Button type="submit" form="address-form" disabled={loading}>
@@ -98,17 +96,17 @@ const AddressForm = ({
         </>
       }
     >
-      <form id="address-form" className="space-y-4" onSubmit={handleSubmit}>
+      <form id="address-form" className="space-y-5" onSubmit={handleSubmit}>
         <div>
           <label
             htmlFor="address-line"
-            className="mb-1 block text-sm font-medium text-text-primary"
+            className="mb-1.5 block text-sm font-semibold text-text-primary"
           >
             {t('address_line', 'Adres satırı')}
           </label>
           <input
             id="address-line"
-            className={inputClass}
+            className={inputNormal}
             placeholder={t(
               'street_building_apartment',
               'Sokak, bina, daire'
@@ -132,13 +130,13 @@ const AddressForm = ({
           <div>
             <label
               htmlFor="address-postal"
-              className="mb-1 block text-sm font-medium text-text-primary"
+              className="mb-1.5 block text-sm font-semibold text-text-primary"
             >
               {t('postal_code', 'Posta kodu')}
             </label>
             <input
               id="address-postal"
-              className={`${inputClass} tabular-nums`}
+              className={`${inputNormal} tabular-nums`}
               placeholder={t('postal_code', 'Posta kodu')}
               value={formData.postalCode}
               onChange={(e) => handleInputChange('postalCode', e.target.value)}
@@ -148,13 +146,13 @@ const AddressForm = ({
           <div>
             <label
               htmlFor="address-country"
-              className="mb-1 block text-sm font-medium text-text-primary"
+              className="mb-1.5 block text-sm font-semibold text-text-primary"
             >
               {t('country', 'Ülke')}
             </label>
             <input
               id="address-country"
-              className={inputClass}
+              className={inputNormal}
               placeholder={t('country', 'Ülke')}
               value={formData.country}
               onChange={(e) => handleInputChange('country', e.target.value)}
@@ -166,13 +164,13 @@ const AddressForm = ({
         <div>
           <label
             htmlFor="address-type"
-            className="mb-1 block text-sm font-medium text-text-primary"
+            className="mb-1.5 block text-sm font-semibold text-text-primary"
           >
             {t('address_type', 'Adres türü')}
           </label>
           <select
             id="address-type"
-            className={`${inputClass} cursor-pointer`}
+            className={`${inputNormal} cursor-pointer`}
             value={formData.addressType}
             onChange={(e) => handleInputChange('addressType', e.target.value)}
           >
