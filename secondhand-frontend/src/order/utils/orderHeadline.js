@@ -38,19 +38,44 @@ export const getOrderHeadlineNotes = (order, isSeller, enums, t) => {
   const { shipping, status } = order;
   const notes = [];
   if (status === S.SHIPPED && shipping?.estimatedDeliveryDate) {
-    notes.push(t('order_note_estimated', { defaultValue: 'Tahmini teslimat {{date}}', date: formatLongDate(shipping.estimatedDeliveryDate) }));
+    notes.push(
+      t('order_note_estimated', {
+        defaultValue: 'Tahmini teslimat {{date}}',
+        date: formatLongDate(shipping.estimatedDeliveryDate),
+      }),
+    );
   }
   if (!isSeller && order.shipDeadline) {
-    notes.push(t('order_note_ship_by', { defaultValue: 'En geç {{date}} tarihine kadar kargoya verilir, verilmezse paran iade edilir.', date: formatDateTime(order.shipDeadline) }));
+    notes.push(
+      t('order_note_ship_by', {
+        defaultValue: 'En geç {{date}} tarihine kadar kargoya verilir, verilmezse paran iade edilir.',
+        date: formatDateTime(order.shipDeadline),
+      }),
+    );
   }
   if (order.autoCompleteAt) {
-    notes.push(isSeller
-      ? t('order_note_auto_seller', { defaultValue: 'Alıcı onaylamazsa sipariş {{date}} sonrasında kendiliğinden tamamlanır.', date: formatDateTime(order.autoCompleteAt) })
-      : t('order_auto_complete_note', { defaultValue: 'Onaylamazsan sipariş {{date}} sonrasında kendiliğinden tamamlanır.', date: formatDateTime(order.autoCompleteAt) }));
+    notes.push(
+      isSeller
+        ? t('order_note_auto_seller', {
+            defaultValue: 'Alıcı onaylamazsa sipariş {{date}} sonrasında kendiliğinden tamamlanır.',
+            date: formatDateTime(order.autoCompleteAt),
+          })
+        : t('order_auto_complete_note', {
+            defaultValue: 'Onaylamazsan sipariş {{date}} sonrasında kendiliğinden tamamlanır.',
+            date: formatDateTime(order.autoCompleteAt),
+          }),
+    );
   }
   if (shipping?.trackingNumber) {
     const carrier = resolveEnumLabel(enums, 'carriers', shipping.providerName);
-    notes.push([carrier, t('order_note_tracking', { defaultValue: 'Takip numarası {{number}}', number: shipping.trackingNumber })].filter(Boolean).join(' · '));
+    notes.push(
+      [
+        carrier,
+        t('order_note_tracking', { defaultValue: 'Takip numarası {{number}}', number: shipping.trackingNumber }),
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    );
   }
   return notes;
 };

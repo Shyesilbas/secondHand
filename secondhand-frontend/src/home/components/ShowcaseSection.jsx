@@ -22,9 +22,7 @@ const ShowcaseSection = () => {
   if (loading) {
     content = <HomeSection.Skeleton />;
   } else if (error) {
-    content = (
-      <ErrorState title={t('home_showcase_load_failed', 'Vitrin ilanları yüklenemedi')} onRetry={refetch} />
-    );
+    content = <ErrorState title={t('home_showcase_load_failed', 'Vitrin ilanları yüklenemedi')} onRetry={refetch} />;
   } else if (showcases.length === 0) {
     content = (
       <EmptyState
@@ -37,7 +35,7 @@ const ShowcaseSection = () => {
   } else {
     content = (
       <div className={`grid ${HOME_GRID_GAP} ${HOME_GRID_COLUMNS}`}>
-        {rest.map(showcase => (
+        {rest.map((showcase) => (
           <ListingCard
             key={showcase.id}
             listing={showcase.listing}

@@ -16,7 +16,12 @@ import { MINUTE_MS } from '../../common/constants/time.js';
 const BestSellersSection = () => {
   const { t } = useTranslation();
   const { user } = useAuthState();
-  const { data: listings = [], isLoading, isError, refetch } = useQuery({
+  const {
+    data: listings = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: QUERY_KEYS.listings.bestSellers(HOME_GRID_SIZE, user?.id),
     queryFn: async () => {
       const result = await listingService.getBestSellers(HOME_GRID_SIZE);
@@ -38,7 +43,7 @@ const BestSellersSection = () => {
   } else {
     content = (
       <div className={`grid ${HOME_GRID_GAP} ${HOME_GRID_COLUMNS}`}>
-        {listings.map(listing => (
+        {listings.map((listing) => (
           <ListingCard
             key={listing.id}
             listing={listing}

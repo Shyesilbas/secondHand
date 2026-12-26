@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import PageContainer from '../../common/components/layout/PageContainer.jsx';
 import { GreatSellersSection, MarketplaceStatsSection, TrustExperienceSection } from '../components/index.js';
 
@@ -12,9 +12,9 @@ const AboutPage = () => {
         <PageContainer>
           <header className="max-w-3xl">
             <h1 className="text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
-              {t("about_secondhand_title")}
+              {t('about_secondhand_title')}
             </h1>
-            <p className="mt-4 text-lg text-text-secondary">{t("about_secondhand_subtitle")}</p>
+            <p className="mt-4 text-lg text-text-secondary">{t('about_secondhand_subtitle')}</p>
           </header>
         </PageContainer>
 

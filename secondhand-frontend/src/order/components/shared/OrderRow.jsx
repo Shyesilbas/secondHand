@@ -57,16 +57,23 @@ const OrderRow = memo(({ order, viewMode, enums, isReviewed, onComplete, onRevie
   const detailPath = orderDetailPath(order.id, viewMode);
   const step = getOrderNextStep(order, viewMode, { isReviewed });
 
-  const prefetch = () => queryClient.prefetchQuery({
-    queryKey: QUERY_KEYS.orders.detail(String(order.id), !isBuyer),
-    queryFn: () => (isBuyer ? orderService.getById(order.id) : orderService.getSellerOrderById(order.id)),
-    staleTime: 30 * SECOND_MS,
-  });
+  const prefetch = () =>
+    queryClient.prefetchQuery({
+      queryKey: QUERY_KEYS.orders.detail(String(order.id), !isBuyer),
+      queryFn: () => (isBuyer ? orderService.getById(order.id) : orderService.getSellerOrderById(order.id)),
+      staleTime: 30 * SECOND_MS,
+    });
 
   const buttonProps = {
-    [STEP.COMPLETE]: { label: t('orders_ui_confirm_receipt', 'Teslim aldım, onayla'), onClick: () => onComplete(order.id) },
+    [STEP.COMPLETE]: {
+      label: t('orders_ui_confirm_receipt', 'Teslim aldım, onayla'),
+      onClick: () => onComplete(order.id),
+    },
     [STEP.REVIEW]: { label: t('orders_ui_review_now', 'Değerlendir'), onClick: () => onReview(order) },
-    [STEP.TRACK]: { label: t('orders_ui_track_shipment', 'Kargoyu takip et'), to: ROUTES.PROFILE_ORDER_SHIPMENT(order.id) },
+    [STEP.TRACK]: {
+      label: t('orders_ui_track_shipment', 'Kargoyu takip et'),
+      to: ROUTES.PROFILE_ORDER_SHIPMENT(order.id),
+    },
     [STEP.MEETUP_CODE]: { label: t('orders_ui_meetup_code', 'Buluşma kodu'), to: detailPath },
     [STEP.CONFIRM_HANDOVER]: { label: t('orders_ui_confirm_handover', 'Teslimatı onayla'), to: detailPath },
     [STEP.SHIP]: { label: t('orders_ui_ship_order', 'Kargoya ver'), to: detailPath },
@@ -74,8 +81,14 @@ const OrderRow = memo(({ order, viewMode, enums, isReviewed, onComplete, onRevie
   }[step];
 
   return (
-    <article className="group relative flex flex-wrap items-center gap-x-4 gap-y-4 py-5 sm:flex-nowrap sm:gap-x-6" onMouseEnter={prefetch}>
-      <OrderPhoto src={items[0]?.listing?.imageUrl} className={`h-20 w-20 rounded-lg sm:h-24 sm:w-24 ${isClosed ? 'opacity-60' : ''}`} />
+    <article
+      className="group relative flex flex-wrap items-center gap-x-4 gap-y-4 py-5 sm:flex-nowrap sm:gap-x-6"
+      onMouseEnter={prefetch}
+    >
+      <OrderPhoto
+        src={items[0]?.listing?.imageUrl}
+        className={`h-20 w-20 rounded-lg sm:h-24 sm:w-24 ${isClosed ? 'opacity-60' : ''}`}
+      />
 
       <div className="min-w-0 flex-1">
         <Badge variant={getOrderStatusBadgeVariant(order.status)}>{getOrderStatusLabel(t, enums, order.status)}</Badge>
@@ -86,7 +99,11 @@ const OrderRow = memo(({ order, viewMode, enums, isReviewed, onComplete, onRevie
           >
             {title}
             {quantity > 1 && ` × ${quantity}`}
-            {extraCount > 0 && <span className="ml-1.5 font-normal text-text-tertiary">{t('orders_ui_more_items', { defaultValue: '+{{count}} ürün', count: extraCount })}</span>}
+            {extraCount > 0 && (
+              <span className="ml-1.5 font-normal text-text-tertiary">
+                {t('orders_ui_more_items', { defaultValue: '+{{count}} ürün', count: extraCount })}
+              </span>
+            )}
           </Link>
         </h3>
         <p className="mt-0.5 text-sm tabular-nums text-text-tertiary">
@@ -97,22 +114,32 @@ const OrderRow = memo(({ order, viewMode, enums, isReviewed, onComplete, onRevie
         )}
         {escrowAmount > 0 && (
           <p className="mt-1 text-sm tabular-nums text-text-tertiary">
-            {t('orders_ui_escrow_in_row', { defaultValue: '{{amount}} güvencede', amount: formatCurrency(escrowAmount, currency) })}, {escrowHint(order, t)}
+            {t('orders_ui_escrow_in_row', {
+              defaultValue: '{{amount}} güvencede',
+              amount: formatCurrency(escrowAmount, currency),
+            })}
+            , {escrowHint(order, t)}
           </p>
         )}
       </div>
 
       <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:shrink-0 sm:gap-6">
-        <p className={`text-lg font-bold tabular-nums tracking-tight sm:text-xl ${isClosed ? 'text-text-tertiary' : 'text-text-primary'}`}>
+        <p
+          className={`text-lg font-bold tabular-nums tracking-tight sm:text-xl ${isClosed ? 'text-text-tertiary' : 'text-text-primary'}`}
+        >
           <span className="sr-only">{t('orders_ui_total', 'Toplam tutar')}: </span>
           {formatCurrency(total, currency)}
         </p>
         <div className="flex justify-end sm:w-48">
           {buttonProps ? (
             buttonProps.to ? (
-              <Link to={buttonProps.to} className={`relative z-10 ${buttonClasses('soft')}`}>{buttonProps.label}</Link>
+              <Link to={buttonProps.to} className={`relative z-10 ${buttonClasses('soft')}`}>
+                {buttonProps.label}
+              </Link>
             ) : (
-              <button type="button" onClick={buttonProps.onClick} className={`relative z-10 ${buttonClasses('soft')}`}>{buttonProps.label}</button>
+              <button type="button" onClick={buttonProps.onClick} className={`relative z-10 ${buttonClasses('soft')}`}>
+                {buttonProps.label}
+              </button>
             )
           ) : (
             <span className="inline-flex h-10 items-center gap-1 text-sm font-semibold text-text-primary" aria-hidden>

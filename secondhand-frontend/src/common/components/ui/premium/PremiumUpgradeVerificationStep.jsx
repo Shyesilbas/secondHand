@@ -14,7 +14,7 @@ const PremiumUpgradeVerificationStep = ({
   suggestedEmail,
   verificationCode,
   onChangeCode,
-  loading
+  loading,
 }) => {
   const { t } = useTranslation();
 
@@ -26,18 +26,14 @@ const PremiumUpgradeVerificationStep = ({
           {t(
             'enter_verification_code_sent_to_email',
             'E-postanıza gönderilen 6 haneli kodu girerek ödemeyi tamamlayın.',
-            { length: OTP_CODE_LENGTH }
+            { length: OTP_CODE_LENGTH },
           )}
         </p>
         {otpTtlActive && (
           <p
-            className={`mt-1 text-sm tabular-nums ${
-              otpTtlExpired ? 'text-status-warning-text' : 'text-text-tertiary'
-            }`}
+            className={`mt-1 text-sm tabular-nums ${otpTtlExpired ? 'text-status-warning-text' : 'text-text-tertiary'}`}
           >
-            {otpTtlExpired
-              ? t('code_expired_request_new')
-              : `${t('validity_label')}: ${otpTtlFormatted}`}
+            {otpTtlExpired ? t('code_expired_request_new') : `${t('validity_label')}: ${otpTtlFormatted}`}
           </p>
         )}
       </div>
@@ -55,11 +51,7 @@ const PremiumUpgradeVerificationStep = ({
       </div>
 
       {suggestedFromInbox && (
-        <OtpSuggestionBanner
-          suggestedCode={suggestedFromInbox}
-          sourceEmail={suggestedEmail}
-          onApply={onChangeCode}
-        />
+        <OtpSuggestionBanner suggestedCode={suggestedFromInbox} sourceEmail={suggestedEmail} onApply={onChangeCode} />
       )}
 
       <OtpDigitInputGroup

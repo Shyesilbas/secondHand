@@ -65,14 +65,14 @@ export const useForumThread = (threadId) => {
         parentCommentId: parentCommentId || null,
       }));
     },
-    [threadId]
+    [threadId],
   );
 
   const updateDraftContent = useCallback(
     (content) => {
       setDraftState((d) => ({ ...(d.threadId === threadId ? d : { ...EMPTY_DRAFT, threadId }), content }));
     },
-    [threadId]
+    [threadId],
   );
 
   const submitComment = useCallback(async () => {
@@ -107,7 +107,7 @@ export const useForumThread = (threadId) => {
         pendingKeysRef.current.delete(key);
       }
     },
-    [comments, queryClient, showError, t]
+    [comments, queryClient, showError, t],
   );
 
   return {

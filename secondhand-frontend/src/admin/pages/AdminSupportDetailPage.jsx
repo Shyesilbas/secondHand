@@ -32,7 +32,10 @@ const AdminSupportDetailPage = () => {
   const resolve = useAdminMutation(() => adminApi.resolveSupportRequest(requestId, response.trim()), {
     onSuccess: () => {
       setResponse('');
-      showSuccess(t('admin_support_resolved_title', 'Yanıt gönderildi'), t('admin_support_resolved', 'Talep kapatıldı, kullanıcı bilgilendirildi.'));
+      showSuccess(
+        t('admin_support_resolved_title', 'Yanıt gönderildi'),
+        t('admin_support_resolved', 'Talep kapatıldı, kullanıcı bilgilendirildi.'),
+      );
     },
   });
 
@@ -45,7 +48,12 @@ const AdminSupportDetailPage = () => {
     );
   }
   if (detail.isError) {
-    return <ErrorState description={getErrorMessage(detail.error, t('admin_support_load_error', 'Talep yüklenemedi.'))} onRetry={() => detail.refetch()} />;
+    return (
+      <ErrorState
+        description={getErrorMessage(detail.error, t('admin_support_load_error', 'Talep yüklenemedi.'))}
+        onRetry={() => detail.refetch()}
+      />
+    );
   }
 
   const d = detail.data;
@@ -57,7 +65,10 @@ const AdminSupportDetailPage = () => {
     <div className="space-y-6">
       <PageHeader
         back={
-          <Link to={ROUTES.ADMIN_SUPPORT} className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary">
+          <Link
+            to={ROUTES.ADMIN_SUPPORT}
+            className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"
+          >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
             {t('admin_support_title', 'Yardım talepleri')}
           </Link>
@@ -79,7 +90,10 @@ const AdminSupportDetailPage = () => {
             {d.items?.length ? (
               <ul className="divide-y divide-border-light">
                 {d.items.map((item) => (
-                  <li key={item.orderItemId} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
+                  <li
+                    key={item.orderItemId}
+                    className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"
+                  >
                     <div className="min-w-0">
                       <AdminListingLink id={item.listingId} listingNo={item.listingNo} title={item.listingTitle} />
                       <p className="text-text-tertiary">
@@ -87,13 +101,16 @@ const AdminSupportDetailPage = () => {
                       </p>
                     </div>
                     <span className="tabular-nums text-text-secondary">
-                      {item.quantity} x · <span className="text-text-price">{fmtMoney(item.totalPrice, d.order?.currency)}</span>
+                      {item.quantity} x ·{' '}
+                      <span className="text-text-price">{fmtMoney(item.totalPrice, d.order?.currency)}</span>
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="px-5 py-4 text-sm text-text-tertiary">{t('admin_support_no_items', 'Kalem seçilmedi (sipariş dışı ödeme kaydı).')}</p>
+              <p className="px-5 py-4 text-sm text-text-tertiary">
+                {t('admin_support_no_items', 'Kalem seçilmedi (sipariş dışı ödeme kaydı).')}
+              </p>
             )}
           </AdminSection>
 
@@ -123,7 +140,9 @@ const AdminSupportDetailPage = () => {
             }
           />
 
-          <AdminSection title={resolved ? t('admin_support_answer', 'Verilen yanıt') : t('admin_support_reply', 'Yanıtla ve kapat')}>
+          <AdminSection
+            title={resolved ? t('admin_support_answer', 'Verilen yanıt') : t('admin_support_reply', 'Yanıtla ve kapat')}
+          >
             {resolved ? (
               <div className="space-y-2">
                 <p className="whitespace-pre-wrap text-sm text-text-primary">{d.adminResponse}</p>
@@ -140,16 +159,27 @@ const AdminSupportDetailPage = () => {
                   onChange={(e) => setResponse(e.target.value)}
                   className={inputNormal}
                   aria-label={t('admin_support_reply', 'Yanıtla ve kapat')}
-                  placeholder={t('admin_support_reply_ph', 'Kullanıcıya bildirim olarak iletilecek yanıt (en az 10 karakter)')}
+                  placeholder={t(
+                    'admin_support_reply_ph',
+                    'Kullanıcıya bildirim olarak iletilecek yanıt (en az 10 karakter)',
+                  )}
                 />
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm tabular-nums text-text-tertiary">{response.trim().length} / 2000</span>
-                  <Button size="sm" disabled={resolve.isPending || response.trim().length < MIN_RESPONSE} onClick={() => resolve.mutate()}>
+                  <Button
+                    size="sm"
+                    disabled={resolve.isPending || response.trim().length < MIN_RESPONSE}
+                    onClick={() => resolve.mutate()}
+                  >
                     <Send className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                     {resolve.isPending ? t('saving', 'Gönderiliyor...') : t('admin_support_send', 'Yanıtı gönder')}
                   </Button>
                 </div>
-                {resolve.isError && <Alert message={getErrorMessage(resolve.error, t('admin_support_resolve_error', 'Yanıt gönderilemedi.'))} />}
+                {resolve.isError && (
+                  <Alert
+                    message={getErrorMessage(resolve.error, t('admin_support_resolve_error', 'Yanıt gönderilemedi.'))}
+                  />
+                )}
               </div>
             )}
           </AdminSection>
@@ -158,7 +188,11 @@ const AdminSupportDetailPage = () => {
         <div className="space-y-6">
           <AdminSection title={t('admin_support_requester', 'Talep sahibi')}>
             <div className="space-y-2 text-sm">
-              <AdminUserLink id={requester.id} label={fullName(requester.name, requester.surname)} className="font-medium" />
+              <AdminUserLink
+                id={requester.id}
+                label={fullName(requester.name, requester.surname)}
+                className="font-medium"
+              />
               <p className="break-all text-text-tertiary">{requester.email}</p>
               <AdminStatusDot group="accountStatus" value={requester.accountStatus} />
               {d.otherOpenRequestsByUser > 0 && (
@@ -179,13 +213,22 @@ const AdminSupportDetailPage = () => {
                 </AdminField>
                 <AdminField label={t('admin_col_status', 'Durum')}>
                   <AdminStatusDot group="orderStatus" value={d.order.status} />
-                  <span className="block"><AdminStatusDot group="paymentStatus" value={d.order.paymentStatus} /></span>
+                  <span className="block">
+                    <AdminStatusDot group="paymentStatus" value={d.order.paymentStatus} />
+                  </span>
                 </AdminField>
                 <AdminField label={t('admin_order_total', 'Tutar')}>
-                  <span className="tabular-nums text-text-price">{fmtMoney(d.order.totalAmount, d.order.currency)}</span>
-                  <span className="text-text-tertiary"> · {t('admin_support_items', '{{n}} kalem', { n: d.order.itemCount })}</span>
+                  <span className="tabular-nums text-text-price">
+                    {fmtMoney(d.order.totalAmount, d.order.currency)}
+                  </span>
+                  <span className="text-text-tertiary">
+                    {' '}
+                    · {t('admin_support_items', '{{n}} kalem', { n: d.order.itemCount })}
+                  </span>
                 </AdminField>
-                <AdminField label={t('admin_order_date', 'Sipariş tarihi')}>{fmtDateTime(d.order.createdAt)}</AdminField>
+                <AdminField label={t('admin_order_date', 'Sipariş tarihi')}>
+                  {fmtDateTime(d.order.createdAt)}
+                </AdminField>
               </AdminFieldGrid>
             </AdminSection>
           )}

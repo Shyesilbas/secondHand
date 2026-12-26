@@ -42,21 +42,21 @@ const ShoppingCartPage = () => {
     clearCart,
     isUpdatingCart,
     isRemovingFromCart,
-    isClearingCart
+    isClearingCart,
   } = useCart();
 
   const {
     favorites = [],
     isLoading: favoritesLoading,
     error: favoritesError,
-    fetchFavorites
+    fetchFavorites,
   } = useFavorites(0, 8, {
-    enabled: Boolean(isAuthenticated && !isLoading && !cartError)
+    enabled: Boolean(isAuthenticated && !isLoading && !cartError),
   });
 
   const cartKey = useMemo(
     () => cartItems.map((i) => `${i?.listing?.id || i?.id}:${i.quantity}`).join('|'),
-    [cartItems]
+    [cartItems],
   );
 
   const { isPremium } = usePlan();
@@ -73,7 +73,7 @@ const ShoppingCartPage = () => {
     isFetching: isPreviewLoading,
     isPlaceholderData: isRepricing,
     isError: pricingFailed,
-    refetch: refetchPricing
+    refetch: refetchPricing,
   } = useQuery({
     queryKey: QUERY_KEYS.cart.pricing(cartKey, appliedCouponCode),
     queryFn: async () => {
@@ -100,13 +100,13 @@ const ShoppingCartPage = () => {
       return {
         pricing: pricingRes?.data || pricingRes,
         couponSuccess,
-        couponError: couponErr
+        couponError: couponErr,
       };
     },
     enabled: cartItems.length > 0,
     staleTime: 10 * SECOND_MS,
     gcTime: 5 * MINUTE_MS,
-    placeholderData: keepPreviousData
+    placeholderData: keepPreviousData,
   });
 
   const pricing = pricingData?.pricing || null;
@@ -168,12 +168,12 @@ const ShoppingCartPage = () => {
               ...listing.favoriteStats,
               favoriteCount: getListingFavoriteCount(listing),
               isFavorited: true,
-              favorited: true
-            }
+              favorited: true,
+            },
           };
         })
         .filter(Boolean),
-    [favorites]
+    [favorites],
   );
   const suggestedFavorites = useMemo(() => {
     const inCart = new Set(cartItems.map((item) => item?.listing?.id));
@@ -190,8 +190,8 @@ const ShoppingCartPage = () => {
         t('stock_limit_title', 'Stok sınırı'),
         t('stock_limit_desc', {
           defaultValue: 'En fazla {{count}} adet eklenebilir.',
-          count: Number(max)
-        })
+          count: Number(max),
+        }),
       );
       return;
     }
@@ -240,20 +240,19 @@ const ShoppingCartPage = () => {
           className="mb-6"
           title={t('shopping_cart', 'Sepetim')}
           subtitle={cartCount > 0 ? t('cart_item_total', { defaultValue: '{{total}} ürün', total: cartCount }) : null}
-          actions={cartCount > 0 ? (
-            <Button variant="ghost" onClick={() => setShowClearModal(true)} disabled={isClearingCart}>
-              {t('clear_cart', 'Sepeti Temizle')}
-            </Button>
-          ) : null}
+          actions={
+            cartCount > 0 ? (
+              <Button variant="ghost" onClick={() => setShowClearModal(true)} disabled={isClearingCart}>
+                {t('clear_cart', 'Sepeti Temizle')}
+              </Button>
+            ) : null
+          }
         />
 
         {cartError ? (
           <ErrorState
             title={t('cart_load_failed', 'Sepet yüklenemedi')}
-            description={getErrorMessage(
-              cartError,
-              t('error_state_desc', 'Bağlantını kontrol edip tekrar dene.')
-            )}
+            description={getErrorMessage(cartError, t('error_state_desc', 'Bağlantını kontrol edip tekrar dene.'))}
             onRetry={refetchItems}
           />
         ) : cartCount === 0 ? (
@@ -295,7 +294,10 @@ const ShoppingCartPage = () => {
               {pricingFailed && (
                 <Alert
                   type="warning"
-                  message={t('checkout_pricing_preview_failed', 'Fiyat bilgisi yüklenemedi. Gösterilen toplam yaklaşık bir değerdir.')}
+                  message={t(
+                    'checkout_pricing_preview_failed',
+                    'Fiyat bilgisi yüklenemedi. Gösterilen toplam yaklaşık bir değerdir.',
+                  )}
                   action={
                     <Button variant="secondary" size="sm" onClick={() => refetchPricing()}>
                       {t('try_again', 'Tekrar Dene')}
@@ -307,9 +309,7 @@ const ShoppingCartPage = () => {
                 cartItems={cartItems}
                 cartCount={cartCount}
                 pricing={pricing}
-                onCheckout={() =>
-                  navigate(ROUTES.CHECKOUT, { state: { couponCode: appliedCouponCode } })
-                }
+                onCheckout={() => navigate(ROUTES.CHECKOUT, { state: { couponCode: appliedCouponCode } })}
                 disabled={cartCount === 0 || !pricing || isRepricing}
                 couponInput={couponInput}
                 setCouponInput={setCouponInput}

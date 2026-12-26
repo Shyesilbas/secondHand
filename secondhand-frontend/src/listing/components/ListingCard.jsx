@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useState, memo } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../common/constants/routes.js';
@@ -19,9 +19,12 @@ const LOW_STOCK_LIMIT = 10;
 // Location decides a vehicle or property visit; for shippable goods the card shows the rating instead.
 const LOCATION_TYPES = [LISTING_TYPES.VEHICLE, LISTING_TYPES.REAL_ESTATE];
 // Controls and badges over the photo are plain light shapes: a border on a photo adds a line without adding contrast.
-const IMAGE_BADGE = 'inline-flex items-center gap-1 rounded-full bg-background-primary px-2.5 py-1 text-xs font-semibold shadow-sm';
-const IMAGE_BUTTON = 'flex h-10 w-10 items-center justify-center rounded-full bg-background-primary text-text-primary shadow-sm transition-colors duration-150 hover:bg-background-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
-const SHOW_ON_HOVER = 'opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none';
+const IMAGE_BADGE =
+  'inline-flex items-center gap-1 rounded-full bg-background-primary px-2.5 py-1 text-xs font-semibold shadow-sm';
+const IMAGE_BUTTON =
+  'flex h-10 w-10 items-center justify-center rounded-full bg-background-primary text-text-primary shadow-sm transition-colors duration-150 hover:bg-background-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+const SHOW_ON_HOVER =
+  'opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none';
 
 // Browse card: a square photo, then price, title and one line of metadata directly on the page, without a box.
 // The favorite stays visible, "add to cart" shows on hover (a round button on touch), and rarer actions sit in the menu.
@@ -35,14 +38,16 @@ const ListingCard = ({
   priorityImage = false,
   isSelectable = false,
   isSelected = false,
-  onSelectToggle = null
+  onSelectToggle = null,
 }) => {
   const { t } = useTranslation();
   const [imageFailed, setImageFailed] = useState(false);
   const promptLogin = useLoginPrompt();
   const stockCount = listing?.quantity != null ? Number(listing.quantity) : null;
   const isOutOfStock = stockCount === 0;
-  const isPurchasableListing = Boolean(!isOwner && !NON_PURCHASABLE_TYPES.includes(listing?.type) && listing?.status === LISTING_STATUS.ACTIVE);
+  const isPurchasableListing = Boolean(
+    !isOwner && !NON_PURCHASABLE_TYPES.includes(listing?.type) && listing?.status === LISTING_STATUS.ACTIVE,
+  );
   const isPurchasable = Boolean(currentUserId && isPurchasableListing);
   const canAddToCart = isPurchasableListing && !isOutOfStock;
   const { addToCart, isAddingToCart, isInCart } = useCart({ loadCartItems: Boolean(currentUserId && canAddToCart) });
@@ -53,17 +58,24 @@ const ListingCard = ({
 
   const detailPath = ROUTES.LISTING_DETAIL(listing.id);
   const isInCompare = isInComparison(listing.id);
-  const reviewCount = Number(listing.reviewStats?.totalReviews ?? listing.reviewStats?.reviewCount ?? listing.reviewCount ?? 0) || 0;
+  const reviewCount =
+    Number(listing.reviewStats?.totalReviews ?? listing.reviewStats?.reviewCount ?? listing.reviewCount ?? 0) || 0;
   const averageRating = Number(listing.reviewStats?.averageRating ?? listing.averageRating ?? 0) || 0;
-  const hasCampaign = listing.campaignId && listing.campaignPrice != null && parseFloat(listing.campaignPrice) < parseFloat(listing.price);
+  const hasCampaign =
+    listing.campaignId &&
+    listing.campaignPrice != null &&
+    parseFloat(listing.campaignPrice) < parseFloat(listing.price);
   const displayPrice = hasCampaign ? listing.campaignPrice : listing.price;
-  const discountPct = hasCampaign ? Math.round((1 - parseFloat(listing.campaignPrice) / parseFloat(listing.price)) * 100) : 0;
+  const discountPct = hasCampaign
+    ? Math.round((1 - parseFloat(listing.campaignPrice) / parseFloat(listing.price)) * 100)
+    : 0;
   // A single remaining item is the norm for second-hand goods; only multi-unit listings running low are worth flagging.
   const isLowStock = stockCount != null && stockCount > 1 && stockCount < LOW_STOCK_LIMIT;
-  const statusLabel = {
-    [LISTING_STATUS.SOLD]: t('status_sold', 'Satıldı'),
-    [LISTING_STATUS.PENDING]: t('listing_status_pending', 'Beklemede')
-  }[listing.status] ?? listing.status;
+  const statusLabel =
+    {
+      [LISTING_STATUS.SOLD]: t('status_sold', 'Satıldı'),
+      [LISTING_STATUS.PENDING]: t('listing_status_pending', 'Beklemede'),
+    }[listing.status] ?? listing.status;
   const showImage = listing.imageUrl && !imageFailed;
   const showLocation = Boolean(listing.city) && LOCATION_TYPES.includes(listing.type);
   const showRating = reviewCount > 0;
@@ -133,18 +145,18 @@ const ListingCard = ({
         </div>
 
         <div className="absolute right-2 top-2 z-20 flex flex-col items-end gap-1.5">
-          {isOwner
-            ? showActions && <ListingCardActions listing={listing} onChanged={onDeleted} className={IMAGE_BUTTON} />
-            : (
-              <FavoriteButton
-                listingId={listing.id}
-                listing={listing}
-                initialIsFavorited={listing.favoriteStats?.isFavorited ?? listing.favoriteStats?.favorited ?? false}
-                initialCount={getListingFavoriteCount(listing)}
-                showCount={false}
-                className={IMAGE_BUTTON}
-              />
-            )}
+          {isOwner ? (
+            showActions && <ListingCardActions listing={listing} onChanged={onDeleted} className={IMAGE_BUTTON} />
+          ) : (
+            <FavoriteButton
+              listingId={listing.id}
+              listing={listing}
+              initialIsFavorited={listing.favoriteStats?.isFavorited ?? listing.favoriteStats?.favorited ?? false}
+              initialCount={getListingFavoriteCount(listing)}
+              showCount={false}
+              className={IMAGE_BUTTON}
+            />
+          )}
           {/* Touch has no hover; these actions are on the listing page there. */}
           <ListingCardMenu
             listing={listing}
@@ -170,15 +182,24 @@ const ListingCard = ({
               aria-label={cartLabel}
               className={`absolute bottom-2 right-2 z-10 ${IMAGE_BUTTON} [@media(hover:hover)]:hidden ${isAddingToCart ? 'animate-pulse' : ''}`}
             >
-              <CartIcon className={`h-5 w-5 ${itemIsInCart ? 'text-status-success' : ''}`} strokeWidth={1.5} aria-hidden />
+              <CartIcon
+                className={`h-5 w-5 ${itemIsInCart ? 'text-status-success' : ''}`}
+                strokeWidth={1.5}
+                aria-hidden
+              />
             </button>
           </>
         )}
       </div>
 
-      <Link to={detailPath} className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+      <Link
+        to={detailPath}
+        className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      >
         <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className={`text-base font-bold tabular-nums tracking-tight sm:text-lg ${isOutOfStock ? 'text-text-tertiary' : 'text-text-price'}`}>
+          <span
+            className={`text-base font-bold tabular-nums tracking-tight sm:text-lg ${isOutOfStock ? 'text-text-tertiary' : 'text-text-price'}`}
+          >
             {formatListingPrice(displayPrice, listing.currency)}
           </span>
           {hasCampaign && (
@@ -205,14 +226,24 @@ const ListingCard = ({
           {showRating && (
             <span className="inline-flex shrink-0 items-center gap-1">
               <Star className="h-3.5 w-3.5 fill-current text-status-warning" strokeWidth={1.5} aria-hidden />
-              <span aria-hidden>{averageRating.toFixed(1)} ({reviewCount})</span>
+              <span aria-hidden>
+                {averageRating.toFixed(1)} ({reviewCount})
+              </span>
               <span className="sr-only">
-                {t('listing_rating_aria', { defaultValue: '{{rating}} puan, {{count}} değerlendirme', rating: averageRating.toFixed(1), count: reviewCount })}
+                {t('listing_rating_aria', {
+                  defaultValue: '{{rating}} puan, {{count}} değerlendirme',
+                  rating: averageRating.toFixed(1),
+                  count: reviewCount,
+                })}
               </span>
             </span>
           )}
           {listing.sellerGreatSellerEligible && (
-            <Award className="h-3.5 w-3.5 shrink-0 text-status-warning" strokeWidth={1.5} aria-label={t('great_seller')} />
+            <Award
+              className="h-3.5 w-3.5 shrink-0 text-status-warning"
+              strokeWidth={1.5}
+              aria-label={t('great_seller')}
+            />
           )}
           {isLowStock && !isOwner && (
             <span className="shrink-0 text-status-warning-text">
@@ -225,23 +256,25 @@ const ListingCard = ({
   );
 };
 ListingCard.displayName = 'ListingCard';
-export default memo(ListingCard, (prevProps, nextProps) =>
-  prevProps.listing?.id === nextProps.listing?.id &&
-  prevProps.listing?.sellerId === nextProps.listing?.sellerId &&
-  prevProps.listing?.status === nextProps.listing?.status &&
-  prevProps.listing?.quantity === nextProps.listing?.quantity &&
-  prevProps.listing?.sellerGreatSellerEligible === nextProps.listing?.sellerGreatSellerEligible &&
-  prevProps.listing?.reviewStats?.totalReviews === nextProps.listing?.reviewStats?.totalReviews &&
-  prevProps.listing?.reviewStats?.averageRating === nextProps.listing?.reviewStats?.averageRating &&
-  prevProps.listing?.averageRating === nextProps.listing?.averageRating &&
-  getListingFavoriteCount(prevProps.listing) === getListingFavoriteCount(nextProps.listing) &&
-  prevProps.listing?.favoriteStats?.isFavorited === nextProps.listing?.favoriteStats?.isFavorited &&
-  prevProps.isOwner === nextProps.isOwner &&
-  prevProps.currentUserId === nextProps.currentUserId &&
-  prevProps.showActions === nextProps.showActions &&
-  prevProps.isInShowcase === nextProps.isInShowcase &&
-  prevProps.priorityImage === nextProps.priorityImage &&
-  prevProps.isSelectable === nextProps.isSelectable &&
-  prevProps.isSelected === nextProps.isSelected &&
-  prevProps.onSelectToggle === nextProps.onSelectToggle
+export default memo(
+  ListingCard,
+  (prevProps, nextProps) =>
+    prevProps.listing?.id === nextProps.listing?.id &&
+    prevProps.listing?.sellerId === nextProps.listing?.sellerId &&
+    prevProps.listing?.status === nextProps.listing?.status &&
+    prevProps.listing?.quantity === nextProps.listing?.quantity &&
+    prevProps.listing?.sellerGreatSellerEligible === nextProps.listing?.sellerGreatSellerEligible &&
+    prevProps.listing?.reviewStats?.totalReviews === nextProps.listing?.reviewStats?.totalReviews &&
+    prevProps.listing?.reviewStats?.averageRating === nextProps.listing?.reviewStats?.averageRating &&
+    prevProps.listing?.averageRating === nextProps.listing?.averageRating &&
+    getListingFavoriteCount(prevProps.listing) === getListingFavoriteCount(nextProps.listing) &&
+    prevProps.listing?.favoriteStats?.isFavorited === nextProps.listing?.favoriteStats?.isFavorited &&
+    prevProps.isOwner === nextProps.isOwner &&
+    prevProps.currentUserId === nextProps.currentUserId &&
+    prevProps.showActions === nextProps.showActions &&
+    prevProps.isInShowcase === nextProps.isInShowcase &&
+    prevProps.priorityImage === nextProps.priorityImage &&
+    prevProps.isSelectable === nextProps.isSelectable &&
+    prevProps.isSelected === nextProps.isSelected &&
+    prevProps.onSelectToggle === nextProps.onSelectToggle,
 );

@@ -74,8 +74,10 @@ const ForgotPasswordPage = () => {
     if (code.length !== OTP_CODE_LENGTH) next.code = t('auth_code_incomplete', 'E-postandaki 6 haneli kodu gir.');
     const passwordError = getPasswordError(passwords.newPassword);
     if (passwordError) next.newPassword = passwordError;
-    if (!passwords.confirmPassword) next.confirmPassword = t('auth_password_repeat_required', 'Yeni şifreni tekrar gir.');
-    else if (passwords.newPassword !== passwords.confirmPassword) next.confirmPassword = t('auth_password_mismatch', 'Şifreler eşleşmiyor.');
+    if (!passwords.confirmPassword)
+      next.confirmPassword = t('auth_password_repeat_required', 'Yeni şifreni tekrar gir.');
+    else if (passwords.newPassword !== passwords.confirmPassword)
+      next.confirmPassword = t('auth_password_mismatch', 'Şifreler eşleşmiyor.');
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -85,10 +87,12 @@ const ForgotPasswordPage = () => {
       await authService.resetPassword({ email: email.trim(), verificationCode: code, ...passwords });
       navigate(ROUTES.LOGIN, {
         replace: true,
-        state: { message: t('auth_reset_done', 'Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.') }
+        state: { message: t('auth_reset_done', 'Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.') },
       });
     } catch (error) {
-      setSubmitError(getErrorMessage(error, t('auth_reset_failed', 'Şifre güncellenemedi. Kodu kontrol edip tekrar dene.')));
+      setSubmitError(
+        getErrorMessage(error, t('auth_reset_failed', 'Şifre güncellenemedi. Kodu kontrol edip tekrar dene.')),
+      );
     } finally {
       setIsLoading(false);
     }
@@ -96,12 +100,15 @@ const ForgotPasswordPage = () => {
 
   const setPassword = (e) => {
     const { name, value } = e.target;
-    setPasswords(prev => ({ ...prev, [name]: value }));
-    if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
+    setPasswords((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
   const backToLogin = (
-    <Link to={ROUTES.LOGIN} className="mt-8 inline-flex items-center gap-1.5 self-center text-sm text-text-secondary hover:text-text-primary">
+    <Link
+      to={ROUTES.LOGIN}
+      className="mt-8 inline-flex items-center gap-1.5 self-center text-sm text-text-secondary hover:text-text-primary"
+    >
       <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
       {t('auth_back_to_login', 'Girişe dön')}
     </Link>
@@ -122,7 +129,10 @@ const ForgotPasswordPage = () => {
             type="email"
             name="email"
             value={email}
-            onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors({}); }}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (errors.email) setErrors({});
+            }}
             placeholder="ornek@eposta.com"
             error={errors.email}
             autoComplete="email"
@@ -148,7 +158,12 @@ const ForgotPasswordPage = () => {
           <span className="font-medium text-text-primary">{email.trim()}</span>{' '}
           <button
             type="button"
-            onClick={() => { setCodeSent(false); setCode(''); setErrors({}); setSubmitError(''); }}
+            onClick={() => {
+              setCodeSent(false);
+              setCode('');
+              setErrors({});
+              setSubmitError('');
+            }}
             className="text-text-secondary underline hover:text-text-primary"
           >
             {t('auth_change', 'Değiştir')}
@@ -161,7 +176,14 @@ const ForgotPasswordPage = () => {
 
         <div>
           <p className="mb-2 text-sm font-medium text-text-primary">{t('auth_code', 'Doğrulama kodu')}</p>
-          <OtpDigitInputGroup value={code} onChange={(v) => { setCode(v); if (errors.code) setErrors(prev => ({ ...prev, code: '' })); }} dataSlotPrefix="reset" />
+          <OtpDigitInputGroup
+            value={code}
+            onChange={(v) => {
+              setCode(v);
+              if (errors.code) setErrors((prev) => ({ ...prev, code: '' }));
+            }}
+            dataSlotPrefix="reset"
+          />
           {errors.code && <p className="mt-1.5 text-xs text-status-error-text">{errors.code}</p>}
           <button
             type="button"
@@ -182,7 +204,9 @@ const ForgotPasswordPage = () => {
             error={errors.newPassword}
             autoComplete="new-password"
           />
-          <div className="mt-2"><PasswordRules password={passwords.newPassword} /></div>
+          <div className="mt-2">
+            <PasswordRules password={passwords.newPassword} />
+          </div>
         </div>
         <PasswordField
           label={t('auth_new_password_repeat', 'Yeni şifre tekrar')}

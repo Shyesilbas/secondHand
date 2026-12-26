@@ -1,4 +1,3 @@
-
 export const AGREEMENT_TYPES = {
   TERMS_OF_SERVICE: 'TERMS_OF_SERVICE',
   PRIVACY_POLICY: 'PRIVACY_POLICY',
@@ -18,5 +17,3 @@ export const AGREEMENT_TYPE_LABELS = {
 // Localized agreement name: `agreement_<type>` from the locale files, Turkish label as fallback.
 export const agreementLabel = (t, type) =>
   t(`agreement_${String(type).toLowerCase()}`, AGREEMENT_TYPE_LABELS[type] || String(type));
-
-

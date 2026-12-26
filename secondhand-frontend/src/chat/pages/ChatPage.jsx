@@ -36,9 +36,9 @@ const ChatPage = ({ embedded = false }) => {
     hasNextPage,
     isFetchingNextPage,
     deleteMessage,
-    deleteConversation
+    deleteConversation,
   } = useChat({
-    enableChatRoomsFetch: true
+    enableChatRoomsFetch: true,
   });
 
   const syncRoomToUrl = useCallback(
@@ -57,10 +57,10 @@ const ChatPage = ({ embedded = false }) => {
           }
           return next;
         },
-        { replace: true }
+        { replace: true },
       );
     },
-    [location.pathname, setSearchParams]
+    [location.pathname, setSearchParams],
   );
 
   useEffect(() => {
@@ -98,7 +98,7 @@ const ChatPage = ({ embedded = false }) => {
         }
         deleteConversation(roomId);
       },
-      { confirmLabel: t('delete', 'Sil'), danger: true }
+      { confirmLabel: t('delete', 'Sil'), danger: true },
     );
   };
 
@@ -176,7 +176,7 @@ const ChatPage = ({ embedded = false }) => {
                 title={t('select_a_conversation', 'Bir sohbet seçin')}
                 description={t(
                   'choose_a_chat_from_the_sidebar_to_start_',
-                  'Mesajlaşmaya başlamak için kenar çubuğundan bir sohbet seçin. Görüşmeleriniz burada görünecek.'
+                  'Mesajlaşmaya başlamak için kenar çubuğundan bir sohbet seçin. Görüşmeleriniz burada görünecek.',
                 )}
               />
             </div>

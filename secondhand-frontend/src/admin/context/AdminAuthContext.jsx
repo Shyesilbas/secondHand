@@ -35,7 +35,7 @@ export const AdminAuthProvider = ({ children }) => {
       queryClient.setQueryData(ADMIN_QUERY_KEYS.me, profile);
       return profile;
     },
-    [queryClient]
+    [queryClient],
   );
 
   const logout = useCallback(async () => {
@@ -56,7 +56,7 @@ export const AdminAuthProvider = ({ children }) => {
       logout,
       refetchAdmin: refetch,
     }),
-    [admin, isLoading, login, logout, refetch]
+    [admin, isLoading, login, logout, refetch],
   );
 
   return <AdminAuthContext.Provider value={value}>{children}</AdminAuthContext.Provider>;

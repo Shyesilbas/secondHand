@@ -15,7 +15,10 @@ const OAuthErrorPage = () => {
     <div className="flex flex-col">
       <AuthBrand />
       <AuthHeader title={t('auth_oauth_error_title', 'Google ile giriş yapılamadı')} />
-      <Alert type="error" message={t('auth_oauth_error_text', 'Giriş tamamlanamadı. Tekrar dene ya da e-posta ve şifrenle giriş yap.')} />
+      <Alert
+        type="error"
+        message={t('auth_oauth_error_text', 'Giriş tamamlanamadı. Tekrar dene ya da e-posta ve şifrenle giriş yap.')}
+      />
       <Link to={ROUTES.LOGIN} className={`${buttonClasses('primary')} mt-6 w-full`}>
         {t('auth_back_to_login', 'Girişe dön')}
       </Link>

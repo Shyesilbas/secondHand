@@ -22,7 +22,14 @@ import { CONTENT_LOCALE } from '../../common/utils/locale.js';
 
 const ALL = 'ALL';
 const SORT = Object.freeze({ NEWEST: 'newest', EXPIRING: 'expiring' });
-const STATUS_FILTERS = [ALL, OFFER_STATUSES.PENDING, OFFER_STATUSES.ACCEPTED, OFFER_STATUSES.REJECTED, OFFER_STATUSES.EXPIRED, OFFER_STATUSES.COMPLETED];
+const STATUS_FILTERS = [
+  ALL,
+  OFFER_STATUSES.PENDING,
+  OFFER_STATUSES.ACCEPTED,
+  OFFER_STATUSES.REJECTED,
+  OFFER_STATUSES.EXPIRED,
+  OFFER_STATUSES.COMPLETED,
+];
 
 const RowsSkeleton = () => (
   <ul className="divide-y divide-border-light" aria-hidden>
@@ -48,8 +55,13 @@ const OffersPage = () => {
 
   // `?tab=received` opens the received offers (link from the account hub).
   const [searchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(() => (searchParams.get('tab') === OFFER_TABS.RECEIVED ? OFFER_TABS.RECEIVED : OFFER_TABS.MADE));
-  const [pages, setPages] = useState({ [OFFER_TABS.MADE]: OFFER_DEFAULTS.PAGE, [OFFER_TABS.RECEIVED]: OFFER_DEFAULTS.PAGE });
+  const [activeTab, setActiveTab] = useState(() =>
+    searchParams.get('tab') === OFFER_TABS.RECEIVED ? OFFER_TABS.RECEIVED : OFFER_TABS.MADE,
+  );
+  const [pages, setPages] = useState({
+    [OFFER_TABS.MADE]: OFFER_DEFAULTS.PAGE,
+    [OFFER_TABS.RECEIVED]: OFFER_DEFAULTS.PAGE,
+  });
   const [counterTarget, setCounterTarget] = useState(null);
   const [statusFilter, setStatusFilter] = useState(ALL);
   const [searchQuery, setSearchQuery] = useState('');
@@ -75,12 +87,17 @@ const OffersPage = () => {
     const q = searchQuery.trim().toLocaleLowerCase(CONTENT_LOCALE);
     const list = items
       .filter((o) => statusFilter === ALL || o.status === statusFilter)
-      .filter((o) => !q
-        || (o.listingTitle || '').toLocaleLowerCase(CONTENT_LOCALE).includes(q)
-        || offerCounterpart(o, activeTab).toLocaleLowerCase(CONTENT_LOCALE).includes(q));
-    return list.sort((a, b) => (sortBy === SORT.EXPIRING
-      ? new Date(a.expiresAt || 0) - new Date(b.expiresAt || 0)
-      : new Date(b.createdAt || 0) - new Date(a.createdAt || 0)));
+      .filter(
+        (o) =>
+          !q ||
+          (o.listingTitle || '').toLocaleLowerCase(CONTENT_LOCALE).includes(q) ||
+          offerCounterpart(o, activeTab).toLocaleLowerCase(CONTENT_LOCALE).includes(q),
+      );
+    return list.sort((a, b) =>
+      sortBy === SORT.EXPIRING
+        ? new Date(a.expiresAt || 0) - new Date(b.expiresAt || 0)
+        : new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
+    );
   }, [items, statusFilter, searchQuery, sortBy, activeTab]);
 
   const onMutationDone = (messageKey, fallback) => ({
@@ -92,12 +109,14 @@ const OffersPage = () => {
   const acceptMutation = useMutation({
     mutationFn: (offerId) => offerService.accept(offerId),
     ...onMutationDone('offer_accepted_toast', 'Teklif kabul edildi.'),
-    onError: (e) => notification?.showError(t('error'), getErrorMessage(e, t('offer_accept_failed', 'Teklif kabul edilemedi.'))),
+    onError: (e) =>
+      notification?.showError(t('error'), getErrorMessage(e, t('offer_accept_failed', 'Teklif kabul edilemedi.'))),
   });
   const rejectMutation = useMutation({
     mutationFn: (offerId) => offerService.reject(offerId),
     ...onMutationDone('offer_rejected_toast', 'Teklif reddedildi.'),
-    onError: (e) => notification?.showError(t('error'), getErrorMessage(e, t('offer_reject_failed', 'Teklif reddedilemedi.'))),
+    onError: (e) =>
+      notification?.showError(t('error'), getErrorMessage(e, t('offer_reject_failed', 'Teklif reddedilemedi.'))),
   });
   const busy = acceptMutation.isPending || rejectMutation.isPending;
 
@@ -119,14 +138,24 @@ const OffersPage = () => {
   if (active.isLoading) {
     body = <RowsSkeleton />;
   } else if (error) {
-    body = <ErrorState title={t('offers_load_failed', 'Teklifler yüklenemedi.')} description={error} onRetry={() => active.refetch()} />;
+    body = (
+      <ErrorState
+        title={t('offers_load_failed', 'Teklifler yüklenemedi.')}
+        description={error}
+        onRetry={() => active.refetch()}
+      />
+    );
   } else if (items.length === 0) {
     body = (
       <EmptyState
         icon={Handshake}
         title={t(activeTab === OFFER_TABS.MADE ? 'offers_empty_made' : 'offers_empty_received')}
         description={t('when_you_send_or_receive_offers_they_wil')}
-        primaryAction={activeTab === OFFER_TABS.MADE ? { label: t('browse_all_listings'), onClick: () => navigate(ROUTES.LISTINGS) } : undefined}
+        primaryAction={
+          activeTab === OFFER_TABS.MADE
+            ? { label: t('browse_all_listings'), onClick: () => navigate(ROUTES.LISTINGS) }
+            : undefined
+        }
       />
     );
   } else if (visible.length === 0) {
@@ -171,8 +200,16 @@ const OffersPage = () => {
               activeKey={activeTab}
               onChange={changeTab}
               items={[
-                { key: OFFER_TABS.MADE, label: t('offers_tab_made', 'Gönderdiğim'), count: madeQuery.data?.totalElements },
-                { key: OFFER_TABS.RECEIVED, label: t('offers_tab_received', 'Aldığım'), count: receivedQuery.data?.totalElements },
+                {
+                  key: OFFER_TABS.MADE,
+                  label: t('offers_tab_made', 'Gönderdiğim'),
+                  count: madeQuery.data?.totalElements,
+                },
+                {
+                  key: OFFER_TABS.RECEIVED,
+                  label: t('offers_tab_received', 'Aldığım'),
+                  count: receivedQuery.data?.totalElements,
+                },
               ]}
             />
           }
@@ -183,10 +220,18 @@ const OffersPage = () => {
             label={t('status', 'Durum')}
             activeKey={statusFilter}
             onChange={setStatusFilter}
-            items={STATUS_FILTERS.map((key) => ({ key, label: key === ALL ? t('all', 'Tümü') : t(OFFER_STATUS_PRESENTATION[key].labelKey) }))}
+            items={STATUS_FILTERS.map((key) => ({
+              key,
+              label: key === ALL ? t('all', 'Tümü') : t(OFFER_STATUS_PRESENTATION[key].labelKey),
+            }))}
           />
           <div className="flex items-center gap-2">
-            <SearchPill value={searchQuery} onChange={setSearchQuery} placeholder={t('search_listing_or_name')} className="flex-1 sm:w-64 sm:flex-none" />
+            <SearchPill
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder={t('search_listing_or_name')}
+              className="flex-1 sm:w-64 sm:flex-none"
+            />
             <SelectPill label={t('sort')} value={sortBy} onChange={setSortBy}>
               <option value={SORT.NEWEST}>{t('newest_first')}</option>
               <option value={SORT.EXPIRING}>{t('expiring_soon')}</option>
@@ -199,18 +244,30 @@ const OffersPage = () => {
         {totalElements > 0 && !active.isLoading && !error && (
           <div className="mt-6 flex flex-col items-center gap-4 border-t border-border-light pt-6 sm:flex-row sm:justify-between">
             <p className="text-sm tabular-nums text-text-tertiary">
-              {t('offers_range', { defaultValue: '{{from}}–{{to}} / {{total}} teklif', from: pageFrom, to: pageTo, total: totalElements })}
+              {t('offers_range', {
+                defaultValue: '{{from}}–{{to}} / {{total}} teklif',
+                from: pageFrom,
+                to: pageTo,
+                total: totalElements,
+              })}
             </p>
             <Pagination
               page={page}
               totalPages={totalPages}
-              onPageChange={(p) => setPages((prev) => ({ ...prev, [activeTab]: Math.max(0, Math.min(p, totalPages - 1)) }))}
+              onPageChange={(p) =>
+                setPages((prev) => ({ ...prev, [activeTab]: Math.max(0, Math.min(p, totalPages - 1)) }))
+              }
             />
           </div>
         )}
       </PageContainer>
 
-      <CounterOfferModal isOpen={!!counterTarget} onClose={() => setCounterTarget(null)} offer={counterTarget} onSuccess={() => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.offers.all })} />
+      <CounterOfferModal
+        isOpen={!!counterTarget}
+        onClose={() => setCounterTarget(null)}
+        offer={counterTarget}
+        onSuccess={() => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.offers.all })}
+      />
     </div>
   );
 };

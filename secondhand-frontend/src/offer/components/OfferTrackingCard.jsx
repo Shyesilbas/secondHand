@@ -29,7 +29,7 @@ const OfferTrackingCard = ({
   onReject,
   onCounter,
   onCheckout,
-  onOpenListing
+  onOpenListing,
 }) => {
   const { t } = useTranslation();
   const { canMakeOffers, canCheckout: canCheckoutNow } = useRestrictionFlags();
@@ -44,7 +44,9 @@ const OfferTrackingCard = ({
   const meta = [
     `${t(isMade ? 'seller' : 'buyer')}: ${offerCounterpart(o, activeTab) || '—'}`,
     o.createdAt ? formatDateTime(o.createdAt) : null,
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   let hint = null;
   if (isMade && isPending) hint = t('offer_waiting_seller', 'Satıcının yanıtı bekleniyor');
@@ -61,7 +63,12 @@ const OfferTrackingCard = ({
         className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-default sm:h-24 sm:w-24"
       >
         {o.listingImageUrl ? (
-          <img src={fitCloudinaryUrl(o.listingImageUrl, { width: 240, height: 240 })} alt="" loading="lazy" className="h-full w-full object-contain" />
+          <img
+            src={fitCloudinaryUrl(o.listingImageUrl, { width: 240, height: 240 })}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-contain"
+          />
         ) : (
           <ImageOff className="h-6 w-6 text-text-tertiary" strokeWidth={1.5} aria-hidden />
         )}
@@ -70,7 +77,9 @@ const OfferTrackingCard = ({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Badge variant={presentation.variant}>{t(presentation.labelKey)}</Badge>
-          {remaining && <span className="text-sm font-semibold tabular-nums text-status-warning-text">{remaining}</span>}
+          {remaining && (
+            <span className="text-sm font-semibold tabular-nums text-status-warning-text">{remaining}</span>
+          )}
         </div>
         <h3 className="mt-2 text-base font-semibold text-text-primary sm:text-lg">
           {o.listingId ? (
@@ -81,7 +90,9 @@ const OfferTrackingCard = ({
             >
               {title}
             </button>
-          ) : title}
+          ) : (
+            title
+          )}
         </h3>
         <p className="mt-0.5 text-sm tabular-nums text-text-tertiary">{meta}</p>
         {hint && <p className="mt-1 text-sm text-text-secondary">{hint}</p>}
@@ -89,20 +100,37 @@ const OfferTrackingCard = ({
 
       <div className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 lg:w-auto lg:shrink-0 lg:justify-end">
         <div className="lg:text-right">
-          <p className={`text-lg font-bold tabular-nums tracking-tight sm:text-xl ${isClosed ? 'text-text-tertiary' : 'text-text-price'}`}>{formatCurrency(o.totalPrice, currency)}</p>
+          <p
+            className={`text-lg font-bold tabular-nums tracking-tight sm:text-xl ${isClosed ? 'text-text-tertiary' : 'text-text-price'}`}
+          >
+            {formatCurrency(o.totalPrice, currency)}
+          </p>
           <p className="text-sm tabular-nums text-text-tertiary">
-            {t('offer_list_price', { defaultValue: 'İlan fiyatı {{price}}', price: formatCurrency(o.listingUnitPrice, currency) })}
+            {t('offer_list_price', {
+              defaultValue: 'İlan fiyatı {{price}}',
+              price: formatCurrency(o.listingUnitPrice, currency),
+            })}
             {o.quantity > 1 && ` × ${o.quantity}`}
           </p>
         </div>
         {(canActAsSeller || canCheckout) && (
           <div className="flex flex-wrap items-center gap-2">
-            {canCheckout && <Button onClick={() => onCheckout(o.id)} disabled={!canCheckoutNow}>{t('kupon_odemeye_git', 'Ödemeye git')}</Button>}
+            {canCheckout && (
+              <Button onClick={() => onCheckout(o.id)} disabled={!canCheckoutNow}>
+                {t('kupon_odemeye_git', 'Ödemeye git')}
+              </Button>
+            )}
             {canActAsSeller && (
               <>
-                <Button onClick={() => onAccept(o.id)} disabled={busy}>{t('accept')}</Button>
-                <Button variant="soft" onClick={() => onCounter(o)} disabled={busy || !canMakeOffers}>{t('counter')}</Button>
-                <Button variant="ghost" onClick={() => onReject(o.id)} disabled={busy}>{t('reject')}</Button>
+                <Button onClick={() => onAccept(o.id)} disabled={busy}>
+                  {t('accept')}
+                </Button>
+                <Button variant="soft" onClick={() => onCounter(o)} disabled={busy || !canMakeOffers}>
+                  {t('counter')}
+                </Button>
+                <Button variant="ghost" onClick={() => onReject(o.id)} disabled={busy}>
+                  {t('reject')}
+                </Button>
               </>
             )}
           </div>

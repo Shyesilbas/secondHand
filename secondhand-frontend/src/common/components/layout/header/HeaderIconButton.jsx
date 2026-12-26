@@ -3,9 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 // Shared trigger sizing for every utility icon button in the header so hit boxes, icons and focus rings match.
 // eslint-disable-next-line react-refresh/only-export-components
 export const headerIconTriggerClass = (active = false) =>
-  `relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${active
-    ? 'bg-background-tertiary text-text-primary'
-    : 'text-text-primary hover:bg-background-tertiary'
+  `relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+    active ? 'bg-background-tertiary text-text-primary' : 'text-text-primary hover:bg-background-tertiary'
   }`;
 
 // Counter badge for header icons (orders, inbox, cart). Starts at the icon's right edge and grows outward, so it never hides the icon.
@@ -31,11 +30,7 @@ const HeaderIconButton = ({ to, icon: Icon, badge = 0, badgeLabel, onClick, titl
       className={headerIconTriggerClass(isActive)}
     >
       <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-      {badge > 0 && (
-        <span className={HEADER_COUNT_BADGE_CLASS}>
-          {badge > 99 ? '99+' : badge}
-        </span>
-      )}
+      {badge > 0 && <span className={HEADER_COUNT_BADGE_CLASS}>{badge > 99 ? '99+' : badge}</span>}
     </Link>
   );
 };

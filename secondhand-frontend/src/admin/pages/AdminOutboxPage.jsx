@@ -36,11 +36,14 @@ const AdminOutboxPage = () => {
 
   const requeue = useAdminMutation(({ outboxType, eventId }) => adminApi.requeueOutboxEvent(outboxType, eventId), {
     onSuccess: () =>
-      showSuccess(t('admin_outbox_title', 'Outbox Kuyruğu'), t('admin_outbox_requeue_success', 'Event yeniden kuyruğa alındı.')),
+      showSuccess(
+        t('admin_outbox_title', 'Outbox Kuyruğu'),
+        t('admin_outbox_requeue_success', 'Event yeniden kuyruğa alındı.'),
+      ),
     onError: (err) =>
       showError(
         t('admin_outbox_requeue_error', 'Event yeniden kuyruğa alınamadı.'),
-        getErrorMessage(err, t('admin_outbox_requeue_error', 'Event yeniden kuyruğa alınamadı.'))
+        getErrorMessage(err, t('admin_outbox_requeue_error', 'Event yeniden kuyruğa alınamadı.')),
       ),
   });
 
@@ -58,7 +61,7 @@ const AdminOutboxPage = () => {
         title={t('admin_outbox_title', 'Outbox Kuyruğu')}
         subtitle={t(
           'admin_outbox_desc',
-          'Ödeme, sipariş ve escrow outbox kayıtlarını izleyin; başarısız olanları tek tıkla yeniden kuyruğa alın.'
+          'Ödeme, sipariş ve escrow outbox kayıtlarını izleyin; başarısız olanları tek tıkla yeniden kuyruğa alın.',
         )}
       />
 
@@ -73,7 +76,9 @@ const AdminOutboxPage = () => {
               onClick={() => setFilter('type', type)}
               aria-pressed={selected}
               className={`rounded bg-background-primary p-4 text-left shadow-sm transition ${
-                selected ? 'border border-accent-teal ring-1 ring-accent-teal' : 'border border-border-light hover:border-border hover:shadow-md'
+                selected
+                  ? 'border border-accent-teal ring-1 ring-accent-teal'
+                  : 'border border-border-light hover:border-border hover:shadow-md'
               }`}
             >
               <p className="text-sm font-medium text-text-primary">{enumLabel(t, 'outboxType', type)}</p>
@@ -104,7 +109,9 @@ const AdminOutboxPage = () => {
           aria-label={t('admin_filter_status', 'Durum')}
         >
           {enumOptions(t, 'outboxStatus', t('admin_all_statuses', 'Tüm durumlar')).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
       </div>
@@ -114,7 +121,10 @@ const AdminOutboxPage = () => {
         isEmpty={rows.length === 0}
         emptyIcon={CheckCircle2}
         emptyTitle={t('admin_outbox_empty_title', 'Kayıt bulunamadı')}
-        emptyDescription={t('admin_outbox_empty_desc', 'Seçili outbox tipi ve durum filtresi için gösterilecek event bulunmuyor.')}
+        emptyDescription={t(
+          'admin_outbox_empty_desc',
+          'Seçili outbox tipi ve durum filtresi için gösterilecek event bulunmuyor.',
+        )}
       >
         <AdminTable
           columns={[
@@ -135,16 +145,24 @@ const AdminOutboxPage = () => {
               <tr key={ev.id} className="transition-colors duration-150 hover:bg-background-secondary">
                 <AdminCell>
                   <p className="font-medium text-text-primary">{ev.eventType}</p>
-                  <p className="tabular-nums text-text-tertiary">{ev.aggregateType}: {ev.aggregateId}</p>
+                  <p className="tabular-nums text-text-tertiary">
+                    {ev.aggregateType}: {ev.aggregateId}
+                  </p>
                 </AdminCell>
-                <AdminCell className="whitespace-nowrap"><AdminStatusDot group="outboxStatus" value={ev.status} /></AdminCell>
+                <AdminCell className="whitespace-nowrap">
+                  <AdminStatusDot group="outboxStatus" value={ev.status} />
+                </AdminCell>
                 <AdminCell align="right" className="tabular-nums text-text-secondary">
                   {ev.attemptCount ?? 0} / {ev.maxAttempts ?? '-'}
                 </AdminCell>
                 <AdminCell className="max-w-xs">
-                  <p className="truncate text-text-tertiary" title={ev.lastError || ''}>{ev.lastError || '-'}</p>
+                  <p className="truncate text-text-tertiary" title={ev.lastError || ''}>
+                    {ev.lastError || '-'}
+                  </p>
                 </AdminCell>
-                <AdminCell align="right" className="whitespace-nowrap tabular-nums text-text-tertiary">{fmtDateTime(ev.createdAt)}</AdminCell>
+                <AdminCell align="right" className="whitespace-nowrap tabular-nums text-text-tertiary">
+                  {fmtDateTime(ev.createdAt)}
+                </AdminCell>
                 <AdminCell align="right" className="whitespace-nowrap">
                   {ev.status === 'FAILED' && (
                     <Button
@@ -154,7 +172,9 @@ const AdminOutboxPage = () => {
                       onClick={() => requeue.mutate({ outboxType: ev.outboxType, eventId: ev.id })}
                     >
                       <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-                      {busy ? t('admin_outbox_requeueing', 'Alınıyor...') : t('admin_outbox_requeue', 'Yeniden Kuyruğa Al')}
+                      {busy
+                        ? t('admin_outbox_requeueing', 'Alınıyor...')
+                        : t('admin_outbox_requeue', 'Yeniden Kuyruğa Al')}
                     </Button>
                   )}
                 </AdminCell>

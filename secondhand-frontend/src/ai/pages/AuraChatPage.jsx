@@ -15,13 +15,18 @@ import {
   Trash2,
   TrendingDown,
   Wand2,
-  X
+  X,
 } from 'lucide-react';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { AI_AGENT_MODE_ENABLED } from '../config/agentConfig.js';
 import { aiChatService } from '../services/aiChatService.js';
 import { useAuraChat } from '../hooks/useAuraChat.js';
-import { clearAllAuraPersistedMessages, createChatMessage, getApiErrorMessage, sendAuraRequest } from '../utils/auraChatUtils.js';
+import {
+  clearAllAuraPersistedMessages,
+  createChatMessage,
+  getApiErrorMessage,
+  sendAuraRequest,
+} from '../utils/auraChatUtils.js';
 import AuraSuggestedListingChips from '../components/AuraSuggestedListingChips.jsx';
 import AuraMessageContent from '../components/AuraMessageContent.jsx';
 import AuraMemoryProfileHub from '../components/AuraMemoryProfileHub.jsx';
@@ -41,32 +46,45 @@ import { formatListingPrice } from '../../common/formatters.js';
 const LEGACY_WELCOME_ID = 'aura-welcome';
 const TEXTAREA_MAX_HEIGHT = 160;
 
-const ICON_BUTTON = 'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors duration-150 hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50';
+const ICON_BUTTON =
+  'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors duration-150 hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50';
 
 const buildGeneralPrompts = (t) => [
   {
     id: 'search',
     icon: Search,
     label: t('aura_prompt_general_search', 'Bütçeme uygun ilan bul'),
-    message: t('aura_prompt_general_search_msg', 'Bütçeme ve kriterlerime en uygun ikinci el ilanları bulmama yardımcı olur musun?'),
+    message: t(
+      'aura_prompt_general_search_msg',
+      'Bütçeme ve kriterlerime en uygun ikinci el ilanları bulmama yardımcı olur musun?',
+    ),
   },
   {
     id: 'price',
     icon: TrendingDown,
     label: t('aura_prompt_general_price', 'Bir ürünün fiyatı uygun mu?'),
-    message: t('aura_prompt_general_price_msg', 'İkinci el piyasasında fiyat analizi nasıl yapılır? Bir ürünün gerçek piyasa değerini ve fırsat olup olmadığını nasıl belirleyebilirim?'),
+    message: t(
+      'aura_prompt_general_price_msg',
+      'İkinci el piyasasında fiyat analizi nasıl yapılır? Bir ürünün gerçek piyasa değerini ve fırsat olup olmadığını nasıl belirleyebilirim?',
+    ),
   },
   {
     id: 'offer',
     icon: MessageSquare,
     label: t('aura_prompt_general_offer', 'Teklif mesajı nasıl yazılır?'),
-    message: t('aura_prompt_general_offer_msg', 'Bir ilana teklif verirken satıcıyı ikna edecek, piyasaya uygun ve saygılı bir pazarlık mesajı taslağı hazırlar mısın?'),
+    message: t(
+      'aura_prompt_general_offer_msg',
+      'Bir ilana teklif verirken satıcıyı ikna edecek, piyasaya uygun ve saygılı bir pazarlık mesajı taslağı hazırlar mısın?',
+    ),
   },
   {
     id: 'safety',
     icon: ShieldCheck,
     label: t('aura_prompt_general_safety', 'Güvenli ödeme nasıl çalışır?'),
-    message: t('aura_prompt_general_safety_msg', 'İkinci el alışverişte dolandırıcılıktan korunmak için nelere dikkat etmeliyim? Güvenli ödeme havuzu (Escrow) sistemi nasıl çalışır?'),
+    message: t(
+      'aura_prompt_general_safety_msg',
+      'İkinci el alışverişte dolandırıcılıktan korunmak için nelere dikkat etmeliyim? Güvenli ödeme havuzu (Escrow) sistemi nasıl çalışır?',
+    ),
   },
 ];
 
@@ -75,25 +93,38 @@ const buildListingPrompts = (t, listing) => [
     id: 'price',
     icon: TrendingDown,
     label: t('aura_prompt_price', 'Fiyatı piyasaya göre değerlendir'),
-    message: t('aura_prompt_listing_price_msg', 'Bu ürünün ({{title}}) fiyatı piyasa ortalamasına göre fırsat mı? Fiyat analizi yapabilir misin?', { title: listing?.title || t('listing', 'İlan') }),
+    message: t(
+      'aura_prompt_listing_price_msg',
+      'Bu ürünün ({{title}}) fiyatı piyasa ortalamasına göre fırsat mı? Fiyat analizi yapabilir misin?',
+      { title: listing?.title || t('listing', 'İlan') },
+    ),
   },
   {
     id: 'offer',
     icon: MessageSquare,
     label: t('aura_prompt_offer', 'Pazarlık mesajı yaz'),
-    message: t('aura_prompt_listing_offer_msg', 'Bu ürün için satıcıyı ikna edecek nazik ve piyasaya uygun bir pazarlık mesajı taslağı oluşturur musun?'),
+    message: t(
+      'aura_prompt_listing_offer_msg',
+      'Bu ürün için satıcıyı ikna edecek nazik ve piyasaya uygun bir pazarlık mesajı taslağı oluşturur musun?',
+    ),
   },
   {
     id: 'safety',
     icon: ShieldCheck,
     label: t('aura_prompt_safety', 'Güvenli alışveriş adımları'),
-    message: t('aura_prompt_listing_safety_msg', 'Bu satıcıdan alışveriş yaparken nelere dikkat etmeliyim ve güvenli ödeme havuzu süreci nasıl işler?'),
+    message: t(
+      'aura_prompt_listing_safety_msg',
+      'Bu satıcıdan alışveriş yaparken nelere dikkat etmeliyim ve güvenli ödeme havuzu süreci nasıl işler?',
+    ),
   },
   {
     id: 'pros-cons',
     icon: Wand2,
     label: t('aura_prompt_pros_cons', 'Avantaj ve riskleri çıkar'),
-    message: t('aura_prompt_listing_pros_cons_msg', 'Bu ürünün özellikleri ve açıklamasına göre öne çıkan avantajları ve olası riskleri nelerdir?'),
+    message: t(
+      'aura_prompt_listing_pros_cons_msg',
+      'Bu ürünün özellikleri ve açıklamasına göre öne çıkan avantajları ve olası riskleri nelerdir?',
+    ),
   },
 ];
 
@@ -105,14 +136,26 @@ const ListingAside = ({ listing, onDetach }) => {
     <aside aria-label={t('aura_discussing_listing', 'Konuştuğun ilan')} className="shrink-0 lg:sticky lg:top-8 lg:w-72">
       <div className="flex items-center justify-between lg:mb-1">
         <h2 className="text-sm font-semibold text-text-tertiary">{t('aura_discussing_listing', 'Konuştuğun ilan')}</h2>
-        <button type="button" onClick={onDetach} className={ICON_BUTTON} aria-label={t('aura_detach_listing', 'İlanı sohbetten çıkar')}>
+        <button
+          type="button"
+          onClick={onDetach}
+          className={ICON_BUTTON}
+          aria-label={t('aura_detach_listing', 'İlanı sohbetten çıkar')}
+        >
           <X className="h-5 w-5" strokeWidth={1.5} aria-hidden />
         </button>
       </div>
-      <Link to={ROUTES.LISTING_DETAIL(listing.id)} className="group flex items-center gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus lg:block">
+      <Link
+        to={ROUTES.LISTING_DETAIL(listing.id)}
+        className="group flex items-center gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus lg:block"
+      >
         <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary-200 lg:aspect-square lg:h-auto lg:w-full">
           {listing.imageUrl ? (
-            <img src={fitCloudinaryUrl(listing.imageUrl, { width: 640, height: 640 })} alt="" className="h-full w-full object-contain" />
+            <img
+              src={fitCloudinaryUrl(listing.imageUrl, { width: 640, height: 640 })}
+              alt=""
+              className="h-full w-full object-contain"
+            />
           ) : (
             <Tag className="h-6 w-6 text-text-muted" strokeWidth={1.5} aria-hidden />
           )}
@@ -161,17 +204,25 @@ const MemoryLine = ({ onEdit }) => {
   const known = [
     ...(memory?.permanentInterests || []),
     ...(memory?.secondHandProfile?.brands || []),
-    budget?.max != null && t('aura_memory_budget_max', {
-      defaultValue: 'en çok {{amount}}',
-      amount: formatListingPrice(Number(budget.max), budget.currency || 'TRY'),
-    }),
+    budget?.max != null &&
+      t('aura_memory_budget_max', {
+        defaultValue: 'en çok {{amount}}',
+        amount: formatListingPrice(Number(budget.max), budget.currency || 'TRY'),
+      }),
   ].filter(Boolean);
   return (
     <p className="mt-9 border-t border-border-light pt-5 text-sm text-text-tertiary">
       {known.length > 0
-        ? t('aura_memory_known', { defaultValue: 'Aura’nın senden hatırladıkları: {{items}}.', items: known.join(', ') })
+        ? t('aura_memory_known', {
+            defaultValue: 'Aura’nın senden hatırladıkları: {{items}}.',
+            items: known.join(', '),
+          })
         : t('aura_memory_unknown', 'İlgi alanlarını ve bütçeni eklersen Aura sana daha uygun ilanlar bulur.')}{' '}
-      <button type="button" onClick={onEdit} className="rounded font-semibold text-text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+      <button
+        type="button"
+        onClick={onEdit}
+        className="rounded font-semibold text-text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      >
         {known.length > 0 ? t('edit', 'Düzenle') : t('add', 'Ekle')}
       </button>
     </p>
@@ -245,22 +296,29 @@ export const AuraChatPage = () => {
 
   const listingContext = useMemo(() => buildAuraListingSessionContext(activeListing), [activeListing]);
 
-  const buildPayload = useMemo(() => (text) => ({
-    message: text.trim(),
-    context: listingContext || undefined,
-    agentMode: AI_AGENT_MODE_ENABLED,
-    uiContext: {
-      currentPage: 'AuraChatPage',
-      route: location.pathname,
-      listingId: activeListing?.id ? String(activeListing.id) : undefined,
-    },
-  }), [activeListing?.id, listingContext, location.pathname]);
+  const buildPayload = useMemo(
+    () => (text) => ({
+      message: text.trim(),
+      context: listingContext || undefined,
+      agentMode: AI_AGENT_MODE_ENABLED,
+      uiContext: {
+        currentPage: 'AuraChatPage',
+        route: location.pathname,
+        listingId: activeListing?.id ? String(activeListing.id) : undefined,
+      },
+    }),
+    [activeListing?.id, listingContext, location.pathname],
+  );
 
-  const sendApi = useMemo(() => (payload) => sendAuraRequest({
-    payload,
-    agentMode: AI_AGENT_MODE_ENABLED,
-    onLimitExceeded: () => setShowUpgradeModal(true),
-  }), []);
+  const sendApi = useMemo(
+    () => (payload) =>
+      sendAuraRequest({
+        payload,
+        agentMode: AI_AGENT_MODE_ENABLED,
+        onLimitExceeded: () => setShowUpgradeModal(true),
+      }),
+    [],
+  );
 
   const {
     storageKey,
@@ -287,7 +345,7 @@ export const AuraChatPage = () => {
   const started = conversation.length > 0;
   const prompts = useMemo(
     () => (activeListing ? buildListingPrompts(t, activeListing) : buildGeneralPrompts(t)),
-    [t, activeListing]
+    [t, activeListing],
   );
   const askedTexts = new Set(conversation.filter((m) => m.role === 'user').map((m) => m.content));
   const openPrompts = prompts.filter((prompt) => !askedTexts.has(prompt.message));
@@ -312,7 +370,10 @@ export const AuraChatPage = () => {
   }, [copiedId]);
 
   const copyToClipboard = (id, text) => {
-    navigator.clipboard?.writeText(text).then(() => setCopiedId(id)).catch(() => { });
+    navigator.clipboard
+      ?.writeText(text)
+      .then(() => setCopiedId(id))
+      .catch(() => {});
   };
 
   const send = (text) => sendMessage({ text });
@@ -324,7 +385,10 @@ export const AuraChatPage = () => {
   };
 
   const appendError = (error, fallback) => {
-    setMessages((prev) => [...prev, createChatMessage({ role: 'assistant', content: getApiErrorMessage(error, fallback) })]);
+    setMessages((prev) => [
+      ...prev,
+      createChatMessage({ role: 'assistant', content: getApiErrorMessage(error, fallback) }),
+    ]);
   };
 
   const handleNewChat = async () => {
@@ -360,7 +424,11 @@ export const AuraChatPage = () => {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-status-warning-border bg-status-warning-bg px-3 py-2 text-sm text-status-warning-text">
           <span>{t('aura_quota_exhausted', 'Bugünkü Aura hakkın doldu. Yarın yenilenir.')}</span>
           {!isPremium && (
-            <button type="button" onClick={() => setShowUpgradeModal(true)} className="font-medium underline-offset-2 hover:underline">
+            <button
+              type="button"
+              onClick={() => setShowUpgradeModal(true)}
+              className="font-medium underline-offset-2 hover:underline"
+            >
               {t('aura_upgrade_for_more', 'Daha fazla hak için Premium')}
             </button>
           )}
@@ -377,9 +445,11 @@ export const AuraChatPage = () => {
           onKeyDown={onKeyDown}
           rows={1}
           aria-label={t('aura_message_label', "Aura'ya mesaj")}
-          placeholder={activeListing
-            ? t('aura_listing_placeholder', 'Bu ilan hakkında bir soru sor')
-            : t('aura_placeholder', "Aura'ya bir soru sor")}
+          placeholder={
+            activeListing
+              ? t('aura_listing_placeholder', 'Bu ilan hakkında bir soru sor')
+              : t('aura_placeholder', "Aura'ya bir soru sor")
+          }
           className="max-h-40 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-base text-text-primary placeholder:text-text-tertiary focus:outline-none"
         />
         <button
@@ -412,7 +482,13 @@ export const AuraChatPage = () => {
       <header className="shrink-0 border-b border-border-light">
         <div className="mx-auto flex min-h-14 max-w-5xl items-center gap-2 px-4 sm:px-6">
           <h1 className="min-w-0 flex-1 text-lg font-bold text-text-primary">Aura</h1>
-          <Button variant="ghost" size="md" onClick={() => setShowMemoryHub(true)} disabled={userId == null} aria-label={t('aura_memory', 'Hafıza')}>
+          <Button
+            variant="ghost"
+            size="md"
+            onClick={() => setShowMemoryHub(true)}
+            disabled={userId == null}
+            aria-label={t('aura_memory', 'Hafıza')}
+          >
             <BrainCircuit className="h-4 w-4" strokeWidth={1.5} aria-hidden />
             <span className="hidden sm:inline">{t('aura_memory', 'Hafıza')}</span>
           </Button>
@@ -438,20 +514,32 @@ export const AuraChatPage = () => {
       </header>
 
       <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto">
-        <div className={`mx-auto flex flex-col gap-8 px-4 sm:px-6 ${activeListing ? 'max-w-5xl py-6 lg:flex-row-reverse lg:items-start lg:justify-between lg:gap-16 lg:py-8' : 'max-w-3xl py-8'}`}>
-          {activeListing && <ListingAside listing={activeListing} onDetach={() => setDetachedListingId(activeListing.id)} />}
+        <div
+          className={`mx-auto flex flex-col gap-8 px-4 sm:px-6 ${activeListing ? 'max-w-5xl py-6 lg:flex-row-reverse lg:items-start lg:justify-between lg:gap-16 lg:py-8' : 'max-w-3xl py-8'}`}
+        >
+          {activeListing && (
+            <ListingAside listing={activeListing} onDetach={() => setDetachedListingId(activeListing.id)} />
+          )}
 
           <div className={`min-w-0 flex-1 ${activeListing ? 'lg:max-w-2xl' : ''}`}>
             {started ? (
               <div className="space-y-8">
                 <div className="space-y-8" aria-live="polite">
-                  {conversation.map((m) => (m.role === 'user'
-                    ? <UserMessage key={m.id} message={m} />
-                    : <AssistantMessage key={m.id} message={m} copied={copiedId === m.id} onCopy={copyToClipboard} />
-                  ))}
+                  {conversation.map((m) =>
+                    m.role === 'user' ? (
+                      <UserMessage key={m.id} message={m} />
+                    ) : (
+                      <AssistantMessage key={m.id} message={m} copied={copiedId === m.id} onCopy={copyToClipboard} />
+                    ),
+                  )}
                 </div>
                 {activeListing && !isSending && openPrompts.length > 0 && (
-                  <PromptList title={t('aura_listing_more_prompts', 'Bu ilan için sorabilirsin')} prompts={openPrompts} disabled={quotaExhausted} onPick={send} />
+                  <PromptList
+                    title={t('aura_listing_more_prompts', 'Bu ilan için sorabilirsin')}
+                    prompts={openPrompts}
+                    disabled={quotaExhausted}
+                    onPick={send}
+                  />
                 )}
               </div>
             ) : (
@@ -463,12 +551,23 @@ export const AuraChatPage = () => {
                 </h2>
                 <p className="mb-6 mt-2 text-base text-text-secondary">
                   {activeListing
-                    ? t('aura_listing_intro_text', 'Fiyatı değerlendirir, satıcıya yazacağın teklifi hazırlar, dikkat etmen gerekenleri sıralarım.')
-                    : t('aura_intro_text', 'İlan bulurum, fiyatı değerlendiririm, satıcıya yazacağın mesajı hazırlarım.')}
+                    ? t(
+                        'aura_listing_intro_text',
+                        'Fiyatı değerlendirir, satıcıya yazacağın teklifi hazırlar, dikkat etmen gerekenleri sıralarım.',
+                      )
+                    : t(
+                        'aura_intro_text',
+                        'İlan bulurum, fiyatı değerlendiririm, satıcıya yazacağın mesajı hazırlarım.',
+                      )}
                 </p>
                 {composer}
                 <div className="mt-10">
-                  <PromptList title={t('aura_start_here', 'Buradan başlayabilirsin')} prompts={prompts} disabled={isSending || quotaExhausted} onPick={send} />
+                  <PromptList
+                    title={t('aura_start_here', 'Buradan başlayabilirsin')}
+                    prompts={prompts}
+                    disabled={isSending || quotaExhausted}
+                    onPick={send}
+                  />
                 </div>
                 {userId != null && <MemoryLine onEdit={() => setShowMemoryHub(true)} />}
               </div>
@@ -495,7 +594,11 @@ export const AuraChatPage = () => {
         title={t('aura_memory_title', 'Aura seni böyle tanıyor')}
         description={t('aura_memory_description', 'Cevaplarını buna göre verir. Değiştirdiklerin hemen kaydedilir.')}
         size="lg"
-        footer={<Button variant="soft" onClick={() => setShowMemoryHub(false)}>{t('close', 'Kapat')}</Button>}
+        footer={
+          <Button variant="soft" onClick={() => setShowMemoryHub(false)}>
+            {t('close', 'Kapat')}
+          </Button>
+        }
       >
         <AuraMemoryProfileHub />
       </Modal>
@@ -505,10 +608,16 @@ export const AuraChatPage = () => {
         onClose={() => setConfirmClear(false)}
         title={t('aura_clear_history', 'Sohbet geçmişini temizle')}
         size="sm"
-        footer={<>
-          <Button variant="soft" onClick={() => setConfirmClear(false)}>{t('give_up', 'Vazgeç')}</Button>
-          <Button variant="destructive" onClick={handleClearHistory}>{t('clear', 'Temizle')}</Button>
-        </>}
+        footer={
+          <>
+            <Button variant="soft" onClick={() => setConfirmClear(false)}>
+              {t('give_up', 'Vazgeç')}
+            </Button>
+            <Button variant="destructive" onClick={handleClearHistory}>
+              {t('clear', 'Temizle')}
+            </Button>
+          </>
+        }
       >
         <p className="text-base text-text-secondary">
           {t('aura_clear_history_confirm', 'Aura ile tüm sohbet geçmişin silinecek. Bu işlem geri alınamaz.')}

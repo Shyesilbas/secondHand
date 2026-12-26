@@ -41,7 +41,10 @@ const CartItemCard = ({
   const hasCampaign = hasCampaignOnLine(shownLine);
   const currency = item.listing?.currency;
 
-  const sellerName = [item.listing?.sellerName, item.listing?.sellerSurname].filter(Boolean).join(' ') || item.listing?.sellerName || t('seller', 'Satıcı');
+  const sellerName =
+    [item.listing?.sellerName, item.listing?.sellerSurname].filter(Boolean).join(' ') ||
+    item.listing?.sellerName ||
+    t('seller', 'Satıcı');
   const sellerId = item.listing?.sellerId;
 
   const { stats: sellerStats } = useUserReviewStats(sellerId);
@@ -49,7 +52,8 @@ const CartItemCard = ({
   const sellerTotalReviews = sellerStats?.totalReviews || 0;
 
   const maxStock = item?.listing?.quantity;
-  const isLowStock = maxStock != null && Number.isFinite(Number(maxStock)) && Number(maxStock) > 0 && Number(maxStock) < 5;
+  const isLowStock =
+    maxStock != null && Number.isFinite(Number(maxStock)) && Number(maxStock) > 0 && Number(maxStock) < 5;
 
   const detailUrl = item.listing?.id ? ROUTES.LISTING_DETAIL(item.listing.id) : null;
   const itemTitle = item.listing?.title || t('item', 'ürün');
@@ -60,7 +64,10 @@ const CartItemCard = ({
         {/* Thumbnail */}
         <div className="relative shrink-0">
           {detailUrl ? (
-            <Link to={detailUrl} className="block overflow-hidden rounded-lg bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <Link
+              to={detailUrl}
+              className="block overflow-hidden rounded-lg bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            >
               {item.listing?.imageUrl ? (
                 <img
                   src={fitCloudinaryUrl(item.listing.imageUrl, { width: 288, height: 288 })}
@@ -74,8 +81,9 @@ const CartItemCard = ({
                 />
               ) : null}
               <div
-                className={`h-24 w-24 items-center justify-center bg-secondary-200 sm:h-36 sm:w-36 ${item.listing?.imageUrl ? 'hidden' : 'flex'
-                  }`}
+                className={`h-24 w-24 items-center justify-center bg-secondary-200 sm:h-36 sm:w-36 ${
+                  item.listing?.imageUrl ? 'hidden' : 'flex'
+                }`}
               >
                 <span className="text-sm font-semibold text-text-tertiary">
                   {item.listing?.title?.charAt(0)?.toUpperCase() || '?'}
@@ -124,15 +132,17 @@ const CartItemCard = ({
                   {sellerTotalReviews > 0 && (
                     <span className="inline-flex items-center gap-0.5 tabular-nums text-text-tertiary">
                       <span aria-hidden>·</span>
-                      <Star className="h-3.5 w-3.5 fill-status-warning text-status-warning" aria-hidden strokeWidth={1.5} />
+                      <Star
+                        className="h-3.5 w-3.5 fill-status-warning text-status-warning"
+                        aria-hidden
+                        strokeWidth={1.5}
+                      />
                       <span>{sellerRating.toFixed(1)}</span>
                       <span>({sellerTotalReviews})</span>
                     </span>
                   )}
 
-                  {item.listing?.city && (
-                    <span className="text-text-tertiary">· {item.listing.city}</span>
-                  )}
+                  {item.listing?.city && <span className="text-text-tertiary">· {item.listing.city}</span>}
                 </div>
               </div>
 
@@ -145,7 +155,7 @@ const CartItemCard = ({
                 className="-mr-2 -mt-1 !h-10 !w-10 shrink-0"
                 aria-label={t('remove_item_from_cart', {
                   defaultValue: '{{title}} ürününü sepetten kaldır',
-                  title: itemTitle
+                  title: itemTitle,
                 })}
               >
                 <X className="h-5 w-5" strokeWidth={1.5} aria-hidden />
@@ -155,7 +165,9 @@ const CartItemCard = ({
             {(isLowStock || hasCampaign) && (
               <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm font-semibold">
                 {hasCampaign && (
-                  <span className="text-status-error-text">{shownLine?.appliedCampaign?.name || t('campaign', 'Kampanya')}</span>
+                  <span className="text-status-error-text">
+                    {shownLine?.appliedCampaign?.name || t('campaign', 'Kampanya')}
+                  </span>
                 )}
                 {isLowStock && (
                   <span className="tabular-nums text-status-warning-text">
@@ -177,7 +189,7 @@ const CartItemCard = ({
                 className="flex h-10 w-10 items-center justify-center rounded-full text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:hover:bg-transparent"
                 aria-label={t('decrease_item_quantity', {
                   defaultValue: '{{title}} adedini azalt',
-                  title: itemTitle
+                  title: itemTitle,
                 })}
               >
                 <Minus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
@@ -195,7 +207,7 @@ const CartItemCard = ({
                 className="flex h-10 w-10 items-center justify-center rounded-full text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:hover:bg-transparent"
                 aria-label={t('increase_item_quantity', {
                   defaultValue: '{{title}} adedini artır',
-                  title: itemTitle
+                  title: itemTitle,
                 })}
               >
                 <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
@@ -204,7 +216,10 @@ const CartItemCard = ({
 
             {/* Price display */}
             {shownLine ? (
-              <div className={`text-right transition-opacity duration-150 ${isRepricing ? 'opacity-50' : ''}`} aria-busy={isRepricing}>
+              <div
+                className={`text-right transition-opacity duration-150 ${isRepricing ? 'opacity-50' : ''}`}
+                aria-busy={isRepricing}
+              >
                 <div className="flex items-baseline justify-end gap-1.5">
                   {hasCampaign && (
                     <span className="text-sm tabular-nums text-text-tertiary line-through">

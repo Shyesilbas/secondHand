@@ -746,6 +746,7 @@ def redis_section():
     purposes = {
         "v4:inventory:stock:": "İlanın satılabilir adedi (TTL yok)",
         "v4:inventory:reservation:": "Kullanıcının checkout'ta tuttuğu adet",
+        "v4:inventory:holds:": "Kullanıcı bazında stoktan düşülmüş adetler (TTL yok)",
         "v4:inventory:pending:": "Ödemesi alınmış, PostgreSQL'den henüz düşülmemiş adet",
         "v4:coupon:usage:global:": "Kuponun toplam kullanım sayacı",
         "v4:coupon:usage:user:": "Kuponun kullanıcı başına kullanım sayacı",

@@ -24,12 +24,12 @@ const ListingGallery = ({ images, title }) => {
     setFailed(false);
   }, [current]);
 
-  const showPrevious = useCallback(() => setIndex(i => (i === 0 ? Math.max(count - 1, 0) : i - 1)), [count]);
-  const showNext = useCallback(() => setIndex(i => (i + 1 >= count ? 0 : i + 1)), [count]);
+  const showPrevious = useCallback(() => setIndex((i) => (i === 0 ? Math.max(count - 1, 0) : i - 1)), [count]);
+  const showNext = useCallback(() => setIndex((i) => (i + 1 >= count ? 0 : i + 1)), [count]);
 
   useEffect(() => {
     if (count < 2) return undefined;
-    const handler = e => {
+    const handler = (e) => {
       if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
       if (e.target.closest?.('[role="dialog"]') && !isViewerOpen) return;
       if (e.key === 'ArrowLeft') showPrevious();
@@ -39,10 +39,10 @@ const ListingGallery = ({ images, title }) => {
     return () => window.removeEventListener('keydown', handler);
   }, [count, isViewerOpen, showPrevious, showNext]);
 
-  const onTouchStart = e => {
+  const onTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
   };
-  const onTouchEnd = e => {
+  const onTouchEnd = (e) => {
     if (touchStartX.current == null) return;
     const delta = e.changedTouches[0].clientX - touchStartX.current;
     touchStartX.current = null;
@@ -83,7 +83,9 @@ const ListingGallery = ({ images, title }) => {
           <div className="flex h-full flex-col items-center justify-center p-8 text-center">
             <Package className="mb-3 h-5 w-5 text-text-muted" strokeWidth={1.5} aria-hidden />
             <p className="text-sm font-medium text-text-secondary">{t('no_image_available', 'Görsel Yok')}</p>
-            <p className="mt-1 text-sm text-text-tertiary">{t('seller_no_upload', 'Satıcı bu ilan için görsel eklemedi.')}</p>
+            <p className="mt-1 text-sm text-text-tertiary">
+              {t('seller_no_upload', 'Satıcı bu ilan için görsel eklemedi.')}
+            </p>
           </div>
         )}
 
@@ -127,7 +129,12 @@ const ListingGallery = ({ images, title }) => {
               aria-label={t('photo_n', { defaultValue: 'Fotoğraf {{n}}', n: idx + 1 })}
               aria-current={idx === index ? 'true' : undefined}
             >
-              <img src={optimizeCloudinaryUrl(url, { width: 200 })} alt="" className="h-full w-full object-cover" loading="lazy" />
+              <img
+                src={optimizeCloudinaryUrl(url, { width: 200 })}
+                alt=""
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
             </button>
           ))}
         </div>
@@ -150,10 +157,20 @@ const ListingGallery = ({ images, title }) => {
           )}
           {count > 1 && (
             <>
-              <button type="button" onClick={showPrevious} className={`${NAV_BUTTON} left-0`} aria-label={t('previous', 'Önceki')}>
+              <button
+                type="button"
+                onClick={showPrevious}
+                className={`${NAV_BUTTON} left-0`}
+                aria-label={t('previous', 'Önceki')}
+              >
                 <ChevronLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden />
               </button>
-              <button type="button" onClick={showNext} className={`${NAV_BUTTON} right-0`} aria-label={t('next', 'Sonraki')}>
+              <button
+                type="button"
+                onClick={showNext}
+                className={`${NAV_BUTTON} right-0`}
+                aria-label={t('next', 'Sonraki')}
+              >
                 <ChevronRight className="h-5 w-5" strokeWidth={1.5} aria-hidden />
               </button>
             </>

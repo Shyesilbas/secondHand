@@ -17,7 +17,9 @@ import { Badge, Button, EmptyState, ErrorState, PageHeader, Skeleton } from '../
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 import { activeLocale } from '../../common/utils/locale.js';
 
-const Panel = ({ children }) => <section className="rounded-lg border border-border-light bg-background-primary p-6 sm:p-8">{children}</section>;
+const Panel = ({ children }) => (
+  <section className="rounded-lg border border-border-light bg-background-primary p-6 sm:p-8">{children}</section>
+);
 
 /** Uygulama içi sipariş kargo özeti (/profile/orders/... veya /profile/i-sold/... altında kullanılabilir.) */
 const OrderShipmentPage = () => {
@@ -29,11 +31,16 @@ const OrderShipmentPage = () => {
   const isSellerView = location.pathname.includes(`${ROUTES.I_SOLD}/`);
   const scope = isSellerView ? 'seller' : 'buyer';
 
-  const { data: order, isLoading, error, refetch } = useQuery({
+  const {
+    data: order,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: QUERY_KEYS.orders.shipment(scope, orderId),
     queryFn: () => (isSellerView ? orderService.getSellerOrderById(orderId) : orderService.getById(orderId)),
     enabled: Boolean(orderId),
-    staleTime: ORDER_TIME.ORDERS_LIST_STALE_MS
+    staleTime: ORDER_TIME.ORDERS_LIST_STALE_MS,
   });
 
   const orderPath = isSellerView ? ROUTES.SOLD_ORDER_DETAIL(orderId) : ROUTES.MY_ORDER_DETAIL(orderId);
@@ -56,10 +63,16 @@ const OrderShipmentPage = () => {
     navigator.clipboard
       .writeText(String(n))
       .then(() => {
-        notification.showSuccess(t('copied', 'Kopyalandı'), t('tracking_number_copied', 'Takip numarası panoya kopyalandı.'));
+        notification.showSuccess(
+          t('copied', 'Kopyalandı'),
+          t('tracking_number_copied', 'Takip numarası panoya kopyalandı.'),
+        );
       })
       .catch(() => {
-        notification.showWarning(t('clipboard', 'Pano'), t('copy_failed_manual', 'Kopyalanamadı — numarayı elle seçin.'));
+        notification.showWarning(
+          t('clipboard', 'Pano'),
+          t('copy_failed_manual', 'Kopyalanamadı — numarayı elle seçin.'),
+        );
       });
   };
 
@@ -73,7 +86,10 @@ const OrderShipmentPage = () => {
       <PageContainer narrow className="space-y-8 pt-6">
         <PageHeader
           back={
-            <Link to={orderPath} className="-ml-1 inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-sm font-semibold text-text-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <Link
+              to={orderPath}
+              className="-ml-1 inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-sm font-semibold text-text-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
               {t('back_to_order', 'Siparişe dön')}
             </Link>
@@ -118,7 +134,10 @@ const OrderShipmentPage = () => {
               <EmptyState
                 icon={Package}
                 title={t('no_shipment_yet', 'Henüz kargo yok')}
-                description={t('shipping_details_appear_after_the_seller', 'Kargo detayları satıcı ürünü gönderdikten sonra görünür.')}
+                description={t(
+                  'shipping_details_appear_after_the_seller',
+                  'Kargo detayları satıcı ürünü gönderdikten sonra görünür.',
+                )}
               />
             )}
             {order.shipping?.trackingNumber ? (
@@ -132,7 +151,9 @@ const OrderShipmentPage = () => {
 
             {order.orderItems?.length ? (
               <section>
-                <h2 className="mb-3 text-xl font-semibold tracking-tight text-text-primary">{t('od_order_items', 'Sipariş ürünleri')}</h2>
+                <h2 className="mb-3 text-xl font-semibold tracking-tight text-text-primary">
+                  {t('od_order_items', 'Sipariş ürünleri')}
+                </h2>
                 <ul className="divide-y divide-border-light">
                   {order.orderItems.map((item) => (
                     <li

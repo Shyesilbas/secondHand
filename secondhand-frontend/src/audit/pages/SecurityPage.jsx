@@ -5,11 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuditLogsPagination } from '../hooks/useAuditLogsPagination.js';
 import { useAuth, useAuthState } from '../../auth/AuthContext.jsx';
 import { authService } from '../../auth/services/authService.js';
-import {
-  ArrowLeft,
-  LogOut,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { ArrowLeft, LogOut, SlidersHorizontal } from 'lucide-react';
 import SecuritySummary from '../components/SecuritySummary.jsx';
 import SecurityDevices from '../components/SecurityDevices.jsx';
 import SecurityFilters from '../components/SecurityFilters.jsx';
@@ -90,7 +86,7 @@ const SecurityPage = () => {
           title={t('security_privacy', 'Güvenlik ve Gizlilik')}
           subtitle={t(
             'keep_track_of_where_you_ve_signed_in_and',
-            'Giriş yaptığınız yerleri takip edin ve hesap güvenliğinizdeki değişiklikleri izleyin.'
+            'Giriş yaptığınız yerleri takip edin ve hesap güvenliğinizdeki değişiklikleri izleyin.',
           )}
           actions={
             <Button
@@ -126,9 +122,7 @@ const SecurityPage = () => {
           {/* Card Controls Header */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-light px-5 py-4">
             <div className="flex items-center gap-2.5">
-              <h2 className="text-sm font-semibold text-text-primary">
-                {t('login_activity', 'Giriş Aktivitesi')}
-              </h2>
+              <h2 className="text-sm font-semibold text-text-primary">{t('login_activity', 'Giriş Aktivitesi')}</h2>
               <span className="text-sm tabular-nums text-text-tertiary">
                 {totalElements} {t('events', 'kayıt')}
               </span>
@@ -141,9 +135,7 @@ const SecurityPage = () => {
             >
               <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
               <span>{showFilters ? t('hide_filters', 'Filtreleri Gizle') : t('filter_activity', 'Filtrele')}</span>
-              {hasActiveFilters && (
-                <span className="h-1.5 w-1.5 rounded-full bg-status-warning" aria-hidden />
-              )}
+              {hasActiveFilters && <span className="h-1.5 w-1.5 rounded-full bg-status-warning" aria-hidden />}
             </Button>
           </div>
 

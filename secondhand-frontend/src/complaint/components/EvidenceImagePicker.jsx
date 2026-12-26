@@ -26,7 +26,7 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
       return;
     }
     if (problem === 'size') {
-      setError(t('complaint_upload_too_large', 'Her görsel 10MB\'dan küçük olmalıdır.'));
+      setError(t('complaint_upload_too_large', "Her görsel 10MB'dan küçük olmalıdır."));
       return;
     }
     try {
@@ -40,7 +40,9 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-sm font-semibold text-text-primary">{t('complaint_evidence_images', 'Kanıt görselleri (isteğe bağlı)')}</span>
+        <span className="text-sm font-semibold text-text-primary">
+          {t('complaint_evidence_images', 'Kanıt görselleri (isteğe bağlı)')}
+        </span>
         <span className="text-xs tabular-nums text-text-tertiary">
           {urls.length}/{COMPLAINT_DEFAULTS.MAX_EVIDENCE_IMAGES}
         </span>
@@ -48,7 +50,11 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
       <div className="flex flex-wrap gap-2">
         {urls.map((url) => (
           <div key={url} className="relative h-20 w-20 overflow-hidden rounded-md">
-            <img src={url} alt={t('complaint_evidence_image', 'Kanıt görseli')} className="h-full w-full object-cover" />
+            <img
+              src={url}
+              alt={t('complaint_evidence_image', 'Kanıt görseli')}
+              className="h-full w-full object-cover"
+            />
             <button
               type="button"
               onClick={() => onChange(urls.filter((u) => u !== url))}

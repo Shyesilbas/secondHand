@@ -11,7 +11,11 @@ const AdminUserRefCard = ({ title, user }) => {
   return (
     <AdminSection title={title}>
       <div className="space-y-2 text-sm">
-        <AdminUserLink id={user.id} label={user.fullName && user.fullName !== '-' ? user.fullName : user.email} className="font-medium" />
+        <AdminUserLink
+          id={user.id}
+          label={user.fullName && user.fullName !== '-' ? user.fullName : user.email}
+          className="font-medium"
+        />
         <p className="break-all text-text-tertiary">{user.email}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
           <AdminStatusDot group="accountStatus" value={user.accountStatus} />
@@ -21,7 +25,9 @@ const AdminUserRefCard = ({ title, user }) => {
           {user.restricted && (
             <AdminStatusDot
               tone="error"
-              label={t('admin_user_restricted_until', '{{date}} tarihine kadar kısıtlı', { date: fmtDateTime(user.bannedUntil) })}
+              label={t('admin_user_restricted_until', '{{date}} tarihine kadar kısıtlı', {
+                date: fmtDateTime(user.bannedUntil),
+              })}
             />
           )}
         </div>

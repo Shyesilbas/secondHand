@@ -3,7 +3,8 @@ import { formatCurrency } from '../../common/formatters.js';
 
 export const fmtDateTime = (value) => (value ? formatDateTime(value) || '-' : '-');
 
-export const fmtMoney = (value, currency = 'TRY') => (value === null || value === undefined ? '-' : formatCurrency(value, currency));
+export const fmtMoney = (value, currency = 'TRY') =>
+  value === null || value === undefined ? '-' : formatCurrency(value, currency);
 
 export const fullName = (name, surname) => [name, surname].filter(Boolean).join(' ') || '-';
 
@@ -18,8 +19,9 @@ export const remainingSla = (t, dueAt, status) => {
   const m = mins % 60;
   return {
     overdue: false,
-    text: h > 0
-      ? t('admin_sla_hours', '{{h}} sa {{m}} dk kaldı', { h, m })
-      : t('admin_sla_minutes', '{{m}} dk kaldı', { m }),
+    text:
+      h > 0
+        ? t('admin_sla_hours', '{{h}} sa {{m}} dk kaldı', { h, m })
+        : t('admin_sla_minutes', '{{m}} dk kaldı', { m }),
   };
 };

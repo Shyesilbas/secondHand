@@ -43,7 +43,14 @@ export const ChoiceTile = ({ name, checked, onSelect, title, description, disabl
       checked ? 'border-accent-teal ring-1 ring-accent-teal' : 'border-border'
     } ${disabled ? 'opacity-60' : `cursor-pointer ${checked ? '' : 'hover:border-card-border-hover'}`}`}
   >
-    <input type="radio" name={name} checked={checked} disabled={disabled} onChange={onSelect} className="mt-0.5 h-4 w-4 shrink-0 accent-accent-teal focus:outline-none" />
+    <input
+      type="radio"
+      name={name}
+      checked={checked}
+      disabled={disabled}
+      onChange={onSelect}
+      className="mt-0.5 h-4 w-4 shrink-0 accent-accent-teal focus:outline-none"
+    />
     <span className="min-w-0">
       <span className="block font-semibold text-text-primary">{title}</span>
       {description && <span className="mt-0.5 block text-text-secondary">{description}</span>}
@@ -59,7 +66,9 @@ export const Chip = ({ selected, onClick, disabled = false, children }) => (
     disabled={disabled}
     onClick={onClick}
     className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 ${
-      selected ? 'bg-text-primary text-background-primary' : 'bg-background-tertiary text-text-secondary hover:bg-secondary-200 hover:text-text-primary'
+      selected
+        ? 'bg-text-primary text-background-primary'
+        : 'bg-background-tertiary text-text-secondary hover:bg-secondary-200 hover:text-text-primary'
     }`}
   >
     {children}
@@ -103,7 +112,9 @@ export const UnitInput = ({ unit, className = '', ...props }) => (
   <span className="relative block">
     <input className={`${className} ${unit ? 'pr-20' : ''}`} {...props} />
     {unit && (
-      <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm font-semibold text-text-tertiary">{unit}</span>
+      <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm font-semibold text-text-tertiary">
+        {unit}
+      </span>
     )}
   </span>
 );
@@ -112,7 +123,17 @@ export const UnitInput = ({ unit, className = '', ...props }) => (
  * Short option list shown at once instead of a dropdown. `options` are `{ value, label }`; picking the chosen
  * option again clears it when the field is optional. More than `maxVisible` options fold behind a button.
  */
-export const ChoicePills = ({ label, note, options, value, multiple = false, optional = false, showOptional = optional, maxVisible = 10, onChange }) => {
+export const ChoicePills = ({
+  label,
+  note,
+  options,
+  value,
+  multiple = false,
+  optional = false,
+  showOptional = optional,
+  maxVisible = 10,
+  onChange,
+}) => {
   const { t } = useTranslation();
   const labelId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -123,7 +144,9 @@ export const ChoicePills = ({ label, note, options, value, multiple = false, opt
 
   const pick = (option) => {
     if (multiple) {
-      onChange(isChosen(option) ? value.filter((v) => String(v) !== String(option.value)) : [...(value || []), option.value]);
+      onChange(
+        isChosen(option) ? value.filter((v) => String(v) !== String(option.value)) : [...(value || []), option.value],
+      );
     } else if (!isChosen(option)) {
       onChange(option.value);
     } else if (optional) {
@@ -133,7 +156,9 @@ export const ChoicePills = ({ label, note, options, value, multiple = false, opt
 
   return (
     <div role="group" aria-labelledby={labelId}>
-      <FieldLabel as="span" id={labelId} optional={showOptional}>{label}</FieldLabel>
+      <FieldLabel as="span" id={labelId} optional={showOptional}>
+        {label}
+      </FieldLabel>
       {note && <p className="-mt-0.5 mb-2 text-sm text-text-tertiary">{note}</p>}
       <div className="flex flex-wrap gap-2">
         {visible.map((option) => (
@@ -159,12 +184,22 @@ export const SwitchRow = ({ name, checked, onChange, label, description, disable
       <span className="block text-base font-semibold text-text-primary">{label}</span>
       {description && <span className="mt-0.5 block text-sm text-text-tertiary">{description}</span>}
     </span>
-    <input type="checkbox" role="switch" name={name} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+    <input
+      type="checkbox"
+      role="switch"
+      name={name}
+      checked={checked}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.checked)}
+      className="peer sr-only"
+    />
     <span
       aria-hidden
       className={`flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-border-focus peer-focus-visible:ring-offset-2 ${checked ? 'bg-primary' : 'bg-border-dark'}`}
     >
-      <span className={`h-6 w-6 rounded-full bg-white transition-transform duration-150 motion-reduce:transition-none ${checked ? 'translate-x-5' : ''}`} />
+      <span
+        className={`h-6 w-6 rounded-full bg-white transition-transform duration-150 motion-reduce:transition-none ${checked ? 'translate-x-5' : ''}`}
+      />
     </span>
   </label>
 );
@@ -175,16 +210,23 @@ export const YesNoRow = ({ label, value, onChange }) => {
   const labelId = useId();
   return (
     <div role="group" aria-labelledby={labelId} className="flex items-center gap-4 py-3.5">
-      <span id={labelId} className="min-w-0 flex-1 text-base font-semibold text-text-primary">{label}</span>
+      <span id={labelId} className="min-w-0 flex-1 text-base font-semibold text-text-primary">
+        {label}
+      </span>
       <span className="flex shrink-0 rounded-full bg-background-tertiary p-0.5">
-        {[[true, t('yes', 'Evet')], [false, t('no', 'Hayır')]].map(([answer, text]) => (
+        {[
+          [true, t('yes', 'Evet')],
+          [false, t('no', 'Hayır')],
+        ].map(([answer, text]) => (
           <button
             key={text}
             type="button"
             aria-pressed={value === answer}
             onClick={() => onChange(value === answer ? null : answer)}
             className={`h-10 rounded-full px-4 text-sm font-semibold transition-colors duration-150 ${FOCUS} ${
-              value === answer ? 'bg-background-primary text-text-primary shadow-sm' : 'text-text-tertiary hover:text-text-primary'
+              value === answer
+                ? 'bg-background-primary text-text-primary shadow-sm'
+                : 'text-text-tertiary hover:text-text-primary'
             }`}
           >
             {text}
@@ -220,8 +262,16 @@ export const QuantityStepper = ({ id, name, value, onChange, min = 1, hasError =
   const step = (delta) => onChange(String(Math.max(min, (Number.isFinite(current) ? current : min) + delta)));
   const button = `flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-background-tertiary disabled:opacity-40 ${FOCUS}`;
   return (
-    <span className={`flex h-14 items-center rounded-md border bg-background-primary px-1.5 ${hasError ? 'border-status-error' : 'border-border'}`}>
-      <button type="button" onClick={() => step(-1)} disabled={current <= min} aria-label={t('decrease', 'Azalt')} className={button}>
+    <span
+      className={`flex h-14 items-center rounded-md border bg-background-primary px-1.5 ${hasError ? 'border-status-error' : 'border-border'}`}
+    >
+      <button
+        type="button"
+        onClick={() => step(-1)}
+        disabled={current <= min}
+        aria-label={t('decrease', 'Azalt')}
+        className={button}
+      >
         <Minus className="h-5 w-5" strokeWidth={1.5} aria-hidden />
       </button>
       <input

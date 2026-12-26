@@ -1,5 +1,5 @@
 import PageContainer from '@/common/components/layout/PageContainer';
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuthState } from '../../auth/AuthContext.jsx';
@@ -61,7 +61,9 @@ const DetailSkeleton = () => (
         <div className="space-y-4 lg:col-span-7">
           <Skeleton className="aspect-square w-full rounded-xl" />
           <div className="hidden gap-3 sm:flex">
-            {['a', 'b', 'c', 'd'].map(k => <Skeleton key={k} className="h-20 w-20 shrink-0 rounded-md" />)}
+            {['a', 'b', 'c', 'd'].map((k) => (
+              <Skeleton key={k} className="h-20 w-20 shrink-0 rounded-md" />
+            ))}
           </div>
         </div>
         <div className="space-y-6 lg:col-span-5">
@@ -81,14 +83,16 @@ const DetailError = ({ error, onRetry }) => {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background-page p-4">
       <ErrorState
-        title={error ? t("listing_load_failed", "İlan yüklenemedi.") : t("listing_unavailable", "İlan Kullanılamıyor")}
-        description={error || t("listing_unavailable_desc", "Bu ilan yayından kaldırılmış, satılmış veya silinmiş olabilir.")}
+        title={error ? t('listing_load_failed', 'İlan yüklenemedi.') : t('listing_unavailable', 'İlan Kullanılamıyor')}
+        description={
+          error || t('listing_unavailable_desc', 'Bu ilan yayından kaldırılmış, satılmış veya silinmiş olabilir.')
+        }
         onRetry={onRetry}
         className="w-full max-w-md"
       />
       <Link to={ROUTES.LISTINGS} className={buttonClasses('secondary', 'sm')}>
         <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-        <span>{t("back_to_listings", "İlanlara Dön")}</span>
+        <span>{t('back_to_listings', 'İlanlara Dön')}</span>
       </Link>
     </div>
   );
@@ -97,7 +101,9 @@ const DetailError = ({ error, onRetry }) => {
 const DetailSection = ({ id, title, action, children }) => (
   <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-32">
     <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight text-text-primary">{title}</h2>
+      <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight text-text-primary">
+        {title}
+      </h2>
       {action}
     </div>
     {children}
@@ -125,7 +131,7 @@ const ListingDetailPage = () => {
 
   const { cartReservations, activeViewers } = useActiveReservationCount(listing?.id, {
     enablePolling: true,
-    pollInterval: 10 * MINUTE_MS
+    pollInterval: 10 * MINUTE_MS,
   });
 
   const images = useMemo(() => {
@@ -134,7 +140,10 @@ const ListingDetailPage = () => {
   }, [listing?.imageUrls, listing?.imageUrl]);
 
   const isOwner = isAuthenticated && user?.id === listing?.sellerId;
-  const hasCampaign = listing?.campaignId && listing?.campaignPrice != null && parseFloat(listing?.campaignPrice) < parseFloat(listing?.price);
+  const hasCampaign =
+    listing?.campaignId &&
+    listing?.campaignPrice != null &&
+    parseFloat(listing?.campaignPrice) < parseFloat(listing?.price);
   const displayPrice = hasCampaign ? listing?.campaignPrice : listing?.price;
   const discount = hasCampaign ? discountPercent(listing?.price, listing?.campaignPrice) : null;
   const favoriteCount = getListingFavoriteCount(listing);
@@ -175,17 +184,20 @@ const ListingDetailPage = () => {
       document.head.appendChild(scriptEl);
     }
     scriptEl.textContent = JSON.stringify({
-      "@context": "https://schema.org/",
-      "@type": "Product",
-      "name": listing.title,
-      "image": listing.imageUrl ? optimizeCloudinaryUrl(listing.imageUrl, { width: 1200 }) : "",
-      "description": listing.description || "",
-      "offers": {
-        "@type": "Offer",
-        "price": displayPrice?.toString(),
-        "priceCurrency": listing.currency || "TRY",
-        "availability": listing.status === LISTING_STATUS.ACTIVE && Number(listing.quantity ?? 1) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
-      }
+      '@context': 'https://schema.org/',
+      '@type': 'Product',
+      name: listing.title,
+      image: listing.imageUrl ? optimizeCloudinaryUrl(listing.imageUrl, { width: 1200 }) : '',
+      description: listing.description || '',
+      offers: {
+        '@type': 'Offer',
+        price: displayPrice?.toString(),
+        priceCurrency: listing.currency || 'TRY',
+        availability:
+          listing.status === LISTING_STATUS.ACTIVE && Number(listing.quantity ?? 1) > 0
+            ? 'https://schema.org/InStock'
+            : 'https://schema.org/OutOfStock',
+      },
     });
     return () => {
       document.title = prevTitle;
@@ -200,7 +212,7 @@ const ListingDetailPage = () => {
       try {
         await navigator.share({
           title: listing?.title || t('secondhand_listing', 'SecondHand İlanı'),
-          url
+          url,
         });
         return;
       } catch (err) {
@@ -228,25 +240,32 @@ const ListingDetailPage = () => {
   const DetailsComponent = listingTypeRegistry[listing.type]?.detailsComponent;
   const isPurchasableType = !NON_PURCHASABLE_TYPES.includes(listing.type);
   const isActive = listing.status === LISTING_STATUS.ACTIVE;
-  const typeLabel = t(`category_${String(listing.type).toLowerCase()}`, getListingTypeOptions().find(o => o.value === listing.type)?.label ?? listing.type);
-  const locationLabel = [listing.district, listing.city].filter(Boolean).join(', ') || t('location_not_specified', 'Konum belirtilmedi');
+  const typeLabel = t(
+    `category_${String(listing.type).toLowerCase()}`,
+    getListingTypeOptions().find((o) => o.value === listing.type)?.label ?? listing.type,
+  );
+  const locationLabel =
+    [listing.district, listing.city].filter(Boolean).join(', ') || t('location_not_specified', 'Konum belirtilmedi');
   const shouldClampDescription = listing.description?.length > DESCRIPTION_CLAMP_CHARS;
 
   const stockCount = Number(listing.quantity);
   const hasStockInfo = listing.quantity != null && Number.isFinite(stockCount);
   const canPurchase = !isOwner && isPurchasableType && isActive && !(hasStockInfo && stockCount === 0);
   // Vehicles and real estate are single items sold by contact, so a unit count says nothing there.
-  const stock = !hasStockInfo || !isPurchasableType
-    ? null
-    : stockCount === 0
-      ? { label: t('out_of_stock', 'Tükendi') }
-      : stockCount < LOW_STOCK_LIMIT
-        ? { isUrgent: true, label: t('stock_last_n', { defaultValue: 'Son {{count}} adet', count: stockCount }) }
-        : { label: t('stock_in_n', { defaultValue: 'Stokta, {{count}} adet', count: stockCount }) };
+  const stock =
+    !hasStockInfo || !isPurchasableType
+      ? null
+      : stockCount === 0
+        ? { label: t('out_of_stock', 'Tükendi') }
+        : stockCount < LOW_STOCK_LIMIT
+          ? { isUrgent: true, label: t('stock_last_n', { defaultValue: 'Son {{count}} adet', count: stockCount }) }
+          : { label: t('stock_in_n', { defaultValue: 'Stokta, {{count}} adet', count: stockCount }) };
 
   const socialProof = [
-    cartReservations > 0 && t('social_in_carts', { defaultValue: '{{count}} kişinin sepetinde', count: cartReservations }),
-    activeViewers > 0 && t('social_viewed_24h', { defaultValue: 'Son 24 saatte {{count}} kişi inceledi', count: activeViewers })
+    cartReservations > 0 &&
+      t('social_in_carts', { defaultValue: '{{count}} kişinin sepetinde', count: cartReservations }),
+    activeViewers > 0 &&
+      t('social_viewed_24h', { defaultValue: 'Son 24 saatte {{count}} kişi inceledi', count: activeViewers }),
   ].filter(Boolean);
 
   const hasReviews = Number(listing.reviewStats?.totalReviews ?? 0) > 0;
@@ -281,14 +300,24 @@ const ListingDetailPage = () => {
       )}
 
       <PageContainer className="pb-16 pt-4">
-        <nav className="mb-4 flex min-w-0 items-center gap-1.5 text-sm text-text-tertiary" aria-label={t('breadcrumb', 'Sayfa yolu')}>
+        <nav
+          className="mb-4 flex min-w-0 items-center gap-1.5 text-sm text-text-tertiary"
+          aria-label={t('breadcrumb', 'Sayfa yolu')}
+        >
           <Link to={ROUTES.LISTINGS} className="shrink-0 hover:text-text-primary transition-colors">
-            {t("all_listings", "Tüm ilanlar")}
+            {t('all_listings', 'Tüm ilanlar')}
           </Link>
           <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" strokeWidth={1.5} aria-hidden />
-          <Link to={`${ROUTES.LISTINGS}?category=${listing.type}`} className="shrink-0 text-text-secondary transition-colors hover:text-text-primary">{typeLabel}</Link>
+          <Link
+            to={`${ROUTES.LISTINGS}?category=${listing.type}`}
+            className="shrink-0 text-text-secondary transition-colors hover:text-text-primary"
+          >
+            {typeLabel}
+          </Link>
           <ChevronRight className="hidden h-4 w-4 shrink-0 text-text-muted md:block" strokeWidth={1.5} aria-hidden />
-          <span className="hidden truncate text-text-secondary md:inline" aria-current="page">{listing.title}</span>
+          <span className="hidden truncate text-text-secondary md:inline" aria-current="page">
+            {listing.title}
+          </span>
         </nav>
 
         {!isActive && (
@@ -297,7 +326,7 @@ const ListingDetailPage = () => {
               type="warning"
               message={t('listing_not_active', {
                 defaultValue: 'Bu ilan şu anda satışta değil ({{status}}).',
-                status: listingStatusLabel(listing.status)
+                status: listingStatusLabel(listing.status),
               })}
             />
           </div>
@@ -333,21 +362,22 @@ const ListingDetailPage = () => {
         {/* On phones: description, specs, reviews. From lg up the specs sit beside the other two. */}
         <div className="mt-12 grid grid-cols-1 gap-x-12 gap-y-12 lg:mt-16 lg:grid-cols-12 lg:grid-rows-[auto_1fr] xl:gap-x-14">
           <div className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-1">
-            <DetailSection id="description" title={t("about_this_item", "Bu ürün hakkında")}>
+            <DetailSection id="description" title={t('about_this_item', 'Bu ürün hakkında')}>
               <p
-                className={`max-w-prose whitespace-pre-wrap break-words text-base leading-relaxed text-text-secondary ${shouldClampDescription && !isDescriptionExpanded ? 'line-clamp-6' : ''
-                  }`}
+                className={`max-w-prose whitespace-pre-wrap break-words text-base leading-relaxed text-text-secondary ${
+                  shouldClampDescription && !isDescriptionExpanded ? 'line-clamp-6' : ''
+                }`}
               >
-                {listing.description || t("no_description_provided", "Bu ilan için açıklama girilmemiş.")}
+                {listing.description || t('no_description_provided', 'Bu ilan için açıklama girilmemiş.')}
               </p>
               {shouldClampDescription && (
                 <button
                   type="button"
-                  onClick={() => setIsDescriptionExpanded(v => !v)}
+                  onClick={() => setIsDescriptionExpanded((v) => !v)}
                   aria-expanded={isDescriptionExpanded}
                   className="mt-3 rounded text-sm font-semibold text-text-link hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 >
-                  {isDescriptionExpanded ? t("show_less", "Daha az göster") : t("read_more", "Daha fazla oku")}
+                  {isDescriptionExpanded ? t('show_less', 'Daha az göster') : t('read_more', 'Daha fazla oku')}
                 </button>
               )}
             </DetailSection>
@@ -355,7 +385,7 @@ const ListingDetailPage = () => {
 
           {DetailsComponent && (
             <div className="min-w-0 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
-              <DetailSection id="specs" title={t("specifications", "Özellikler")}>
+              <DetailSection id="specs" title={t('specifications', 'Özellikler')}>
                 <DetailsComponent key={listing.id} listing={listing} />
               </DetailSection>
             </div>
@@ -364,7 +394,11 @@ const ListingDetailPage = () => {
           <div className="min-w-0 space-y-12 lg:col-span-7 lg:col-start-1">
             <DetailSection
               id="aura"
-              title={hasReviews ? t('aura_listing_analysis', 'Aura analizi') : t('aura_listing_question', 'Bu ilanı Aura ile değerlendir')}
+              title={
+                hasReviews
+                  ? t('aura_listing_analysis', 'Aura analizi')
+                  : t('aura_listing_question', 'Bu ilanı Aura ile değerlendir')
+              }
               action={
                 <Button variant="soft" onClick={openAura}>
                   <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden />
@@ -372,9 +406,13 @@ const ListingDetailPage = () => {
                 </Button>
               }
             >
-              {hasReviews
-                ? <AuraSummary type="listing" id={listing.id} textClassName="text-base" />
-                : <p className="text-base text-text-secondary">{t('aura_listing_question_desc', 'Fiyatını, durumunu ve benzer ilanları sorabilirsin.')}</p>}
+              {hasReviews ? (
+                <AuraSummary type="listing" id={listing.id} textClassName="text-base" />
+              ) : (
+                <p className="text-base text-text-secondary">
+                  {t('aura_listing_question_desc', 'Fiyatını, durumunu ve benzer ilanları sorabilirsin.')}
+                </p>
+              )}
             </DetailSection>
 
             {isPurchasableType && (
@@ -411,11 +449,20 @@ const ListingDetailPage = () => {
                   {t('make_offer', 'Teklif Ver')}
                 </Button>
                 <Button className="h-11 !px-3" onClick={handleCartClick} disabled={isAddingToCart || !canCheckout}>
-                  {isAddingToCart ? t("adding_to_cart", "Ekleniyor...") : itemIsInCart ? t("go_to_cart_short", "Sepete git") : t("add_to_cart", "Sepete Ekle")}
+                  {isAddingToCart
+                    ? t('adding_to_cart', 'Ekleniyor...')
+                    : itemIsInCart
+                      ? t('go_to_cart_short', 'Sepete git')
+                      : t('add_to_cart', 'Sepete Ekle')}
                 </Button>
               </div>
             ) : (
-              <ContactSellerButton listing={listing} variant="primary" label={t('send_message', 'Mesaj gönder')} className="h-11 shrink-0" />
+              <ContactSellerButton
+                listing={listing}
+                variant="primary"
+                label={t('send_message', 'Mesaj gönder')}
+                className="h-11 shrink-0"
+              />
             )}
           </div>
         </div>

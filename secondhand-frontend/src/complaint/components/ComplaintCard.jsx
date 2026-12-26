@@ -29,8 +29,11 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
   if (!complaint) return null;
   const decided = complaint.status === 'RESOLVED' || complaint.status === 'DISMISSED';
   const tone = COMPLAINT_STATUS_TONES[complaint.status] || 'neutral';
-  const canAppeal = side === 'received' && complaint.appealStatus === 'NONE' && Boolean(complaint.appealDeadline)
-    && new Date(complaint.appealDeadline) > new Date();
+  const canAppeal =
+    side === 'received' &&
+    complaint.appealStatus === 'NONE' &&
+    Boolean(complaint.appealDeadline) &&
+    new Date(complaint.appealDeadline) > new Date();
   const ownPenalty = side === 'filed' && complaint.badFaithReport;
   const targetLabel = complaint.reportedMessageId
     ? t('complaint_target_message', 'Mesaj')
@@ -94,13 +97,13 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
                 <Row label={t('penalty', 'Yaptırım')}>{labelOf(PENALTY_LABELS, complaint.penaltyAction, t)}</Row>
               )}
               {complaint.resolvedAt && (
-                <Row label={t('resolved')}><span className="tabular-nums">{formatDate(complaint.resolvedAt)}</span></Row>
+                <Row label={t('resolved')}>
+                  <span className="tabular-nums">{formatDate(complaint.resolvedAt)}</span>
+                </Row>
               )}
             </div>
             {complaint.adminNotes && (
-              <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-                {complaint.adminNotes}
-              </p>
+              <p className="mt-3 text-sm leading-relaxed text-text-secondary">{complaint.adminNotes}</p>
             )}
             {ownPenalty && (
               <p className="mt-3 text-sm text-status-error-text">

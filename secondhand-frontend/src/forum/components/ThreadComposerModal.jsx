@@ -15,7 +15,11 @@ const DESCRIPTION = { min: 10, max: 4000 };
 const MinLengthHint = ({ length, min }) => {
   const { t } = useTranslation();
   if (length === 0 || length >= min) return null;
-  return <p className="mt-1.5 text-sm text-text-tertiary">{t('min_length_hint', { defaultValue: 'En az {{min}} karakter yaz.', min })}</p>;
+  return (
+    <p className="mt-1.5 text-sm text-text-tertiary">
+      {t('min_length_hint', { defaultValue: 'En az {{min}} karakter yaz.', min })}
+    </p>
+  );
 };
 
 export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => {
@@ -39,8 +43,11 @@ export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => 
   }, [isOpen, defaultCategory]);
 
   const canSubmit = useMemo(
-    () => String(title || '').trim().length >= TITLE.min && String(description || '').trim().length >= DESCRIPTION.min && !submitting,
-    [description, submitting, title]
+    () =>
+      String(title || '').trim().length >= TITLE.min &&
+      String(description || '').trim().length >= DESCRIPTION.min &&
+      !submitting,
+    [description, submitting, title],
   );
 
   const authorPreview = useMemo(() => {
@@ -120,7 +127,12 @@ export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => 
           </legend>
           <div className="flex flex-wrap gap-2">
             {Object.entries(FORUM_CATEGORY_LABELS).map(([id, item]) => (
-              <Chip key={id} selected={selectedCategory === id} onClick={() => setSelectedCategory(id)} disabled={submitting}>
+              <Chip
+                key={id}
+                selected={selectedCategory === id}
+                onClick={() => setSelectedCategory(id)}
+                disabled={submitting}
+              >
                 {t(item.labelKey, item.label)}
               </Chip>
             ))}
@@ -128,7 +140,9 @@ export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => 
         </fieldset>
 
         <div>
-          <FieldLabel htmlFor={titleInputId} counter={`${titleLen}/${TITLE.max}`}>{t('title', 'Başlık')}</FieldLabel>
+          <FieldLabel htmlFor={titleInputId} counter={`${titleLen}/${TITLE.max}`}>
+            {t('title', 'Başlık')}
+          </FieldLabel>
           <input
             id={titleInputId}
             value={title}
@@ -142,7 +156,9 @@ export const ThreadComposerModal = ({ isOpen, onClose, category, onSubmit }) => 
         </div>
 
         <div>
-          <FieldLabel htmlFor={descInputId} counter={`${descLen}/${DESCRIPTION.max}`}>{t('description', 'Açıklama')}</FieldLabel>
+          <FieldLabel htmlFor={descInputId} counter={`${descLen}/${DESCRIPTION.max}`}>
+            {t('description', 'Açıklama')}
+          </FieldLabel>
           <textarea
             id={descInputId}
             rows={6}

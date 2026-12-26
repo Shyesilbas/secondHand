@@ -25,7 +25,7 @@ const PremiumUpgradePlanStep = ({
   acceptedAgreements,
   onAgreementToggle,
   fallbackAccepted,
-  onFallbackToggle
+  onFallbackToggle,
 }) => {
   const { t } = useTranslation();
 
@@ -45,9 +45,7 @@ const PremiumUpgradePlanStep = ({
           <span className="text-3xl font-bold tabular-nums tracking-tight text-text-price">
             {premiumPrice != null ? formatCurrency(premiumPrice, 'TRY') : '—'}
           </span>
-          <span className="text-sm font-normal text-text-secondary">
-            / {t('per_month', 'ay')}
-          </span>
+          <span className="text-sm font-normal text-text-secondary">/ {t('per_month', 'ay')}</span>
         </div>
       </div>
 
@@ -60,10 +58,7 @@ const PremiumUpgradePlanStep = ({
 
         <div className="divide-y divide-border-light text-sm">
           {features.map((feature) => (
-            <div
-              key={feature.label}
-              className="grid grid-cols-12 items-center py-3"
-            >
+            <div key={feature.label} className="grid grid-cols-12 items-center py-3">
               <div className="col-span-5 pr-2 font-medium text-text-primary">{feature.label}</div>
               <div className="col-span-3 tabular-nums text-text-tertiary">{feature.free}</div>
               <div className="col-span-4 flex items-center gap-1.5 font-bold tabular-nums text-text-primary">
@@ -114,7 +109,6 @@ const PremiumUpgradePlanStep = ({
           </label>
         )}
       </div>
-
     </div>
   );
 };

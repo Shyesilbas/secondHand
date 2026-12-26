@@ -51,19 +51,28 @@ const AdminClosedTasksPage = () => {
         <Stat label={t('admin_closed_total', 'Toplam')} value={admin?.totalClosedTasks ?? 0} />
         <Stat
           label={t('admin_closed_avg', 'Ortalama çözüm süresi')}
-          value={admin?.avgResolutionMinutes != null ? t('admin_minutes', '{{n}} dk', { n: Math.round(admin.avgResolutionMinutes) }) : '-'}
+          value={
+            admin?.avgResolutionMinutes != null
+              ? t('admin_minutes', '{{n}} dk', { n: Math.round(admin.avgResolutionMinutes) })
+              : '-'
+          }
         />
       </div>
 
       {months.data?.length > 0 && (
         <div className="rounded-md border border-border-light bg-background-primary p-4 shadow-sm">
-          <p className="mb-3 text-sm text-text-tertiary">{t('admin_acc_monthly_desc', 'Son 6 ayda kapatılan görev sayıları')}</p>
+          <p className="mb-3 text-sm text-text-tertiary">
+            {t('admin_acc_monthly_desc', 'Son 6 ayda kapatılan görev sayıları')}
+          </p>
           <div className="grid grid-cols-6 items-end gap-2">
             {months.data.map((m) => (
               <div key={m.yearMonth} className="flex flex-col items-center gap-1">
                 <span className="text-xs tabular-nums text-text-secondary">{m.closedCount}</span>
                 <div className="flex h-16 w-full items-end rounded-sm bg-background-secondary">
-                  <div className="w-full rounded-sm bg-accent-teal" style={{ height: `${Math.round((m.closedCount / maxMonth) * 100)}%` }} />
+                  <div
+                    className="w-full rounded-sm bg-accent-teal"
+                    style={{ height: `${Math.round((m.closedCount / maxMonth) * 100)}%` }}
+                  />
                 </div>
                 <span className="text-xs tabular-nums text-text-tertiary">{m.yearMonth}</span>
               </div>
@@ -80,7 +89,9 @@ const AdminClosedTasksPage = () => {
           aria-label={t('admin_filter_type', 'Görev tipi')}
         >
           {enumOptions(t, 'taskType', t('admin_all_types', 'Tüm tipler')).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
       </div>
@@ -108,7 +119,9 @@ const AdminClosedTasksPage = () => {
             return (
               <tr key={task.id} className="transition-colors duration-150 hover:bg-background-secondary">
                 <AdminCell className="max-w-xs">
-                  <p className="truncate font-medium text-text-primary" title={task.title}>{task.title}</p>
+                  <p className="truncate font-medium text-text-primary" title={task.title}>
+                    {task.title}
+                  </p>
                   <p className="mt-0.5 text-text-tertiary">
                     <span className="tabular-nums">{task.taskNo}</span> · {enumLabel(t, 'taskType', task.taskType)}
                   </p>
@@ -122,16 +135,22 @@ const AdminClosedTasksPage = () => {
                         <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
                       </Link>
                     ) : (
-                      <span className="text-text-primary">{enumLabel(t, 'referenceType', task.reference.referenceType)}</span>
+                      <span className="text-text-primary">
+                        {enumLabel(t, 'referenceType', task.reference.referenceType)}
+                      </span>
                     )
                   ) : (
                     <span className="text-text-tertiary">-</span>
                   )}
                 </AdminCell>
                 <AdminCell className="max-w-sm">
-                  <p className="line-clamp-2 text-text-secondary" title={task.resolutionNote || ''}>{task.resolutionNote || '-'}</p>
+                  <p className="line-clamp-2 text-text-secondary" title={task.resolutionNote || ''}>
+                    {task.resolutionNote || '-'}
+                  </p>
                 </AdminCell>
-                <AdminCell align="right" className="whitespace-nowrap tabular-nums text-text-tertiary">{fmtDateTime(task.closedAt)}</AdminCell>
+                <AdminCell align="right" className="whitespace-nowrap tabular-nums text-text-tertiary">
+                  {fmtDateTime(task.closedAt)}
+                </AdminCell>
               </tr>
             );
           })}

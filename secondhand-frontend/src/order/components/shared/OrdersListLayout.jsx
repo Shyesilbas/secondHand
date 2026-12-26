@@ -52,8 +52,18 @@ const SearchBox = ({ search }) => {
   const { t } = useTranslation();
   const { searchTerm, setSearchTerm, clearSearch, handleSearch } = search;
   return (
-    <form onSubmit={handleSearch} className="min-w-0 flex-1 sm:w-72 sm:flex-none" role="search" aria-label={t('search_orders', 'Siparişlerde ara')}>
-      <SearchPill value={searchTerm} onChange={setSearchTerm} onClear={clearSearch} placeholder={t('orders_ui_search_placeholder', 'Sipariş no, ürün veya kişi')} />
+    <form
+      onSubmit={handleSearch}
+      className="min-w-0 flex-1 sm:w-72 sm:flex-none"
+      role="search"
+      aria-label={t('search_orders', 'Siparişlerde ara')}
+    >
+      <SearchPill
+        value={searchTerm}
+        onChange={setSearchTerm}
+        onClear={clearSearch}
+        placeholder={t('orders_ui_search_placeholder', 'Sipariş no, ürün veya kişi')}
+      />
     </form>
   );
 };
@@ -92,17 +102,28 @@ const OrdersListLayout = ({ flow, enums, viewMode, emptyText, onStartShopping, a
   if (flow.loading) {
     body = (
       <div className="divide-y divide-border-light" aria-busy="true">
-        {['a', 'b', 'c', 'd'].map((k) => <OrderRowSkeleton key={k} />)}
+        {['a', 'b', 'c', 'd'].map((k) => (
+          <OrderRowSkeleton key={k} />
+        ))}
       </div>
     );
   } else if (flow.error) {
-    body = <ErrorState title={t('orders_load_failed', 'Siparişler yüklenemedi')} description={flow.error} onRetry={flow.refreshAll} />;
+    body = (
+      <ErrorState
+        title={t('orders_load_failed', 'Siparişler yüklenemedi')}
+        description={flow.error}
+        onRetry={flow.refreshAll}
+      />
+    );
   } else if (!orders.length) {
     if (search.isSearchMode) {
       body = (
         <EmptyState
           icon={Search}
-          title={t('orders_ui_search_empty_title', { defaultValue: '"{{q}}" ile eşleşen sipariş bulunamadı', q: search.orderNumber })}
+          title={t('orders_ui_search_empty_title', {
+            defaultValue: '"{{q}}" ile eşleşen sipariş bulunamadı',
+            q: search.orderNumber,
+          })}
           description={t('orders_ui_search_empty_body', 'Sipariş numarasını kontrol edip tekrar deneyin.')}
           primaryAction={{ label: t('orders_ui_clear_search', 'Aramayı temizle'), onClick: search.clearSearch }}
         />
@@ -121,10 +142,19 @@ const OrdersListLayout = ({ flow, enums, viewMode, emptyText, onStartShopping, a
         <EmptyState
           icon={Package}
           title={emptyText}
-          description={isBuyer
-            ? t('orders_ui_empty_buyer_body', 'Binlerce avantajlı ikinci el ilanı keşfedin ve ilk siparişinizi oluşturun.')
-            : t('orders_ui_empty_seller_body', 'Satışa çıkardığınız ürünler alıcı bulduğunda burada listelenecektir.')}
-          primaryAction={onStartShopping ? { label: t('orders_ui_start_shopping', 'Alışverişe başla'), onClick: onStartShopping } : undefined}
+          description={
+            isBuyer
+              ? t(
+                  'orders_ui_empty_buyer_body',
+                  'Binlerce avantajlı ikinci el ilanı keşfedin ve ilk siparişinizi oluşturun.',
+                )
+              : t('orders_ui_empty_seller_body', 'Satışa çıkardığınız ürünler alıcı bulduğunda burada listelenecektir.')
+          }
+          primaryAction={
+            onStartShopping
+              ? { label: t('orders_ui_start_shopping', 'Alışverişe başla'), onClick: onStartShopping }
+              : undefined
+          }
         />
       );
     }
@@ -154,20 +184,34 @@ const OrdersListLayout = ({ flow, enums, viewMode, emptyText, onStartShopping, a
       <PageContainer className="pb-16 pt-8">
         <PageHeader
           title={t('orders', 'Siparişler')}
-          subtitle={heldAmount > 0
-            ? t('orders_sales_held', { defaultValue: '{{amount}} satış geliri güvencede bekliyor', amount: formatCurrency(heldAmount) })
-            : null}
+          subtitle={
+            heldAmount > 0
+              ? t('orders_sales_held', {
+                  defaultValue: '{{amount}} satış geliri güvencede bekliyor',
+                  amount: formatCurrency(heldAmount),
+                })
+              : null
+          }
           actions={<ViewSwitch />}
         />
 
         {top && (
           <div className="mt-8">
-            <PendingOrderBand order={top.order} step={top.step} viewMode={viewMode} onComplete={flow.actions.completeOrder} />
+            <PendingOrderBand
+              order={top.order}
+              step={top.step}
+              viewMode={viewMode}
+              onComplete={flow.actions.completeOrder}
+            />
           </div>
         )}
 
         <div className="mb-3 mt-8 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-          <StatusTabs activeTab={search.isSearchMode ? null : tabs.activeTab} onChange={changeTab} getTabCount={tabs.getTabCount} />
+          <StatusTabs
+            activeTab={search.isSearchMode ? null : tabs.activeTab}
+            onChange={changeTab}
+            getTabCount={tabs.getTabCount}
+          />
           <div className="flex items-center gap-2">
             <SearchBox search={search} />
             <DeliverySelect value={flow.deliveryMethodFilter} onChange={flow.setDeliveryMethodFilter} />
@@ -195,9 +239,15 @@ const OrdersListLayout = ({ flow, enums, viewMode, emptyText, onStartShopping, a
           <p className="max-w-prose text-text-tertiary">
             {isBuyer
               ? t('orders_ui_buyer_note_body', 'Ürünü teslim aldığını onaylayana kadar ödemen satıcıya aktarılmaz.')
-              : t('orders_ui_ship_deadline_note_body', 'Kargo siparişlerini 72 saat içinde kargolaman gerekir. Süre siparişin verildiği andan başlar; zamanında verilmeyen sipariş otomatik iptal edilir ve alıcıya ücret iadesi yapılır.')}
+              : t(
+                  'orders_ui_ship_deadline_note_body',
+                  'Kargo siparişlerini 72 saat içinde kargolaman gerekir. Süre siparişin verildiği andan başlar; zamanında verilmeyen sipariş otomatik iptal edilir ve alıcıya ücret iadesi yapılır.',
+                )}
           </p>
-          <Link to={analyticsPath} className={`shrink-0 rounded-sm font-semibold text-text-link hover:text-text-linkHover ${FOCUS}`}>
+          <Link
+            to={analyticsPath}
+            className={`shrink-0 rounded-sm font-semibold text-text-link hover:text-text-linkHover ${FOCUS}`}
+          >
             {analyticsLabel}
           </Link>
         </div>

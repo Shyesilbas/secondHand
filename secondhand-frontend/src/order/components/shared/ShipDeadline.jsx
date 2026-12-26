@@ -25,8 +25,17 @@ const ShipDeadline = ({ deadline, className = '' }) => {
 
   let text;
   if (leftMs <= 0) text = t('orders_ui_ship_time_expired', 'Kargolama süresi doldu, sipariş iptal ediliyor');
-  else if (hours > 0) text = t('orders_ui_ship_time_left', { defaultValue: 'Kargolamak için kalan süre: {{hours}} sa {{minutes}} dk', hours, minutes });
-  else text = t('orders_ui_ship_time_left_minutes', { defaultValue: 'Kargolamak için kalan süre: {{minutes}} dk', minutes });
+  else if (hours > 0)
+    text = t('orders_ui_ship_time_left', {
+      defaultValue: 'Kargolamak için kalan süre: {{hours}} sa {{minutes}} dk',
+      hours,
+      minutes,
+    });
+  else
+    text = t('orders_ui_ship_time_left_minutes', {
+      defaultValue: 'Kargolamak için kalan süre: {{minutes}} dk',
+      minutes,
+    });
 
   return <p className={`tabular-nums ${toneOf(leftMs)} ${className}`}>{text}</p>;
 };

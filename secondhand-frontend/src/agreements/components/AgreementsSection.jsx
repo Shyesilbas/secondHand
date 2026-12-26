@@ -2,13 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { agreementLabel } from '../agreements.js';
 import { Alert, Button } from '../../common/components/ui/index.js';
 
-const AgreementsSection = ({
-  agreements,
-  acceptedAgreements,
-  onToggle,
-  onRead,
-  error
-}) => {
+const AgreementsSection = ({ agreements, acceptedAgreements, onToggle, onRead, error }) => {
   const { t } = useTranslation();
 
   if (!agreements?.length) return null;
@@ -18,7 +12,10 @@ const AgreementsSection = ({
       <div>
         <h3 className="text-sm font-semibold text-text-primary">{t('agreements', 'Sözleşmeler')}</h3>
         <p className="mt-0.5 text-sm text-text-secondary">
-          {t('you_must_accept_all_agreements_below_to_', 'Devam etmek için aşağıdaki tüm sözleşmeleri onaylamalısınız.')}
+          {t(
+            'you_must_accept_all_agreements_below_to_',
+            'Devam etmek için aşağıdaki tüm sözleşmeleri onaylamalısınız.',
+          )}
         </p>
       </div>
 
@@ -28,10 +25,7 @@ const AgreementsSection = ({
           const inputId = `agreement-${agreement.agreementId}`;
           const label = agreementLabel(t, agreement.agreementType);
           return (
-            <div
-              key={agreement.agreementId}
-              className="flex items-center justify-between gap-3 py-2"
-            >
+            <div key={agreement.agreementId} className="flex items-center justify-between gap-3 py-2">
               <label htmlFor={inputId} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
                 <input
                   type="checkbox"
@@ -40,9 +34,7 @@ const AgreementsSection = ({
                   onChange={() => onToggle(agreement.agreementId)}
                   className="h-4 w-4 shrink-0 cursor-pointer rounded-sm border-border accent-accent-teal focus:ring-2 focus:ring-border-focus"
                 />
-                <span className="min-w-0 text-sm font-medium text-text-primary">
-                  {label}
-                </span>
+                <span className="min-w-0 text-sm font-medium text-text-primary">{label}</span>
               </label>
               <Button variant="ghost" size="sm" onClick={() => onRead(agreement)} className="shrink-0">
                 {t('read', 'Oku')}

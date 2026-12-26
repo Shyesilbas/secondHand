@@ -59,13 +59,19 @@ function electronicsContextLines(listing) {
       : null;
   const processor = listing.chipset || listing.processor ? `Processor: ${listing.chipset || listing.processor}` : null;
   const battery =
-    listing.attributes?.batteryHealthPercent != null ? `Battery health: %${listing.attributes.batteryHealthPercent}` : null;
+    listing.attributes?.batteryHealthPercent != null
+      ? `Battery health: %${listing.attributes.batteryHealthPercent}`
+      : null;
   const screen = listing.screenSize != null ? `Screen: ${listing.screenSize}"` : null;
   const gpu = listing.gpuModel?.trim() ? `GPU: ${listing.gpuModel.trim()}` : null;
   const os = listing.operatingSystem?.trim() ? `Operating system: ${listing.operatingSystem.trim()}` : null;
   const year = listing.year != null ? `Model year: ${listing.year}` : null;
   return [
-    brand || subtype ? `Device: ${[brand, subtype, modelName].filter(Boolean).join(' · ')}` : modelName ? `Model: ${modelName}` : null,
+    brand || subtype
+      ? `Device: ${[brand, subtype, modelName].filter(Boolean).join(' · ')}`
+      : modelName
+        ? `Model: ${modelName}`
+        : null,
     ram,
     storage,
     processor,
@@ -119,9 +125,7 @@ function realEstateContextLines(listing) {
       ? `Area: gross ${listing.grossAreaM2 ?? '-'} m², net ${listing.netAreaM2 ?? '-'} m²`
       : null;
   const rooms =
-    listing.roomConfigKey || listing.roomCount != null
-      ? `Rooms: ${listing.roomConfigKey || listing.roomCount}`
-      : null;
+    listing.roomConfigKey || listing.roomCount != null ? `Rooms: ${listing.roomConfigKey || listing.roomCount}` : null;
   const floor =
     listing.floorKey || listing.floorNumber != null
       ? `Floor: ${listing.floorKey || listing.floorNumber}${listing.totalFloors != null ? ` / ${listing.totalFloors}` : ''}`
@@ -193,8 +197,7 @@ export function buildAuraListingSessionContext(listing) {
     listing.description && String(listing.description).trim()
       ? String(listing.description).trim().replace(/\s+/g, ' ')
       : null;
-  const desc =
-    rawDesc && rawDesc.length > 400 ? `${rawDesc.slice(0, 400)}…` : rawDesc;
+  const desc = rawDesc && rawDesc.length > 400 ? `${rawDesc.slice(0, 400)}…` : rawDesc;
   const lines = [
     'User is asking about this listing:',
     listing.title ? `Listing title: ${listing.title}` : null,

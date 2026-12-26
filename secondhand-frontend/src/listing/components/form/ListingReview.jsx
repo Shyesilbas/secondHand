@@ -44,27 +44,31 @@ const ListingReview = ({ steps, ctx, showQuantity, onEdit }) => {
       <FormSection>
         <div className="flex flex-col gap-6 sm:flex-row">
           <div className="flex aspect-square w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-background-tertiary sm:w-64">
-            {formData.imageUrl
-              ? <img src={formData.imageUrl} alt={t('listing', 'İlan')} className="h-full w-full object-contain" />
-              : (
-                <span className="flex flex-col items-center gap-2 text-sm text-text-tertiary">
-                  <ImageIcon className="h-8 w-8" strokeWidth={1.5} aria-hidden />
-                  {t('preview_no_photo', 'Fotoğraf yok')}
-                </span>
-              )}
+            {formData.imageUrl ? (
+              <img src={formData.imageUrl} alt={t('listing', 'İlan')} className="h-full w-full object-contain" />
+            ) : (
+              <span className="flex flex-col items-center gap-2 text-sm text-text-tertiary">
+                <ImageIcon className="h-8 w-8" strokeWidth={1.5} aria-hidden />
+                {t('preview_no_photo', 'Fotoğraf yok')}
+              </span>
+            )}
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-3xl font-bold tabular-nums tracking-tight text-text-primary">
               {formatCurrency(parsePrice(formData.price), formData.currency)}
             </p>
-            <h2 className="mt-1 break-words text-xl font-bold text-text-primary">{formData.title || t('untitled_listing', 'İsimsiz İlan')}</h2>
+            <h2 className="mt-1 break-words text-xl font-bold text-text-primary">
+              {formData.title || t('untitled_listing', 'İsimsiz İlan')}
+            </h2>
             {place && (
               <p className="mt-2 flex items-center gap-1.5 text-sm text-text-secondary">
                 <MapPin className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
                 {place}
               </p>
             )}
-            <p className="mt-3 line-clamp-5 whitespace-pre-line break-words text-base text-text-secondary">{formData.description}</p>
+            <p className="mt-3 line-clamp-5 whitespace-pre-line break-words text-base text-text-secondary">
+              {formData.description}
+            </p>
             <div className="mt-1 flex flex-wrap gap-x-5">
               {editLink(stepOf('basics'))}
               <button
@@ -83,24 +87,36 @@ const ListingReview = ({ steps, ctx, showQuantity, onEdit }) => {
         <Rows rows={saleRows} />
       </FormSection>
 
-      {steps.filter((step) => step.kind === 'details').flatMap((step) => (step.sections || [])
-        .filter((section) => isVisible(section, ctx))
-        .map((section) => {
-          const key = section.id || section.title;
-          const wrap = (rows) => (
-            <FormSection key={key} title={formText(section.title)} action={editLink(step.id)}>
-              <Rows rows={rows} />
-            </FormSection>
-          );
-          if (section.kind === 'attributes') {
-            return <ListingAttributeSummary key={key} section={section} ctx={ctx} attributes={formData.attributes} render={wrap} />;
-          }
-          const rows = (section.fields || [])
-            .filter((field) => isVisible(field, ctx))
-            .map((field) => fieldFact(field, ctx, t))
-            .filter(Boolean);
-          return rows.length ? wrap(rows) : null;
-        }))}
+      {steps
+        .filter((step) => step.kind === 'details')
+        .flatMap((step) =>
+          (step.sections || [])
+            .filter((section) => isVisible(section, ctx))
+            .map((section) => {
+              const key = section.id || section.title;
+              const wrap = (rows) => (
+                <FormSection key={key} title={formText(section.title)} action={editLink(step.id)}>
+                  <Rows rows={rows} />
+                </FormSection>
+              );
+              if (section.kind === 'attributes') {
+                return (
+                  <ListingAttributeSummary
+                    key={key}
+                    section={section}
+                    ctx={ctx}
+                    attributes={formData.attributes}
+                    render={wrap}
+                  />
+                );
+              }
+              const rows = (section.fields || [])
+                .filter((field) => isVisible(field, ctx))
+                .map((field) => fieldFact(field, ctx, t))
+                .filter(Boolean);
+              return rows.length ? wrap(rows) : null;
+            }),
+        )}
     </>
   );
 };

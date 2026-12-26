@@ -2,7 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { Globe, Moon, Sun } from 'lucide-react';
 import { useColorScheme } from '../../../hooks/useColorScheme.js';
 
-const LANGUAGES = [['tr', 'TR'], ['en', 'EN']];
+const LANGUAGES = [
+  ['tr', 'TR'],
+  ['en', 'EN'],
+];
 
 /** Theme and language rows, shared by the profile menu and the mobile menu. */
 const HeaderPreferences = () => {

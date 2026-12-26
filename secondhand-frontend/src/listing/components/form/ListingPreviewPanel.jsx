@@ -8,7 +8,10 @@ const ListingPreviewPanel = ({ title, formData, previousPrice, photoStep, childr
   const price = parsePrice(formData.price);
   const place = [formData.district, formData.city].filter(Boolean).join(', ');
   const later = photoStep
-    ? { photo: t('preview_photo_later', { defaultValue: 'Fotoğraf {{step}}. adımda', step: photoStep }), place: t('preview_place_later', { defaultValue: 'Konum {{step}}. adımda', step: photoStep }) }
+    ? {
+        photo: t('preview_photo_later', { defaultValue: 'Fotoğraf {{step}}. adımda', step: photoStep }),
+        place: t('preview_place_later', { defaultValue: 'Konum {{step}}. adımda', step: photoStep }),
+      }
     : { photo: t('preview_no_photo', 'Fotoğraf yok'), place: t('preview_no_place', 'Konum yok') };
   const priceChanged = previousPrice > 0 && price > 0 && Number(previousPrice) !== price;
 
@@ -25,15 +28,22 @@ const ListingPreviewPanel = ({ title, formData, previousPrice, photoStep, childr
           </span>
         )}
       </div>
-      <p className={`mt-4 text-2xl font-bold tabular-nums tracking-tight ${price > 0 ? 'text-text-primary' : 'text-text-tertiary'}`}>
+      <p
+        className={`mt-4 text-2xl font-bold tabular-nums tracking-tight ${price > 0 ? 'text-text-primary' : 'text-text-tertiary'}`}
+      >
         {price > 0 ? formatCurrency(price, formData.currency) : t('price', 'Fiyat')}
       </p>
       {priceChanged && (
         <p className="text-sm text-text-secondary">
-          {t('preview_price_before', { defaultValue: 'Şu anki fiyat {{price}}', price: formatCurrency(previousPrice, formData.currency) })}
+          {t('preview_price_before', {
+            defaultValue: 'Şu anki fiyat {{price}}',
+            price: formatCurrency(previousPrice, formData.currency),
+          })}
         </p>
       )}
-      <p className={`mt-1 line-clamp-2 break-words text-base font-semibold ${formData.title ? 'text-text-primary' : 'text-text-tertiary'}`}>
+      <p
+        className={`mt-1 line-clamp-2 break-words text-base font-semibold ${formData.title ? 'text-text-primary' : 'text-text-tertiary'}`}
+      >
         {formData.title || t('listing_title', 'İlan Başlığı')}
       </p>
       <p className="mt-1.5 flex items-center gap-1.5 text-sm text-text-secondary">

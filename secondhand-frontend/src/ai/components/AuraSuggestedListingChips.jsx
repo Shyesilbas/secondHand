@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Tag } from 'lucide-react';
 import { ROUTES } from '../../common/constants/routes.js';
@@ -9,9 +9,16 @@ const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 
 const Photo = ({ url, className }) => (
   <span className={`flex shrink-0 items-center justify-center overflow-hidden bg-secondary-200 ${className}`}>
-    {url
-      ? <img src={fitCloudinaryUrl(url, { width: 480, height: 480 })} alt="" loading="lazy" className="h-full w-full object-contain" />
-      : <Tag className="h-5 w-5 text-text-muted" strokeWidth={1.5} aria-hidden />}
+    {url ? (
+      <img
+        src={fitCloudinaryUrl(url, { width: 480, height: 480 })}
+        alt=""
+        loading="lazy"
+        className="h-full w-full object-contain"
+      />
+    ) : (
+      <Tag className="h-5 w-5 text-text-muted" strokeWidth={1.5} aria-hidden />
+    )}
   </span>
 );
 
@@ -23,7 +30,7 @@ export default function AuraSuggestedListingChips({ listings, tiles = false }) {
 
   return (
     <ul
-      aria-label={t("related_listings_found", "İlgili ilanlar")}
+      aria-label={t('related_listings_found', 'İlgili ilanlar')}
       className={tiles ? 'grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3' : 'mt-3 divide-y divide-border-light'}
     >
       {rows.map((l) => {
@@ -36,18 +43,27 @@ export default function AuraSuggestedListingChips({ listings, tiles = false }) {
             {tiles ? (
               <Link to={ROUTES.LISTING_DETAIL(l.id)} className={`group block rounded-lg ${FOCUS}`}>
                 <Photo url={l.imageUrl} className="aspect-square w-full rounded-lg" />
-                {price && <span className="mt-2.5 block text-base font-bold tabular-nums text-text-primary">{price}</span>}
+                {price && (
+                  <span className="mt-2.5 block text-base font-bold tabular-nums text-text-primary">{price}</span>
+                )}
                 <span className="line-clamp-2 text-sm text-text-primary group-hover:underline">{title}</span>
                 {location && <span className="block truncate text-sm text-text-tertiary">{location}</span>}
               </Link>
             ) : (
-              <Link to={ROUTES.LISTING_DETAIL(l.id)} className={`group flex items-center gap-3 rounded py-2.5 ${FOCUS}`}>
+              <Link
+                to={ROUTES.LISTING_DETAIL(l.id)}
+                className={`group flex items-center gap-3 rounded py-2.5 ${FOCUS}`}
+              >
                 <Photo url={l.imageUrl} className="h-14 w-14 rounded" />
                 <span className="min-w-0 flex-1 text-left">
-                  <span className="block truncate text-sm font-medium text-text-primary group-hover:underline">{title}</span>
+                  <span className="block truncate text-sm font-medium text-text-primary group-hover:underline">
+                    {title}
+                  </span>
                   {location && <span className="block truncate text-sm text-text-tertiary">{location}</span>}
                 </span>
-                {price && <span className="shrink-0 text-sm font-semibold tabular-nums text-text-primary">{price}</span>}
+                {price && (
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-text-primary">{price}</span>
+                )}
               </Link>
             )}
           </li>

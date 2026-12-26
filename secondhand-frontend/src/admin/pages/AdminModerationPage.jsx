@@ -23,7 +23,9 @@ const TaskCell = ({ task }) => {
     <div className="whitespace-nowrap text-sm">
       <span className="text-text-primary">{task.assignedAdminName || t('admin_task_pool', 'Havuz')}</span>
       {sla && (
-        <span className={`block tabular-nums ${sla.overdue ? 'text-status-error-text' : 'text-text-tertiary'}`}>{sla.text}</span>
+        <span className={`block tabular-nums ${sla.overdue ? 'text-status-error-text' : 'text-text-tertiary'}`}>
+          {sla.text}
+        </span>
       )}
     </div>
   );
@@ -36,12 +38,18 @@ const AdminModerationPage = () => {
   const isComplaints = filters.tab === 'complaints';
 
   const complaints = useAdminComplaints(
-    { status: filters.status || undefined, userId: filters.userId || undefined, listingId: filters.listingId || undefined, page: filters.page, size: 20 },
-    { enabled: isComplaints }
+    {
+      status: filters.status || undefined,
+      userId: filters.userId || undefined,
+      listingId: filters.listingId || undefined,
+      page: filters.page,
+      size: 20,
+    },
+    { enabled: isComplaints },
   );
   const appeals = useAdminAppeals(
     { status: filters.appealStatus || undefined, userId: filters.userId || undefined, page: filters.page, size: 20 },
-    { enabled: !isComplaints }
+    { enabled: !isComplaints },
   );
 
   const scoped = filters.userId || filters.listingId;
@@ -56,7 +64,7 @@ const AdminModerationPage = () => {
         title={t('admin_moderation_title', 'Şikayet ve itirazlar')}
         subtitle={t(
           'admin_moderation_subtitle',
-          'Bekleyen kayıtlar müsait yöneticilere atanır; iki saat içinde ele alınmayanları Aura AI devralır.'
+          'Bekleyen kayıtlar müsait yöneticilere atanır; iki saat içinde ele alınmayanları Aura AI devralır.',
         )}
       />
 
@@ -74,21 +82,37 @@ const AdminModerationPage = () => {
           {scoped && (
             <Button variant="ghost" size="sm" onClick={clearScope}>
               <X className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              {filters.listingId ? t('admin_scope_listing', 'Tek ilan') : t('admin_scope_user', 'Kullanıcı #{{id}}', { id: filters.userId })}
+              {filters.listingId
+                ? t('admin_scope_listing', 'Tek ilan')
+                : t('admin_scope_user', 'Kullanıcı #{{id}}', { id: filters.userId })}
             </Button>
           )}
           {isComplaints ? (
-            <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className={selectCompact} aria-label={t('admin_filter_status', 'Durum')}>
+            <select
+              value={filters.status}
+              onChange={(e) => setFilter('status', e.target.value)}
+              className={selectCompact}
+              aria-label={t('admin_filter_status', 'Durum')}
+            >
               {openStatusOptions(t, 'complaintStatus', t('admin_all_statuses', 'Tüm durumlar')).map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
               ))}
             </select>
           ) : (
-            <select value={filters.appealStatus} onChange={(e) => setFilter('appealStatus', e.target.value)} className={selectCompact} aria-label={t('admin_filter_status', 'Durum')}>
+            <select
+              value={filters.appealStatus}
+              onChange={(e) => setFilter('appealStatus', e.target.value)}
+              className={selectCompact}
+              aria-label={t('admin_filter_status', 'Durum')}
+            >
               {enumOptions(t, 'appealStatus', t('admin_all_statuses', 'Tüm durumlar'))
                 .filter((o) => o.value !== 'NONE')
                 .map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
                 ))}
             </select>
           )}
@@ -152,7 +176,9 @@ const AdminModerationPage = () => {
                     <span className="block text-text-tertiary">{enumLabel(t, 'appealStatus', c.appealStatus)}</span>
                   )}
                 </AdminCell>
-                <AdminCell><TaskCell task={c.task} /></AdminCell>
+                <AdminCell>
+                  <TaskCell task={c.task} />
+                </AdminCell>
                 <AdminCell align="right">
                   <Link to={ROUTES.ADMIN_COMPLAINT_CASE(c.id)} className={adminLinkClass}>
                     {t('admin_open_case', 'İncele')}
@@ -196,8 +222,12 @@ const AdminModerationPage = () => {
                     {a.listingTitle ? ` · ${a.listingTitle}` : ''}
                   </p>
                 </AdminCell>
-                <AdminCell><AdminStatusDot group="appealStatus" value={a.appealStatus} /></AdminCell>
-                <AdminCell><TaskCell task={a.task} /></AdminCell>
+                <AdminCell>
+                  <AdminStatusDot group="appealStatus" value={a.appealStatus} />
+                </AdminCell>
+                <AdminCell>
+                  <TaskCell task={a.task} />
+                </AdminCell>
                 <AdminCell align="right">
                   <Link to={ROUTES.ADMIN_COMPLAINT_CASE(a.complaintId)} className={adminLinkClass}>
                     {t('admin_open_case', 'İncele')}

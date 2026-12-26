@@ -31,7 +31,7 @@ export const useChat = (options = {}) => {
     isLoading: isLoadingRooms,
     fetchNextPage: fetchMoreRooms,
     hasNextPage: hasMoreRooms,
-    isFetchingNextPage: isFetchingMoreRooms
+    isFetchingNextPage: isFetchingMoreRooms,
   } = useInfiniteQuery({
     queryKey: QUERY_KEYS.chat.rooms(userId),
     queryFn: ({ pageParam }) => chatService.getUserChatRooms(pageParam),
@@ -39,7 +39,7 @@ export const useChat = (options = {}) => {
     getNextPageParam: nextPageParam,
     enabled: Boolean(userId) && enableChatRoomsFetch,
     staleTime: CHAT_DEFAULTS.ROOM_STALE_TIME_MS,
-    gcTime: CHAT_DEFAULTS.ROOM_CACHE_TIME_MS
+    gcTime: CHAT_DEFAULTS.ROOM_CACHE_TIME_MS,
   });
 
   const {
@@ -47,7 +47,7 @@ export const useChat = (options = {}) => {
     isLoading: isLoadingMessages,
     fetchNextPage,
     hasNextPage,
-    isFetchingNextPage
+    isFetchingNextPage,
   } = useInfiniteQuery({
     queryKey: QUERY_KEYS.chat.messages(userId, roomId),
     queryFn: ({ pageParam }) => chatService.getChatMessages(roomId, pageParam),
@@ -56,7 +56,7 @@ export const useChat = (options = {}) => {
     enabled: Boolean(userId && roomId),
     // Only the open room gets live messages, so a cached room may have missed some: always refetch on open.
     staleTime: 0,
-    gcTime: CHAT_DEFAULTS.MESSAGE_CACHE_TIME_MS
+    gcTime: CHAT_DEFAULTS.MESSAGE_CACHE_TIME_MS,
   });
 
   const messages = useMemo(() => toChronologicalMessages(chatMessagesData), [chatMessagesData]);
@@ -66,20 +66,22 @@ export const useChat = (options = {}) => {
   const updateRoom = useCallback(
     (chatRoomId, changes) =>
       queryClient.setQueryData(QUERY_KEYS.chat.rooms(userId), (data) => patchRoom(data, chatRoomId, changes)),
-    [queryClient, userId]
+    [queryClient, userId],
   );
 
   const storeMessage = useCallback(
     (message) => {
-      queryClient.setQueryData(QUERY_KEYS.chat.messages(userId, message.chatRoomId), (data) => addMessage(data, message));
+      queryClient.setQueryData(QUERY_KEYS.chat.messages(userId, message.chatRoomId), (data) =>
+        addMessage(data, message),
+      );
       updateRoom(message.chatRoomId, {
         lastMessage: message.content,
         lastMessageTime: message.createdAt,
         lastMessageSenderId: message.senderId,
-        lastMessageRemoved: false
+        lastMessageRemoved: false,
       });
     },
-    [queryClient, updateRoom, userId]
+    [queryClient, updateRoom, userId],
   );
 
   const { mutate: markAsRead } = useMutation({
@@ -87,7 +89,7 @@ export const useChat = (options = {}) => {
     onSuccess: (_, chatRoomId) => {
       updateRoom(chatRoomId, { unreadCount: 0 });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.badgeCounts(userId) });
-    }
+    },
   });
 
   const showFailure = (error, fallback) => showError(t('error', 'Hata'), getErrorMessage(error, fallback));
@@ -95,7 +97,7 @@ export const useChat = (options = {}) => {
   const { mutate: mutateSend } = useMutation({
     mutationFn: chatService.sendMessage,
     onSuccess: storeMessage,
-    onError: (error) => showFailure(error, t('chat_send_failed', 'Mesaj gönderilemedi. Lütfen tekrar deneyin.'))
+    onError: (error) => showFailure(error, t('chat_send_failed', 'Mesaj gönderilemedi. Lütfen tekrar deneyin.')),
   });
 
   const { mutate: deleteMessage } = useMutation({
@@ -104,7 +106,7 @@ export const useChat = (options = {}) => {
       queryClient.setQueryData(QUERY_KEYS.chat.messages(userId, roomId), (data) => markMessageDeleted(data, messageId));
       showSuccess(t('success', 'Başarılı'), t('chat_message_deleted', 'Mesaj silindi.'));
     },
-    onError: (error) => showFailure(error, t('chat_message_delete_failed', 'Mesaj silinemedi.'))
+    onError: (error) => showFailure(error, t('chat_message_delete_failed', 'Mesaj silinemedi.')),
   });
 
   const { mutate: deleteConversation } = useMutation({
@@ -116,7 +118,7 @@ export const useChat = (options = {}) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.badgeCounts(userId) });
       showSuccess(t('success', 'Başarılı'), t('chat_conversation_deleted', 'Sohbet silindi.'));
     },
-    onError: (error) => showFailure(error, t('chat_conversation_delete_failed', 'Sohbet silinemedi.'))
+    onError: (error) => showFailure(error, t('chat_conversation_delete_failed', 'Sohbet silinemedi.')),
   });
 
   const handleSocketMessage = useCallback(
@@ -125,13 +127,16 @@ export const useChat = (options = {}) => {
       // The room is on screen, so what the other side writes is read right away.
       if (!sameChatId(message.senderId, userId)) markAsRead(message.chatRoomId);
     },
-    [storeMessage, markAsRead, userId]
+    [storeMessage, markAsRead, userId],
   );
 
   const handleSubscribed = useCallback(
     (subscribedRoomId) =>
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.chat.messages(userId, subscribedRoomId) }, { cancelRefetch: false }),
-    [queryClient, userId]
+      queryClient.invalidateQueries(
+        { queryKey: QUERY_KEYS.chat.messages(userId, subscribedRoomId) },
+        { cancelRefetch: false },
+      ),
+    [queryClient, userId],
   );
 
   const { isConnected } = useChatRoomSocket({
@@ -139,7 +144,7 @@ export const useChat = (options = {}) => {
     enabled: connectWebSocket,
     roomId,
     onMessage: handleSocketMessage,
-    onSubscribed: handleSubscribed
+    onSubscribed: handleSubscribed,
   });
 
   const selectChatRoom = useCallback(
@@ -149,7 +154,7 @@ export const useChat = (options = {}) => {
         setTimeout(() => markAsRead(chatRoom.id), CHAT_DEFAULTS.MARK_READ_DELAY_MS);
       }
     },
-    [markAsRead]
+    [markAsRead],
   );
 
   const sendMessage = useCallback(
@@ -159,7 +164,7 @@ export const useChat = (options = {}) => {
       if (!recipientId) return;
       mutateSend({ content, senderId: userId, recipientId, chatRoomId: roomId, messageType: CHAT_MESSAGE_TYPES.TEXT });
     },
-    [roomId, selectedChatRoom?.participantIds, userId, mutateSend]
+    [roomId, selectedChatRoom?.participantIds, userId, mutateSend],
   );
 
   return {
@@ -181,6 +186,6 @@ export const useChat = (options = {}) => {
     deleteMessage,
     deleteConversation,
     createDirectChat: chatService.createOrGetDirectChat,
-    createListingChat: chatService.createOrGetListingChat
+    createListingChat: chatService.createOrGetListingChat,
   };
 };

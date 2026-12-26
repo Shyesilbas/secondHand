@@ -33,10 +33,7 @@ const ComplaintsPage = () => {
     <div className="min-h-screen bg-background-page">
       <div className="border-b border-border-light bg-background-secondary">
         <PageContainer className="py-8">
-          <PageHeader
-            title={t('my_complaints')}
-            subtitle={t('track_and_manage_your_submissions_to_our')}
-          />
+          <PageHeader title={t('my_complaints')} subtitle={t('track_and_manage_your_submissions_to_our')} />
         </PageContainer>
         <PageContainer>
           <Tabs
@@ -53,17 +50,29 @@ const ComplaintsPage = () => {
         <RestrictionBanner />
         {query.isLoading ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-56 w-full" />)}
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-56 w-full" />
+            ))}
           </div>
         ) : query.isError ? (
-          <ErrorState title={t('unable_to_load_complaints')} description={getErrorMessage(query.error, t('error_state_desc'))} onRetry={query.refetch} />
+          <ErrorState
+            title={t('unable_to_load_complaints')}
+            description={getErrorMessage(query.error, t('error_state_desc'))}
+            onRetry={query.refetch}
+          />
         ) : complaints.length === 0 ? (
           <EmptyState
             icon={FileSearch}
-            title={tab === COMPLAINT_TABS.FILED ? t('no_complaints_submitted') : t('no_complaints_received', 'Hakkınızda şikayet yok')}
-            description={tab === COMPLAINT_TABS.FILED
-              ? t('if_you_encounter_inappropriate_behavior_')
-              : t('no_complaints_received_hint', 'Aleyhinize sonuçlanan şikayetler burada görünür.')}
+            title={
+              tab === COMPLAINT_TABS.FILED
+                ? t('no_complaints_submitted')
+                : t('no_complaints_received', 'Hakkınızda şikayet yok')
+            }
+            description={
+              tab === COMPLAINT_TABS.FILED
+                ? t('if_you_encounter_inappropriate_behavior_')
+                : t('no_complaints_received_hint', 'Aleyhinize sonuçlanan şikayetler burada görünür.')
+            }
           />
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -80,12 +89,7 @@ const ComplaintsPage = () => {
         )}
       </PageContainer>
 
-      <ComplaintDetailModal
-        complaint={opened}
-        side={tab}
-        isOpen={Boolean(opened)}
-        onClose={() => setOpenedId(null)}
-      />
+      <ComplaintDetailModal complaint={opened} side={tab} isOpen={Boolean(opened)} onClose={() => setOpenedId(null)} />
       <AppealModal complaint={appealing} isOpen={Boolean(appealing)} onClose={() => setAppealing(null)} />
     </div>
   );

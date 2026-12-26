@@ -20,7 +20,11 @@ const AdminAvailabilitySwitch = () => {
   const { admin } = useAdminAuth();
   const { showError } = useNotification();
   const change = useAdminMutation((availability) => adminApi.updateMyAvailability(availability), {
-    onError: (err) => showError(t('admin_availability_error_title', 'Durum değişmedi'), getErrorMessage(err, t('admin_availability_error', 'Durum güncellenemedi.'))),
+    onError: (err) =>
+      showError(
+        t('admin_availability_error_title', 'Durum değişmedi'),
+        getErrorMessage(err, t('admin_availability_error', 'Durum güncellenemedi.')),
+      ),
   });
 
   if (!admin) return null;
@@ -29,7 +33,11 @@ const AdminAvailabilitySwitch = () => {
 
   return (
     <div className="space-y-1.5">
-      <div role="radiogroup" aria-label={t('admin_availability_label', 'Çalışma durumu')} className="grid grid-cols-3 gap-1 rounded bg-background-secondary p-1">
+      <div
+        role="radiogroup"
+        aria-label={t('admin_availability_label', 'Çalışma durumu')}
+        className="grid grid-cols-3 gap-1 rounded bg-background-secondary p-1"
+      >
         {Object.keys(LABELS.availability).map((value) => {
           const selected = value === current;
           return (
@@ -41,7 +49,9 @@ const AdminAvailabilitySwitch = () => {
               disabled={change.isPending}
               onClick={() => !selected && change.mutate(value)}
               className={`inline-flex items-center justify-center gap-1.5 rounded-sm px-1.5 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 ${
-                selected ? 'bg-background-primary text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
+                selected
+                  ? 'bg-background-primary text-text-primary shadow-sm'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${TONE_DOT[LABELS.availability[value][1]]}`} aria-hidden />

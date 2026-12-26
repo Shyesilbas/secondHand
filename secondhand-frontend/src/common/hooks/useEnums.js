@@ -12,7 +12,11 @@ const NO_ENUMS = {};
 export const useEnums = (options = {}) => {
   const { t, i18n } = useTranslation();
   const enabled = options.enabled ?? true;
-  const { data: enums = NO_ENUMS, isLoading, error } = useQuery({
+  const {
+    data: enums = NO_ENUMS,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: QUERY_KEYS.enums,
     queryFn: enumService.getAllEnums,
     enabled,
@@ -31,13 +35,13 @@ export const useEnums = (options = {}) => {
       if (copy?.label) return copy.label;
       return enums.listingTypes?.find((type) => type.value === value)?.label || value;
     },
-    [enums.listingTypes, t, i18n.language]
+    [enums.listingTypes, t, i18n.language],
   );
 
   // Verticals that may receive seller campaigns or platform coupons; the backend owns this rule.
   const discountableListingTypes = useMemo(
     () => (enums.listingTypes || []).filter((type) => type.discountable).map((type) => type.value),
-    [enums.listingTypes]
+    [enums.listingTypes],
   );
 
   return { enums, isLoading, error, getListingTypeLabel: getLabel, discountableListingTypes };

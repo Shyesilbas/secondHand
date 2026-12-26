@@ -62,7 +62,10 @@ export const useCreateComplaint = () => {
       showNotification({
         type: 'success',
         title: t('complaint_submitted_title', 'Şikayet gönderildi'),
-        message: t('complaint_submitted_success', 'Şikayetiniz başarıyla gönderildi. Şikayetlerinizi Profil -> Hızlı İşlemler -> Destek & Şikayetler bölümünden takip edebilirsiniz.'),
+        message: t(
+          'complaint_submitted_success',
+          'Şikayetiniz başarıyla gönderildi. Şikayetlerinizi Profil -> Hızlı İşlemler -> Destek & Şikayetler bölümünden takip edebilirsiniz.',
+        ),
       });
     },
     onError: (err) => {
@@ -83,11 +86,15 @@ export const useSubmitAppeal = () => {
     mutationFn: submitAppeal,
     onSuccess: (updated) => {
       queryClient.setQueryData(QUERY_KEYS.complaints.received, (list) =>
-        Array.isArray(list) ? list.map((c) => (c.complaintId === updated.complaintId ? updated : c)) : list);
+        Array.isArray(list) ? list.map((c) => (c.complaintId === updated.complaintId ? updated : c)) : list,
+      );
       showNotification({
         type: 'success',
         title: t('complaint_appeal_submitted_title', 'İtiraz gönderildi'),
-        message: t('complaint_appeal_submitted_success', 'Aura kararı tekrar inceleyecek. Sonuç hakkında size bildirim gönderilecektir.'),
+        message: t(
+          'complaint_appeal_submitted_success',
+          'Aura kararı tekrar inceleyecek. Sonuç hakkında size bildirim gönderilecektir.',
+        ),
       });
     },
     onError: (err) => {

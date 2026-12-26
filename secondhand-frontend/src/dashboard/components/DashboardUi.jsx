@@ -33,9 +33,7 @@ export const CardLink = ({ to, children }) => (
   </Link>
 );
 
-export const CardEmpty = ({ children }) => (
-  <p className="py-6 text-sm text-text-tertiary">{children}</p>
-);
+export const CardEmpty = ({ children }) => <p className="py-6 text-sm text-text-tertiary">{children}</p>;
 
 /** Key figures: `lead` is the one number of the page on the white panel, the rest are rows next to it. */
 export const MetricOverview = ({ lead, children }) => (
@@ -66,7 +64,11 @@ export const DashboardShell = ({ title, subtitle, range, children }) => {
             />
           }
         />
-        {range && <div className="mt-8"><TimeRangeSelector {...range} /></div>}
+        {range && (
+          <div className="mt-8">
+            <TimeRangeSelector {...range} />
+          </div>
+        )}
         <div className="mt-8 space-y-12">{children}</div>
       </PageContainer>
     </div>
@@ -76,7 +78,7 @@ export const DashboardShell = ({ title, subtitle, range, children }) => {
 export const DashboardSkeleton = () => (
   <div className="space-y-12" aria-busy="true">
     <MetricOverview lead={<Skeleton className="h-48 w-full rounded-xl" />}>
-      {['a', 'b', 'c'].map(k => (
+      {['a', 'b', 'c'].map((k) => (
         <div key={k} className="flex items-center justify-between gap-4 py-4">
           <Skeleton className="h-5 w-36" />
           <Skeleton className="h-7 w-24" />
@@ -93,7 +95,5 @@ export const DashboardSkeleton = () => (
 
 export const DashboardError = ({ onRetry }) => {
   const { t } = useTranslation();
-  return (
-    <ErrorState title={t('dash_load_error_title', 'Veriler yüklenemedi')} onRetry={onRetry} />
-  );
+  return <ErrorState title={t('dash_load_error_title', 'Veriler yüklenemedi')} onRetry={onRetry} />;
 };

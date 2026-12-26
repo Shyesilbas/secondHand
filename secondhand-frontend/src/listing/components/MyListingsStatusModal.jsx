@@ -56,7 +56,10 @@ const MyListingsStatusModal = ({ isOpen, onClose, onDone }) => {
       onClose();
     } catch (err) {
       const parsed = parseError(err);
-      notification.showError(t('bulk_status_failed'), parsed.message, { errorCode: parsed.errorCode, autoClose: false });
+      notification.showError(t('bulk_status_failed'), parsed.message, {
+        errorCode: parsed.errorCode,
+        autoClose: false,
+      });
     } finally {
       setPending(false);
     }
@@ -71,8 +74,12 @@ const MyListingsStatusModal = ({ isOpen, onClose, onDone }) => {
       description={t('status_update_desc')}
       footer={
         <>
-          <Button variant="soft" onClick={close} disabled={pending}>{t('cancel', 'İptal')}</Button>
-          <Button onClick={apply} disabled={pending}>{pending ? t('bulk_applying') : t('apply')}</Button>
+          <Button variant="soft" onClick={close} disabled={pending}>
+            {t('cancel', 'İptal')}
+          </Button>
+          <Button onClick={apply} disabled={pending}>
+            {pending ? t('bulk_applying') : t('apply')}
+          </Button>
         </>
       }
     >
@@ -86,12 +93,12 @@ const MyListingsStatusModal = ({ isOpen, onClose, onDone }) => {
               name="status-update"
               checked={item.id === choice}
               onSelect={() => setChoice(item.id)}
-              title={(
+              title={
                 <span className="inline-flex items-center gap-2">
                   <Icon className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
                   {t(item.title)}
                 </span>
-              )}
+              }
               description={t(item.desc)}
             />
           );

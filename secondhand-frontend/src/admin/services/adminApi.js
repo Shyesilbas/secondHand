@@ -4,7 +4,9 @@ import { API_ENDPOINTS } from '../../common/constants/apiEndpoints.js';
 
 // Drops empty filters so the URL only carries what the admin chose.
 const compact = (params) =>
-  Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false));
+  Object.fromEntries(
+    Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false),
+  );
 
 // The "open" status filter (OPEN_STATUS_FILTER) asks the backend for every unfinished status, the same set the
 // dashboard counts; any other value is a single status.
@@ -23,9 +25,31 @@ export const adminApi = {
   updateAccountStatus: (id, body) => put(API_ENDPOINTS.ADMIN_ACCOUNTS.STATUS(id), body),
   getAccountMonthlyStats: (id) => get(API_ENDPOINTS.ADMIN_ACCOUNTS.MONTHLY_STATS(id)),
 
-  listTasks: ({ status, open = false, taskType, mineOnly = false, unassignedOnly = false, assignedAdminId, referenceType, referenceId, page = 0, size = 20 } = {}) =>
+  listTasks: ({
+    status,
+    open = false,
+    taskType,
+    mineOnly = false,
+    unassignedOnly = false,
+    assignedAdminId,
+    referenceType,
+    referenceId,
+    page = 0,
+    size = 20,
+  } = {}) =>
     get(API_ENDPOINTS.ADMIN_TASKS.LIST, {
-      params: compact({ page, size, mineOnly, unassignedOnly, status, open, taskType, assignedAdminId, referenceType, referenceId }),
+      params: compact({
+        page,
+        size,
+        mineOnly,
+        unassignedOnly,
+        status,
+        open,
+        taskType,
+        assignedAdminId,
+        referenceType,
+        referenceId,
+      }),
     }),
 
   createTask: (body) => post(API_ENDPOINTS.ADMIN_TASKS.CREATE, body),
@@ -33,7 +57,6 @@ export const adminApi = {
   assignTask: (id, body) => post(API_ENDPOINTS.ADMIN_TASKS.ASSIGN(id), body),
   claimTask: (id) => post(API_ENDPOINTS.ADMIN_TASKS.CLAIM(id)),
   closeTask: (id, body) => post(API_ENDPOINTS.ADMIN_TASKS.CLOSE(id), body),
-
 
   getOutboxSummary: () => get(API_ENDPOINTS.ADMIN_OUTBOX.SUMMARY),
 
@@ -48,8 +71,7 @@ export const adminApi = {
     return get(API_ENDPOINTS.ADMIN_OUTBOX.LIST, { params });
   },
 
-  requeueOutboxEvent: (type, eventId) =>
-    post(API_ENDPOINTS.ADMIN_OUTBOX.REQUEUE(type, eventId)),
+  requeueOutboxEvent: (type, eventId) => post(API_ENDPOINTS.ADMIN_OUTBOX.REQUEUE(type, eventId)),
 
   listAuditLogs: ({ email, eventType, page = 0, size = 20 } = {}) => {
     const params = { page, size };
@@ -67,7 +89,6 @@ export const adminApi = {
       params: compact({ page, size, query: query?.trim(), status, restricted: restricted || undefined }),
     }),
 
-
   getUserDetail: (id) => get(API_ENDPOINTS.ADMIN_USERS.DETAIL(id)),
 
   listSupportRequests: ({ status, category, userId, orderId, query, page = 0, size = 20 } = {}) =>
@@ -78,7 +99,6 @@ export const adminApi = {
   getSupportRequest: (id) => get(API_ENDPOINTS.ADMIN_SUPPORT.DETAIL(id)),
   resolveSupportRequest: (id, response) => post(API_ENDPOINTS.ADMIN_SUPPORT.RESOLVE(id), { response }),
 
-
   applySanction: (userId, body) => post(API_ENDPOINTS.ADMIN_USERS.SANCTIONS(userId), body),
   changeSanctionEnd: (id, body) => patch(API_ENDPOINTS.ADMIN_SANCTIONS.UPDATE(id), body),
   liftSanction: (id, body) => post(API_ENDPOINTS.ADMIN_SANCTIONS.LIFT(id), body),
@@ -86,27 +106,47 @@ export const adminApi = {
   rejectSanction: (id, note) => post(API_ENDPOINTS.ADMIN_SANCTIONS.REJECT(id), { note }),
   getSanctionRecommendation: (userId, reasonCategory) =>
     get(API_ENDPOINTS.ADMIN_USERS.SANCTION_RECOMMENDATION(userId), { params: { reasonCategory } }),
-  listSanctions: ({ status, source, reasonCategory, accountBlock, endingSoon, policyDeviation, query, page = 0, size = 20 } = {}) =>
+  listSanctions: ({
+    status,
+    source,
+    reasonCategory,
+    accountBlock,
+    endingSoon,
+    policyDeviation,
+    query,
+    page = 0,
+    size = 20,
+  } = {}) =>
     get(API_ENDPOINTS.ADMIN_SANCTIONS.LIST, {
-      params: compact({ page, size, status, source, reasonCategory, accountBlock, endingSoon, policyDeviation, q: query?.trim() }),
+      params: compact({
+        page,
+        size,
+        status,
+        source,
+        reasonCategory,
+        accountBlock,
+        endingSoon,
+        policyDeviation,
+        q: query?.trim(),
+      }),
     }),
   getSanctionStats: () => get(API_ENDPOINTS.ADMIN_SANCTIONS.STATS),
 
   revokeUserSessions: (id, body) => post(API_ENDPOINTS.ADMIN_USERS.REVOKE_SESSIONS(id), body),
 
   listListings: ({ query, status, type, sellerId, page = 0, size = 20 } = {}) =>
-    get(API_ENDPOINTS.ADMIN_LISTINGS.LIST, { params: compact({ page, size, query: query?.trim(), status, type, sellerId }) }),
-
+    get(API_ENDPOINTS.ADMIN_LISTINGS.LIST, {
+      params: compact({ page, size, query: query?.trim(), status, type, sellerId }),
+    }),
 
   deactivateListing: (id, body) => put(API_ENDPOINTS.ADMIN_LISTINGS.DEACTIVATE(id), body),
 
   listComplaints: ({ status, userId, listingId, page = 0, size = 20 } = {}) =>
-    get(API_ENDPOINTS.ADMIN_MODERATION.COMPLAINTS, { params: compact({ page, size, ...statusParams(status), userId, listingId }) }),
-
+    get(API_ENDPOINTS.ADMIN_MODERATION.COMPLAINTS, {
+      params: compact({ page, size, ...statusParams(status), userId, listingId }),
+    }),
 
   getComplaintCase: (complaintId) => get(API_ENDPOINTS.ADMIN_MODERATION.COMPLAINT_CASE(complaintId)),
-
-
 
   applyComplaintNextStep: (complaintId, body) =>
     post(API_ENDPOINTS.ADMIN_MODERATION.COMPLAINT_APPLY_NEXT_STEP(complaintId), body),
@@ -114,15 +154,12 @@ export const adminApi = {
   listAppeals: ({ status, userId, page = 0, size = 20 } = {}) =>
     get(API_ENDPOINTS.ADMIN_MODERATION.APPEALS, { params: compact({ page, size, status, userId }) }),
 
-
-  decideAppeal: (complaintId, body) =>
-    post(API_ENDPOINTS.ADMIN_MODERATION.APPEAL_DECISION(complaintId), body),
+  decideAppeal: (complaintId, body) => post(API_ENDPOINTS.ADMIN_MODERATION.APPEAL_DECISION(complaintId), body),
 
   listOrders: ({ orderNumber, status, paymentStatus, buyerId, sellerId, page = 0, size = 20 } = {}) =>
     get(API_ENDPOINTS.ADMIN_ORDERS.LIST, {
       params: compact({ page, size, orderNumber: orderNumber?.trim(), status, paymentStatus, buyerId, sellerId }),
     }),
-
 
   getOrderDetail: (orderNumber) => get(API_ENDPOINTS.ADMIN_ORDERS.DETAIL(orderNumber)),
 

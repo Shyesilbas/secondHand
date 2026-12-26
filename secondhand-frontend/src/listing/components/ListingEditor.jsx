@@ -27,7 +27,9 @@ const ListingEditor = ({ title, subtitle, sections, errors, onBack, aside, actio
 
         <nav aria-label={t('form_sections', 'Form bölümleri')} className="mt-6 flex flex-wrap gap-2">
           {sections.map((section) => (
-            <Chip key={section.id} selected={false} onClick={() => scrollToSection(section.id)}>{section.label}</Chip>
+            <Chip key={section.id} selected={false} onClick={() => scrollToSection(section.id)}>
+              {section.label}
+            </Chip>
           ))}
         </nav>
 

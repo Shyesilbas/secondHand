@@ -35,14 +35,16 @@ const GenericListingDetails = ({ listing }) => {
   const hasAttributes = Object.keys(listing?.attributes || {}).length > 0;
   const sections = schema.sections ?? [{ id: 'details', label: 'Genel', fields: schema.fields ?? [] }];
 
-  const toRows = (fields = []) => fields
-    .filter((field) => isShown(field, listing))
-    .map((field) => {
-      const raw = field.key ? getValueByPath(listing, field.key) : undefined;
-      const value = typeof field.format === 'function' ? field.format(listing, raw) : toDisplayText(raw, enums, field.enumKey);
-      return { key: field.key || field.label, label: field.label, value };
-    })
-    .filter((row) => row.value != null && row.value !== '');
+  const toRows = (fields = []) =>
+    fields
+      .filter((field) => isShown(field, listing))
+      .map((field) => {
+        const raw = field.key ? getValueByPath(listing, field.key) : undefined;
+        const value =
+          typeof field.format === 'function' ? field.format(listing, raw) : toDisplayText(raw, enums, field.enumKey);
+        return { key: field.key || field.label, label: field.label, value };
+      })
+      .filter((row) => row.value != null && row.value !== '');
 
   const groups = sections
     .filter((section) => isShown(section, listing))
@@ -52,22 +54,32 @@ const GenericListingDetails = ({ listing }) => {
         return SectionContent ? { section, content: <SectionContent listing={listing} /> } : null;
       }
       if (section.kind === 'attributes') {
-        return hasAttributes ? {
-          section,
-          content: (
-            <ListingAttributeDetails
-              section={section}
-              listing={listing}
-              renderRow={(row) => <DetailRow key={row.key} label={row.label} value={row.value} />}
-            />
-          ),
-        } : null;
+        return hasAttributes
+          ? {
+              section,
+              content: (
+                <ListingAttributeDetails
+                  section={section}
+                  listing={listing}
+                  renderRow={(row) => <DetailRow key={row.key} label={row.label} value={row.value} />}
+                />
+              ),
+            }
+          : null;
       }
       const rows = toRows(section.fields);
-      return rows.length > 0 ? {
-        section,
-        content: <dl className={DETAIL_LIST}>{rows.map(({ key, label, value }) => <DetailRow key={key} label={label} value={value} />)}</dl>,
-      } : null;
+      return rows.length > 0
+        ? {
+            section,
+            content: (
+              <dl className={DETAIL_LIST}>
+                {rows.map(({ key, label, value }) => (
+                  <DetailRow key={key} label={label} value={value} />
+                ))}
+              </dl>
+            ),
+          }
+        : null;
     })
     .filter(Boolean);
 
@@ -79,7 +91,9 @@ const GenericListingDetails = ({ listing }) => {
     <div className="space-y-8">
       {groups.map(({ section, content }) => (
         <div key={section.id}>
-          {groups.length > 1 && <h3 className="mb-1 text-base font-semibold text-text-primary">{detailLabel(section.label)}</h3>}
+          {groups.length > 1 && (
+            <h3 className="mb-1 text-base font-semibold text-text-primary">{detailLabel(section.label)}</h3>
+          )}
           {content}
         </div>
       ))}

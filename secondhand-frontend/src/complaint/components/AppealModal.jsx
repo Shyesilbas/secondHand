@@ -41,20 +41,24 @@ const AppealModal = ({ complaint, isOpen, onClose }) => {
       onClose={appeal.isPending ? () => {} : onClose}
       title={t('appeal_decision', 'Karara itiraz et')}
       size="sm"
-      footer={(
+      footer={
         <>
-          <Button variant="soft" onClick={onClose} disabled={appeal.isPending}>{t('cancel')}</Button>
+          <Button variant="soft" onClick={onClose} disabled={appeal.isPending}>
+            {t('cancel')}
+          </Button>
           <Button type="submit" form="appeal-form" disabled={appeal.isPending || !reason.trim()}>
             {appeal.isPending ? t('submitting') : t('submit_appeal', 'İtirazı Gönder')}
           </Button>
         </>
-      )}
+      }
     >
       <p className="mb-4 text-sm text-text-secondary">
-        {t('appeal_intro', 'Karar')}: <span className="font-medium text-text-primary">{labelOf(PENALTY_LABELS, complaint.penaltyAction, t)}</span>
+        {t('appeal_intro', 'Karar')}:{' '}
+        <span className="font-medium text-text-primary">{labelOf(PENALTY_LABELS, complaint.penaltyAction, t)}</span>
         {complaint.appealDeadline && (
           <>
-            {' '}&middot; {t('appeal_deadline', 'Son itiraz:')}{' '}
+            {' '}
+            &middot; {t('appeal_deadline', 'Son itiraz:')}{' '}
             <span className="tabular-nums">{formatDateTime(complaint.appealDeadline)}</span>
           </>
         )}
@@ -80,9 +84,13 @@ const AppealModal = ({ complaint, isOpen, onClose }) => {
           {error ? (
             <p className="text-status-error-text">{error}</p>
           ) : (
-            <p className="text-text-tertiary">{t('appeal_once_hint', 'Bir karara yalnızca bir kez itiraz edebilirsiniz.')}</p>
+            <p className="text-text-tertiary">
+              {t('appeal_once_hint', 'Bir karara yalnızca bir kez itiraz edebilirsiniz.')}
+            </p>
           )}
-          <p className="shrink-0 tabular-nums text-text-tertiary">{reason.length}/{COMPLAINT_DEFAULTS.MAX_APPEAL_LENGTH}</p>
+          <p className="shrink-0 tabular-nums text-text-tertiary">
+            {reason.length}/{COMPLAINT_DEFAULTS.MAX_APPEAL_LENGTH}
+          </p>
         </div>
       </form>
     </Modal>

@@ -25,7 +25,7 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
                     {t('bundle_discount_applied_value_text', {
                       defaultValue: '{{count}} ürün için {{discount}} indirim uygulandı.',
                       count: a.qualifyingQuantity,
-                      discount: formatBundleValue(a, formatCurrency, currency)
+                      discount: formatBundleValue(a, formatCurrency, currency),
                     })}
                   </span>
                 </div>
@@ -66,7 +66,7 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
                       {t('bundle_progress_label', {
                         defaultValue: '{{remaining}} ürün daha ekleyin, sepette {{discount}} indirim kazanın.',
                         remaining: s.remainingQuantity,
-                        discount: discountText
+                        discount: discountText,
                       })}
                     </p>
 
@@ -84,8 +84,12 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
                         />
                       </div>
                       <div className="flex justify-between text-sm tabular-nums text-text-tertiary">
-                        <span>{s.qualifyingQuantity} {t('items_in_cart', 'ürün sepette')}</span>
-                        <span>{t('bundle_target', 'Hedef')}: {s.minQuantity} {t('items', 'ürün')}</span>
+                        <span>
+                          {s.qualifyingQuantity} {t('items_in_cart', 'ürün sepette')}
+                        </span>
+                        <span>
+                          {t('bundle_target', 'Hedef')}: {s.minQuantity} {t('items', 'ürün')}
+                        </span>
                       </div>
                     </div>
                   </div>

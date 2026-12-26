@@ -28,7 +28,9 @@ const ViewStatisticsCard = ({ viewStats, periodDays = 7 }) => {
       </dl>
       {repeatViews > 0 && (
         <p className="mt-5 text-sm text-text-secondary">
-          {t('view_repeat_count', '{{count}} görüntülenme, ilana yeniden bakan ziyaretçilerden geldi.', { count: repeatViews })}
+          {t('view_repeat_count', '{{count}} görüntülenme, ilana yeniden bakan ziyaretçilerden geldi.', {
+            count: repeatViews,
+          })}
         </p>
       )}
     </section>

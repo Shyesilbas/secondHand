@@ -11,7 +11,8 @@ const toDto = (response) => {
 
 const toList = (response) => (Array.isArray(response) ? response.map((item) => new ComplaintDto(item)) : []);
 
-export const createComplaint = async (data) => toDto(await post(API_ENDPOINTS.COMPLAINTS.CREATE, createComplaintRequest(data)));
+export const createComplaint = async (data) =>
+  toDto(await post(API_ENDPOINTS.COMPLAINTS.CREATE, createComplaintRequest(data)));
 
 export const getMyComplaints = async () => toList(await get(API_ENDPOINTS.COMPLAINTS.MY_COMPLAINTS));
 

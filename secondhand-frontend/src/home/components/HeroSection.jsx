@@ -59,15 +59,23 @@ const FeaturedHero = ({ listing }) => {
     <div className={PANEL}>
       <HeroPhoto listing={listing} className="lg:order-last" />
       <HeroText className="lg:col-span-5">
-        <h1 className="line-clamp-3 break-words text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{listing.title}</h1>
+        <h1 className="line-clamp-3 break-words text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+          {listing.title}
+        </h1>
         <p className="flex flex-wrap items-center gap-x-2 text-base text-text-secondary">
           {t('home_featured_listing', 'Öne çıkan ilan')}
           {reviewCount > 0 && (
             <span className="inline-flex items-center gap-1 tabular-nums">
               <Star className="h-4 w-4 fill-current text-status-warning" strokeWidth={1.5} aria-hidden />
-              <span aria-hidden>{rating.toFixed(1)} ({reviewCount})</span>
+              <span aria-hidden>
+                {rating.toFixed(1)} ({reviewCount})
+              </span>
               <span className="sr-only">
-                {t('listing_rating_aria', { defaultValue: '{{rating}} puan, {{count}} değerlendirme', rating: rating.toFixed(1), count: reviewCount })}
+                {t('listing_rating_aria', {
+                  defaultValue: '{{rating}} puan, {{count}} değerlendirme',
+                  rating: rating.toFixed(1),
+                  count: reviewCount,
+                })}
               </span>
             </span>
           )}
@@ -123,7 +131,11 @@ const HeroSection = ({ isAuthenticated }) => {
     return (
       <>
         <h1 className="sr-only">{t('hero.title', 'Doğrudan alıcı ve satıcıdan ikinci el.')}</h1>
-        {loading && <PageContainer><Skeleton className="h-96 w-full rounded-xl lg:h-[30rem]" /></PageContainer>}
+        {loading && (
+          <PageContainer>
+            <Skeleton className="h-96 w-full rounded-xl lg:h-[30rem]" />
+          </PageContainer>
+        )}
       </>
     );
   }

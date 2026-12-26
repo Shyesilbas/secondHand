@@ -8,7 +8,11 @@ import { inputNormal } from '../../common/components/forms/inputStyles.js';
 const ChatListSkeleton = () => {
   const { t } = useTranslation();
   return (
-    <div className="divide-y divide-border-light" aria-busy="true" aria-label={t('loading_conversations', 'Sohbetler yükleniyor...')}>
+    <div
+      className="divide-y divide-border-light"
+      aria-busy="true"
+      aria-label={t('loading_conversations', 'Sohbetler yükleniyor...')}
+    >
       {[1, 2, 3, 4, 5].map((row) => (
         <div key={row} className="flex items-start gap-3 px-4 py-3.5">
           <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
@@ -37,7 +41,7 @@ const ChatList = ({
   isConnected,
   onChatRoomSelect,
   onBrowseListings,
-  onDeleteConversation
+  onDeleteConversation,
 }) => {
   const { t } = useTranslation();
   const searchId = useId();
@@ -55,16 +59,14 @@ const ChatList = ({
     );
   });
 
-  const activeCount = searchTerm.trim() ? filteredChatRooms.length : totalRooms ?? chatRooms.length;
+  const activeCount = searchTerm.trim() ? filteredChatRooms.length : (totalRooms ?? chatRooms.length);
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background-primary">
       <header className="shrink-0 border-b border-border-light px-4 py-4 sm:px-5">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold text-text-primary">
-              {t('conversations', 'Sohbetler')}
-            </h2>
+            <h2 className="truncate text-lg font-semibold text-text-primary">{t('conversations', 'Sohbetler')}</h2>
             <p className="mt-0.5 text-sm tabular-nums text-text-tertiary">
               {activeCount} {t('active_chats', 'aktif sohbet')}
             </p>
@@ -110,7 +112,10 @@ const ChatList = ({
             icon={MessageCircle}
             size="compact"
             title={t('no_messages_yet', 'Henüz mesaj yok')}
-            description={t('start_a_conversation_with_a_seller_to_se', 'Mesajlarınızı burada görmek için bir satıcıyla sohbete başlayın')}
+            description={t(
+              'start_a_conversation_with_a_seller_to_se',
+              'Mesajlarınızı burada görmek için bir satıcıyla sohbete başlayın',
+            )}
             primaryAction={
               onBrowseListings
                 ? { label: t('browse_listings', 'İlanlara Gözat'), onClick: onBrowseListings }
@@ -143,12 +148,7 @@ const ChatList = ({
 
         {!isLoadingRooms && hasMoreRooms && (
           <div className="flex justify-center border-t border-border-light px-4 py-3">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => onLoadMoreRooms?.()}
-              disabled={isFetchingMoreRooms}
-            >
+            <Button variant="secondary" size="sm" onClick={() => onLoadMoreRooms?.()} disabled={isFetchingMoreRooms}>
               {isFetchingMoreRooms
                 ? t('loading_conversations', 'Sohbetler yükleniyor...')
                 : t('load_more_conversations', 'Daha fazla sohbet yükle')}

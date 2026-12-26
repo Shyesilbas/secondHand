@@ -10,7 +10,9 @@ const AccountHubDirectory = ({ userId }) => {
 
   return (
     <nav aria-label={t('account_navigation', 'Hesap menüsü')}>
-      <h2 className="text-xl font-semibold tracking-tight text-text-primary">{t('hub_directory_title', 'Hesabındaki her şey')}</h2>
+      <h2 className="text-xl font-semibold tracking-tight text-text-primary">
+        {t('hub_directory_title', 'Hesabındaki her şey')}
+      </h2>
       <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-5">
         {groups.map((group) => (
           <div key={group.id} className="min-w-0">

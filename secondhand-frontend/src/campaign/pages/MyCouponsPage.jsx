@@ -40,7 +40,12 @@ const MyCouponsPage = () => {
   const [editingCampaign, setEditingCampaign] = useState(null);
   const [page, setPage] = useState(0);
 
-  const { data: campaignsPage, isLoading, isError, refetch } = useQuery({
+  const {
+    data: campaignsPage,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: QUERY_KEYS.campaigns.my(page, PAGE_SIZE),
     queryFn: () => campaignService.listMine(page, PAGE_SIZE),
   });
@@ -50,8 +55,8 @@ const MyCouponsPage = () => {
 
   // Titles are looked up for the picked ids only; the seller's full listing list is paged and can miss them.
   const pickedIds = useMemo(
-    () => [...new Set(campaigns.flatMap(c => c.eligibleListingIds || []))].sort(),
-    [campaigns]
+    () => [...new Set(campaigns.flatMap((c) => c.eligibleListingIds || []))].sort(),
+    [campaigns],
   );
   const { data: pickedListings = [] } = useQuery({
     queryKey: QUERY_KEYS.listings.campaignPicked(pickedIds),
@@ -59,28 +64,44 @@ const MyCouponsPage = () => {
     enabled: pickedIds.length > 0,
     staleTime: 2 * MINUTE_MS,
   });
-  const listingsById = useMemo(() => new Map((pickedListings || []).map(l => [l.id, l])), [pickedListings]);
+  const listingsById = useMemo(() => new Map((pickedListings || []).map((l) => [l.id, l])), [pickedListings]);
 
   const deleteMutation = useMutation({
     mutationFn: (id) => campaignService.remove(id),
     onSuccess: () => {
-      showSuccess(t('campaign_deleted_title', 'Kampanya silindi'), t('campaign_deleted_text', 'İndirim artık ilanlarına uygulanmıyor.'));
+      showSuccess(
+        t('campaign_deleted_title', 'Kampanya silindi'),
+        t('campaign_deleted_text', 'İndirim artık ilanlarına uygulanmıyor.'),
+      );
       refreshCampaignAffectedQueries(queryClient);
     },
-    onError: (e) => showError(t('campaign_delete_failed', 'Silinemedi'), getErrorMessage(e, t('campaign_delete_failed_text', 'Kampanya silinemedi. Lütfen tekrar dene.'))),
+    onError: (e) =>
+      showError(
+        t('campaign_delete_failed', 'Silinemedi'),
+        getErrorMessage(e, t('campaign_delete_failed_text', 'Kampanya silinemedi. Lütfen tekrar dene.')),
+      ),
   });
 
   const confirmDelete = (campaign) => {
     showConfirmation(
       t('campaign_delete_title', 'Kampanya silinsin mi?'),
-      t('campaign_delete_text', { defaultValue: '"{{name}}" silinecek ve indirim hemen kalkacak.', name: campaign.name }),
+      t('campaign_delete_text', {
+        defaultValue: '"{{name}}" silinecek ve indirim hemen kalkacak.',
+        name: campaign.name,
+      }),
       () => deleteMutation.mutate(campaign.id),
-      { confirmLabel: t('campaign_delete', 'Sil'), danger: true }
+      { confirmLabel: t('campaign_delete', 'Sil'), danger: true },
     );
   };
 
-  const openCreate = () => { setEditingCampaign(null); setIsModalOpen(true); };
-  const openEdit = (campaign) => { setEditingCampaign(campaign); setIsModalOpen(true); };
+  const openCreate = () => {
+    setEditingCampaign(null);
+    setIsModalOpen(true);
+  };
+  const openEdit = (campaign) => {
+    setEditingCampaign(campaign);
+    setIsModalOpen(true);
+  };
 
   let content;
   if (isLoading) {
@@ -91,23 +112,30 @@ const MyCouponsPage = () => {
       </div>
     );
   } else if (isError) {
-    content = (
-      <ErrorState title={t('campaign_load_error', 'Kampanyalar yüklenemedi')} onRetry={refetch} />
-    );
+    content = <ErrorState title={t('campaign_load_error', 'Kampanyalar yüklenemedi')} onRetry={refetch} />;
   } else if (campaigns.length === 0) {
     content = (
       <EmptyState
         icon={Tag}
         title={t('campaign_empty_title', 'Henüz kampanyan yok')}
-        description={t('campaign_empty_text', 'Tüm ilanlarına, bir kategoriye ya da seçtiğin ilanlara indirim tanımlayabilirsin.')}
+        description={t(
+          'campaign_empty_text',
+          'Tüm ilanlarına, bir kategoriye ya da seçtiğin ilanlara indirim tanımlayabilirsin.',
+        )}
         primaryAction={{ label: t('campaign_new', 'Yeni kampanya'), onClick: openCreate }}
       />
     );
   } else {
     content = (
       <div className="divide-y divide-border-light">
-        {campaigns.map(campaign => (
-          <CampaignCard key={campaign.id} campaign={campaign} listingsById={listingsById} onEdit={openEdit} onDelete={confirmDelete} />
+        {campaigns.map((campaign) => (
+          <CampaignCard
+            key={campaign.id}
+            campaign={campaign}
+            listingsById={listingsById}
+            onEdit={openEdit}
+            onDelete={confirmDelete}
+          />
         ))}
       </div>
     );
@@ -137,7 +165,11 @@ const MyCouponsPage = () => {
 
         {totalPages > 1 && (
           <div className="flex justify-center">
-            <Pagination page={page} totalPages={totalPages} onPageChange={p => setPage(Math.max(0, Math.min(p, totalPages - 1)))} />
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={(p) => setPage(Math.max(0, Math.min(p, totalPages - 1)))}
+            />
           </div>
         )}
       </PageContainer>

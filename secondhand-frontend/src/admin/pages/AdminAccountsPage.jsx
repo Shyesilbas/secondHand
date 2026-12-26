@@ -47,19 +47,31 @@ const AdminAccountsPage = () => {
       setForm({ fullName: '', email: '', password: '', department: 'OPERATIONS', title: '', reason: '' });
     },
     onError: (err) => {
-      notification.showError(t('admin_action_failed', 'İşlem başarısız'), getErrorMessage(err, t('admin_account_create_error', 'Yönetici oluşturulamadı.')));
+      notification.showError(
+        t('admin_action_failed', 'İşlem başarısız'),
+        getErrorMessage(err, t('admin_account_create_error', 'Yönetici oluşturulamadı.')),
+      );
     },
   });
 
-  const statusMutation = useAdminMutation(({ id, status, reason }) => adminApi.updateAccountStatus(id, { status, reason }), {
-    onSuccess: () => {
-      notification.showSuccess(t('admin_saved', 'Kaydedildi'), t('admin_account_status_updated', 'Yönetici durumu güncellendi.'));
-      setStatusTarget(null);
+  const statusMutation = useAdminMutation(
+    ({ id, status, reason }) => adminApi.updateAccountStatus(id, { status, reason }),
+    {
+      onSuccess: () => {
+        notification.showSuccess(
+          t('admin_saved', 'Kaydedildi'),
+          t('admin_account_status_updated', 'Yönetici durumu güncellendi.'),
+        );
+        setStatusTarget(null);
+      },
+      onError: (err) => {
+        notification.showError(
+          t('admin_action_failed', 'İşlem başarısız'),
+          getErrorMessage(err, t('admin_account_status_error', 'Durum güncellenemedi.')),
+        );
+      },
     },
-    onError: (err) => {
-      notification.showError(t('admin_action_failed', 'İşlem başarısız'), getErrorMessage(err, t('admin_account_status_error', 'Durum güncellenemedi.')));
-    },
-  });
+  );
 
   const handleCreateSubmit = (e) => {
     e.preventDefault();
@@ -82,10 +94,18 @@ const AdminAccountsPage = () => {
         title={t('admin_accounts_title', 'Yöneticiler ve Aylık Performans')}
         subtitle={t(
           'admin_accounts_subtitle',
-          'Müşteri hesaplarından tamamen ayrıştırılmış yönetici hesapları, Admin No kayıtları ve görev kapatma istatistikleri.'
+          'Müşteri hesaplarından tamamen ayrıştırılmış yönetici hesapları, Admin No kayıtları ve görev kapatma istatistikleri.',
         )}
         actions={
-          <Button type="button" variant="primary" size="sm" onClick={() => { createMutation.reset(); setCreateOpen(true); }}>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              createMutation.reset();
+              setCreateOpen(true);
+            }}
+          >
             <UserPlus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
             {t('admin_account_new', 'Yeni Yönetici Ekle')}
           </Button>
@@ -121,7 +141,11 @@ const AdminAccountsPage = () => {
                   <p className="text-text-tertiary">
                     <span className="tabular-nums">{acc.adminNo}</span> · {acc.email}
                   </p>
-                  <p className="text-text-tertiary">{[acc.department && enumLabel(t, 'department', acc.department), acc.title].filter(Boolean).join(' · ')}</p>
+                  <p className="text-text-tertiary">
+                    {[acc.department && enumLabel(t, 'department', acc.department), acc.title]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
                 </AdminCell>
                 <AdminCell>
                   {acc.status === 'ACTIVE' ? (
@@ -130,7 +154,9 @@ const AdminAccountsPage = () => {
                     <AdminStatusDot group="adminStatus" value={acc.status} />
                   )}
                   {acc.availabilityChangedAt && (
-                    <span className="block tabular-nums text-text-tertiary">{fmtDateTime(acc.availabilityChangedAt)}</span>
+                    <span className="block tabular-nums text-text-tertiary">
+                      {fmtDateTime(acc.availabilityChangedAt)}
+                    </span>
                   )}
                 </AdminCell>
                 <AdminCell align="right" className="tabular-nums">
@@ -138,9 +164,13 @@ const AdminAccountsPage = () => {
                     {acc.assignedOpenTaskCount ?? 0} / {acc.activeTaskCount ?? 0}
                   </Link>
                 </AdminCell>
-                <AdminCell align="right" className="tabular-nums font-medium text-text-primary">{acc.monthlyClosedTasks}</AdminCell>
+                <AdminCell align="right" className="tabular-nums font-medium text-text-primary">
+                  {acc.monthlyClosedTasks}
+                </AdminCell>
                 <AdminCell align="right" className="tabular-nums text-text-secondary">
-                  {acc.avgResolutionMinutes != null ? t('admin_minutes', '{{n}} dk', { n: Math.round(acc.avgResolutionMinutes) }) : '-'}
+                  {acc.avgResolutionMinutes != null
+                    ? t('admin_minutes', '{{n}} dk', { n: Math.round(acc.avgResolutionMinutes) })
+                    : '-'}
                 </AdminCell>
                 <AdminCell align="right" className="whitespace-nowrap">
                   <div className="inline-flex items-center gap-2">
@@ -159,7 +189,9 @@ const AdminAccountsPage = () => {
                         ) : (
                           <ShieldCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                         )}
-                        {nextStatus === 'SUSPENDED' ? t('admin_acc_suspend', 'Askıya al') : t('admin_acc_activate', 'Aktifleştir')}
+                        {nextStatus === 'SUSPENDED'
+                          ? t('admin_acc_suspend', 'Askıya al')
+                          : t('admin_acc_activate', 'Aktifleştir')}
                       </Button>
                     )}
                   </div>
@@ -182,7 +214,9 @@ const AdminAccountsPage = () => {
               {t('cancel', 'Vazgeç')}
             </Button>
             <Button type="submit" form="admin-create-form" disabled={createMutation.isPending}>
-              {createMutation.isPending ? t('saving', 'Oluşturuluyor...') : t('admin_acc_create_submit', 'Yönetici Oluştur')}
+              {createMutation.isPending
+                ? t('saving', 'Oluşturuluyor...')
+                : t('admin_acc_create_submit', 'Yönetici Oluştur')}
             </Button>
           </>
         }
@@ -304,7 +338,9 @@ const AdminAccountsPage = () => {
                   <div key={item.yearMonth} className="space-y-1">
                     <div className="flex items-center justify-between text-sm">
                       <span className="font-medium text-text-primary tabular-nums">{item.yearMonth}</span>
-                      <span className="text-text-secondary tabular-nums">{t('admin_acc_stat_count', '{{n}} görev', { n: item.closedCount })}</span>
+                      <span className="text-text-secondary tabular-nums">
+                        {t('admin_acc_stat_count', '{{n}} görev', { n: item.closedCount })}
+                      </span>
                     </div>
                     <div className="h-2.5 w-full rounded-full bg-background-tertiary overflow-hidden">
                       <div
@@ -331,10 +367,14 @@ const AdminAccountsPage = () => {
         description={
           statusTarget
             ? statusTarget.nextStatus === 'SUSPENDED'
-              ? t('admin_acc_suspend_desc', '{{no}} ({{email}}): askıya alındığında tüm aktif oturumlar anında sonlandırılır.', {
-                  no: statusTarget.account.adminNo,
-                  email: statusTarget.account.email,
-                })
+              ? t(
+                  'admin_acc_suspend_desc',
+                  '{{no}} ({{email}}): askıya alındığında tüm aktif oturumlar anında sonlandırılır.',
+                  {
+                    no: statusTarget.account.adminNo,
+                    email: statusTarget.account.email,
+                  },
+                )
               : t('admin_acc_activate_desc', '{{no}} ({{email}}) yeniden giriş yapabilir ve görev alabilir.', {
                   no: statusTarget.account.adminNo,
                   email: statusTarget.account.email,

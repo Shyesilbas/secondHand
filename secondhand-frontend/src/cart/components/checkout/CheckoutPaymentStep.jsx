@@ -12,7 +12,8 @@ import CheckoutStepHeader from './CheckoutStepHeader.jsx';
 import CheckoutStepFooter from './CheckoutStepFooter.jsx';
 import logger from '../../../common/utils/logger.js';
 
-const SECTION_LINK = 'shrink-0 rounded text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+const SECTION_LINK =
+  'shrink-0 rounded text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 
 // Payment and review in one step: the wallet is the only method, so the buyer checks the delivery,
 // sees the wallet balance, accepts the agreements and asks for the verification code here.
@@ -33,7 +34,7 @@ const CheckoutPaymentStep = ({
   acceptedAgreements,
   onAgreementToggle,
   onRequiredAgreementsChange,
-  areAllAgreementsAccepted
+  areAllAgreementsAccepted,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -50,7 +51,7 @@ const CheckoutPaymentStep = ({
   const agreementsAccepted = areAllAgreementsAccepted();
   const canProceed = hasEnoughBalance && agreementsAccepted;
   const isMeetup = deliveryMethod === 'SAFE_MEETUP';
-  const shippingAddress = addresses?.find(a => String(a.id) === String(selectedShippingAddressId));
+  const shippingAddress = addresses?.find((a) => String(a.id) === String(selectedShippingAddressId));
 
   const requestCode = async () => {
     const sent = await sendVerificationCode();
@@ -91,7 +92,8 @@ const CheckoutPaymentStep = ({
 
   let hint = null;
   if (canProceed) hint = t('checkout_hint_code_next', 'Son adımda sana gönderdiğimiz kodu gireceksin.');
-  else if (isPriced && !hasEnoughBalance) hint = t('checkout_hint_balance', 'Devam etmek için cüzdanına bakiye yüklemelisin.');
+  else if (isPriced && !hasEnoughBalance)
+    hint = t('checkout_hint_balance', 'Devam etmek için cüzdanına bakiye yüklemelisin.');
   else if (!agreementsAccepted) hint = t('checkout_hint_agreements', 'Devam etmek için sözleşmeleri onaylamalısın.');
 
   const editButton = (
@@ -128,21 +130,25 @@ const CheckoutPaymentStep = ({
 
       <CheckoutSection
         title={t('checkout_pay_with_wallet', 'Cüzdan ile ödeme')}
-        action={(
+        action={
           <button type="button" onClick={() => navigate(ROUTES.EWALLET)} className={SECTION_LINK}>
             {t('top_up_balance', 'Bakiye yükle')}
           </button>
-        )}
+        }
       >
         <dl className="flex flex-wrap gap-x-14 gap-y-4">
           <div>
             <dt className="text-sm text-text-tertiary">{t('checkout_wallet_balance', 'Bakiye')}</dt>
-            <dd className="text-2xl font-bold tabular-nums tracking-tight text-text-primary">{formatCurrency(walletBalance, cur)}</dd>
+            <dd className="text-2xl font-bold tabular-nums tracking-tight text-text-primary">
+              {formatCurrency(walletBalance, cur)}
+            </dd>
           </div>
           {isPriced && hasEnoughBalance && (
             <div>
               <dt className="text-sm text-text-tertiary">{t('checkout_balance_after', 'Ödeme sonrası')}</dt>
-              <dd className="text-2xl font-bold tabular-nums tracking-tight text-text-tertiary">{formatCurrency(walletBalance - totalAmount, cur)}</dd>
+              <dd className="text-2xl font-bold tabular-nums tracking-tight text-text-tertiary">
+                {formatCurrency(walletBalance - totalAmount, cur)}
+              </dd>
             </div>
           )}
         </dl>
@@ -152,7 +158,7 @@ const CheckoutPaymentStep = ({
             <span>
               {t('checkout_insufficient_balance', {
                 defaultValue: 'Bakiye yetersiz, {{amount}} eksik.',
-                amount: formatCurrency(Math.max(totalAmount - walletBalance, 0), cur)
+                amount: formatCurrency(Math.max(totalAmount - walletBalance, 0), cur),
               })}
             </span>
           </p>
@@ -171,16 +177,22 @@ const CheckoutPaymentStep = ({
         <div className="mb-7 flex items-start gap-3 rounded-lg bg-status-warning-bg p-5" role="alert">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-status-warning-text" strokeWidth={1.5} aria-hidden />
           <div className="min-w-0 flex-1">
-            <p className="text-base font-semibold text-text-primary">{t('spending_limit_warning', 'Harcama limiti uyarısı')}</p>
+            <p className="text-base font-semibold text-text-primary">
+              {t('spending_limit_warning', 'Harcama limiti uyarısı')}
+            </p>
             <p className="mt-0.5 text-sm text-text-secondary">
               {t('checkout_spending_warning_body', {
                 defaultValue: 'Bu siparişle bu ayki harcaman {{amount}} olacak.',
-                amount: formatCurrency(spendingWarning.projectedSpending, cur)
+                amount: formatCurrency(spendingWarning.projectedSpending, cur),
               })}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Button onClick={handleContinueAnyway} disabled={isWorking}>{t('continue_anyway', 'Yine de devam et')}</Button>
-              <Button variant="ghost" onClick={() => setSpendingWarning(null)}>{t('cancel', 'İptal')}</Button>
+              <Button onClick={handleContinueAnyway} disabled={isWorking}>
+                {t('continue_anyway', 'Yine de devam et')}
+              </Button>
+              <Button variant="ghost" onClick={() => setSpendingWarning(null)}>
+                {t('cancel', 'İptal')}
+              </Button>
             </div>
           </div>
         </div>
@@ -194,9 +206,14 @@ const CheckoutPaymentStep = ({
                 <Loader2 className="h-5 w-5 animate-spin" aria-hidden strokeWidth={1.5} />
                 <span>{t('sending_code', 'Kod Gönderiliyor…')}</span>
               </>
-            ) : isPriced
-              ? t('checkout_confirm_send_code', { defaultValue: '{{amount}} öde, kodu gönder', amount: formatCurrency(totalAmount, cur) })
-              : t('checkout_price_loading', 'Fiyat hesaplanıyor')}
+            ) : isPriced ? (
+              t('checkout_confirm_send_code', {
+                defaultValue: '{{amount}} öde, kodu gönder',
+                amount: formatCurrency(totalAmount, cur),
+              })
+            ) : (
+              t('checkout_price_loading', 'Fiyat hesaplanıyor')
+            )}
           </Button>
         )}
       </CheckoutStepFooter>

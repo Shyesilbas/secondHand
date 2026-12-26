@@ -4,4 +4,4 @@
  * action from the status here.
  */
 export const hasOrderAction = (order, action) =>
- Array.isArray(order?.allowedActions) && order.allowedActions.includes(action);
+  Array.isArray(order?.allowedActions) && order.allowedActions.includes(action);

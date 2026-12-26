@@ -19,11 +19,17 @@ const parsePlainAgreementBlocks = (rawContent) => {
 
   if (!normalized) return [];
 
-  const paragraphs = normalized.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  const paragraphs = normalized
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   const blocks = [];
 
   paragraphs.forEach((chunk) => {
-    const lines = chunk.split('\n').map((l) => l.trim()).filter(Boolean);
+    const lines = chunk
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
     const listItems = [];
     const textLines = [];
 
@@ -73,7 +79,7 @@ const AgreementModal = ({
   const safeHtml = useMemo(() => (isHtmlContent ? sanitizeHtml(content) : ''), [content, isHtmlContent]);
   const plainBlocks = useMemo(
     () => (isHtmlContent ? [] : parsePlainAgreementBlocks(content)),
-    [content, isHtmlContent]
+    [content, isHtmlContent],
   );
 
   if (!agreement) return null;
@@ -96,12 +102,12 @@ const AgreementModal = ({
       title={title}
       size="lg"
       footer={
-        <div className={`flex w-full flex-col-reverse gap-3 sm:flex-row sm:items-center ${readOnly ? 'sm:justify-end' : 'sm:justify-between'}`}>
+        <div
+          className={`flex w-full flex-col-reverse gap-3 sm:flex-row sm:items-center ${readOnly ? 'sm:justify-end' : 'sm:justify-between'}`}
+        >
           {!readOnly && (
             <p className="inline-flex items-center gap-2 text-sm text-text-tertiary">
-              {isAccepted && (
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-status-success" aria-hidden />
-              )}
+              {isAccepted && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-status-success" aria-hidden />}
               <span>
                 {isAccepted
                   ? t('agreement_already_accepted', 'Bu sözleşmeyi onayladınız.')
@@ -120,11 +126,7 @@ const AgreementModal = ({
                 ) : (
                   <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                 )}
-                <span>
-                  {accepting
-                    ? t('accepting', 'Kabul ediliyor...')
-                    : t('i_accept', 'Kabul Ediyorum')}
-                </span>
+                <span>{accepting ? t('accepting', 'Kabul ediliyor...') : t('i_accept', 'Kabul Ediyorum')}</span>
               </Button>
             )}
           </div>

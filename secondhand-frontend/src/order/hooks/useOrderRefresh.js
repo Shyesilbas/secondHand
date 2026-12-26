@@ -6,7 +6,8 @@ import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 export const useOrderRefresh = () => {
   const queryClient = useQueryClient();
   return useCallback(() => {
-    [QUERY_KEYS.orders.all, QUERY_KEYS.sellerOrders.all, QUERY_KEYS.escrow.all, QUERY_KEYS.payments.all]
-      .forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+    [QUERY_KEYS.orders.all, QUERY_KEYS.sellerOrders.all, QUERY_KEYS.escrow.all, QUERY_KEYS.payments.all].forEach(
+      (queryKey) => queryClient.invalidateQueries({ queryKey }),
+    );
   }, [queryClient]);
 };

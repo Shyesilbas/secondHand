@@ -13,18 +13,24 @@ const DataPagination = ({
   pageSize,
   pageSizeOptions,
   onPageChange,
-  onPageSizeChange
+  onPageSizeChange,
 }) => {
   const { t } = useTranslation();
   if (!shouldShowPagination || totalPages <= 1) return null;
   return (
     <div className="mt-6 flex flex-col items-center gap-4 border-t border-border-light pt-6 md:flex-row md:justify-between">
-      <p className="text-sm tabular-nums text-text-tertiary">{startItem}–{endItem} / {totalItems} {t('results')}</p>
+      <p className="text-sm tabular-nums text-text-tertiary">
+        {startItem}–{endItem} / {totalItems} {t('results')}
+      </p>
       <Pagination page={currentPage} totalPages={totalPages} onPageChange={onPageChange} />
       <label className="flex items-center gap-2 text-sm text-text-tertiary">
         {t('per_page')}
         <select value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))} className={selectCompact}>
-          {(pageSizeOptions ?? []).map((size) => <option key={size} value={size}>{size}</option>)}
+          {(pageSizeOptions ?? []).map((size) => (
+            <option key={size} value={size}>
+              {size}
+            </option>
+          ))}
         </select>
       </label>
     </div>

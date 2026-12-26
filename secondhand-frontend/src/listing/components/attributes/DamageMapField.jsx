@@ -47,16 +47,26 @@ const DamageMapField = ({ definition, value, onChange, label }) => {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p className="text-sm font-semibold text-text-primary">
           {label}
-          {drawn && <span className="font-normal text-text-tertiary"> {t('damage_pick_part', 'Parçaya dokun, durumunu seç')}</span>}
+          {drawn && (
+            <span className="font-normal text-text-tertiary">
+              {' '}
+              {t('damage_pick_part', 'Parçaya dokun, durumunu seç')}
+            </span>
+          )}
         </p>
         <div className="flex items-center gap-1">
           {choices.length > 0 && Object.keys(current).length < parts.length && (
             <Button variant="ghost" size="sm" onClick={markRest}>
-              {t('damage_mark_rest', { defaultValue: 'Kalanları {{choice}} işaretle', choice: choices[0].label.toLocaleLowerCase(CONTENT_LOCALE) })}
+              {t('damage_mark_rest', {
+                defaultValue: 'Kalanları {{choice}} işaretle',
+                choice: choices[0].label.toLocaleLowerCase(CONTENT_LOCALE),
+              })}
             </Button>
           )}
           {Object.keys(current).length > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => onChange({})}>{t('orders_ui_clear', 'Temizle')}</Button>
+            <Button variant="ghost" size="sm" onClick={() => onChange({})}>
+              {t('orders_ui_clear', 'Temizle')}
+            </Button>
           )}
         </div>
       </div>
@@ -65,7 +75,9 @@ const DamageMapField = ({ definition, value, onChange, label }) => {
           <CarDamageMap parts={parts} choices={choices} value={current} selected={selected} onSelect={setSelected} />
           {selectedPart && partChoice(selectedPart)}
         </>
-      ) : parts.map(partChoice)}
+      ) : (
+        parts.map(partChoice)
+      )}
     </div>
   );
 };

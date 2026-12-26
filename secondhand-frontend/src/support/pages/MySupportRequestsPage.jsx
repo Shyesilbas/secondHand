@@ -14,7 +14,7 @@ import { SUPPORT_CATEGORIES, SUPPORT_SANCTION_CATEGORY } from '../supportConstan
 import SupportStatusDot from '../components/SupportStatusDot.jsx';
 
 const CATEGORY = Object.fromEntries(
-  [...SUPPORT_CATEGORIES, SUPPORT_SANCTION_CATEGORY].map(([value, key, fallback]) => [value, [key, fallback]])
+  [...SUPPORT_CATEGORIES, SUPPORT_SANCTION_CATEGORY].map(([value, key, fallback]) => [value, [key, fallback]]),
 );
 
 /** Help requests the user raised from orders and payment records, with the admin's answer. */
@@ -29,20 +29,31 @@ const MySupportRequestsPage = () => {
       <PageContainer className="space-y-8 py-8">
         <PageHeader
           title={t('support_my_title', 'Yardım taleplerim')}
-          subtitle={t('support_my_subtitle', 'Siparişlerinizden ve ödeme kayıtlarınızdan gönderdiğiniz talepler. Yanıtlar bildirim olarak da gelir.')}
+          subtitle={t(
+            'support_my_subtitle',
+            'Siparişlerinizden ve ödeme kayıtlarınızdan gönderdiğiniz talepler. Yanıtlar bildirim olarak da gelir.',
+          )}
         />
 
         {query.isLoading ? (
           <div className="space-y-3">
-            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-32 w-full" />)}
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-32 w-full" />
+            ))}
           </div>
         ) : query.isError ? (
-          <ErrorState description={getErrorMessage(query.error, t('support_my_error', 'Talepler yüklenemedi.'))} onRetry={query.refetch} />
+          <ErrorState
+            description={getErrorMessage(query.error, t('support_my_error', 'Talepler yüklenemedi.'))}
+            onRetry={query.refetch}
+          />
         ) : rows.length === 0 ? (
           <EmptyState
             icon={LifeBuoy}
             title={t('support_my_empty', 'Henüz yardım talebiniz yok')}
-            description={t('support_my_empty_desc', 'Bir siparişte veya ödeme kaydında sorun yaşarsanız kaydın içindeki "Yardım iste" butonunu kullanın.')}
+            description={t(
+              'support_my_empty_desc',
+              'Bir siparişte veya ödeme kaydında sorun yaşarsanız kaydın içindeki "Yardım iste" butonunu kullanın.',
+            )}
           />
         ) : (
           <div className="space-y-3">
@@ -82,7 +93,9 @@ const MySupportRequestsPage = () => {
                       {r.items.map((item) => (
                         <li key={item.orderItemId} className="flex justify-between gap-3">
                           <span className="truncate">{item.listingTitle || item.listingNo}</span>
-                          <span className="shrink-0 tabular-nums text-text-tertiary">{formatCurrency(item.totalPrice)}</span>
+                          <span className="shrink-0 tabular-nums text-text-tertiary">
+                            {formatCurrency(item.totalPrice)}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -92,9 +105,13 @@ const MySupportRequestsPage = () => {
 
                   {r.adminResponse && (
                     <div className="mt-4 border-l-2 border-accent-teal pl-4">
-                      <p className="text-sm font-medium text-text-primary">{t('support_my_answer', 'Destek ekibinin yanıtı')}</p>
+                      <p className="text-sm font-medium text-text-primary">
+                        {t('support_my_answer', 'Destek ekibinin yanıtı')}
+                      </p>
                       <p className="mt-1 whitespace-pre-wrap text-sm text-text-secondary">{r.adminResponse}</p>
-                      {r.resolvedAt && <p className="mt-1 text-sm tabular-nums text-text-tertiary">{formatDateTime(r.resolvedAt)}</p>}
+                      {r.resolvedAt && (
+                        <p className="mt-1 text-sm tabular-nums text-text-tertiary">{formatDateTime(r.resolvedAt)}</p>
+                      )}
                     </div>
                   )}
                 </Card>

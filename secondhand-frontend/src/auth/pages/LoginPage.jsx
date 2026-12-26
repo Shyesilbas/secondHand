@@ -9,7 +9,14 @@ import { LoginRequestDTO } from '../auth.js';
 import logger from '../../common/utils/logger.js';
 import Button from '../../common/components/ui/Button.jsx';
 import Alert from '../../common/components/ui/Alert.jsx';
-import { AuthBrand, AuthDivider, AuthField, AuthHeader, GoogleButton, PasswordField } from '../components/AuthPrimitives.jsx';
+import {
+  AuthBrand,
+  AuthDivider,
+  AuthField,
+  AuthHeader,
+  GoogleButton,
+  PasswordField,
+} from '../components/AuthPrimitives.jsx';
 import { isValidEmail } from '../utils/passwordRules.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
@@ -28,8 +35,8 @@ const LoginPage = () => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
-    if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
+    setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
     if (submitError) setSubmitError('');
   };
 
@@ -52,7 +59,9 @@ const LoginPage = () => {
       navigate(from, { replace: true });
     } catch (error) {
       logger.error('Login error:', error);
-      setSubmitError(getErrorMessage(error, t('auth_login_failed', 'Giriş yapılamadı. E-posta ve şifreni kontrol et.')));
+      setSubmitError(
+        getErrorMessage(error, t('auth_login_failed', 'Giriş yapılamadı. E-posta ve şifreni kontrol et.')),
+      );
     } finally {
       setIsLoading(false);
     }
@@ -61,7 +70,10 @@ const LoginPage = () => {
   return (
     <div className="flex flex-col">
       <AuthBrand />
-      <AuthHeader title={t('auth_login_title', 'Giriş yap')} subtitle={t('auth_login_subtitle', 'Hesabına giriş yaparak alışverişe devam et.')} />
+      <AuthHeader
+        title={t('auth_login_title', 'Giriş yap')}
+        subtitle={t('auth_login_subtitle', 'Hesabına giriş yaparak alışverişe devam et.')}
+      />
 
       <div className="space-y-4">
         {successMessage && <Alert type="success" message={successMessage} />}
@@ -82,8 +94,13 @@ const LoginPage = () => {
         />
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="login-password" className="text-sm font-medium text-text-primary">{t('auth_password', 'Şifre')}</label>
-            <Link to={ROUTES.FORGOT_PASSWORD} className="text-sm text-text-secondary hover:text-text-primary hover:underline">
+            <label htmlFor="login-password" className="text-sm font-medium text-text-primary">
+              {t('auth_password', 'Şifre')}
+            </label>
+            <Link
+              to={ROUTES.FORGOT_PASSWORD}
+              className="text-sm text-text-secondary hover:text-text-primary hover:underline"
+            >
               {t('auth_forgot_link', 'Şifremi unuttum')}
             </Link>
           </div>
@@ -119,7 +136,9 @@ const LoginPage = () => {
 
       <p className="mt-8 text-center text-sm text-text-secondary">
         {t('auth_no_account', 'Hesabın yok mu?')}{' '}
-        <Link to={ROUTES.REGISTER} className="font-medium text-text-primary hover:underline">{t('auth_register_link', 'Kayıt ol')}</Link>
+        <Link to={ROUTES.REGISTER} className="font-medium text-text-primary hover:underline">
+          {t('auth_register_link', 'Kayıt ol')}
+        </Link>
       </p>
     </div>
   );

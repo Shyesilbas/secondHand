@@ -38,11 +38,11 @@ export const useAdminUrlFilters = (defaults) => {
           if (!('page' in changes)) next.delete('page');
           return next;
         },
-        { replace: true }
+        { replace: true },
       );
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [setParams]
+    [setParams],
   );
 
   return [filters, setFilter];

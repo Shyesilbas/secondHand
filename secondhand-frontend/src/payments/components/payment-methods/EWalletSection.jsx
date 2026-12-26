@@ -23,7 +23,19 @@ const WalletSkeleton = () => (
 // Owns the page header so its action (transaction history) sits on the same row as the title.
 const EWalletSection = () => {
   const { t } = useTranslation();
-  const { eWallet, loading, isLoading, error, hasNoWallet, refreshWallet, createEWallet, updateLimits, updateSpendingWarningLimit, deposit, withdraw } = useEWallet({ enabled: true });
+  const {
+    eWallet,
+    loading,
+    isLoading,
+    error,
+    hasNoWallet,
+    refreshWallet,
+    createEWallet,
+    updateLimits,
+    updateSpendingWarningLimit,
+    deposit,
+    withdraw,
+  } = useEWallet({ enabled: true });
 
   let body;
   if (eWallet) {
@@ -46,7 +58,11 @@ const EWalletSection = () => {
       <EmptyState
         title={t('no_ewallet_found')}
         description={t('ewallet_empty_desc')}
-        primaryAction={{ label: loading ? t('ewallet_creating') : t('ewallet_create'), onClick: () => createEWallet(), disabled: loading }}
+        primaryAction={{
+          label: loading ? t('ewallet_creating') : t('ewallet_create'),
+          onClick: () => createEWallet(),
+          disabled: loading,
+        }}
       />
     );
   }
@@ -56,7 +72,13 @@ const EWalletSection = () => {
       <PageHeader
         title={t('wallet')}
         subtitle={t('manage_your_wallet_balance_and_limits')}
-        actions={eWallet ? <Link to={ROUTES.PAYMENTS} className={buttonClasses('soft')}>{t('payment_history')}</Link> : null}
+        actions={
+          eWallet ? (
+            <Link to={ROUTES.PAYMENTS} className={buttonClasses('soft')}>
+              {t('payment_history')}
+            </Link>
+          ) : null
+        }
         className="mb-8"
       />
       {body}

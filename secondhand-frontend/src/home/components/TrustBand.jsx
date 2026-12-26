@@ -5,9 +5,24 @@ import PageContainer from '../../common/components/layout/PageContainer.jsx';
 const TrustBand = () => {
   const { t } = useTranslation();
   const features = [
-    { key: 'escrow', icon: ShieldCheck, title: t('trust.escrow_title', 'Güvenceli ödeme'), description: t('trust.escrow_desc_short', 'Ödemen, ürünü onaylayana kadar satıcıya geçmez.') },
-    { key: 'verified', icon: UserCheck, title: t('trust.verified_title', 'Değerlendirilen satıcılar'), description: t('trust.verified_desc_short', 'Gerçek alışverişlerden gelen puanlar.') },
-    { key: 'offers', icon: ArrowLeftRight, title: t('trust.offers_title', 'Doğrudan teklif'), description: t('trust.offers_desc_short', 'Satıcıyla pazarlık yap, anlaşınca satın al.') }
+    {
+      key: 'escrow',
+      icon: ShieldCheck,
+      title: t('trust.escrow_title', 'Güvenceli ödeme'),
+      description: t('trust.escrow_desc_short', 'Ödemen, ürünü onaylayana kadar satıcıya geçmez.'),
+    },
+    {
+      key: 'verified',
+      icon: UserCheck,
+      title: t('trust.verified_title', 'Değerlendirilen satıcılar'),
+      description: t('trust.verified_desc_short', 'Gerçek alışverişlerden gelen puanlar.'),
+    },
+    {
+      key: 'offers',
+      icon: ArrowLeftRight,
+      title: t('trust.offers_title', 'Doğrudan teklif'),
+      description: t('trust.offers_desc_short', 'Satıcıyla pazarlık yap, anlaşınca satın al.'),
+    },
   ];
 
   return (

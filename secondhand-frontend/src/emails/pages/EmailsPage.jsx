@@ -47,7 +47,7 @@ const EmailsPage = ({ embedded = false }) => {
     isLoading,
     isFetching,
     error,
-    refetch
+    refetch,
   } = useQuery({
     queryKey: QUERY_KEYS.emails.minePage(user?.id, page, EMAIL_FILTERS.ALL),
     queryFn: async () => emailService.getMyEmails(page, pageSize),
@@ -62,7 +62,7 @@ const EmailsPage = ({ embedded = false }) => {
     page: emailPage?.number ?? page,
     size: emailPage?.size ?? pageSize,
     totalPages: emailPage?.totalPages ?? 0,
-    totalElements: emailPage?.totalElements ?? emails.length
+    totalElements: emailPage?.totalElements ?? emails.length,
   };
 
   const filteredEmails = useMemo(() => {
@@ -99,10 +99,10 @@ const EmailsPage = ({ embedded = false }) => {
             setIsDeleting(false);
           }
         },
-        { confirmLabel: t('delete', 'Sil'), danger: true }
+        { confirmLabel: t('delete', 'Sil'), danger: true },
       );
     },
-    [notification, t]
+    [notification, t],
   );
 
   const handleDeleteEmail = useCallback(
@@ -118,10 +118,10 @@ const EmailsPage = ({ embedded = false }) => {
           setSelectedEmail((prev) => (prev?.id === emailId ? null : prev));
           queryClient.invalidateQueries({ queryKey: QUERY_KEYS.emails.mine(user?.id) });
           queryClient.invalidateQueries({ queryKey: QUERY_KEYS.badgeCounts(user?.id) });
-        }
+        },
       });
     },
-    [handleDelete, queryClient, user?.id, t]
+    [handleDelete, queryClient, user?.id, t],
   );
 
   const handleDeleteAllEmails = () =>
@@ -133,7 +133,7 @@ const EmailsPage = ({ embedded = false }) => {
         setSelectedEmail(null);
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.emails.mine(user?.id) });
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.badgeCounts(user?.id) });
-      }
+      },
     });
 
   const handleMarkAllAsRead = useCallback(async () => {
@@ -146,13 +146,11 @@ const EmailsPage = ({ embedded = false }) => {
         if (!oldData || !oldData.content) return oldData;
         return {
           ...oldData,
-          content: oldData.content.map((e) => ({ ...e, isRead: true, read: true }))
+          content: oldData.content.map((e) => ({ ...e, isRead: true, read: true })),
         };
       });
       setSelectedEmail((prev) => (prev ? { ...prev, isRead: true, read: true } : prev));
-      queryClient.setQueryData(QUERY_KEYS.badgeCounts(user?.id), (old) =>
-        old ? { ...old, emailCount: 0 } : old
-      );
+      queryClient.setQueryData(QUERY_KEYS.badgeCounts(user?.id), (old) => (old ? { ...old, emailCount: 0 } : old));
       await emailService.markAllAsRead();
     } catch (err) {
       handleError(err, notification.showError);
@@ -173,23 +171,21 @@ const EmailsPage = ({ embedded = false }) => {
           if (!oldData || !oldData.content) return oldData;
           return {
             ...oldData,
-            content: oldData.content.map((e) =>
-              e.id === email.id ? { ...e, isRead: true, read: true } : e
-            )
+            content: oldData.content.map((e) => (e.id === email.id ? { ...e, isRead: true, read: true } : e)),
           };
         });
 
         try {
           await emailService.markAsRead(email.id);
           queryClient.setQueryData(QUERY_KEYS.badgeCounts(user?.id), (old) =>
-            old ? { ...old, emailCount: Math.max(0, (old.emailCount || 1) - 1) } : old
+            old ? { ...old, emailCount: Math.max(0, (old.emailCount || 1) - 1) } : old,
           );
         } catch (err) {
           logger.error('Error marking email as read', err);
         }
       }
     },
-    [queryClient, user?.id, page]
+    [queryClient, user?.id, page],
   );
 
   useEffect(() => {
@@ -208,7 +204,7 @@ const EmailsPage = ({ embedded = false }) => {
 
   const selectedIndex = useMemo(
     () => (selectedEmail ? filteredEmails.findIndex((e) => e.id === selectedEmail.id) : -1),
-    [filteredEmails, selectedEmail]
+    [filteredEmails, selectedEmail],
   );
 
   const handleSelectPrev = useCallback(() => {
@@ -243,7 +239,9 @@ const EmailsPage = ({ embedded = false }) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedIndex, filteredEmails.length, handleSelectNext, handleSelectPrev]);
 
-  const loadErrorMessage = error ? getErrorMessage(error, t('email_msg_load_error_title', 'E-postalar yüklenemedi')) : null;
+  const loadErrorMessage = error
+    ? getErrorMessage(error, t('email_msg_load_error_title', 'E-postalar yüklenemedi'))
+    : null;
 
   return (
     <div
@@ -310,9 +308,7 @@ const EmailsPage = ({ embedded = false }) => {
 
           {pageInfo.totalElements > 0 && (
             <footer className="flex shrink-0 items-center justify-between pl-4 pt-3">
-              <span className="text-sm tabular-nums text-text-tertiary">
-                {pageInfo.totalElements}
-              </span>
+              <span className="text-sm tabular-nums text-text-tertiary">{pageInfo.totalElements}</span>
               <div className="flex items-center gap-1">
                 <Button
                   variant="soft"

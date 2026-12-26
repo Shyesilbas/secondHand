@@ -15,7 +15,8 @@ const AgreementModal = lazy(() => import('../../../agreements/components/Agreeme
 
 // The footer sits on a dark surface in both color schemes, so it uses the light end of the secondary scale
 // instead of the text-text-* tokens, which are tuned for light surfaces and fall below 4.5:1 here.
-const LINK_BASE = 'rounded text-left text-secondary-300 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-300 disabled:opacity-50';
+const LINK_BASE =
+  'rounded text-left text-secondary-300 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-300 disabled:opacity-50';
 const LINK = `text-sm ${LINK_BASE}`;
 const LEGAL_LINK = `text-xs ${LINK_BASE}`;
 
@@ -50,14 +51,28 @@ const Footer = () => {
           <BrandMark size="sm" tone="inverse" />
 
           <nav aria-label={t('footer_nav', 'Alt menü')} className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-            <Link to={ROUTES.LISTINGS} className={LINK}>{t('all_listings', 'Tüm ilanlar')}</Link>
-            <Link to={ROUTES.LISTINGS_PREFILTER} className={LINK}>{t('categories', 'Kategoriler')}</Link>
-            <Link to={ROUTES.FORUM} className={LINK}>{t('footer_forum', 'Forum')}</Link>
-            <Link to={ROUTES.LISTINGS_PREFILTER_CREATE} className={LINK}>{t('prefilter_title_create', 'İlan ver')}</Link>
-            <Link to={ROUTES.FEES} className={LINK}>{t('fees_title', 'Komisyon ve ücretler')}</Link>
-            <Link to={ROUTES.ABOUT} className={LINK}>{t('footer_about', 'Hakkımızda')}</Link>
+            <Link to={ROUTES.LISTINGS} className={LINK}>
+              {t('all_listings', 'Tüm ilanlar')}
+            </Link>
+            <Link to={ROUTES.LISTINGS_PREFILTER} className={LINK}>
+              {t('categories', 'Kategoriler')}
+            </Link>
+            <Link to={ROUTES.FORUM} className={LINK}>
+              {t('footer_forum', 'Forum')}
+            </Link>
+            <Link to={ROUTES.LISTINGS_PREFILTER_CREATE} className={LINK}>
+              {t('prefilter_title_create', 'İlan ver')}
+            </Link>
+            <Link to={ROUTES.FEES} className={LINK}>
+              {t('fees_title', 'Komisyon ve ücretler')}
+            </Link>
+            <Link to={ROUTES.ABOUT} className={LINK}>
+              {t('footer_about', 'Hakkımızda')}
+            </Link>
             {isAuthenticated && (
-              <Link to={ROUTES.SUPPORT_REQUESTS} className={LINK}>{t('support_my_title', 'Yardım taleplerim')}</Link>
+              <Link to={ROUTES.SUPPORT_REQUESTS} className={LINK}>
+                {t('support_my_title', 'Yardım taleplerim')}
+              </Link>
             )}
           </nav>
         </div>

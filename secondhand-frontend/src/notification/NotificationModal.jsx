@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { Button, Modal } from '../common/components/ui/index.js';
@@ -25,7 +25,7 @@ const NotificationModal = ({
   autoClose = true,
   autoCloseDelay = 5000,
   showCloseButton = true,
-  size = 'sm'
+  size = 'sm',
 }) => {
   const { t } = useTranslation();
   useEffect(() => {
@@ -44,12 +44,16 @@ const NotificationModal = ({
           <Icon className="h-6 w-6" strokeWidth={1.5} aria-hidden />
         </span>
       )}
-      <h2 className={`break-words text-xl font-semibold tracking-tight text-text-primary ${showCloseButton && !Icon ? 'pr-12' : ''}`}>{title}</h2>
+      <h2
+        className={`break-words text-xl font-semibold tracking-tight text-text-primary ${showCloseButton && !Icon ? 'pr-12' : ''}`}
+      >
+        {title}
+      </h2>
       {showCloseButton && (
         <button
           type="button"
           onClick={close}
-          aria-label={t("close")}
+          aria-label={t('close')}
           className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-background-tertiary text-text-secondary transition-colors hover:bg-secondary-200 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus sm:right-7 sm:top-6"
         >
           <X className="h-5 w-5" strokeWidth={1.5} aria-hidden />
@@ -58,27 +62,39 @@ const NotificationModal = ({
     </header>
   );
 
-  const footer = actions.length > 0
-    ? actions.map((action, index) => (
-      <Button
-        key={`action-${action.label || ''}-${index}`}
-        variant={action.danger ? 'destructive' : action.primary ? 'primary' : 'soft'}
-        onClick={() => {
-          action.onClick?.();
-          if (action.closeOnClick !== false) close();
-        }}
-      >
-        {action.label}
-      </Button>
-    ))
-    : !autoClose
-      ? <Button onClick={close}>{t("okay")}</Button>
-      : null;
+  const footer =
+    actions.length > 0 ? (
+      actions.map((action, index) => (
+        <Button
+          key={`action-${action.label || ''}-${index}`}
+          variant={action.danger ? 'destructive' : action.primary ? 'primary' : 'soft'}
+          onClick={() => {
+            action.onClick?.();
+            if (action.closeOnClick !== false) close();
+          }}
+        >
+          {action.label}
+        </Button>
+      ))
+    ) : !autoClose ? (
+      <Button onClick={close}>{t('okay')}</Button>
+    ) : null;
 
   return (
-    <Modal isOpen={isOpen} onClose={showCloseButton ? close : () => {}} title={title || type} header={header} footer={footer} size={size}>
+    <Modal
+      isOpen={isOpen}
+      onClose={showCloseButton ? close : () => {}}
+      title={title || type}
+      header={header}
+      footer={footer}
+      size={size}
+    >
       {message && <p className="whitespace-pre-line break-words text-base text-text-secondary">{message}</p>}
-      {errorCode && <p className="mt-2 break-words text-xs text-text-tertiary">{t('error_code_label', 'Hata kodu')}: {errorCode}</p>}
+      {errorCode && (
+        <p className="mt-2 break-words text-xs text-text-tertiary">
+          {t('error_code_label', 'Hata kodu')}: {errorCode}
+        </p>
+      )}
     </Modal>
   );
 };

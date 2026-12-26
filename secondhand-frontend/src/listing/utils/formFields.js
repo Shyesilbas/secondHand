@@ -52,6 +52,8 @@ export const scrollToField = (key) => {
   const element = document.querySelector(`[data-field="${name}"], [name="${name}"]`);
   if (!element) return;
   element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  const target = element.matches('input, select, textarea') ? element : element.querySelector('input, select, textarea, button');
+  const target = element.matches('input, select, textarea')
+    ? element
+    : element.querySelector('input, select, textarea, button');
   target?.focus({ preventScroll: true });
 };

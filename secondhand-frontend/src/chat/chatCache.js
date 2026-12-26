@@ -3,7 +3,9 @@ import { sameChatId } from './chatIdUtils.js';
 /** Pure updaters for the infinite-query caches of chat messages (newest page first, newest message first) and rooms. */
 
 const mapPages = (data, mapContent) =>
-  data?.pages ? { ...data, pages: data.pages.map((page) => ({ ...page, content: mapContent(page?.content ?? []) })) } : data;
+  data?.pages
+    ? { ...data, pages: data.pages.map((page) => ({ ...page, content: mapContent(page?.content ?? []) })) }
+    : data;
 
 /** Page contents joined, first copy kept: a new row shifts the server pages, so the same row can come back twice. */
 const uniqueRows = (data) => {
@@ -33,7 +35,9 @@ export const addMessage = (data, message) => {
 /** The server keeps a tombstone for a deleted message, so the row stays with its content removed. */
 export const markMessageDeleted = (data, messageId) =>
   mapPages(data, (content) =>
-    content.map((message) => (sameChatId(message.id, messageId) ? { ...message, content: null, deletedBySender: true } : message))
+    content.map((message) =>
+      sameChatId(message.id, messageId) ? { ...message, content: null, deletedBySender: true } : message,
+    ),
   );
 
 export const patchRoom = (data, roomId, changes) =>

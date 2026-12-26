@@ -5,4 +5,3 @@ export { default as AddToListButton } from './components/AddToListButton.jsx';
 
 export * from './hooks/useFavoriteLists.js';
 export { favoriteListService } from './services/favoriteListService.js';
-

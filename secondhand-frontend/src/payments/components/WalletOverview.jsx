@@ -16,7 +16,9 @@ const SettingRow = ({ label, description, value, editLabel, onEdit }) => {
         <p className="mt-0.5 text-sm text-text-tertiary">{description}</p>
       </div>
       <p className="text-lg font-bold tabular-nums tracking-tight text-text-primary">{value}</p>
-      <Button variant="soft" onClick={onEdit} aria-label={editLabel}>{t('edit', 'Düzenle')}</Button>
+      <Button variant="soft" onClick={onEdit} aria-label={editLabel}>
+        {t('edit', 'Düzenle')}
+      </Button>
     </div>
   );
 };
@@ -29,16 +31,20 @@ export const EWalletOverview = ({
   onDeposit,
   onWithdraw,
   onUpdateLimits,
-  onUpdateSpendingWarningLimit
+  onUpdateSpendingWarningLimit,
 }) => {
   const { t } = useTranslation();
   const [activeModal, setActiveModal] = useState(null);
-  const modalSubmit = useMemo(() => ({
-    [MODES.DEPOSIT]: onDeposit,
-    [MODES.WITHDRAW]: onWithdraw,
-    [MODES.UPDATE_LIMIT]: onUpdateLimits,
-    [MODES.UPDATE_WARNING]: onUpdateSpendingWarningLimit
-  })[activeModal] ?? null, [activeModal, onDeposit, onWithdraw, onUpdateLimits, onUpdateSpendingWarningLimit]);
+  const modalSubmit = useMemo(
+    () =>
+      ({
+        [MODES.DEPOSIT]: onDeposit,
+        [MODES.WITHDRAW]: onWithdraw,
+        [MODES.UPDATE_LIMIT]: onUpdateLimits,
+        [MODES.UPDATE_WARNING]: onUpdateSpendingWarningLimit,
+      })[activeModal] ?? null,
+    [activeModal, onDeposit, onWithdraw, onUpdateLimits, onUpdateSpendingWarningLimit],
+  );
 
   if (!eWallet) return null;
 
@@ -47,7 +53,9 @@ export const EWalletOverview = ({
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-12">
         <section className="rounded-lg border border-border-light bg-background-primary p-6 sm:p-8">
           <h2 className="text-base font-semibold text-text-secondary">{t('available_balance')}</h2>
-          <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-text-primary">{formatCurrency(eWallet.balance || 0)}</p>
+          <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-text-primary">
+            {formatCurrency(eWallet.balance || 0)}
+          </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button size="lg" onClick={() => setActiveModal(MODES.DEPOSIT)} className="flex-1">
               <ArrowDownLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
@@ -72,8 +80,15 @@ export const EWalletOverview = ({
             />
             <SettingRow
               label={t('warning_threshold')}
-              description={t('wallet_warning_hint', 'Aylık cüzdan harcaman bu tutara yaklaşınca ödeme adımında uyarılırsın.')}
-              value={eWallet.spendingWarningLimit ? formatCurrency(eWallet.spendingWarningLimit) : t('not_configured', 'Tanımlanmamış')}
+              description={t(
+                'wallet_warning_hint',
+                'Aylık cüzdan harcaman bu tutara yaklaşınca ödeme adımında uyarılırsın.',
+              )}
+              value={
+                eWallet.spendingWarningLimit
+                  ? formatCurrency(eWallet.spendingWarningLimit)
+                  : t('not_configured', 'Tanımlanmamış')
+              }
               editLabel={t('update_spending_warning_limit')}
               onEdit={() => setActiveModal(MODES.UPDATE_WARNING)}
             />

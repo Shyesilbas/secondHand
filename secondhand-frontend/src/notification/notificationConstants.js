@@ -16,7 +16,7 @@ import {
   Star,
   Tag,
   TrendingDown,
-  XCircle
+  XCircle,
 } from 'lucide-react';
 import { ROUTES } from '../common/constants/routes.js';
 import { formatCurrency } from '../common/formatters.js';
@@ -27,7 +27,7 @@ export const NOTIFICATION_PAGE_SIZE = 20;
 
 export const NOTIFICATION_VIEWS = Object.freeze({
   ALL: 'all',
-  UNREAD: 'unread'
+  UNREAD: 'unread',
 });
 
 const ICONS = {
@@ -56,14 +56,14 @@ const ICONS = {
   MODERATION_SANCTION: ShieldAlert,
   MODERATION_APPEAL_DECIDED: Scale,
   SUPPORT_REQUEST_RESOLVED: LifeBuoy,
-  ACCOUNT_SANCTION: ShieldAlert
+  ACCOUNT_SANCTION: ShieldAlert,
 };
 
 const PENALTY_LABELS = {
   WARNING: ['moderation_penalty_warning', 'resmi uyarı'],
   LISTING_SUSPENDED: ['moderation_penalty_listing_suspended', 'ilan askıya alma'],
   TEMP_BAN_7_DAYS: ['moderation_penalty_temp_ban', '7 günlük kısıtlama'],
-  PERM_BAN: ['moderation_penalty_perm_ban', 'kalıcı engelleme']
+  PERM_BAN: ['moderation_penalty_perm_ban', 'kalıcı engelleme'],
 };
 
 export const getNotificationIcon = (type) => ICONS[type] || Bell;
@@ -79,7 +79,7 @@ const ORDER_STATUS_LABELS = {
   REFUNDED: ['order_status_refunded', 'İade edildi'],
   MEETUP_PENDING: ['order_status_meetup_pending', 'Buluşma bekleniyor'],
   HANDOVER_CONFIRMED: ['order_status_handover_confirmed', 'Elden teslim onaylandı'],
-  VERIFICATION_LOCKED: ['order_status_verification_locked', 'Doğrulama kilitlendi']
+  VERIFICATION_LOCKED: ['order_status_verification_locked', 'Doğrulama kilitlendi'],
 };
 
 export const parseNotificationMetadata = (metadata) => {
@@ -130,16 +130,16 @@ const describePaymentSuccess = (notification, meta, listing, tr) => {
   const txCode = meta.transactionTypeCode || '';
   const txLabel = meta.transactionType || '';
 
-  if (
-    txCode === 'MEMBERSHIP_PAYMENT' ||
-    txLabel === 'Premium Üyelik' ||
-    notification?.actionUrl === '/profile'
-  ) {
+  if (txCode === 'MEMBERSHIP_PAYMENT' || txLabel === 'Premium Üyelik' || notification?.actionUrl === '/profile') {
     return {
       title: tr('notif_payment_membership_title', 'Premium üyeliğin aktif edildi'),
       message: amount
-        ? tr('notif_payment_membership_body_amount', '{{amount}} ödemen tamamlandı, Premium ayrıcalıkların hesabına tanımlandı.', { amount })
-        : tr('notif_payment_membership_body', 'Premium üyeliğin başarıyla aktif edildi.')
+        ? tr(
+            'notif_payment_membership_body_amount',
+            '{{amount}} ödemen tamamlandı, Premium ayrıcalıkların hesabına tanımlandı.',
+            { amount },
+          )
+        : tr('notif_payment_membership_body', 'Premium üyeliğin başarıyla aktif edildi.'),
     };
   }
 
@@ -149,7 +149,7 @@ const describePaymentSuccess = (notification, meta, listing, tr) => {
       title: tr('notif_payment_purchase_title', 'Ürün ödemesi tamamlandı'),
       message: parts
         ? tr('notif_payment_purchase_body', '{{details}} tutar güvenli ödeme havuzunda korunuyor.', { details: parts })
-        : tr('notif_payment_purchase_body_generic', 'Sipariş ödemen güvenli ödeme havuzuna alındı.')
+        : tr('notif_payment_purchase_body_generic', 'Sipariş ödemen güvenli ödeme havuzuna alındı.'),
     };
   }
 
@@ -161,18 +161,26 @@ const describePaymentSuccess = (notification, meta, listing, tr) => {
   ) {
     return {
       title: tr('notif_payment_sale_title', 'Satış geliri cüzdanına aktarıldı'),
-      message: listing && amount
-        ? tr('notif_payment_sale_body', '{{listing}} satışından {{amount}} cüzdan bakiyene eklendi.', { listing, amount })
-        : [listing, amount].filter(Boolean).join(' · ')
+      message:
+        listing && amount
+          ? tr('notif_payment_sale_body', '{{listing}} satışından {{amount}} cüzdan bakiyene eklendi.', {
+              listing,
+              amount,
+            })
+          : [listing, amount].filter(Boolean).join(' · '),
     };
   }
 
   if (txCode === 'REFUND' || txLabel === 'İade') {
     return {
       title: tr('notif_payment_refund_title', 'Ödeme iadesi cüzdanına yatırıldı'),
-      message: listing && amount
-        ? tr('notif_payment_refund_body', '{{listing}} için {{amount}} iade tutarı cüzdanına aktarıldı.', { listing, amount })
-        : [listing, amount].filter(Boolean).join(' · ')
+      message:
+        listing && amount
+          ? tr('notif_payment_refund_body', '{{listing}} için {{amount}} iade tutarı cüzdanına aktarıldı.', {
+              listing,
+              amount,
+            })
+          : [listing, amount].filter(Boolean).join(' · '),
     };
   }
 
@@ -181,7 +189,7 @@ const describePaymentSuccess = (notification, meta, listing, tr) => {
       title: tr('notif_payment_deposit_title', 'Cüzdanına para yüklendi'),
       message: amount
         ? tr('notif_payment_deposit_body', 'Cüzdan bakiyene {{amount}} eklendi.', { amount })
-        : tr('notif_payment_deposit_body_generic', 'Cüzdanına bakiye yükleme işlemi tamamlandı.')
+        : tr('notif_payment_deposit_body_generic', 'Cüzdanına bakiye yükleme işlemi tamamlandı.'),
     };
   }
 
@@ -190,27 +198,27 @@ const describePaymentSuccess = (notification, meta, listing, tr) => {
       title: tr('notif_payment_withdrawal_title', 'Cüzdandan para çekildi'),
       message: amount
         ? tr('notif_payment_withdrawal_body', 'Cüzdanından {{amount}} çekim işlemi tamamlandı.', { amount })
-        : tr('notif_payment_withdrawal_body_generic', 'Cüzdanından para çekme işlemi tamamlandı.')
+        : tr('notif_payment_withdrawal_body_generic', 'Cüzdanından para çekme işlemi tamamlandı.'),
     };
   }
 
   if (txCode === 'LISTING_CREATION' || txLabel === 'İlan Oluşturma') {
     return {
       title: tr('notif_payment_listing_fee_title', 'İlan yayınlama ücreti ödendi'),
-      message: [listing, amount].filter(Boolean).join(' · ')
+      message: [listing, amount].filter(Boolean).join(' · '),
     };
   }
 
   if (txCode === 'SHOWCASE_PAYMENT' || txLabel === 'İlan Öne Çıkarma') {
     return {
       title: tr('notif_payment_showcase_title', 'Vitrin ödemesi tamamlandı'),
-      message: [listing, amount].filter(Boolean).join(' · ')
+      message: [listing, amount].filter(Boolean).join(' · '),
     };
   }
 
   return {
     title: tr('notif_payment_success_title', 'Ödemen tamamlandı'),
-    message: [listing, amount].filter(Boolean).join(' · ')
+    message: [listing, amount].filter(Boolean).join(' · '),
   };
 };
 
@@ -232,8 +240,12 @@ export const describeNotification = (notification, t) => {
       return {
         title: tr('notif_order_created_title', 'Siparişin oluşturuldu'),
         message: details
-          ? tr('notif_order_created_body_detailed', '{{details}} siparişin alındı. Süreci Aldıklarım sayfasından takip edebilirsin.', { details })
-          : tr('notif_order_created_body', 'Siparişini Aldıklarım sayfasından takip edebilirsin.')
+          ? tr(
+              'notif_order_created_body_detailed',
+              '{{details}} siparişin alındı. Süreci Aldıklarım sayfasından takip edebilirsin.',
+              { details },
+            )
+          : tr('notif_order_created_body', 'Siparişini Aldıklarım sayfasından takip edebilirsin.'),
       };
     }
     case 'ORDER_RECEIVED': {
@@ -241,31 +253,61 @@ export const describeNotification = (notification, t) => {
       return {
         title: tr('notif_order_received_title', 'Yeni sipariş aldın'),
         message: details
-          ? tr('notif_order_received_body', '{{listing}} için yeni sipariş geldi. Kargo hazırlığına başlayabilirsin.', { listing: details })
-          : tr('notif_order_received_body_generic', 'İlanlarından biri için sipariş geldi.')
+          ? tr('notif_order_received_body', '{{listing}} için yeni sipariş geldi. Kargo hazırlığına başlayabilirsin.', {
+              listing: details,
+            })
+          : tr('notif_order_received_body_generic', 'İlanlarından biri için sipariş geldi.'),
       };
     }
     case 'ORDER_CANCELLED': {
       const prefix = orderSubject ? `${orderSubject} ` : '';
-      const isSellerSide = meta.recipientRole === 'SELLER' || (!meta.recipientRole && !/refunded/i.test(fallbackMessage));
+      const isSellerSide =
+        meta.recipientRole === 'SELLER' || (!meta.recipientRole && !/refunded/i.test(fallbackMessage));
       const isCounterparty = meta.reason === 'COUNTERPARTY_CANCELLED' || /other party/i.test(fallbackMessage);
       return {
         title: tr('notif_order_cancelled_title', 'Sipariş iptal edildi'),
-        message: meta.reason === 'SELLER_RESTRICTED'
-          ? (!isSellerSide
-            ? tr('notif_order_seller_restricted_buyer', '{{prefix}}siparişi satıcının hesabı kısıtlandığı için iptal edildi; ödemen iade edildi.', { prefix })
-            : tr('notif_order_seller_restricted_seller', '{{prefix}}siparişi hesabın kısıtlandığı için otomatik olarak iptal edildi.', { prefix }))
-          : meta.reason === 'MEETUP_EXPIRED'
-            ? (!isSellerSide
-              ? tr('notif_order_meetup_expired_buyer', '{{prefix}}siparişi güvenli buluşma 7 gün içinde tamamlanmadığı için iptal edildi; ödemen iade edildi.', { prefix })
-              : tr('notif_order_meetup_expired_seller', '{{prefix}}siparişi güvenli buluşma 7 gün içinde tamamlanmadığı için otomatik olarak iptal edildi.', { prefix }))
-          : meta.reason === 'SHIP_DEADLINE_MISSED'
-            ? (!isSellerSide
-              ? tr('notif_order_ship_deadline_buyer', '{{prefix}}siparişi satıcı 72 saat içinde kargoya vermediği için iptal edildi; ödemen iade edildi.', { prefix })
-              : tr('notif_order_ship_deadline_seller', '{{prefix}}siparişi 72 saat içinde kargoya verilmediği için otomatik olarak iptal edildi.', { prefix }))
-            : isCounterparty
-              ? tr('notif_order_cancelled_by_other', '{{prefix}}siparişi karşı taraf tarafından iptal edildi.', { prefix })
-              : tr('notif_order_cancelled_body', '{{prefix}}siparişi iptal edildi.', { prefix })
+        message:
+          meta.reason === 'SELLER_RESTRICTED'
+            ? !isSellerSide
+              ? tr(
+                  'notif_order_seller_restricted_buyer',
+                  '{{prefix}}siparişi satıcının hesabı kısıtlandığı için iptal edildi; ödemen iade edildi.',
+                  { prefix },
+                )
+              : tr(
+                  'notif_order_seller_restricted_seller',
+                  '{{prefix}}siparişi hesabın kısıtlandığı için otomatik olarak iptal edildi.',
+                  { prefix },
+                )
+            : meta.reason === 'MEETUP_EXPIRED'
+              ? !isSellerSide
+                ? tr(
+                    'notif_order_meetup_expired_buyer',
+                    '{{prefix}}siparişi güvenli buluşma 7 gün içinde tamamlanmadığı için iptal edildi; ödemen iade edildi.',
+                    { prefix },
+                  )
+                : tr(
+                    'notif_order_meetup_expired_seller',
+                    '{{prefix}}siparişi güvenli buluşma 7 gün içinde tamamlanmadığı için otomatik olarak iptal edildi.',
+                    { prefix },
+                  )
+              : meta.reason === 'SHIP_DEADLINE_MISSED'
+                ? !isSellerSide
+                  ? tr(
+                      'notif_order_ship_deadline_buyer',
+                      '{{prefix}}siparişi satıcı 72 saat içinde kargoya vermediği için iptal edildi; ödemen iade edildi.',
+                      { prefix },
+                    )
+                  : tr(
+                      'notif_order_ship_deadline_seller',
+                      '{{prefix}}siparişi 72 saat içinde kargoya verilmediği için otomatik olarak iptal edildi.',
+                      { prefix },
+                    )
+                : isCounterparty
+                  ? tr('notif_order_cancelled_by_other', '{{prefix}}siparişi karşı taraf tarafından iptal edildi.', {
+                      prefix,
+                    })
+                  : tr('notif_order_cancelled_body', '{{prefix}}siparişi iptal edildi.', { prefix }),
       };
     }
     case 'ORDER_STATUS_CHANGED': {
@@ -274,32 +316,42 @@ export const describeNotification = (notification, t) => {
       if (meta.newStatus === 'PROCESSING') {
         return {
           title: tr('notif_order_processing_title', 'Siparişin hazırlanıyor'),
-          message: tr('notif_order_processing_body', '{{prefix}}siparişin satıcı tarafından kargoya hazırlanıyor.', { prefix })
+          message: tr('notif_order_processing_body', '{{prefix}}siparişin satıcı tarafından kargoya hazırlanıyor.', {
+            prefix,
+          }),
         };
       }
       if (meta.newStatus === 'SHIPPED') {
         return {
           title: tr('notif_order_shipped_title', 'Siparişin kargoya verildi'),
-          message: tr('notif_order_shipped_body', '{{prefix}}siparişin kargoya teslim edildi. Kargo takibini sipariş detayından görebilirsin.', { prefix })
+          message: tr(
+            'notif_order_shipped_body',
+            '{{prefix}}siparişin kargoya teslim edildi. Kargo takibini sipariş detayından görebilirsin.',
+            { prefix },
+          ),
         };
       }
       if (meta.newStatus === 'DELIVERED') {
         return {
           title: tr('notif_order_delivered_title', 'Siparişin teslim edildi'),
-          message: tr('notif_order_delivered_body', '{{prefix}}siparişin teslim edildi. Ürünü kontrol edip siparişi onaylayabilirsin.', { prefix })
+          message: tr(
+            'notif_order_delivered_body',
+            '{{prefix}}siparişin teslim edildi. Ürünü kontrol edip siparişi onaylayabilirsin.',
+            { prefix },
+          ),
         };
       }
       if (meta.newStatus === 'HANDOVER_CONFIRMED') {
         return {
           title: tr('notif_order_handover_title', 'Elden teslim doğrulandı'),
-          message: tr('notif_order_handover_body', '{{prefix}}siparişi için teslimat kodu doğrulandı.', { prefix })
+          message: tr('notif_order_handover_body', '{{prefix}}siparişi için teslimat kodu doğrulandı.', { prefix }),
         };
       }
       return {
         title: tr('notif_order_status_title', 'Sipariş durumu güncellendi'),
         message: label
           ? tr('notif_order_status_body', '{{prefix}}yeni durum: {{status}}', { prefix, status: t(label[0], label[1]) })
-          : orderSubject || ''
+          : orderSubject || '',
       };
     }
     case 'ORDER_COMPLETED': {
@@ -307,8 +359,12 @@ export const describeNotification = (notification, t) => {
       return {
         title: tr('notif_order_completed_title', 'Sipariş tamamlandı'),
         message: orderSubject
-          ? tr('notif_order_completed_body_detailed', '{{prefix}}siparişin tamamlandı ve ödeme satıcıya aktarıldı. Alışverişin için teşekkürler.', { prefix })
-          : tr('notif_order_completed_body', 'Alışverişin için teşekkürler.')
+          ? tr(
+              'notif_order_completed_body_detailed',
+              '{{prefix}}siparişin tamamlandı ve ödeme satıcıya aktarıldı. Alışverişin için teşekkürler.',
+              { prefix },
+            )
+          : tr('notif_order_completed_body', 'Alışverişin için teşekkürler.'),
       };
     }
     case 'ORDER_REFUNDED': {
@@ -316,14 +372,16 @@ export const describeNotification = (notification, t) => {
       return {
         title: tr('notif_order_refunded_title', 'Sipariş iade edildi'),
         message: details
-          ? tr('notif_order_refunded_body_detailed', '{{details}} siparişinin ödemesi cüzdanına iade edildi.', { details })
-          : tr('notif_order_refunded_body', 'Ödemenin iadesi yapıldı.')
+          ? tr('notif_order_refunded_body_detailed', '{{details}} siparişinin ödemesi cüzdanına iade edildi.', {
+              details,
+            })
+          : tr('notif_order_refunded_body', 'Ödemenin iadesi yapıldı.'),
       };
     }
     case 'LISTING_SOLD':
       return {
         title: tr('notif_listing_sold_title', 'İlanın satıldı'),
-        message: listing ? tr('notif_listing_sold_body', '{{listing}} satıldı.', { listing }) : ''
+        message: listing ? tr('notif_listing_sold_body', '{{listing}} satıldı.', { listing }) : '',
       };
     case 'OFFER_RECEIVED': {
       const offerAmount = formatAmount(meta.offerAmount, meta.currency);
@@ -332,7 +390,7 @@ export const describeNotification = (notification, t) => {
         title: tr('notif_offer_received_title', 'Yeni teklif aldın'),
         message: subject
           ? tr('notif_offer_received_body', '{{listing}} için yeni teklif geldi.', { listing: subject })
-          : ''
+          : '',
       };
     }
     case 'OFFER_COUNTERED': {
@@ -342,7 +400,7 @@ export const describeNotification = (notification, t) => {
         title: tr('notif_offer_countered_title', 'Karşı teklif geldi'),
         message: subject
           ? tr('notif_offer_countered_body', '{{listing}} için karşı teklif geldi.', { listing: subject })
-          : ''
+          : '',
       };
     }
     case 'OFFER_ACCEPTED': {
@@ -351,8 +409,12 @@ export const describeNotification = (notification, t) => {
       return {
         title: tr('notif_offer_accepted_title', 'Teklifin kabul edildi'),
         message: subject
-          ? tr('notif_offer_accepted_body', '{{listing}} için teklifin kabul edildi. Ödemeyi tamamlayarak satın alabilirsin.', { listing: subject })
-          : ''
+          ? tr(
+              'notif_offer_accepted_body',
+              '{{listing}} için teklifin kabul edildi. Ödemeyi tamamlayarak satın alabilirsin.',
+              { listing: subject },
+            )
+          : '',
       };
     }
     case 'OFFER_REJECTED': {
@@ -362,7 +424,7 @@ export const describeNotification = (notification, t) => {
         title: tr('notif_offer_rejected_title', 'Teklifin reddedildi'),
         message: subject
           ? tr('notif_offer_rejected_body', '{{listing}} için verdiğin teklif reddedildi.', { listing: subject })
-          : ''
+          : '',
       };
     }
     case 'OFFER_EXPIRED': {
@@ -372,7 +434,7 @@ export const describeNotification = (notification, t) => {
         title: tr('notif_offer_expired_title', 'Teklifin süresi doldu'),
         message: subject
           ? tr('notif_offer_expired_body', '{{listing}} için verilen teklifin süresi doldu.', { listing: subject })
-          : ''
+          : '',
       };
     }
     case 'LISTING_PRICE_DROPPED': {
@@ -381,7 +443,7 @@ export const describeNotification = (notification, t) => {
       const prices = oldPrice && newPrice ? `${oldPrice} → ${newPrice}` : newPrice;
       return {
         title: tr('notif_price_dropped_title', 'Favori ilanında fiyat düştü'),
-        message: [listing, prices].filter(Boolean).join(' · ')
+        message: [listing, prices].filter(Boolean).join(' · '),
       };
     }
     case 'LISTING_NEW_FROM_FOLLOWED': {
@@ -390,22 +452,27 @@ export const describeNotification = (notification, t) => {
       const detailedParts = [seller, listing, price].filter(Boolean);
       return {
         title: tr('notif_followed_listing_title', 'Takip ettiğin satıcıdan yeni ilan'),
-        message: detailedParts.length > 1
-          ? detailedParts.join(' · ')
-          : listing
-            ? tr('notif_followed_listing_body', '{{listing}} ilanı yayına alındı.', { listing })
-            : ''
+        message:
+          detailedParts.length > 1
+            ? detailedParts.join(' · ')
+            : listing
+              ? tr('notif_followed_listing_body', '{{listing}} ilanı yayına alındı.', { listing })
+              : '',
       };
     }
     case 'LISTING_FAVORITED': {
       const actor = meta.actorName || null;
       return {
         title: tr('notif_listing_favorited_title', 'İlanın favorilere eklendi'),
-        message: actor && listing
-          ? tr('notif_listing_favorited_by_actor', '{{actor}}, {{listing}} ilanını favorilerine ekledi.', { actor, listing })
-          : listing
-            ? tr('notif_listing_favorited_body', '{{listing}} bir kullanıcının favorilerinde.', { listing })
-            : ''
+        message:
+          actor && listing
+            ? tr('notif_listing_favorited_by_actor', '{{actor}}, {{listing}} ilanını favorilerine ekledi.', {
+                actor,
+                listing,
+              })
+            : listing
+              ? tr('notif_listing_favorited_body', '{{listing}} bir kullanıcının favorilerinde.', { listing })
+              : '',
       };
     }
     case 'REVIEW_RECEIVED': {
@@ -413,13 +480,13 @@ export const describeNotification = (notification, t) => {
       const ratingText = rating > 0 ? tr('notif_review_rating', '{{rating}}/5 puan', { rating }) : null;
       return {
         title: tr('notif_review_received_title', 'Yeni değerlendirme aldın'),
-        message: [listing, ratingText].filter(Boolean).join(' · ')
+        message: [listing, ratingText].filter(Boolean).join(' · '),
       };
     }
     case 'CHAT_MESSAGE_RECEIVED':
       return {
         title: tr('notif_chat_title', 'Yeni mesaj'),
-        message: GENERIC_CHAT_MESSAGE.test(fallbackMessage) ? '' : fallbackMessage
+        message: GENERIC_CHAT_MESSAGE.test(fallbackMessage) ? '' : fallbackMessage,
       };
     case 'PAYMENT_SUCCESS':
       return describePaymentSuccess(notification, meta, listing, tr);
@@ -427,46 +494,61 @@ export const describeNotification = (notification, t) => {
       return {
         title: tr('notif_payment_failed_title', 'Ödemen tamamlanamadı'),
         message: listing
-          ? tr('notif_payment_failed_body_listing', '{{listing}} için ödeme alınamadı. Ödeme yöntemini kontrol edip tekrar deneyebilirsin.', { listing })
-          : tr('notif_payment_failed_body', 'Ödeme yöntemini kontrol edip tekrar deneyebilirsin.')
+          ? tr(
+              'notif_payment_failed_body_listing',
+              '{{listing}} için ödeme alınamadı. Ödeme yöntemini kontrol edip tekrar deneyebilirsin.',
+              { listing },
+            )
+          : tr('notif_payment_failed_body', 'Ödeme yöntemini kontrol edip tekrar deneyebilirsin.'),
       };
     case 'AGREEMENT_UPDATED': {
       const version = meta.version ? `v${meta.version}` : null;
       return {
         title: tr('notif_agreement_title', 'Sözleşme güncellendi'),
         message: version
-          ? tr('notif_agreement_body_version', 'Yeni sözleşme sürümünü ({{version}}) inceleyip onaylaman gerekiyor.', { version })
-          : tr('notif_agreement_body', 'Yeni sürümü inceleyip onaylaman gerekiyor.')
+          ? tr('notif_agreement_body_version', 'Yeni sözleşme sürümünü ({{version}}) inceleyip onaylaman gerekiyor.', {
+              version,
+            })
+          : tr('notif_agreement_body', 'Yeni sürümü inceleyip onaylaman gerekiyor.'),
       };
     }
     case 'GREAT_SELLER_ACHIEVED':
       return {
         title: tr('notif_great_seller_title', 'Harika satıcı rozetini kazandın'),
-        message: tr('notif_great_seller_body', 'Rozetin artık profilinde görünüyor.')
+        message: tr('notif_great_seller_body', 'Rozetin artık profilinde görünüyor.'),
       };
     case 'COMPLAINT_REVIEWED':
       return {
         title: tr('notif_complaint_reviewed_title', 'Şikayetin incelendi'),
-        message: meta.complaintStatus === 'RESOLVED'
-          ? tr('notif_complaint_resolved_body', 'Şikayetin haklı bulundu ve gerekli işlem uygulandı.')
-          : tr('notif_complaint_dismissed_body', 'Şikayetin incelendi; kural ihlali tespit edilmedi.')
+        message:
+          meta.complaintStatus === 'RESOLVED'
+            ? tr('notif_complaint_resolved_body', 'Şikayetin haklı bulundu ve gerekli işlem uygulandı.')
+            : tr('notif_complaint_dismissed_body', 'Şikayetin incelendi; kural ihlali tespit edilmedi.'),
       };
     case 'MODERATION_SANCTION': {
       const label = PENALTY_LABELS[meta.penaltyAction];
       const penalty = label ? tr(label[0], label[1]) : tr('moderation_penalty_generic', 'moderasyon yaptırımı');
       return {
         title: tr('notif_moderation_sanction_title', 'Moderasyon kararı'),
-        message: meta.reason === 'BAD_FAITH_REPORT'
-          ? tr('notif_moderation_bad_faith_body', 'Kötü niyetli şikayet nedeniyle hesabına {{penalty}} uygulandı.', { penalty })
-          : tr('notif_moderation_sanction_body', 'Topluluk kuralları ihlali nedeniyle hesabına {{penalty}} uygulandı.', { penalty })
+        message:
+          meta.reason === 'BAD_FAITH_REPORT'
+            ? tr('notif_moderation_bad_faith_body', 'Kötü niyetli şikayet nedeniyle hesabına {{penalty}} uygulandı.', {
+                penalty,
+              })
+            : tr(
+                'notif_moderation_sanction_body',
+                'Topluluk kuralları ihlali nedeniyle hesabına {{penalty}} uygulandı.',
+                { penalty },
+              ),
       };
     }
     case 'MODERATION_APPEAL_DECIDED':
       return {
         title: tr('notif_moderation_appeal_title', 'İtirazın sonuçlandı'),
-        message: meta.appealStatus === 'APPROVED'
-          ? tr('notif_moderation_appeal_approved_body', 'İtirazın kabul edildi.')
-          : tr('notif_moderation_appeal_rejected_body', 'İtirazın incelendi; karar geçerliliğini koruyor.')
+        message:
+          meta.appealStatus === 'APPROVED'
+            ? tr('notif_moderation_appeal_approved_body', 'İtirazın kabul edildi.')
+            : tr('notif_moderation_appeal_rejected_body', 'İtirazın incelendi; karar geçerliliğini koruyor.'),
       };
     case 'ACCOUNT_SANCTION': {
       const no = meta.sanctionNo || '';
@@ -478,13 +560,15 @@ export const describeNotification = (notification, t) => {
       }[meta.sanctionChange] || ['notif_sanction_generic', '{{no}} numaralı kısıtlaman güncellendi.'];
       return {
         title: tr('notif_sanction_title', 'Hesap kısıtlaması'),
-        message: tr(copy[0], copy[1], { no })
+        message: tr(copy[0], copy[1], { no }),
       };
     }
     case 'SUPPORT_REQUEST_RESOLVED':
       return {
         title: tr('notif_support_resolved_title', 'Yardım talebin yanıtlandı'),
-        message: tr('notif_support_resolved_body', '{{no}} numaralı talebine destek ekibi yanıt verdi.', { no: meta.supportRequestNo || '' })
+        message: tr('notif_support_resolved_body', '{{no}} numaralı talebine destek ekibi yanıt verdi.', {
+          no: meta.supportRequestNo || '',
+        }),
       };
     default:
       return { title: notification?.title || tr('notification', 'Bildirim'), message: fallbackMessage };
@@ -493,7 +577,7 @@ export const describeNotification = (notification, t) => {
 
 // Links stored by older backend versions that no longer exist in the app.
 const LEGACY_ACTION_URLS = {
-  '/profile/wallet': ROUTES.EWALLET
+  '/profile/wallet': ROUTES.EWALLET,
 };
 
 const buyerOrderRoute = (orderId) => (orderId ? ROUTES.MY_ORDER_DETAIL(encodeURIComponent(orderId)) : ROUTES.MY_ORDERS);
@@ -565,7 +649,6 @@ export const formatRelativeTime = (isoString) => {
   return date.toLocaleDateString(activeLocale(), { day: 'numeric', month: 'short' });
 };
 
-
 export const groupNotificationsByTimeline = (notifications = []) => {
   const groups = { today: [], yesterday: [], thisWeek: [], earlier: [] };
   const now = new Date();
@@ -584,6 +667,6 @@ export const groupNotificationsByTimeline = (notifications = []) => {
     { key: 'today', labelKey: 'today', defaultLabel: 'Bugün', items: groups.today },
     { key: 'yesterday', labelKey: 'yesterday', defaultLabel: 'Dün', items: groups.yesterday },
     { key: 'thisWeek', labelKey: 'this_week', defaultLabel: 'Bu hafta', items: groups.thisWeek },
-    { key: 'earlier', labelKey: 'earlier', defaultLabel: 'Daha önce', items: groups.earlier }
+    { key: 'earlier', labelKey: 'earlier', defaultLabel: 'Daha önce', items: groups.earlier },
   ].filter((g) => g.items.length > 0);
 };

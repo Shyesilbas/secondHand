@@ -15,25 +15,25 @@ const AgreementsPage = () => {
     agreements,
     isLoading: agreementsLoading,
     error: agreementsError,
-    refetch: refetchAgreements
+    refetch: refetchAgreements,
   } = useAgreements();
   const {
     userAgreements,
     isLoading: userAgreementsLoading,
     error: userAgreementsError,
-    refetch: refetchUserAgreements
+    refetch: refetchUserAgreements,
   } = useUserAgreements();
   const {
     requiredAgreements: requiredRegisterAgreements,
     isLoading: registerLoading,
     error: registerError,
-    refetch: refetchRegister
+    refetch: refetchRegister,
   } = useRequiredAgreements('REGISTER');
   const {
     requiredAgreements: requiredPaymentAgreements,
     isLoading: paymentLoading,
     error: paymentError,
-    refetch: refetchPayment
+    refetch: refetchPayment,
   } = useRequiredAgreements('ONLINE_PAYMENT');
 
   const loading = agreementsLoading || userAgreementsLoading || registerLoading || paymentLoading;
@@ -41,20 +41,20 @@ const AgreementsPage = () => {
 
   const registerIds = useMemo(
     () => new Set((requiredRegisterAgreements || []).map((a) => a?.agreementId).filter(Boolean)),
-    [requiredRegisterAgreements]
+    [requiredRegisterAgreements],
   );
   const paymentIds = useMemo(
     () => new Set((requiredPaymentAgreements || []).map((a) => a?.agreementId).filter(Boolean)),
-    [requiredPaymentAgreements]
+    [requiredPaymentAgreements],
   );
 
   const registerCount = useMemo(
     () => (agreements || []).filter((a) => registerIds.has(a.agreementId)).length,
-    [agreements, registerIds]
+    [agreements, registerIds],
   );
   const paymentCount = useMemo(
     () => (agreements || []).filter((a) => paymentIds.has(a.agreementId)).length,
-    [agreements, paymentIds]
+    [agreements, paymentIds],
   );
 
   const requiredIds = category === 'registration' ? registerIds : paymentIds;
@@ -107,10 +107,7 @@ const AgreementsPage = () => {
         </div>
 
         {loadError ? (
-          <ErrorState
-            title={t('agreements_load_failed', 'Sözleşmeler yüklenemedi')}
-            onRetry={handleRetry}
-          />
+          <ErrorState title={t('agreements_load_failed', 'Sözleşmeler yüklenemedi')} onRetry={handleRetry} />
         ) : !loading && requiredIds.size === 0 ? (
           <EmptyState
             icon={FileText}

@@ -16,7 +16,7 @@ export const useNotificationWebSocket = (onNotificationReceived) => {
         logger.error('Failed to parse notification message:', error);
       }
     },
-    [onNotificationReceived]
+    [onNotificationReceived],
   );
 
   const subscribe = useCallback(
@@ -24,7 +24,7 @@ export const useNotificationWebSocket = (onNotificationReceived) => {
       client.subscribe(`/user/${userId}/notifications`, handleMessage);
       client.subscribe('/topic/notifications', handleMessage);
     },
-    [userId, handleMessage]
+    [userId, handleMessage],
   );
 
   useStompConnection({ userId, label: 'Notification WS', onConnect: subscribe });

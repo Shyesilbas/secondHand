@@ -5,11 +5,7 @@ import AgreementModal from '../../agreements/components/AgreementModal.jsx';
 import LoadingIndicator from '../../common/components/ui/LoadingIndicator.jsx';
 import { agreementLabel } from '../../agreements/agreements.js';
 
-const PaymentAgreementsSection = ({
-  acceptedAgreements,
-  onToggle,
-  onRequiredAgreementsChange,
-}) => {
+const PaymentAgreementsSection = ({ acceptedAgreements, onToggle, onRequiredAgreementsChange }) => {
   const { t } = useTranslation();
   const { requiredAgreements: agreements, isLoading: loading } = useRequiredAgreements('ONLINE_PAYMENT');
   const [selectedAgreement, setSelectedAgreement] = useState(null);
@@ -62,7 +58,10 @@ const PaymentAgreementsSection = ({
             className="flex items-center gap-3 rounded py-3 text-sm has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-border-focus"
           >
             {/* The label covers the row, so a click anywhere but "Read" toggles the checkbox. */}
-            <label htmlFor={`agreement-${agreement.agreementId}`} className="flex min-w-0 flex-1 cursor-pointer select-none items-center gap-3">
+            <label
+              htmlFor={`agreement-${agreement.agreementId}`}
+              className="flex min-w-0 flex-1 cursor-pointer select-none items-center gap-3"
+            >
               <input
                 id={`agreement-${agreement.agreementId}`}
                 type="checkbox"

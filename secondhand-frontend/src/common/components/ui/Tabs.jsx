@@ -23,9 +23,7 @@ const Tabs = ({
   borderBottom = true,
 }) => {
   const buttonRefs = useRef([]);
-  const enabledIndices = items
-    .map((item, idx) => (item.disabled ? -1 : idx))
-    .filter((idx) => idx !== -1);
+  const enabledIndices = items.map((item, idx) => (item.disabled ? -1 : idx)).filter((idx) => idx !== -1);
 
   const selectedIndex = items.findIndex((item) => (item.key ?? item.id) === activeKey);
   const focusableFallbackIndex = enabledIndices[0] ?? 0;
@@ -68,12 +66,7 @@ const Tabs = ({
     : `flex overflow-x-auto ${borderBottom ? 'border-b border-border-light' : ''} ${className}`.trim();
 
   return (
-    <div
-      role="tablist"
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledBy}
-      className={containerClass}
-    >
+    <div role="tablist" aria-label={ariaLabel} aria-labelledby={ariaLabelledBy} className={containerClass}>
       {items.map((item, idx) => {
         const key = item.key ?? item.id;
         const active = activeKey != null && activeKey === key;
@@ -90,11 +83,7 @@ const Tabs = ({
             : 'border-transparent text-text-secondary hover:text-text-primary';
 
         const tabBase = isSegmented ? SEGMENTED_TAB : UNDERLINE_TAB;
-        const tabIndex = active
-          ? 0
-          : selectedIndex === -1 && idx === focusableFallbackIndex
-            ? 0
-            : -1;
+        const tabIndex = active ? 0 : selectedIndex === -1 && idx === focusableFallbackIndex ? 0 : -1;
 
         return (
           <button

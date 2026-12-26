@@ -29,10 +29,13 @@ const AdminAssignTaskModal = ({ task, onClose }) => {
     () => adminApi.assignTask(task.id, { adminId: target === POOL ? null : Number(target), reason: reason.trim() }),
     {
       onSuccess: () => {
-        showSuccess(t('admin_task_assigned_title', 'Atama güncellendi'), t('admin_task_assigned_desc', 'Görev yeni sahibine geçti.'));
+        showSuccess(
+          t('admin_task_assigned_title', 'Atama güncellendi'),
+          t('admin_task_assigned_desc', 'Görev yeni sahibine geçti.'),
+        );
         onClose();
       },
-    }
+    },
   );
 
   const active = (accounts.data ?? []).filter((a) => a.status === 'ACTIVE');
@@ -84,7 +87,9 @@ const AdminAssignTaskModal = ({ task, onClose }) => {
             placeholder={t('admin_task_assign_reason_ph', 'Neden yeniden atanıyor? (denetim kaydına yazılır)')}
           />
         </div>
-        {assign.isError && <Alert message={getErrorMessage(assign.error, t('admin_task_assign_error', 'Atama yapılamadı.'))} />}
+        {assign.isError && (
+          <Alert message={getErrorMessage(assign.error, t('admin_task_assign_error', 'Atama yapılamadı.'))} />
+        )}
       </div>
     </Modal>
   );

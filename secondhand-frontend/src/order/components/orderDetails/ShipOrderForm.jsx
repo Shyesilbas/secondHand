@@ -1,15 +1,11 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import Button from '../../../common/components/ui/Button.jsx';
 import { FieldError } from '../../../common/components/forms/FormPrimitives.jsx';
 import { getErrorMessage } from '../../../common/utils/errorUtils.js';
 
 // The backend creates the shipment with the chosen provider and assigns the tracking number itself.
-export const ShipOrderForm = ({
-  onShip,
-  carriers = [],
-  isProcessing
-}) => {
+export const ShipOrderForm = ({ onShip, carriers = [], isProcessing }) => {
   const { t } = useTranslation();
   const [carrier, setCarrier] = useState('');
   const [error, setError] = useState('');

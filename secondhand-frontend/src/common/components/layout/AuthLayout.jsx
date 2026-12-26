@@ -5,7 +5,12 @@ import { MessageCircle, ShieldCheck, Truck } from 'lucide-react';
 import { getPageName } from '../../utils/getPageName.js';
 
 const POINTS = [
-  { id: 'escrow', Icon: ShieldCheck, title: 'Paran güvende', text: 'Ödemen, ürünü teslim alıp onaylayana kadar emanette bekler.' },
+  {
+    id: 'escrow',
+    Icon: ShieldCheck,
+    title: 'Paran güvende',
+    text: 'Ödemen, ürünü teslim alıp onaylayana kadar emanette bekler.',
+  },
   { id: 'offers', Icon: MessageCircle, title: 'Teklif ver, sor', text: 'Satıcıya mesaj at, fiyat için teklif gönder.' },
   { id: 'shipping', Icon: Truck, title: 'Siparişini takip et', text: 'Ödemeden teslimata kadar her adımı gör.' },
 ];
@@ -19,7 +24,11 @@ const AuthLayout = () => {
   const { pathname } = useLocation();
 
   return (
-    <div className="flex min-h-screen w-full bg-background-primary" data-page={getPageName(pathname) ?? undefined} data-path={pathname}>
+    <div
+      className="flex min-h-screen w-full bg-background-primary"
+      data-page={getPageName(pathname) ?? undefined}
+      data-path={pathname}
+    >
       <main className="flex min-h-screen w-full flex-col px-4 py-8 sm:px-8 lg:w-7/12">
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center">
           <LazyOutlet />

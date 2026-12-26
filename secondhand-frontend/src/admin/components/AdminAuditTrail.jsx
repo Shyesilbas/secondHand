@@ -23,7 +23,9 @@ const AdminAuditTrail = ({ entries, title }) => {
           })}
         </ul>
       ) : (
-        <p className="px-5 py-4 text-sm text-text-tertiary">{t('admin_audit_trail_empty', 'Henüz yönetici işlemi yok.')}</p>
+        <p className="px-5 py-4 text-sm text-text-tertiary">
+          {t('admin_audit_trail_empty', 'Henüz yönetici işlemi yok.')}
+        </p>
       )}
     </AdminSection>
   );

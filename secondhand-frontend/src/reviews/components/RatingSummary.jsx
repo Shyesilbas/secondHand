@@ -25,13 +25,19 @@ const RatingSummary = ({ stats, stacked = false }) => {
         <span className="sr-only">{t('listing_rating_aria', { rating: average.toFixed(1), count: total })}</span>
       </div>
 
-      <ul className={`min-w-0 flex-1 space-y-1.5 ${stacked ? '' : 'sm:max-w-sm'}`} aria-label={t('rating_distribution', 'Değerlendirme Dağılımı')}>
+      <ul
+        className={`min-w-0 flex-1 space-y-1.5 ${stacked ? '' : 'sm:max-w-sm'}`}
+        aria-label={t('rating_distribution', 'Değerlendirme Dağılımı')}
+      >
         {ratingBreakdown(stats).map(({ rating, count, percentage }) => (
           <li key={rating} className="flex items-center gap-2 text-sm tabular-nums">
             <span className="w-3 text-right text-text-secondary">{rating}</span>
             <StarIcon className="h-3.5 w-3.5 shrink-0 text-status-warning-text" />
             <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-background-tertiary">
-              <span className="block h-full rounded-full bg-status-warning" style={{ width: `${Math.min(percentage, 100)}%` }} />
+              <span
+                className="block h-full rounded-full bg-status-warning"
+                style={{ width: `${Math.min(percentage, 100)}%` }}
+              />
             </span>
             <span className="w-6 shrink-0 text-right text-text-tertiary">{count}</span>
           </li>

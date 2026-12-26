@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Award, Ban, Flag, MoreHorizontal, Pencil, ShieldCheck, Star } from 'lucide-react';
@@ -24,7 +24,10 @@ const ProgressRow = ({ label, value, met, pct, hint }) => (
       <span className="shrink-0 font-semibold tabular-nums text-text-primary">{value}</span>
     </div>
     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary-200" aria-hidden>
-      <div className={`h-full rounded-full ${met ? 'bg-status-success' : 'bg-text-primary'}`} style={{ width: `${pct}%` }} />
+      <div
+        className={`h-full rounded-full ${met ? 'bg-status-success' : 'bg-text-primary'}`}
+        style={{ width: `${pct}%` }}
+      />
     </div>
     {hint && <p className="mt-1.5 text-sm text-text-tertiary">{hint}</p>}
   </div>
@@ -42,10 +45,15 @@ export const GreatSellerProgress = ({ greatSeller }) => {
     <section className="rounded-lg border border-border-light bg-background-primary p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
         <h2 className="text-lg font-semibold text-text-primary">
-          {earned ? t('great_seller_earned', 'Harika satıcı rozetin var') : t('great_seller_milestones', 'Harika satıcı rozetine doğru')}
+          {earned
+            ? t('great_seller_earned', 'Harika satıcı rozetin var')
+            : t('great_seller_milestones', 'Harika satıcı rozetine doğru')}
         </h2>
         <p className="text-sm text-text-tertiary">
-          {t('great_seller_window', { defaultValue: 'Son {{days}} gün, yalnızca sen görürsün', days: greatSeller.rollingWindowDays ?? 60 })}
+          {t('great_seller_window', {
+            defaultValue: 'Son {{days}} gün, yalnızca sen görürsün',
+            days: greatSeller.rollingWindowDays ?? 60,
+          })}
         </p>
       </div>
       <div className="mt-4 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-3">
@@ -54,7 +62,10 @@ export const GreatSellerProgress = ({ greatSeller }) => {
           value={`${greatSeller.qualifyingSalesLastWindow ?? 0} / ${greatSeller.qualifyingSalesTarget ?? 0}`}
           met={greatSeller.salesMet}
           pct={pct(greatSeller.qualifyingSalesLastWindow, greatSeller.qualifyingSalesTarget)}
-          hint={t('great_seller_sales_hint', { defaultValue: 'Birim fiyatı en az {{amount}} TL olan satışlar', amount: formatNumber(minTry) })}
+          hint={t('great_seller_sales_hint', {
+            defaultValue: 'Birim fiyatı en az {{amount}} TL olan satışlar',
+            amount: formatNumber(minTry),
+          })}
         />
         <ProgressRow
           label={t('distinct_reviewers', 'Farklı değerlendiren')}
@@ -92,17 +103,29 @@ const MemberMenu = ({ user, fullName }) => {
       {(openReport) => (
         <DropdownMenu.Root modal={false}>
           <DropdownMenu.Trigger asChild>
-            <button type="button" aria-label={t('listing_card_menu', 'Diğer işlemler')} className={`${buttonClasses('secondary', 'lg')} w-11 !px-0`}>
+            <button
+              type="button"
+              aria-label={t('listing_card_menu', 'Diğer işlemler')}
+              className={`${buttonClasses('secondary', 'lg')} w-11 !px-0`}
+            >
               <MoreHorizontal className="h-5 w-5" strokeWidth={1.5} aria-hidden />
             </button>
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
-            <DropdownMenu.Content align="end" sideOffset={6} className="z-tooltip min-w-52 rounded-md border border-border bg-background-primary p-1.5 shadow-md">
+            <DropdownMenu.Content
+              align="end"
+              sideOffset={6}
+              className="z-tooltip min-w-52 rounded-md border border-border bg-background-primary p-1.5 shadow-md"
+            >
               <DropdownMenu.Item className={MENU_ITEM} onSelect={openReport}>
                 <Flag className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
                 {t('report', 'Şikayet Et')}
               </DropdownMenu.Item>
-              <DropdownMenu.Item className={MENU_ITEM} disabled={blockMutation.isPending} onSelect={() => blockMutation.mutate(user.id)}>
+              <DropdownMenu.Item
+                className={MENU_ITEM}
+                disabled={blockMutation.isPending}
+                onSelect={() => blockMutation.mutate(user.id)}
+              >
                 <Ban className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
                 {t('block_user', 'Kullanıcıyı engelle')}
               </DropdownMenu.Item>
@@ -127,8 +150,15 @@ const UserProfileHeader = ({ user, isOwnProfile, reviewStats, greatSeller }) => 
   return (
     <section className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between" aria-label={fullName}>
       <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-        <span aria-hidden className="flex h-20 w-20 shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-secondary-200 text-3xl font-semibold text-text-primary">
-          {user.profilePicture ? <img src={user.profilePicture} alt="" className="h-full w-full object-cover" /> : initials}
+        <span
+          aria-hidden
+          className="flex h-20 w-20 shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-secondary-200 text-3xl font-semibold text-text-primary"
+        >
+          {user.profilePicture ? (
+            <img src={user.profilePicture} alt="" className="h-full w-full object-cover" />
+          ) : (
+            initials
+          )}
         </span>
         <div className="min-w-0">
           <h1 className="break-words text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{fullName}</h1>
@@ -136,14 +166,18 @@ const UserProfileHeader = ({ user, isOwnProfile, reviewStats, greatSeller }) => 
             {reviewCount > 0 ? (
               <span className="inline-flex items-center gap-1.5">
                 <Star className="h-4 w-4 fill-status-warning text-status-warning" strokeWidth={1.5} aria-hidden />
-                <span className="font-semibold tabular-nums text-text-primary">{formatRating(reviewStats.averageRating)}</span>
+                <span className="font-semibold tabular-nums text-text-primary">
+                  {formatRating(reviewStats.averageRating)}
+                </span>
                 {t('review_count', { defaultValue: '{{total}} değerlendirme', total: formatNumber(reviewCount) })}
               </span>
             ) : (
               <span>{t('no_reviews_yet', 'Henüz değerlendirme yok')}</span>
             )}
             <FollowStats userId={user.id} />
-            {memberSince && <span>{t('member_since_date', { defaultValue: '{{date}} tarihinden beri üye', date: memberSince })}</span>}
+            {memberSince && (
+              <span>{t('member_since_date', { defaultValue: '{{date}} tarihinden beri üye', date: memberSince })}</span>
+            )}
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-medium text-text-secondary">
             {isGreatSeller && (
@@ -158,7 +192,11 @@ const UserProfileHeader = ({ user, isOwnProfile, reviewStats, greatSeller }) => 
                 {t('verified_account', 'Doğrulanmış hesap')}
               </span>
             )}
-            {isOwnProfile && <span className="font-normal text-text-tertiary">{t('public_view', 'Başkaları profilini böyle görüyor.')}</span>}
+            {isOwnProfile && (
+              <span className="font-normal text-text-tertiary">
+                {t('public_view', 'Başkaları profilini böyle görüyor.')}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -178,7 +216,7 @@ const UserProfileHeader = ({ user, isOwnProfile, reviewStats, greatSeller }) => 
                 sellerId: user.id,
                 sellerName: name,
                 sellerSurname: surname,
-                canSendMessage: user.canSendMessage
+                canSendMessage: user.canSendMessage,
               }}
               isDirectChat
               size="lg"

@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { Check, ChevronDown, ShieldCheck } from 'lucide-react';
 import { useRequiredAgreements } from '../../../agreements/hooks/useAgreements.js';
@@ -14,145 +14,156 @@ const Row = ({ label, children }) => (
   </div>
 );
 
-export const OrderPaymentSummary = React.memo(({
-  CardComponent: Card,
-  isSellerView,
-  selectedOrder,
-  enums,
-  formatCurrency,
-  getPaymentStatusIndicatorClass,
-  getPaymentStatusTextClass
-}) => {
-  const { t } = useTranslation();
-  const { currency, subtotal, couponDiscount, paymentProviderName, paymentStatus } = selectedOrder;
-  // Seller view: backend sellerTotal (escrow share, cancelled/refunded lines excluded); buyer view: order total.
-  const shippingFee = Number(selectedOrder.shippingFee) || 0;
-  const sellerCommission = Number(selectedOrder.sellerCommission) || 0;
-  const sellerGross = Number(selectedOrder.sellerGross) || 0;
-  const sellerShippingDeduction = Number(selectedOrder.sellerShippingDeduction) || 0;
-  const hasSellerDeductions = sellerCommission > 0 || sellerShippingDeduction > 0;
-  const commissionRate = sellerGross > 0 ? Math.round((sellerCommission / sellerGross) * 1000) / 10 : null;
-  // Buyer total adds the cargo fee, which is paid to the platform and is not part of totalAmount.
-  const total = isSellerView
-    ? selectedOrder.sellerTotal
-    : (selectedOrder.totalAmount != null ? Number(selectedOrder.totalAmount) + shippingFee : null);
-  const { requiredAgreements: agreements = [] } = useRequiredAgreements('ONLINE_PAYMENT');
-  const [selectedAgreement, setSelectedAgreement] = useState(null);
+export const OrderPaymentSummary = React.memo(
+  ({
+    CardComponent: Card,
+    isSellerView,
+    selectedOrder,
+    enums,
+    formatCurrency,
+    getPaymentStatusIndicatorClass,
+    getPaymentStatusTextClass,
+  }) => {
+    const { t } = useTranslation();
+    const { currency, subtotal, couponDiscount, paymentProviderName, paymentStatus } = selectedOrder;
+    // Seller view: backend sellerTotal (escrow share, cancelled/refunded lines excluded); buyer view: order total.
+    const shippingFee = Number(selectedOrder.shippingFee) || 0;
+    const sellerCommission = Number(selectedOrder.sellerCommission) || 0;
+    const sellerGross = Number(selectedOrder.sellerGross) || 0;
+    const sellerShippingDeduction = Number(selectedOrder.sellerShippingDeduction) || 0;
+    const hasSellerDeductions = sellerCommission > 0 || sellerShippingDeduction > 0;
+    const commissionRate = sellerGross > 0 ? Math.round((sellerCommission / sellerGross) * 1000) / 10 : null;
+    // Buyer total adds the cargo fee, which is paid to the platform and is not part of totalAmount.
+    const total = isSellerView
+      ? selectedOrder.sellerTotal
+      : selectedOrder.totalAmount != null
+        ? Number(selectedOrder.totalAmount) + shippingFee
+        : null;
+    const { requiredAgreements: agreements = [] } = useRequiredAgreements('ONLINE_PAYMENT');
+    const [selectedAgreement, setSelectedAgreement] = useState(null);
 
-  const orderStatus = String(selectedOrder?.status || '').toUpperCase();
-  const showEscrowNotice = Boolean(
-    selectedOrder?.status &&
-    ![
-      ORDER_STATUSES.CANCELLED,
-      ORDER_STATUSES.REFUNDED,
-      ORDER_STATUSES.COMPLETED
-    ].includes(orderStatus)
-  );
+    const orderStatus = String(selectedOrder?.status || '').toUpperCase();
+    const showEscrowNotice = Boolean(
+      selectedOrder?.status &&
+      ![ORDER_STATUSES.CANCELLED, ORDER_STATUSES.REFUNDED, ORDER_STATUSES.COMPLETED].includes(orderStatus),
+    );
 
-  const paymentMethodLabel = getPaymentProviderLabel(t, paymentProviderName);
-  const paymentStatusLabel = getPaymentStatusLabel(t, enums, paymentStatus);
+    const paymentMethodLabel = getPaymentProviderLabel(t, paymentProviderName);
+    const paymentStatusLabel = getPaymentStatusLabel(t, enums, paymentStatus);
 
-  return (
-    <>
-      <Card>
-        <h2 className="mb-4 text-xl font-semibold tracking-tight text-text-primary">{t('payment_summary', 'Ödeme Özeti')}</h2>
+    return (
+      <>
+        <Card>
+          <h2 className="mb-4 text-xl font-semibold tracking-tight text-text-primary">
+            {t('payment_summary', 'Ödeme Özeti')}
+          </h2>
 
-        <dl className="space-y-3 text-base">
-          {!isSellerView && subtotal != null ? (
-            <Row label={t('subtotal', 'Ara toplam')}>{formatCurrency(subtotal, currency)}</Row>
-          ) : null}
+          <dl className="space-y-3 text-base">
+            {!isSellerView && subtotal != null ? (
+              <Row label={t('subtotal', 'Ara toplam')}>{formatCurrency(subtotal, currency)}</Row>
+            ) : null}
 
-          {!isSellerView && couponDiscount > 0 ? (
-            <Row label={t('od_coupon_discount', 'Kupon indirimi')}>-{formatCurrency(couponDiscount, currency)}</Row>
-          ) : null}
+            {!isSellerView && couponDiscount > 0 ? (
+              <Row label={t('od_coupon_discount', 'Kupon indirimi')}>-{formatCurrency(couponDiscount, currency)}</Row>
+            ) : null}
 
-          {!isSellerView && shippingFee > 0 ? (
-            <Row label={t('shipping_fee', 'Kargo ücreti')}>
-              {formatCurrency(shippingFee, currency)}
-              {selectedOrder.shippingFeeRefunded ? ` (${t('refunded', 'iade edildi')})` : ''}
-            </Row>
-          ) : null}
+            {!isSellerView && shippingFee > 0 ? (
+              <Row label={t('shipping_fee', 'Kargo ücreti')}>
+                {formatCurrency(shippingFee, currency)}
+                {selectedOrder.shippingFeeRefunded ? ` (${t('refunded', 'iade edildi')})` : ''}
+              </Row>
+            ) : null}
 
-          {isSellerView && hasSellerDeductions ? (
-            <>
-              <Row label={t('od_sale_amount', 'Satış tutarı')}>{formatCurrency(sellerGross, currency)}</Row>
-              {sellerCommission > 0 ? (
-                <Row label={commissionRate != null
-                  ? t('od_commission_rate', 'Komisyon (%{{rate}})', { rate: commissionRate })
-                  : t('od_commission', 'Komisyon')}>
-                  -{formatCurrency(sellerCommission, currency)}
-                </Row>
-              ) : null}
-              {sellerShippingDeduction > 0 ? (
-                <Row label={t('od_shipping_deduction', 'Kargo kesintisi (ücretsiz kargo)')}>
-                  -{formatCurrency(sellerShippingDeduction, currency)}
-                </Row>
-              ) : null}
-            </>
-          ) : null}
-
-          {paymentProviderName ? (
-            <Row label={t('payment_method', 'Ödeme Yöntemi')}>{paymentMethodLabel}</Row>
-          ) : null}
-
-          {paymentStatus ? (
-            <Row label={t('payment_status', 'Ödeme Durumu')}>
-              <span className="inline-flex items-center gap-1.5">
-                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${getPaymentStatusIndicatorClass(paymentStatus)}`} aria-hidden />
-                <span className={getPaymentStatusTextClass(paymentStatus)}>
-                  {paymentStatusLabel}
-                </span>
-              </span>
-            </Row>
-          ) : null}
-        </dl>
-
-        <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-border-light pt-4">
-          <span className="text-base font-bold text-text-primary">{isSellerView && hasSellerDeductions ? t('od_net_payout', 'Size aktarılan') : t('od_total', 'Toplam')}</span>
-          <span className="text-2xl font-bold tabular-nums tracking-tight text-text-primary sm:text-3xl">
-            {total != null ? formatCurrency(total, currency) : '—'}
-          </span>
-        </div>
-
-        {showEscrowNotice && (
-          <div className="mt-5 flex items-start gap-2.5 text-sm text-text-secondary">
-            <ShieldCheck className="h-5 w-5 shrink-0 text-accent-teal" strokeWidth={1.5} aria-hidden />
-            <span>{t('od_escrow_note', 'Ödeme güvencede. Teslimat onaylanınca satıcıya aktarılır.')}</span>
-          </div>
-        )}
-
-        {!isSellerView && agreements.length > 0 && (
-          <details className="group mt-5 border-t border-border-light pt-3">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm text-sm font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus [&::-webkit-details-marker]:hidden">
-              {t('od_accepted_agreements', 'Onaylanan sözleşmeler')}
-              <ChevronDown className="h-4 w-4 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" strokeWidth={1.5} aria-hidden />
-            </summary>
-            <ul className="space-y-1.5">
-              {agreements.map((agreement) => (
-                <li key={agreement.agreementId} className="flex items-start gap-2 text-sm">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-status-success" strokeWidth={1.5} aria-hidden />
-                  <button
-                    type="button"
-                    onClick={() => setSelectedAgreement(agreement)}
-                    className="rounded-sm text-left text-text-link underline-offset-2 transition-colors duration-150 hover:text-text-linkHover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            {isSellerView && hasSellerDeductions ? (
+              <>
+                <Row label={t('od_sale_amount', 'Satış tutarı')}>{formatCurrency(sellerGross, currency)}</Row>
+                {sellerCommission > 0 ? (
+                  <Row
+                    label={
+                      commissionRate != null
+                        ? t('od_commission_rate', 'Komisyon (%{{rate}})', { rate: commissionRate })
+                        : t('od_commission', 'Komisyon')
+                    }
                   >
-                    {agreementLabel(t, agreement.agreementType)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </Card>
+                    -{formatCurrency(sellerCommission, currency)}
+                  </Row>
+                ) : null}
+                {sellerShippingDeduction > 0 ? (
+                  <Row label={t('od_shipping_deduction', 'Kargo kesintisi (ücretsiz kargo)')}>
+                    -{formatCurrency(sellerShippingDeduction, currency)}
+                  </Row>
+                ) : null}
+              </>
+            ) : null}
 
-      <AgreementModal
-        agreement={selectedAgreement}
-        open={Boolean(selectedAgreement)}
-        onClose={() => setSelectedAgreement(null)}
-        isAccepted
-      />
-    </>
-  );
-});
+            {paymentProviderName ? <Row label={t('payment_method', 'Ödeme Yöntemi')}>{paymentMethodLabel}</Row> : null}
+
+            {paymentStatus ? (
+              <Row label={t('payment_status', 'Ödeme Durumu')}>
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${getPaymentStatusIndicatorClass(paymentStatus)}`}
+                    aria-hidden
+                  />
+                  <span className={getPaymentStatusTextClass(paymentStatus)}>{paymentStatusLabel}</span>
+                </span>
+              </Row>
+            ) : null}
+          </dl>
+
+          <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-border-light pt-4">
+            <span className="text-base font-bold text-text-primary">
+              {isSellerView && hasSellerDeductions ? t('od_net_payout', 'Size aktarılan') : t('od_total', 'Toplam')}
+            </span>
+            <span className="text-2xl font-bold tabular-nums tracking-tight text-text-primary sm:text-3xl">
+              {total != null ? formatCurrency(total, currency) : '—'}
+            </span>
+          </div>
+
+          {showEscrowNotice && (
+            <div className="mt-5 flex items-start gap-2.5 text-sm text-text-secondary">
+              <ShieldCheck className="h-5 w-5 shrink-0 text-accent-teal" strokeWidth={1.5} aria-hidden />
+              <span>{t('od_escrow_note', 'Ödeme güvencede. Teslimat onaylanınca satıcıya aktarılır.')}</span>
+            </div>
+          )}
+
+          {!isSellerView && agreements.length > 0 && (
+            <details className="group mt-5 border-t border-border-light pt-3">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm text-sm font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus [&::-webkit-details-marker]:hidden">
+                {t('od_accepted_agreements', 'Onaylanan sözleşmeler')}
+                <ChevronDown
+                  className="h-4 w-4 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+              </summary>
+              <ul className="space-y-1.5">
+                {agreements.map((agreement) => (
+                  <li key={agreement.agreementId} className="flex items-start gap-2 text-sm">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-status-success" strokeWidth={1.5} aria-hidden />
+                    <button
+                      type="button"
+                      onClick={() => setSelectedAgreement(agreement)}
+                      className="rounded-sm text-left text-text-link underline-offset-2 transition-colors duration-150 hover:text-text-linkHover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                    >
+                      {agreementLabel(t, agreement.agreementType)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </Card>
+
+        <AgreementModal
+          agreement={selectedAgreement}
+          open={Boolean(selectedAgreement)}
+          onClose={() => setSelectedAgreement(null)}
+          isAccepted
+        />
+      </>
+    );
+  },
+);
 
 OrderPaymentSummary.displayName = 'OrderPaymentSummary';

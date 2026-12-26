@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState, memo } from 'react';
 import { RotateCw, Loader2 } from 'lucide-react';
 import { OTP_CODE_LENGTH, sanitizeOtpInput } from '../../../common/constants/otp.js';
@@ -26,24 +26,28 @@ const CheckoutVerificationStep = ({
   proceedDisabled,
   isCheckingOut,
   totalAmount,
-  currency
+  currency,
 }) => {
   const { t } = useTranslation();
   const [resendTimer, setResendTimer] = useState(0);
   const [canResend, setCanResend] = useState(true);
   const [isResending, setIsResending] = useState(false);
 
-  const otpResult = useMemo(() => findLatestOtpWithEmail(emails, {
-    emailType: EMAIL_TYPES.PAYMENT_VERIFICATION,
-    maxScan: 16
-  }), [emails]);
+  const otpResult = useMemo(
+    () =>
+      findLatestOtpWithEmail(emails, {
+        emailType: EMAIL_TYPES.PAYMENT_VERIFICATION,
+        maxScan: 16,
+      }),
+    [emails],
+  );
 
   const suggestedFromInbox = otpResult?.code || null;
   const sourceEmail = otpResult?.email || null;
 
   useOtpSuggestedToast({
     suggestedCode: suggestedFromInbox,
-    enabled: true
+    enabled: true,
   });
 
   useEffect(() => {
@@ -69,7 +73,7 @@ const CheckoutVerificationStep = ({
   const {
     formatted: ttlFormatted,
     isExpired: ttlExpired,
-    active: ttlActive
+    active: ttlActive,
   } = useOtpValidityCountdown(paymentVerificationExpiresAtMs ?? null);
 
   useEffect(() => {
@@ -97,13 +101,20 @@ const CheckoutVerificationStep = ({
 
   let resendLabel = t('checkout_resend_code', 'Kodu tekrar gönder');
   if (isResending) resendLabel = t('checkout_resending_code', 'Gönderiliyor…');
-  else if (!canResend) resendLabel = t('checkout_resend_wait', { defaultValue: 'Tekrar göndermek için {{seconds}} sn', seconds: resendTimer });
+  else if (!canResend)
+    resendLabel = t('checkout_resend_wait', {
+      defaultValue: 'Tekrar göndermek için {{seconds}} sn',
+      seconds: resendTimer,
+    });
 
   return (
     <div>
       <CheckoutStepHeader
         title={t('checkout_verify_title', 'Ödemeyi doğrula')}
-        description={t('checkout_code_sent', { defaultValue: 'E-posta adresine {{length}} haneli bir kod gönderdik.', length: OTP_CODE_LENGTH })}
+        description={t('checkout_code_sent', {
+          defaultValue: 'E-posta adresine {{length}} haneli bir kod gönderdik.',
+          length: OTP_CODE_LENGTH,
+        })}
       />
       <div className="max-w-md space-y-5 pb-7">
         <div className="empty:hidden">
@@ -117,7 +128,12 @@ const CheckoutVerificationStep = ({
         </div>
 
         {suggestedFromInbox && (
-          <OtpSuggestionBanner suggestedCode={suggestedFromInbox} sourceEmail={sourceEmail} onApply={setPaymentVerificationCode} appliedCode={sanitized} />
+          <OtpSuggestionBanner
+            suggestedCode={suggestedFromInbox}
+            sourceEmail={sourceEmail}
+            onApply={setPaymentVerificationCode}
+            appliedCode={sanitized}
+          />
         )}
 
         <OtpDigitInputGroup
@@ -141,7 +157,10 @@ const CheckoutVerificationStep = ({
           ) : (
             <span>
               {totalAmount != null
-                ? t('checkout_complete_with_amount', { defaultValue: '{{amount}} öde', amount: formatCurrency(totalAmount, currency || 'TRY') })
+                ? t('checkout_complete_with_amount', {
+                    defaultValue: '{{amount}} öde',
+                    amount: formatCurrency(totalAmount, currency || 'TRY'),
+                  })
                 : t('complete_purchase', 'Alışverişi Tamamla')}
             </span>
           )}

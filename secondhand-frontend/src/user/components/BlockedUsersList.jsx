@@ -24,7 +24,11 @@ const BlockedUsersList = ({ isActive = true }) => {
   }
   if (isError) {
     return (
-      <ErrorState size="compact" title={t('failed_to_load_blocked_users', 'Engellenen kullanıcılar yüklenemedi')} onRetry={refetch} />
+      <ErrorState
+        size="compact"
+        title={t('failed_to_load_blocked_users', 'Engellenen kullanıcılar yüklenemedi')}
+        onRetry={refetch}
+      />
     );
   }
   if (blocked.length === 0) {
@@ -41,7 +45,10 @@ const BlockedUsersList = ({ isActive = true }) => {
       {blocked.map((u) => (
         <li key={u.id} className="flex items-center justify-between gap-4 py-4">
           <div className="min-w-0">
-            <Link to={ROUTES.USER_PROFILE(u.id)} className="block truncate rounded text-base font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <Link
+              to={ROUTES.USER_PROFILE(u.id)}
+              className="block truncate rounded text-base font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            >
               {u.name} {u.surname}
             </Link>
             <p className="text-sm text-text-tertiary">{formatDate(u.blockedAt)}</p>

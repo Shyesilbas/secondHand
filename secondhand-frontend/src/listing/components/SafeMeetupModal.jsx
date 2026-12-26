@@ -7,20 +7,23 @@ const STEPS = [
     key: 'escrow',
     Icon: Lock,
     title: ['safe_step_escrow_title', 'Ödemen güvencede bekler'],
-    body: ['safe_step_escrow_body', 'Ödemen güvence havuzunda tutulur; sen onay vermeden satıcıya aktarılmaz.']
+    body: ['safe_step_escrow_body', 'Ödemen güvence havuzunda tutulur; sen onay vermeden satıcıya aktarılmaz.'],
   },
   {
     key: 'inspect',
     Icon: MapPin,
     title: ['safe_step_inspect_title', 'Ürünü yerinde incele'],
-    body: ['safe_step_inspect_body', 'Ürünü kamusal ve aydınlık bir noktada teslim al, fiziksel durumunu kontrol et.']
+    body: ['safe_step_inspect_body', 'Ürünü kamusal ve aydınlık bir noktada teslim al, fiziksel durumunu kontrol et.'],
   },
   {
     key: 'confirm',
     Icon: QrCode,
     title: ['safe_step_confirm_title', 'Kodla teslimi onayla'],
-    body: ['safe_step_confirm_body', 'Teslim aldıktan sonra QR veya PIN kodunu satıcıyla paylaş; ödeme o anda aktarılır.']
-  }
+    body: [
+      'safe_step_confirm_body',
+      'Teslim aldıktan sonra QR veya PIN kodunu satıcıyla paylaş; ödeme o anda aktarılır.',
+    ],
+  },
 ];
 
 // Explains the escrow-backed purchase flow; opened from the buy box "How it works" link.

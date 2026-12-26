@@ -12,7 +12,8 @@ const PaymentFiltersModal = ({ isOpen, onClose, filters, onFilterChange, onReset
   const { t } = useTranslation();
   const set = (field) => (e) => onFilterChange(field, e.target.value);
   const dateInvalid = filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo;
-  const amountInvalid = filters.amountMin !== '' && filters.amountMax !== '' && Number(filters.amountMin) > Number(filters.amountMax);
+  const amountInvalid =
+    filters.amountMin !== '' && filters.amountMax !== '' && Number(filters.amountMin) > Number(filters.amountMax);
 
   return (
     <Modal
@@ -21,17 +22,30 @@ const PaymentFiltersModal = ({ isOpen, onClose, filters, onFilterChange, onReset
       title={t('filters')}
       footer={
         <>
-          <Button variant="soft" onClick={onReset} disabled={!hasActiveFilters}>{t('reset_all')}</Button>
+          <Button variant="soft" onClick={onReset} disabled={!hasActiveFilters}>
+            {t('reset_all')}
+          </Button>
           <Button onClick={onClose}>{t('show_results')}</Button>
         </>
       }
     >
       <div className="space-y-6">
         <div>
-          <label htmlFor="payment-filter-type" className={FIELD_LABEL}>{t('transaction_type')}</label>
-          <select id="payment-filter-type" value={filters.transactionType || ''} onChange={set('transactionType')} className={inputNormal}>
+          <label htmlFor="payment-filter-type" className={FIELD_LABEL}>
+            {t('transaction_type')}
+          </label>
+          <select
+            id="payment-filter-type"
+            value={filters.transactionType || ''}
+            onChange={set('transactionType')}
+            className={inputNormal}
+          >
             <option value="">{t('all_transaction_types')}</option>
-            {Object.values(PAYMENT_TRANSACTION_TYPES).map((type) => <option key={type} value={type}>{transactionTypeLabel(t, type)}</option>)}
+            {Object.values(PAYMENT_TRANSACTION_TYPES).map((type) => (
+              <option key={type} value={type}>
+                {transactionTypeLabel(t, type)}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -40,11 +54,23 @@ const PaymentFiltersModal = ({ isOpen, onClose, filters, onFilterChange, onReset
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm text-text-secondary">
               <span className="mb-1 block">{t('from_date')}</span>
-              <input type="date" value={filters.dateFrom || ''} max={filters.dateTo || undefined} onChange={set('dateFrom')} className={inputNormal} />
+              <input
+                type="date"
+                value={filters.dateFrom || ''}
+                max={filters.dateTo || undefined}
+                onChange={set('dateFrom')}
+                className={inputNormal}
+              />
             </label>
             <label className="text-sm text-text-secondary">
               <span className="mb-1 block">{t('to_date')}</span>
-              <input type="date" value={filters.dateTo || ''} min={filters.dateFrom || undefined} onChange={set('dateTo')} className={inputNormal} />
+              <input
+                type="date"
+                value={filters.dateTo || ''}
+                min={filters.dateFrom || undefined}
+                onChange={set('dateTo')}
+                className={inputNormal}
+              />
             </label>
           </div>
           {dateInvalid && <p className="mt-1.5 text-sm text-status-error-text">{t('payments_filter_date_invalid')}</p>}
@@ -53,14 +79,31 @@ const PaymentFiltersModal = ({ isOpen, onClose, filters, onFilterChange, onReset
         <fieldset>
           <legend className={FIELD_LABEL}>{t('amount_range')}</legend>
           <div className="grid grid-cols-2 gap-3">
-            {[['amountMin', t('min')], ['amountMax', t('max')]].map(([field, label]) => (
+            {[
+              ['amountMin', t('min')],
+              ['amountMax', t('max')],
+            ].map(([field, label]) => (
               <div key={field} className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-text-tertiary">{DEFAULT_CURRENCY_SYMBOL}</span>
-                <input type="number" inputMode="decimal" min="0" step="0.01" placeholder={label} aria-label={label} value={filters[field] || ''} onChange={set(field)} className={`${inputNormal} pl-8 tabular-nums`} />
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-text-tertiary">
+                  {DEFAULT_CURRENCY_SYMBOL}
+                </span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="0.01"
+                  placeholder={label}
+                  aria-label={label}
+                  value={filters[field] || ''}
+                  onChange={set(field)}
+                  className={`${inputNormal} pl-8 tabular-nums`}
+                />
               </div>
             ))}
           </div>
-          {amountInvalid && <p className="mt-1.5 text-sm text-status-error-text">{t('payments_filter_amount_invalid')}</p>}
+          {amountInvalid && (
+            <p className="mt-1.5 text-sm text-status-error-text">{t('payments_filter_amount_invalid')}</p>
+          )}
         </fieldset>
       </div>
     </Modal>

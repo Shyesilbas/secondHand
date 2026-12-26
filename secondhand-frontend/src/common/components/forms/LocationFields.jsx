@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { MapPin, Building2, Home } from 'lucide-react';
 import Skeleton from '../ui/Skeleton.jsx';
@@ -7,90 +7,92 @@ import useAddresses from '../../../user/hooks/useAddresses.js';
 import { FieldError } from './FormPrimitives.jsx';
 import { inputError, inputNormal } from './inputStyles.js';
 
-const LocationFields = ({
-  formData,
-  errors = {},
-  onInputChange
-}) => {
-  const {
-    t
-  } = useTranslation();
+const LocationFields = ({ formData, errors = {}, onInputChange }) => {
+  const { t } = useTranslation();
   const { addresses = [] } = useAddresses();
   const [selectedAddressId, setSelectedAddressId] = useState('');
-  const { cities, districts, neighborhoods, loadingCities, loadingDistricts, loadingNeighborhoods, error: locationError } = useLocationOptions(formData.cityKey, formData.districtKey);
+  const {
+    cities,
+    districts,
+    neighborhoods,
+    loadingCities,
+    loadingDistricts,
+    loadingNeighborhoods,
+    error: locationError,
+  } = useLocationOptions(formData.cityKey, formData.districtKey);
 
   // Handlers for selection change
-  const handleCityChange = e => {
+  const handleCityChange = (e) => {
     const key = e.target.value;
-    const selectedCity = cities.find(c => c.key === key);
+    const selectedCity = cities.find((c) => c.key === key);
     const label = selectedCity ? selectedCity.label : '';
 
     // Update parent values
     onInputChange({
       target: {
         name: 'cityKey',
-        value: key
-      }
+        value: key,
+      },
     });
     onInputChange({
       target: {
         name: 'city',
-        value: label
-      }
+        value: label,
+      },
     });
 
     // Clear lower hierarchies
     onInputChange({
       target: {
         name: 'districtKey',
-        value: ''
-      }
+        value: '',
+      },
     });
     onInputChange({
       target: {
         name: 'district',
-        value: ''
-      }
+        value: '',
+      },
     });
     onInputChange({
       target: {
         name: 'neighborhoodKey',
-        value: ''
-      }
+        value: '',
+      },
     });
   };
-  const handleDistrictChange = e => {
+  const handleDistrictChange = (e) => {
     const key = e.target.value;
-    const selectedDist = districts.find(d => d.key === key);
+    const selectedDist = districts.find((d) => d.key === key);
     const label = selectedDist ? selectedDist.label : '';
     onInputChange({
       target: {
         name: 'districtKey',
-        value: key
-      }
+        value: key,
+      },
     });
     onInputChange({
       target: {
         name: 'district',
-        value: label
-      }
+        value: label,
+      },
     });
 
     // Clear neighborhood
     onInputChange({
       target: {
         name: 'neighborhoodKey',
-        value: ''
-      }
+        value: '',
+      },
     });
   };
-  const handleNeighborhoodChange = e => {
+  const handleNeighborhoodChange = (e) => {
     const key = e.target.value;
     onInputChange({
       target: {
         name: 'neighborhoodKey',
-        value: key
-      }
+        value: key,
+      },
     });
   };
   // Auto select address handler
@@ -100,7 +102,9 @@ const LocationFields = ({
 
     // 1. City
     if (addr.cityKey || addr.city) {
-      const foundCity = cities.find(c => c.key === addr.cityKey || c.label.toLowerCase() === (addr.city || '').toLowerCase());
+      const foundCity = cities.find(
+        (c) => c.key === addr.cityKey || c.label.toLowerCase() === (addr.city || '').toLowerCase(),
+      );
       const cKey = foundCity ? foundCity.key : addr.cityKey || '';
       const cLabel = foundCity ? foundCity.label : addr.city || '';
       onInputChange({ target: { name: 'cityKey', value: cKey } });
@@ -125,25 +129,30 @@ const LocationFields = ({
       {/* Saved addresses fill the fields below with one tap. */}
       {addresses.length > 0 && (
         <div>
-          <p className="mb-2 text-sm font-semibold text-text-primary">{t('saved_addresses', 'Kayıtlı Adreslerinizden Seçin')}</p>
+          <p className="mb-2 text-sm font-semibold text-text-primary">
+            {t('saved_addresses', 'Kayıtlı Adreslerinizden Seçin')}
+          </p>
           <div className="flex flex-wrap items-center gap-2">
-            {addresses.map(addr => {
-              const isSelected = selectedAddressId === addr.id ||
+            {addresses.map((addr) => {
+              const isSelected =
+                selectedAddressId === addr.id ||
                 (formData.cityKey === addr.cityKey && formData.districtKey === addr.districtKey);
-              const label = addr.addressType === 'HOME'
-                ? t("address_home", "Ev")
-                : addr.addressType === 'WORK'
-                  ? t("address_work", "İş")
-                  : t("address_other", "Diğer");
+              const label =
+                addr.addressType === 'HOME'
+                  ? t('address_home', 'Ev')
+                  : addr.addressType === 'WORK'
+                    ? t('address_work', 'İş')
+                    : t('address_other', 'Diğer');
               return (
                 <button
                   key={addr.id}
                   type="button"
                   onClick={() => handleSelectSavedAddress(addr)}
-                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isSelected
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                    isSelected
                       ? 'bg-text-primary text-background-primary'
                       : 'bg-background-tertiary text-text-secondary hover:bg-secondary-200 hover:text-text-primary'
-                    }`}
+                  }`}
                 >
                   {addr.addressType === 'HOME' ? (
                     <Home className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
@@ -155,9 +164,7 @@ const LocationFields = ({
                   <span>{label}</span>
                   {addr.city && <span className="opacity-80">({addr.city})</span>}
                   {addr.mainAddress && (
-                    <span className="text-xs font-normal text-text-tertiary">
-                      {t("default", "Varsayılan")}
-                    </span>
+                    <span className="text-xs font-normal text-text-tertiary">{t('default', 'Varsayılan')}</span>
                   )}
                 </button>
               );
@@ -169,9 +176,7 @@ const LocationFields = ({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* City Select */}
         <div data-field="city">
-          <label className="mb-1.5 block text-sm font-semibold text-text-primary">
-            {t("city_i_l", "Şehir (İl)")}
-          </label>
+          <label className="mb-1.5 block text-sm font-semibold text-text-primary">{t('city_i_l', 'Şehir (İl)')}</label>
           {loadingCities ? (
             <Skeleton className="h-11 w-full rounded-md" />
           ) : (
@@ -182,8 +187,8 @@ const LocationFields = ({
                 onChange={handleCityChange}
                 className={errors.cityKey || errors.city ? inputError : inputNormal}
               >
-                <option value="">{t("select_city", "Şehir Seçin...")}</option>
-                {cities.map(c => (
+                <option value="">{t('select_city', 'Şehir Seçin...')}</option>
+                {cities.map((c) => (
                   <option key={c.key} value={c.key}>
                     {c.label}
                   </option>
@@ -196,9 +201,7 @@ const LocationFields = ({
 
         {/* District Select */}
         <div data-field="district">
-          <label className="mb-1.5 block text-sm font-semibold text-text-primary">
-            {t("district_i_l_e", "İlçe")}
-          </label>
+          <label className="mb-1.5 block text-sm font-semibold text-text-primary">{t('district_i_l_e', 'İlçe')}</label>
           {loadingDistricts ? (
             <Skeleton className="h-11 w-full rounded-md" />
           ) : (
@@ -210,8 +213,8 @@ const LocationFields = ({
                 disabled={!formData.cityKey}
                 className={errors.districtKey || errors.district ? inputError : inputNormal}
               >
-                <option value="">{t("select_district", "İlçe Seçin...")}</option>
-                {districts.map(d => (
+                <option value="">{t('select_district', 'İlçe Seçin...')}</option>
+                {districts.map((d) => (
                   <option key={d.key} value={d.key}>
                     {d.label}
                   </option>
@@ -225,7 +228,7 @@ const LocationFields = ({
         {/* Neighborhood Select */}
         <div>
           <label className="mb-1.5 block text-sm font-semibold text-text-primary">
-            {t("neighborhood_mahalle", "Mahalle")}{' '}
+            {t('neighborhood_mahalle', 'Mahalle')}{' '}
             <span className="font-normal text-text-tertiary">{t('field_optional', 'isteğe bağlı')}</span>
           </label>
           {loadingNeighborhoods ? (
@@ -239,8 +242,8 @@ const LocationFields = ({
                 disabled={!formData.districtKey}
                 className={errors.neighborhoodKey ? inputError : inputNormal}
               >
-                <option value="">{t("select_neighborhood", "Mahalle Seçin...")}</option>
-                {neighborhoods.map(n => (
+                <option value="">{t('select_neighborhood', 'Mahalle Seçin...')}</option>
+                {neighborhoods.map((n) => (
                   <option key={n.key} value={n.key}>
                     {n.label}
                   </option>

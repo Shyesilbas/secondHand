@@ -4,43 +4,44 @@ export const AUDIENCES = [
     labelKey: 'admin_audience_all_users',
     labelDefault: 'Tüm Kullanıcılar',
     hintKey: 'admin_audience_all_users_hint',
-    hintDefault: 'Tarih ve kullanım limitlerini sağlayan tüm giriş yapmış alıcılar.'
+    hintDefault: 'Tarih ve kullanım limitlerini sağlayan tüm giriş yapmış alıcılar.',
   },
   {
     value: 'NEVER_ORDERED_FIRST_ORDER',
     labelKey: 'admin_audience_first_order',
     labelDefault: 'Hiç Sipariş Vermemişler (İlk Sipariş)',
     hintKey: 'admin_audience_first_order_hint',
-    hintDefault: 'Ödemesi tamamlanmış hiç siparişi olmayan yeni kullanıcılar (300 TL sabit).'
+    hintDefault: 'Ödemesi tamamlanmış hiç siparişi olmayan yeni kullanıcılar (300 TL sabit).',
   },
   {
     value: 'NO_ORDER_IN_LAST_DAYS',
     labelKey: 'admin_audience_no_order_days',
     labelDefault: 'Son X Gündür Sipariş Vermeyenler',
     hintKey: 'admin_audience_no_order_days_hint',
-    hintDefault: 'Belirlenen gün sayısı boyunca tamamlanmış siparişi olmayan kullanıcılar (hiç sipariş vermeyenler dahil).'
+    hintDefault:
+      'Belirlenen gün sayısı boyunca tamamlanmış siparişi olmayan kullanıcılar (hiç sipariş vermeyenler dahil).',
   },
   {
     value: 'RETURNING_DORMANT_BUYERS',
     labelKey: 'admin_audience_returning_dormant',
     labelDefault: 'Eski Alıcılar (Geri Kazanım / Win-Back)',
     hintKey: 'admin_audience_returning_dormant_hint',
-    hintDefault: 'Daha önce en az 1 tamamlanmış siparişi olup son X gündür sipariş vermemiş alıcılar.'
+    hintDefault: 'Daha önce en az 1 tamamlanmış siparişi olup son X gündür sipariş vermemiş alıcılar.',
   },
   {
     value: 'VERIFIED_USERS_ONLY',
     labelKey: 'admin_audience_verified_only',
     labelDefault: 'Yalnızca Doğrulanmış Hesaplar',
     hintKey: 'admin_audience_verified_only_hint',
-    hintDefault: 'E-posta/hesap doğrulamasını tamamlamış güvenilir kullanıcılar.'
+    hintDefault: 'E-posta/hesap doğrulamasını tamamlamış güvenilir kullanıcılar.',
   },
   {
     value: 'USER_ID_LIST',
     labelKey: 'admin_audience_id_list',
     labelDefault: 'Belirli Kullanıcı ID Listesi',
     hintKey: 'admin_audience_id_list_hint',
-    hintDefault: 'Yalnızca aşağıda belirtilen kullanıcı ID listesine tanımlı özel kupon.'
-  }
+    hintDefault: 'Yalnızca aşağıda belirtilen kullanıcı ID listesine tanımlı özel kupon.',
+  },
 ];
 
 export const INACTIVITY_DAY_PRESETS = [14, 30, 60, 90, 180];
@@ -48,8 +49,7 @@ export const INACTIVITY_DAY_PRESETS = [14, 30, 60, 90, 180];
 export const isDormantAudience = (audience) =>
   audience === 'NO_ORDER_IN_LAST_DAYS' || audience === 'RETURNING_DORMANT_BUYERS';
 
-export const hasLiveAudienceStats = (audience) =>
-  audience && audience !== 'USER_ID_LIST';
+export const hasLiveAudienceStats = (audience) => audience && audience !== 'USER_ID_LIST';
 
 export const FIRST_ORDER_PRESET = {
   titleKey: 'admin_first_order_preset_title',
@@ -61,7 +61,7 @@ export const FIRST_ORDER_PRESET = {
   startsAt: '',
   endsAt: '',
   minSubtotal: '',
-  maxDiscount: ''
+  maxDiscount: '',
 };
 
 export const DISCOUNT_KINDS = [
@@ -70,7 +70,7 @@ export const DISCOUNT_KINDS = [
   'TYPE_PERCENT',
   'TYPE_FIXED',
   'THRESHOLD_FIXED',
-  'THRESHOLD_PERCENT'
+  'THRESHOLD_PERCENT',
 ];
 
 export const emptyCouponForm = () => ({
@@ -90,7 +90,7 @@ export const emptyCouponForm = () => ({
   maxDiscount: '',
   eligibleTypes: [],
   usageLimitGlobal: '',
-  usageLimitPerUser: ''
+  usageLimitPerUser: '',
 });
 
 export const couponRowToForm = (row) => {
@@ -112,13 +112,20 @@ export const couponRowToForm = (row) => {
     maxDiscount: row.maxDiscount != null ? String(row.maxDiscount) : '',
     eligibleTypes: Array.isArray(row.eligibleTypes) ? [...row.eligibleTypes] : [],
     usageLimitGlobal: row.usageLimitGlobal != null ? String(row.usageLimitGlobal) : '',
-    usageLimitPerUser: row.usageLimitPerUser != null ? String(row.usageLimitPerUser) : ''
+    usageLimitPerUser: row.usageLimitPerUser != null ? String(row.usageLimitPerUser) : '',
   };
 };
 
 export const parseIds = (text) => {
   if (!text?.trim()) return [];
-  return [...new Set(text.split(/[\s,]+/).map((s) => Number(s.trim())).filter((n) => Number.isFinite(n) && n > 0))];
+  return [
+    ...new Set(
+      text
+        .split(/[\s,]+/)
+        .map((s) => Number(s.trim()))
+        .filter((n) => Number.isFinite(n) && n > 0),
+    ),
+  ];
 };
 
 export const toInputDateTime = (v) => {
@@ -142,13 +149,15 @@ export const audienceSummary = (row, t) => {
   if (a === 'NO_ORDER_IN_LAST_DAYS') {
     return {
       label: t('admin_audience_no_order_days_short', 'Son {{days}} gün siparişsiz', { days: row.inactivityDays ?? 30 }),
-      hint: ''
+      hint: '',
     };
   }
   if (a === 'RETURNING_DORMANT_BUYERS') {
     return {
-      label: t('admin_audience_returning_dormant_short', 'Geri Kazanım ({{days}} gün)', { days: row.inactivityDays ?? 30 }),
-      hint: ''
+      label: t('admin_audience_returning_dormant_short', 'Geri Kazanım ({{days}} gün)', {
+        days: row.inactivityDays ?? 30,
+      }),
+      hint: '',
     };
   }
   if (a === 'VERIFIED_USERS_ONLY') {
@@ -156,7 +165,10 @@ export const audienceSummary = (row, t) => {
   }
   if (a === 'USER_ID_LIST') {
     const n = row.eligibleUserIds?.length ?? 0;
-    return { label: t('admin_audience_id_list', 'Kullanıcı ID Listesi'), hint: `${n} ${t('admin_users_count', 'kullanıcı')}` };
+    return {
+      label: t('admin_audience_id_list', 'Kullanıcı ID Listesi'),
+      hint: `${n} ${t('admin_users_count', 'kullanıcı')}`,
+    };
   }
   return { label: t('admin_audience_all_users', 'Tüm Kullanıcılar'), hint: '' };
 };
@@ -229,7 +241,7 @@ export const buildCreateCouponBody = (form, t) => {
     maxDiscount: firstOrderAudience ? undefined : numOrUndef(form.maxDiscount),
     eligibleTypes: form.eligibleTypes?.length ? [...form.eligibleTypes] : undefined,
     usageLimitGlobal: firstOrderAudience ? undefined : numOrUndef(form.usageLimitGlobal),
-    usageLimitPerUser: numOrUndef(form.usageLimitPerUser)
+    usageLimitPerUser: numOrUndef(form.usageLimitPerUser),
   };
 };
 
@@ -255,6 +267,6 @@ export const buildUpdateCouponBody = (form, t) => {
     maxDiscount: firstOrderAudience ? null : numOrUndef(form.maxDiscount),
     eligibleTypes: form.eligibleTypes?.length ? [...form.eligibleTypes] : [],
     usageLimitGlobal: firstOrderAudience ? null : numOrUndef(form.usageLimitGlobal),
-    usageLimitPerUser: numOrUndef(form.usageLimitPerUser)
+    usageLimitPerUser: numOrUndef(form.usageLimitPerUser),
   };
 };

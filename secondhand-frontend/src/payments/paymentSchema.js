@@ -2,55 +2,55 @@ import { normalizeArrayResponse } from '../common/utils/normalizeArrayResponse.j
 import { OTP_CODE_LENGTH as COMMON_OTP_CODE_LENGTH } from '../common/constants/otp.js';
 
 export const DEFAULT_PAYMENT_FILTERS = Object.freeze({
- seller: '',
- transactionType: '',
- providerName: '',
- dateFrom: '',
- dateTo: '',
- amountMin: '',
- amountMax: '',
- paymentDirection: '',
+  seller: '',
+  transactionType: '',
+  providerName: '',
+  dateFrom: '',
+  dateTo: '',
+  amountMin: '',
+  amountMax: '',
+  paymentDirection: '',
 });
 
 /** Taslak ilan çekimi ve benzeri akış sabitleri */
 export const PAYMENT_FLOW_DEFAULTS = Object.freeze({
- DRAFT_LISTINGS_PAGE_SIZE: 100,
- DRAFT_LISTINGS_MAX_PAGES: 10,
+  DRAFT_LISTINGS_PAGE_SIZE: 100,
+  DRAFT_LISTINGS_MAX_PAGES: 10,
 });
 
 export { normalizeArrayResponse };
 
 export const PAYMENT_TYPES = {
- EWALLET: 'EWALLET'
+  EWALLET: 'EWALLET',
 };
 
 export const PAYMENT_TRANSACTION_TYPES = {
- LISTING_CREATION: 'LISTING_CREATION',
- ITEM_PURCHASE: 'ITEM_PURCHASE',
- ITEM_SALE: 'ITEM_SALE',
- REFUND: 'REFUND',
- EWALLET_DEPOSIT: 'EWALLET_DEPOSIT',
- EWALLET_WITHDRAWAL: 'EWALLET_WITHDRAWAL',
- EWALLET_PAYMENT_RECEIVED: 'EWALLET_PAYMENT_RECEIVED',
- SHOWCASE_PAYMENT: 'SHOWCASE_PAYMENT',
- MEMBERSHIP_PAYMENT: 'MEMBERSHIP_PAYMENT'
+  LISTING_CREATION: 'LISTING_CREATION',
+  ITEM_PURCHASE: 'ITEM_PURCHASE',
+  ITEM_SALE: 'ITEM_SALE',
+  REFUND: 'REFUND',
+  EWALLET_DEPOSIT: 'EWALLET_DEPOSIT',
+  EWALLET_WITHDRAWAL: 'EWALLET_WITHDRAWAL',
+  EWALLET_PAYMENT_RECEIVED: 'EWALLET_PAYMENT_RECEIVED',
+  SHOWCASE_PAYMENT: 'SHOWCASE_PAYMENT',
+  MEMBERSHIP_PAYMENT: 'MEMBERSHIP_PAYMENT',
 };
 
 export const PAYMENT_DIRECTIONS = {
- INCOMING: 'INCOMING',
- OUTGOING: 'OUTGOING'
+  INCOMING: 'INCOMING',
+  OUTGOING: 'OUTGOING',
 };
 
 export const PAYMENT_STATUSES = {
- PENDING: 'PENDING',
- PAID: 'PAID',
- ESCROW: 'ESCROW',
- COMPLETED: 'COMPLETED',
- FAILED: 'FAILED',
- REFUNDED: 'REFUNDED',
- PARTIALLY_REFUNDED: 'PARTIALLY_REFUNDED',
- DISPUTED: 'DISPUTED',
- CANCELLED: 'CANCELLED'
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  ESCROW: 'ESCROW',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  REFUNDED: 'REFUNDED',
+  PARTIALLY_REFUNDED: 'PARTIALLY_REFUNDED',
+  DISPUTED: 'DISPUTED',
+  CANCELLED: 'CANCELLED',
 };
 
 export const DEFAULT_CURRENCY = 'TRY';
@@ -59,15 +59,15 @@ export const DEFAULT_CURRENCY_SYMBOL = '₺';
 export const OTP_CODE_LENGTH = COMMON_OTP_CODE_LENGTH;
 
 export const VERIFICATION_STEPS = Object.freeze({
- REVIEW: 'REVIEW',
- VERIFY: 'VERIFY',
+  REVIEW: 'REVIEW',
+  VERIFY: 'VERIFY',
 });
 
 export const WALLET_OPERATION_MODES = Object.freeze({
- DEPOSIT: 'deposit',
- WITHDRAW: 'withdraw',
- UPDATE_LIMIT: 'updateLimit',
- UPDATE_WARNING: 'updateWarning',
+  DEPOSIT: 'deposit',
+  WITHDRAW: 'withdraw',
+  UPDATE_LIMIT: 'updateLimit',
+  UPDATE_WARNING: 'updateWarning',
 });
 
 /**
@@ -75,46 +75,46 @@ export const WALLET_OPERATION_MODES = Object.freeze({
  * type are already resolved for the viewer by `PaymentContextResolver`. No field is defaulted here.
  */
 export const PaymentDto = (data) => ({
- paymentId: data.paymentId,
- senderDisplayName: data.senderDisplayName,
- receiverDisplayName: data.receiverDisplayName,
- amount: data.amount,
- currency: data.currency,
- providerName: data.providerName,
- transactionType: data.transactionType,
- paymentDirection: data.paymentDirection,
- listingId: data.listingId,
- listingTitle: data.listingTitle,
- listingNo: data.listingNo,
- processedAt: data.processedAt,
- isSuccess: data.isSuccess,
- status: data.status,
- description: data.description,
+  paymentId: data.paymentId,
+  senderDisplayName: data.senderDisplayName,
+  receiverDisplayName: data.receiverDisplayName,
+  amount: data.amount,
+  currency: data.currency,
+  providerName: data.providerName,
+  transactionType: data.transactionType,
+  paymentDirection: data.paymentDirection,
+  listingId: data.listingId,
+  listingTitle: data.listingTitle,
+  listingNo: data.listingNo,
+  processedAt: data.processedAt,
+  isSuccess: data.isSuccess,
+  status: data.status,
+  description: data.description,
 });
 
 const TRANSACTION_TYPE_LABELS = {
- [PAYMENT_TRANSACTION_TYPES.LISTING_CREATION]: 'İlan ücreti',
- [PAYMENT_TRANSACTION_TYPES.ITEM_PURCHASE]: 'Ürün alımı',
- [PAYMENT_TRANSACTION_TYPES.ITEM_SALE]: 'Ürün satışı',
- [PAYMENT_TRANSACTION_TYPES.EWALLET_DEPOSIT]: 'Cüzdana para yükleme',
- [PAYMENT_TRANSACTION_TYPES.EWALLET_WITHDRAWAL]: 'Cüzdandan para çekme',
- [PAYMENT_TRANSACTION_TYPES.EWALLET_PAYMENT_RECEIVED]: 'Cüzdana gelen ödeme',
- [PAYMENT_TRANSACTION_TYPES.SHOWCASE_PAYMENT]: 'Vitrin ödemesi',
- [PAYMENT_TRANSACTION_TYPES.MEMBERSHIP_PAYMENT]: 'Üyelik ödemesi'
+  [PAYMENT_TRANSACTION_TYPES.LISTING_CREATION]: 'İlan ücreti',
+  [PAYMENT_TRANSACTION_TYPES.ITEM_PURCHASE]: 'Ürün alımı',
+  [PAYMENT_TRANSACTION_TYPES.ITEM_SALE]: 'Ürün satışı',
+  [PAYMENT_TRANSACTION_TYPES.EWALLET_DEPOSIT]: 'Cüzdana para yükleme',
+  [PAYMENT_TRANSACTION_TYPES.EWALLET_WITHDRAWAL]: 'Cüzdandan para çekme',
+  [PAYMENT_TRANSACTION_TYPES.EWALLET_PAYMENT_RECEIVED]: 'Cüzdana gelen ödeme',
+  [PAYMENT_TRANSACTION_TYPES.SHOWCASE_PAYMENT]: 'Vitrin ödemesi',
+  [PAYMENT_TRANSACTION_TYPES.MEMBERSHIP_PAYMENT]: 'Üyelik ödemesi',
 };
 
 // Localized label: `transaction_type_<type>` from the locale files, Turkish label as the fallback.
 export const transactionTypeLabel = (t, type) =>
- t(`transaction_type_${String(type || '').toLowerCase()}`, TRANSACTION_TYPE_LABELS[type] || String(type || ''));
+  t(`transaction_type_${String(type || '').toLowerCase()}`, TRANSACTION_TYPE_LABELS[type] || String(type || ''));
 
 export const createListingFeePaymentRequest = (data) => {
- // Mirrors backend ListingFeePaymentRequest; the fee amount is set by the backend.
- return {
- listingId: data.listingId,
- providerName: data.providerName,
- verificationCode: data.verificationCode || null,
- agreementsAccepted: data.agreementsAccepted || false,
- acceptedAgreementIds: data.acceptedAgreementIds || [],
- idempotencyKey: data.idempotencyKey,
- };
+  // Mirrors backend ListingFeePaymentRequest; the fee amount is set by the backend.
+  return {
+    listingId: data.listingId,
+    providerName: data.providerName,
+    verificationCode: data.verificationCode || null,
+    agreementsAccepted: data.agreementsAccepted || false,
+    acceptedAgreementIds: data.acceptedAgreementIds || [],
+    idempotencyKey: data.idempotencyKey,
+  };
 };

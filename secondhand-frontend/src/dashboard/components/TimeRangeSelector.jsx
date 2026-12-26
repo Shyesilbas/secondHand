@@ -12,7 +12,8 @@ const PRESETS = [
 
 const toInputValue = (date) => (date ? date.toISOString().split('T')[0] : '');
 
-const dateInputClass = 'h-11 min-w-0 rounded-full border-0 bg-background-tertiary px-4 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus';
+const dateInputClass =
+  'h-11 min-w-0 rounded-full border-0 bg-background-tertiary px-4 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus';
 
 const TimeRangeSelector = ({ startDate, endDate, onStartDateChange, onEndDateChange, onPresetSelect }) => {
   const { t } = useTranslation();
@@ -27,19 +28,26 @@ const TimeRangeSelector = ({ startDate, endDate, onStartDateChange, onEndDateCha
     if (Math.abs(endNorm - today) > DAY_MS) return null;
 
     const diffDays = Math.round((endDate - startDate) / DAY_MS);
-    return PRESETS.find(p => Math.abs(p.days - diffDays) <= 1)?.days || null;
+    return PRESETS.find((p) => Math.abs(p.days - diffDays) <= 1)?.days || null;
   }, [startDate, endDate]);
 
-  const handlePresetClick = useCallback((days) => {
-    const end = new Date();
-    const start = new Date();
-    start.setDate(start.getDate() - days);
-    onPresetSelect(start, end);
-  }, [onPresetSelect]);
+  const handlePresetClick = useCallback(
+    (days) => {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(start.getDate() - days);
+      onPresetSelect(start, end);
+    },
+    [onPresetSelect],
+  );
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="inline-flex max-w-full overflow-x-auto rounded-full bg-background-tertiary p-1" role="group" aria-label={t('dash_period', 'Dönem')}>
+      <div
+        className="inline-flex max-w-full overflow-x-auto rounded-full bg-background-tertiary p-1"
+        role="group"
+        aria-label={t('dash_period', 'Dönem')}
+      >
         {PRESETS.map((preset) => {
           const active = activePreset === preset.days;
           return (
@@ -49,7 +57,9 @@ const TimeRangeSelector = ({ startDate, endDate, onStartDateChange, onEndDateCha
               aria-pressed={active}
               onClick={() => handlePresetClick(preset.days)}
               className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
-                active ? 'bg-background-primary text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
+                active
+                  ? 'bg-background-primary text-text-primary shadow-sm'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               {t(preset.labelKey, preset.fallback)}

@@ -6,15 +6,15 @@ import OrderSuccessModal from '../components/OrderSuccessModal.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
-const resolveOrderId = payload => payload?.id || payload?.orderId || null;
-const resolveOrderNumber = payload => payload?.orderNumber || payload?.orderNo || null;
+const resolveOrderId = (payload) => payload?.id || payload?.orderId || null;
+const resolveOrderNumber = (payload) => payload?.orderNumber || payload?.orderNo || null;
 
 const OrderSuccessPage = () => {
   const { state } = useLocation();
   // A cart with several sellers becomes one order per seller; show them as one purchase.
   const navOrders = Array.isArray(state?.orders) ? state.orders : [];
   const isSplit = navOrders.length > 1;
-  const navOrder = isSplit ? null : (state?.order || navOrders[0] || null);
+  const navOrder = isSplit ? null : state?.order || navOrders[0] || null;
   const navOrderId = resolveOrderId(navOrder) || state?.orderId || null;
   const navOrderNumber = resolveOrderNumber(navOrder) || state?.orderNumber || null;
 
@@ -33,7 +33,7 @@ const OrderSuccessPage = () => {
     : fetchedOrder || navOrder || (navOrderId ? { id: navOrderId } : null);
   const orderNumber = resolveOrderNumber(order) || navOrderNumber;
   const currency = order?.currency || 'TRY';
-  const totalAmount = isSplit ? state?.totalAmount ?? null : order?.totalAmount ?? state?.totalAmount ?? null;
+  const totalAmount = isSplit ? (state?.totalAmount ?? null) : (order?.totalAmount ?? state?.totalAmount ?? null);
   const orderDate = order?.createdAt || state?.createdAt || null;
   const shippingAddress = order?.shippingAddress || state?.shippingAddress || null;
   const deliveryMethod = order?.deliveryMethod || state?.deliveryMethod || null;

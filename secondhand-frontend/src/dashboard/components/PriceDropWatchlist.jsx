@@ -20,8 +20,12 @@ const PriceDropWatchlist = ({ priceDrops = [] }) => {
               className="aspect-square w-full rounded-lg bg-secondary-200 object-contain"
             />
             <p className="mt-2 truncate text-sm text-text-primary group-hover:underline">{item.title}</p>
-            <p className="text-base font-bold tracking-tight tabular-nums text-text-price">{formatCurrency(item.currentPrice, DASHBOARD_CURRENCY)}</p>
-            <p className="truncate text-sm text-status-success-text">{item.campaignName || t('dash_on_campaign', 'Kampanyada')}</p>
+            <p className="text-base font-bold tracking-tight tabular-nums text-text-price">
+              {formatCurrency(item.currentPrice, DASHBOARD_CURRENCY)}
+            </p>
+            <p className="truncate text-sm text-status-success-text">
+              {item.campaignName || t('dash_on_campaign', 'Kampanyada')}
+            </p>
           </Link>
         </li>
       ))}

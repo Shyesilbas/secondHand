@@ -28,7 +28,10 @@ export const CommentItem = ({ comment, depth = 0, childrenMap, reply, onReact })
   return (
     <div>
       <article className="flex items-start gap-3 py-5">
-        <span aria-hidden className="flex h-9 w-9 shrink-0 select-none items-center justify-center rounded-full bg-secondary-200 text-sm font-semibold text-text-primary">
+        <span
+          aria-hidden
+          className="flex h-9 w-9 shrink-0 select-none items-center justify-center rounded-full bg-secondary-200 text-sm font-semibold text-text-primary"
+        >
           {authorName.charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
@@ -38,7 +41,9 @@ export const CommentItem = ({ comment, depth = 0, childrenMap, reply, onReact })
               {formatForumDateTime(comment.createdAt)}
             </time>
           </p>
-          <p className="mt-1 max-w-prose whitespace-pre-wrap break-words text-base text-text-primary">{comment.content}</p>
+          <p className="mt-1 max-w-prose whitespace-pre-wrap break-words text-base text-text-primary">
+            {comment.content}
+          </p>
           <div className="mt-3 flex items-center gap-1">
             <VoteControl
               likes={comment.totalLikes}
@@ -46,7 +51,9 @@ export const CommentItem = ({ comment, depth = 0, childrenMap, reply, onReact })
               reaction={comment.viewerReaction}
               onReact={(reaction) => onReact(comment.id, reaction)}
             />
-            <Button variant="ghost" onClick={() => reply.onOpen(comment.id)}>{t('reply', 'Yanıtla')}</Button>
+            <Button variant="ghost" onClick={() => reply.onOpen(comment.id)}>
+              {t('reply', 'Yanıtla')}
+            </Button>
           </div>
           {reply.targetId === comment.id && (
             <div className="mt-3">
@@ -67,7 +74,14 @@ export const CommentItem = ({ comment, depth = 0, childrenMap, reply, onReact })
       {children.length > 0 && (
         <div className={depth < MAX_INDENT ? 'ml-4 border-l border-border-light pl-4 sm:pl-6' : ''}>
           {children.map((child) => (
-            <CommentItem key={child.id} comment={child} depth={depth + 1} childrenMap={childrenMap} reply={reply} onReact={onReact} />
+            <CommentItem
+              key={child.id}
+              comment={child}
+              depth={depth + 1}
+              childrenMap={childrenMap}
+              reply={reply}
+              onReact={onReact}
+            />
           ))}
         </div>
       )}

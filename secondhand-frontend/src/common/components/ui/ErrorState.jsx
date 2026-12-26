@@ -10,30 +10,30 @@ import Button from './Button.jsx';
  *
  * `size="compact"` is a single row for small panels (a tab, a sidebar block, a list inside a card).
  */
-const ErrorState = ({
-  title,
-  description,
-  onRetry,
-  size = 'default',
-  className = ''
-}) => {
+const ErrorState = ({ title, description, onRetry, size = 'default', className = '' }) => {
   const { t } = useTranslation();
   const [retrying, setRetrying] = useState(false);
   const heading = title || t('error_state_title', 'İçerik yüklenemedi');
   const body = description === undefined ? t('error_state_desc', 'Bağlantını kontrol edip tekrar dene.') : description;
 
-  const retry = onRetry ? async () => {
-    setRetrying(true);
-    try {
-      await onRetry();
-    } finally {
-      setRetrying(false);
-    }
-  } : null;
+  const retry = onRetry
+    ? async () => {
+        setRetrying(true);
+        try {
+          await onRetry();
+        } finally {
+          setRetrying(false);
+        }
+      }
+    : null;
 
   const retryButton = retry && (
     <Button variant="secondary" size="sm" onClick={retry} disabled={retrying} className="shrink-0">
-      <RotateCw className={`h-4 w-4 ${retrying ? 'animate-spin motion-reduce:animate-none' : ''}`} strokeWidth={1.5} aria-hidden />
+      <RotateCw
+        className={`h-4 w-4 ${retrying ? 'animate-spin motion-reduce:animate-none' : ''}`}
+        strokeWidth={1.5}
+        aria-hidden
+      />
       {t('try_again', 'Tekrar Dene')}
     </Button>
   );

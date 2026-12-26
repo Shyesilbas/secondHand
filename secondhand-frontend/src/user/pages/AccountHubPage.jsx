@@ -13,7 +13,11 @@ import AccountHubWallet from '../components/hub/AccountHubWallet.jsx';
 import { USER_DEFAULTS } from '../userConstants.js';
 
 const initialsOf = (user) =>
-  [user.name, user.surname].map((part) => part?.trim()?.[0]).filter(Boolean).join('').toLocaleUpperCase('tr') || USER_DEFAULTS.FALLBACK_NAME_INITIAL;
+  [user.name, user.surname]
+    .map((part) => part?.trim()?.[0])
+    .filter(Boolean)
+    .join('')
+    .toLocaleUpperCase('tr') || USER_DEFAULTS.FALLBACK_NAME_INITIAL;
 
 const AccountHubPage = () => {
   const { t } = useTranslation();
@@ -40,20 +44,34 @@ const AccountHubPage = () => {
       <PageContainer className="space-y-14 pb-16 pt-8">
         <header className="flex flex-wrap items-center gap-5">
           <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary-200 text-2xl font-bold text-text-primary">
-            {user.profilePicture ? <img src={user.profilePicture} alt="" className="h-full w-full object-cover" /> : <span aria-hidden>{initialsOf(user)}</span>}
+            {user.profilePicture ? (
+              <img src={user.profilePicture} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <span aria-hidden>{initialsOf(user)}</span>
+            )}
           </span>
           <div className="min-w-0 flex-1 basis-56">
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('hub_greeting', { defaultValue: 'Merhaba {{name}}', name: firstName })}</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+              {t('hub_greeting', { defaultValue: 'Merhaba {{name}}', name: firstName })}
+            </h1>
             {memberSince && (
-              <p className="mt-1 text-base text-text-tertiary">{t('member_since_year', { defaultValue: '{{year}} yılından beri üye', year: memberSince })}</p>
+              <p className="mt-1 text-base text-text-tertiary">
+                {t('member_since_year', { defaultValue: '{{year}} yılından beri üye', year: memberSince })}
+              </p>
             )}
           </div>
-          <Link to={ROUTES.PROFILE} className={buttonClasses('soft', 'lg')}>{t('edit_profile', 'Profili düzenle')}</Link>
+          <Link to={ROUTES.PROFILE} className={buttonClasses('soft', 'lg')}>
+            {t('edit_profile', 'Profili düzenle')}
+          </Link>
         </header>
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
-          <div className="min-w-0 lg:col-span-7"><AccountHubTasks /></div>
-          <div className="min-w-0 lg:col-span-5"><AccountHubWallet /></div>
+          <div className="min-w-0 lg:col-span-7">
+            <AccountHubTasks />
+          </div>
+          <div className="min-w-0 lg:col-span-5">
+            <AccountHubWallet />
+          </div>
         </div>
 
         <AccountHubListings userId={user.id} />

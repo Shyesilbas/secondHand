@@ -10,13 +10,15 @@ const ChatInput = ({
   handleSendMessage,
   inputRef,
   isEmbedded = false,
-  disabledReason = null
+  disabledReason = null,
 }) => {
   const { t } = useTranslation();
   const isDisabled = Boolean(disabledReason);
 
   return (
-    <div className={`shrink-0 border-t border-border-light bg-background-primary ${isEmbedded ? 'px-5 py-3.5' : 'p-3.5'}`}>
+    <div
+      className={`shrink-0 border-t border-border-light bg-background-primary ${isEmbedded ? 'px-5 py-3.5' : 'p-3.5'}`}
+    >
       <div className="flex items-end gap-2.5">
         <textarea
           ref={inputRef}

@@ -36,12 +36,17 @@ const ListingReviewsSection = ({ listing }) => {
             >
               {showAll
                 ? t('show_less', 'Daha az göster')
-                : t('show_all_reviews', { defaultValue: 'Tüm değerlendirmeleri göster ({{count}})', count: reviews.length })}
+                : t('show_all_reviews', {
+                    defaultValue: 'Tüm değerlendirmeleri göster ({{count}})',
+                    count: reviews.length,
+                  })}
             </button>
           )}
         </>
       ) : (
-        <p className="text-sm text-text-tertiary">{t('no_reviews_for_this_product_yet', 'Bu ürün için henüz değerlendirme yok')}</p>
+        <p className="text-sm text-text-tertiary">
+          {t('no_reviews_for_this_product_yet', 'Bu ürün için henüz değerlendirme yok')}
+        </p>
       )}
     </>
   );

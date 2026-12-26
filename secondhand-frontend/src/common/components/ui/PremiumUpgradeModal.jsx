@@ -40,27 +40,27 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
       {
         label: t('fast_shipping', 'Hızlı Kargo'),
         free: t('premium_feature_shipping', { defaultValue: '{{days}} iş günü', days: free.shippingDays }),
-        premium: t('premium_feature_shipping', { defaultValue: '{{days}} iş günü', days: premium.shippingDays })
+        premium: t('premium_feature_shipping', { defaultValue: '{{days}} iş günü', days: premium.shippingDays }),
       },
       {
         label: t('showcase_slot', 'Showcase Slotu'),
         free: t('premium_feature_showcase', { defaultValue: '{{slots}} yuva', slots: free.showcaseSlots }),
-        premium: t('premium_feature_showcase', { defaultValue: '{{slots}} yuva', slots: premium.showcaseSlots })
+        premium: t('premium_feature_showcase', { defaultValue: '{{slots}} yuva', slots: premium.showcaseSlots }),
       },
       {
         label: t('aura_ai_message_limit', 'Aura AI Mesaj Limiti'),
         free: t('premium_feature_aura', { defaultValue: 'Günde {{questions}} soru', questions: free.dailyAura }),
-        premium: t('premium_feature_aura', { defaultValue: 'Günde {{questions}} soru', questions: premium.dailyAura })
-      }
+        premium: t('premium_feature_aura', { defaultValue: 'Günde {{questions}} soru', questions: premium.dailyAura }),
+      },
     ];
   }, [comparison, t]);
 
   const STEPS = useMemo(
     () => [
       { id: 1, label: t('step_plan', 'Plan') },
-      { id: 2, label: t('step_verification', 'Doğrulama') }
+      { id: 2, label: t('step_verification', 'Doğrulama') },
     ],
-    [t]
+    [t],
   );
 
   const [step, setStep] = useState(1);
@@ -77,7 +77,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
     queryKey: QUERY_KEYS.membership.quote,
     queryFn: membershipService.getQuote,
     enabled: isOpen,
-    staleTime: 0
+    staleTime: 0,
   });
   const premiumPrice = quote?.price;
   const { requiredAgreements: agreements = [] } = useRequiredAgreements('ONLINE_PAYMENT', { enabled: isOpen });
@@ -87,7 +87,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
     onAgreementToggle,
     onRequiredAgreementsChange,
     areAllAgreementsAccepted,
-    getAcceptedAgreementIds
+    getAcceptedAgreementIds,
   } = useAgreementsState();
 
   useEffect(() => {
@@ -100,9 +100,9 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
     () =>
       findLatestOtpWithEmail(localEmails || emails, {
         emailType: EMAIL_TYPES.PAYMENT_VERIFICATION,
-        maxScan: 16
+        maxScan: 16,
       }),
-    [emails, localEmails]
+    [emails, localEmails],
   );
   const suggestedFromInbox = inboxMatch?.code;
   const suggestedEmail = inboxMatch?.email;
@@ -110,7 +110,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
   const {
     formatted: otpTtlFormatted,
     isExpired: otpTtlExpired,
-    active: otpTtlActive
+    active: otpTtlActive,
   } = useOtpValidityCountdown(step === 2 ? otpExpiresAtMs : null);
 
   useEffect(() => {
@@ -143,7 +143,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
     const startTime = Date.now() - 3000;
     try {
       const verification = await orderService.initiatePaymentVerification({
-        transactionType: 'MEMBERSHIP_PAYMENT'
+        transactionType: 'MEMBERSHIP_PAYMENT',
       });
       const res = await fetchEmails(startTime);
       setLocalEmails(res);
@@ -151,7 +151,10 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
       setStep(2);
     } catch (err) {
       setError(
-        getErrorMessage(err, t('verification_code_send_failed', 'Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.'))
+        getErrorMessage(
+          err,
+          t('verification_code_send_failed', 'Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.'),
+        ),
       );
     } finally {
       setLoading(false);
@@ -175,7 +178,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
       await membershipService.upgradeToPremium({
         agreementsAccepted: agreements?.length > 0 ? areAllAgreementsAccepted() : fallbackAccepted,
         acceptedAgreementIds: getAcceptedAgreementIds(),
-        verificationCode: code
+        verificationCode: code,
       });
       try {
         const updatedProfile = await authService.getCurrentUser();
@@ -188,7 +191,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.membership.all });
       showSuccess(
         t('premium_membership', 'Premium Üyelik'),
-        t('premium_membership_success', 'Premium planına başarıyla geçiş yaptınız!')
+        t('premium_membership_success', 'Premium planına başarıyla geçiş yaptınız!'),
       );
       onClose?.();
     } catch (err) {
@@ -201,12 +204,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
   const handleNext = useCallback(() => {
     if (step === 1) {
       if (!canAfford) {
-        setError(
-          t(
-            'insufficient_balance_please_topup',
-            'Yetersiz bakiye. Lütfen cüzdanınızı yükleyin.'
-          )
-        );
+        setError(t('insufficient_balance_please_topup', 'Yetersiz bakiye. Lütfen cüzdanınızı yükleyin.'));
         return;
       }
       sendVerificationCode();
@@ -245,9 +243,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
         </Button>
       ) : (
         <Button onClick={handleUpgrade} disabled={loading || !otpFilled || otpTtlExpired}>
-          {loading
-            ? t('processing_progress', 'İşleniyor…')
-            : t('complete_payment', 'Ödemeyi Tamamla')}
+          {loading ? t('processing_progress', 'İşleniyor…') : t('complete_payment', 'Ödemeyi Tamamla')}
         </Button>
       )}
     </>
@@ -258,14 +254,7 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
       isOpen={isOpen}
       onClose={onClose}
       title={t('premium_membership', 'Premium Üyelik')}
-      header={
-        <PremiumUpgradeModalHeader
-          featureHint={featureHint}
-          steps={STEPS}
-          step={step}
-          onClose={onClose}
-        />
-      }
+      header={<PremiumUpgradeModalHeader featureHint={featureHint} steps={STEPS} step={step} onClose={onClose} />}
       footer={footer}
       size="lg"
     >
@@ -303,7 +292,11 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
             message={error}
             action={
               !canAfford ? (
-                <Link to={ROUTES.EWALLET} onClick={onClose} className="text-sm font-medium text-text-link hover:text-text-linkHover">
+                <Link
+                  to={ROUTES.EWALLET}
+                  onClick={onClose}
+                  className="text-sm font-medium text-text-link hover:text-text-linkHover"
+                >
                   {t('top_up_balance', 'Bakiye yükle')}
                 </Link>
               ) : null

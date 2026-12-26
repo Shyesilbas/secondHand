@@ -11,7 +11,7 @@ const STATUS = {
   success: { icon: Check, className: 'text-status-success-text' },
   warning: { icon: Clock, className: 'text-status-warning-text' },
   error: { icon: AlertCircle, className: 'text-status-error-text' },
-  neutral: { icon: CircleHelp, className: 'text-text-tertiary' }
+  neutral: { icon: CircleHelp, className: 'text-text-tertiary' },
 };
 
 const StatusText = ({ variant, children }) => {
@@ -32,9 +32,16 @@ const RowText = ({ title, description }) => (
 );
 
 const LinkRow = ({ to, ...text }) => (
-  <Link to={to} className="group flex items-center gap-5 rounded py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+  <Link
+    to={to}
+    className="group flex items-center gap-5 rounded py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+  >
     <RowText {...text} />
-    <ChevronRight className="h-5 w-5 shrink-0 text-text-tertiary group-hover:text-text-primary" strokeWidth={1.5} aria-hidden />
+    <ChevronRight
+      className="h-5 w-5 shrink-0 text-text-tertiary group-hover:text-text-primary"
+      strokeWidth={1.5}
+      aria-hidden
+    />
   </Link>
 );
 
@@ -52,28 +59,25 @@ const ProfileAccountStatus = ({ user }) => {
         return {
           label: t('account_status_active', 'Aktif'),
           variant: 'success',
-          description: t('account_active_desc', 'Hesabınız aktif ve kullanıma açık durumda.')
+          description: t('account_active_desc', 'Hesabınız aktif ve kullanıma açık durumda.'),
         };
       case USER_ACCOUNT_STATUSES.SUSPENDED:
         return {
           label: t('account_status_suspended', 'Askıya Alındı'),
           variant: 'error',
-          description: t(
-            'account_suspended_desc',
-            'Hesabınız askıya alınmıştır. Destek ekibiyle iletişime geçin.'
-          )
+          description: t('account_suspended_desc', 'Hesabınız askıya alınmıştır. Destek ekibiyle iletişime geçin.'),
         };
       case USER_ACCOUNT_STATUSES.PENDING:
         return {
           label: t('account_status_pending', 'İncelemede'),
           variant: 'warning',
-          description: t('account_pending_desc', 'Hesabınız onay incelemesindedir.')
+          description: t('account_pending_desc', 'Hesabınız onay incelemesindedir.'),
         };
       default:
         return {
           label: t('account_status_unknown', 'Bilinmiyor'),
           variant: 'neutral',
-          description: t('account_unknown_desc', 'Hesap durumu bilgisi bulunamadı.')
+          description: t('account_unknown_desc', 'Hesap durumu bilgisi bulunamadı.'),
         };
     }
   };
@@ -90,14 +94,18 @@ const ProfileAccountStatus = ({ user }) => {
       <div className="flex items-center gap-5 py-4">
         <RowText
           title={t('email_verification', 'E-posta Doğrulaması')}
-          description={isVerified
-            ? user?.email
-            : t('email_unverified_desc', 'Tüm özellikleri kullanabilmek için e-postanızı doğrulayın.')}
+          description={
+            isVerified
+              ? user?.email
+              : t('email_unverified_desc', 'Tüm özellikleri kullanabilmek için e-postanızı doğrulayın.')
+          }
         />
         {isVerified ? (
           <StatusText variant="success">{t('verified', 'Doğrulanmış')}</StatusText>
         ) : (
-          <Link to={ROUTES.VERIFY_ACCOUNT} className={`${buttonClasses('primary', 'md')} shrink-0`}>{t('verify', 'Doğrula')}</Link>
+          <Link to={ROUTES.VERIFY_ACCOUNT} className={`${buttonClasses('primary', 'md')} shrink-0`}>
+            {t('verify', 'Doğrula')}
+          </Link>
         )}
       </div>
 
@@ -107,11 +115,22 @@ const ProfileAccountStatus = ({ user }) => {
         disabled={updateSettings.isPending}
         onChange={(canSendMessage) => updateSettings.mutate({ canSendMessage })}
         label={t('messaging_preference', 'Mesaj al')}
-        description={t('messaging_preference_desc', 'Kapatırsan kimse sana doğrudan yazamaz ve yeni ilanlarında mesajlaşma kapalı başlar.')}
+        description={t(
+          'messaging_preference_desc',
+          'Kapatırsan kimse sana doğrudan yazamaz ve yeni ilanlarında mesajlaşma kapalı başlar.',
+        )}
       />
 
-      <LinkRow to={ROUTES.CHANGE_PASSWORD} title={t('change_password', 'Şifre Değiştir')} description={t('update_your_password', 'Hesap şifreni güncelle.')} />
-      <LinkRow to={ROUTES.SECURITY} title={t('security_hub', 'Güvenlik hareketleri')} description={t('manage_sessions', 'Girişlerini, oturumlarını ve güvenlik olaylarını gör.')} />
+      <LinkRow
+        to={ROUTES.CHANGE_PASSWORD}
+        title={t('change_password', 'Şifre Değiştir')}
+        description={t('update_your_password', 'Hesap şifreni güncelle.')}
+      />
+      <LinkRow
+        to={ROUTES.SECURITY}
+        title={t('security_hub', 'Güvenlik hareketleri')}
+        description={t('manage_sessions', 'Girişlerini, oturumlarını ve güvenlik olaylarını gör.')}
+      />
     </div>
   );
 };

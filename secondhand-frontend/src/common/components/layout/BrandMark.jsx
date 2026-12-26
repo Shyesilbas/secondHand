@@ -8,7 +8,11 @@ const SIZES = {
 
 const TONES = {
   // Light surfaces: ink wordmark, accent on the second half.
-  default: { base: 'text-text-primary', accent: 'text-accent-teal', focus: 'focus-visible:ring-border-focus focus-visible:ring-offset-2' },
+  default: {
+    base: 'text-text-primary',
+    accent: 'text-accent-teal',
+    focus: 'focus-visible:ring-border-focus focus-visible:ring-offset-2',
+  },
   // Dark surfaces (footer): white wordmark, the lighter teal keeps contrast there.
   inverse: { base: 'text-white', accent: 'text-accent-teal-400', focus: 'focus-visible:ring-secondary-300' },
 };

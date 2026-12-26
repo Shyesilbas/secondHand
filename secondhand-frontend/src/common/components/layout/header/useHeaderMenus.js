@@ -26,31 +26,34 @@ export const useHeaderMenus = () => {
     setOpen(null);
   }, []);
 
-  const toggle = useCallback((name) => {
-    clearTimeout(timerRef.current);
-    const closing = open === name && pinnedRef.current;
-    pinnedRef.current = !closing;
-    setOpen(closing ? null : name);
-  }, [open]);
+  const toggle = useCallback(
+    (name) => {
+      clearTimeout(timerRef.current);
+      const closing = open === name && pinnedRef.current;
+      pinnedRef.current = !closing;
+      setOpen(closing ? null : name);
+    },
+    [open],
+  );
 
   /** Props for the element that wraps an icon and its panel. */
-  const hoverProps = useCallback((name) => ({
-    onPointerEnter: (event) => {
-      if (event.pointerType !== 'mouse' || pinnedRef.current) return;
-      schedule(() => setOpen(name), OPEN_DELAY_MS);
-    },
-    onPointerLeave: (event) => {
-      if (event.pointerType !== 'mouse' || pinnedRef.current) return;
-      schedule(() => setOpen(null), CLOSE_DELAY_MS);
-    },
-  }), [schedule]);
+  const hoverProps = useCallback(
+    (name) => ({
+      onPointerEnter: (event) => {
+        if (event.pointerType !== 'mouse' || pinnedRef.current) return;
+        schedule(() => setOpen(name), OPEN_DELAY_MS);
+      },
+      onPointerLeave: (event) => {
+        if (event.pointerType !== 'mouse' || pinnedRef.current) return;
+        schedule(() => setOpen(null), CLOSE_DELAY_MS);
+      },
+    }),
+    [schedule],
+  );
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
   useClickOutside(containerRef, closeAll, open != null);
   useEscapeKey(closeAll, open != null);
 
-  return useMemo(
-    () => ({ open, containerRef, closeAll, toggle, hoverProps }),
-    [open, closeAll, toggle, hoverProps]
-  );
+  return useMemo(() => ({ open, containerRef, closeAll, toggle, hoverProps }), [open, closeAll, toggle, hoverProps]);
 };

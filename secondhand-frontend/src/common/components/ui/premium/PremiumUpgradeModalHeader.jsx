@@ -32,8 +32,14 @@ const PremiumUpgradeModalHeader = ({ featureHint, steps, step, onClose }) => {
             className={`flex items-center gap-2 ${step === id ? 'font-bold text-text-primary' : 'text-text-tertiary'}`}
             aria-current={step === id ? 'step' : undefined}
           >
-            {index > 0 && <span className="text-text-muted" aria-hidden>/</span>}
-            <span>{id}. {label}</span>
+            {index > 0 && (
+              <span className="text-text-muted" aria-hidden>
+                /
+              </span>
+            )}
+            <span>
+              {id}. {label}
+            </span>
           </li>
         ))}
       </ol>

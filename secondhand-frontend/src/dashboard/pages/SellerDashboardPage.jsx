@@ -14,7 +14,12 @@ import OrderStatusBreakdown from '../components/OrderStatusBreakdown.jsx';
 import ConversionFunnel from '../components/ConversionFunnel.jsx';
 import OfferAnalyticsCard from '../components/OfferAnalyticsCard.jsx';
 import {
-  CardLink, DashboardSection, DashboardError, DashboardShell, DashboardSkeleton, MetricOverview
+  CardLink,
+  DashboardSection,
+  DashboardError,
+  DashboardShell,
+  DashboardSkeleton,
+  MetricOverview,
 } from '../components/DashboardUi.jsx';
 import { DASHBOARD_CURRENCY } from '../dashboardConstants.js';
 
@@ -39,7 +44,10 @@ const SellerDashboardPage = () => {
     endDate,
     onStartDateChange: setStartDate,
     onEndDateChange: setEndDate,
-    onPresetSelect: (start, end) => { setStartDate(start); setEndDate(end); }
+    onPresetSelect: (start, end) => {
+      setStartDate(start);
+      setEndDate(end);
+    },
   };
 
   let content;
@@ -61,12 +69,19 @@ const SellerDashboardPage = () => {
           <MetricRow
             title={t('dash_sales', 'Satış')}
             value={dashboard.totalOrders || 0}
-            subtitle={t('dash_completed_count', { defaultValue: '{{count}} tamamlandı', count: dashboard.completedOrders || 0 })}
+            subtitle={t('dash_completed_count', {
+              defaultValue: '{{count}} tamamlandı',
+              count: dashboard.completedOrders || 0,
+            })}
           />
           <MetricRow
             title={t('dash_to_ship', 'Kargolanacak')}
             value={toShipCount}
-            subtitle={toShipCount > 0 ? t('dash_to_ship_hint', '72 saat içinde kargola') : t('dash_to_ship_none', 'Bekleyen sipariş yok')}
+            subtitle={
+              toShipCount > 0
+                ? t('dash_to_ship_hint', '72 saat içinde kargola')
+                : t('dash_to_ship_none', 'Bekleyen sipariş yok')
+            }
             emphasis={toShipCount > 0}
             to={ROUTES.I_SOLD}
           />
@@ -84,7 +99,10 @@ const SellerDashboardPage = () => {
         </DashboardSection>
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-          <DashboardSection title={t('dash_orders_by_status', 'Siparişler')} action={<CardLink to={ROUTES.I_SOLD}>{t('dash_sold_link', 'Sattıklarım')}</CardLink>}>
+          <DashboardSection
+            title={t('dash_orders_by_status', 'Siparişler')}
+            action={<CardLink to={ROUTES.I_SOLD}>{t('dash_sold_link', 'Sattıklarım')}</CardLink>}
+          >
             <OrderStatusBreakdown data={dashboard.ordersByStatus || {}} />
           </DashboardSection>
           <DashboardSection title={t('dash_revenue_by_category', 'Kategoriye göre gelir')}>
@@ -102,7 +120,10 @@ const SellerDashboardPage = () => {
             </DashboardSection>
           )}
           {dashboard.offerStats && (
-            <DashboardSection title={t('dash_offers', 'Teklifler')} action={<CardLink to={ROUTES.OFFERS}>{t('dash_manage_offers', 'Teklifleri yönet')}</CardLink>}>
+            <DashboardSection
+              title={t('dash_offers', 'Teklifler')}
+              action={<CardLink to={ROUTES.OFFERS}>{t('dash_manage_offers', 'Teklifleri yönet')}</CardLink>}
+            >
               <OfferAnalyticsCard offerStats={dashboard.offerStats} />
             </DashboardSection>
           )}
@@ -127,11 +148,15 @@ const SellerDashboardPage = () => {
   return (
     <DashboardShell
       title={t('dash_seller_title', 'Satış paneli')}
-      subtitle={dashboard ? t('dash_seller_subtitle', {
-        defaultValue: '{{active}} aktif ilan · {{total}} ilan toplam',
-        active: dashboard.activeListings || 0,
-        total: dashboard.totalListings || 0
-      }) : null}
+      subtitle={
+        dashboard
+          ? t('dash_seller_subtitle', {
+              defaultValue: '{{active}} aktif ilan · {{total}} ilan toplam',
+              active: dashboard.activeListings || 0,
+              total: dashboard.totalListings || 0,
+            })
+          : null
+      }
       range={range}
     >
       {content}

@@ -39,7 +39,7 @@ const AdminAuditLogsPage = () => {
         title={t('admin_audit_title', 'Denetim Kayıtları')}
         subtitle={t(
           'admin_audit_desc',
-          'Kullanıcı girişleri, güvenlik olayları ve sistem aksiyonlarını tarihe, kullanıcıya veya olay tipine göre inceleyin.'
+          'Kullanıcı girişleri, güvenlik olayları ve sistem aksiyonlarını tarihe, kullanıcıya veya olay tipine göre inceleyin.',
         )}
       />
 
@@ -57,7 +57,9 @@ const AdminAuditLogsPage = () => {
           aria-label={t('admin_audit_event_type_aria', 'Olay tipi filtresi')}
         >
           {enumOptions(t, 'auditEventType', t('admin_audit_all_types', 'Tüm olay tipleri')).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
         {filtered && (
@@ -97,7 +99,9 @@ const AdminAuditLogsPage = () => {
             const note = parsed.reason || parsed.text || row.errorMessage;
             return (
               <tr key={row.id} className="transition-colors duration-150 hover:bg-background-secondary">
-                <AdminCell className="whitespace-nowrap tabular-nums text-text-tertiary">{fmtDateTime(row.createdAt)}</AdminCell>
+                <AdminCell className="whitespace-nowrap tabular-nums text-text-tertiary">
+                  {fmtDateTime(row.createdAt)}
+                </AdminCell>
                 <AdminCell className="max-w-[14rem]">
                   {row.userId ? (
                     <AdminUserLink id={row.userId} label={row.userEmail} className="truncate" />
@@ -110,10 +114,18 @@ const AdminAuditLogsPage = () => {
                     {parsed.action ? auditActionLabel(t, parsed.action) : enumLabel(t, 'auditEventType', row.eventType)}
                   </p>
                   {parsed.target && <p className="tabular-nums text-text-tertiary">{parsed.target}</p>}
-                  {note && <p className="mt-0.5 line-clamp-2 text-text-secondary" title={note}>{note}</p>}
+                  {note && (
+                    <p className="mt-0.5 line-clamp-2 text-text-secondary" title={note}>
+                      {note}
+                    </p>
+                  )}
                 </AdminCell>
-                <AdminCell><AdminStatusDot group="auditEventStatus" value={row.eventStatus} /></AdminCell>
-                <AdminCell className="whitespace-nowrap tabular-nums text-text-tertiary">{row.ipAddress || '-'}</AdminCell>
+                <AdminCell>
+                  <AdminStatusDot group="auditEventStatus" value={row.eventStatus} />
+                </AdminCell>
+                <AdminCell className="whitespace-nowrap tabular-nums text-text-tertiary">
+                  {row.ipAddress || '-'}
+                </AdminCell>
               </tr>
             );
           })}

@@ -67,9 +67,11 @@ export const useStompConnection = ({ userId, enabled = true, label = 'WebSocket'
         }
         const delay = Math.min(INITIAL_RECONNECT_DELAY_MS * 2 ** reconnectAttempt.current, MAX_RECONNECT_DELAY_MS);
         reconnectAttempt.current += 1;
-        logger.warn(`${label} reconnecting in ${delay}ms (attempt ${reconnectAttempt.current}/${MAX_RECONNECT_ATTEMPTS})`);
+        logger.warn(
+          `${label} reconnecting in ${delay}ms (attempt ${reconnectAttempt.current}/${MAX_RECONNECT_ATTEMPTS})`,
+        );
         reconnectTimer.current = setTimeout(connect, delay);
-      }
+      },
     );
   }, [userId, label]);
 

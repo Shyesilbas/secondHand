@@ -12,10 +12,19 @@ const PublishTerms = ({ requiresListingFee }) => {
       </h2>
       <p className="mt-2 text-sm text-text-secondary">
         {requiresListingFee
-          ? t('listing_fee_note', 'Bu ilan türü için yayınlamadan önce ilan oluşturma ücreti ödenir; satışta komisyon kesilmez.')
-          : t('listing_commission_note', 'Bu ilan türünde ilan ücreti alınmaz. Satış gerçekleşince tutara göre komisyon kesilir.')}
+          ? t(
+              'listing_fee_note',
+              'Bu ilan türü için yayınlamadan önce ilan oluşturma ücreti ödenir; satışta komisyon kesilmez.',
+            )
+          : t(
+              'listing_commission_note',
+              'Bu ilan türünde ilan ücreti alınmaz. Satış gerçekleşince tutara göre komisyon kesilir.',
+            )}
       </p>
-      <Link to={ROUTES.FEES} className="mt-2 inline-block rounded text-sm font-semibold text-text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+      <Link
+        to={ROUTES.FEES}
+        className="mt-2 inline-block rounded text-sm font-semibold text-text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      >
         {t('fees_title', 'Komisyon ve ücretler')}
       </Link>
     </div>

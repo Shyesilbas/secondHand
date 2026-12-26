@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle, MapPin, Phone } from 'lucide-react';
@@ -26,7 +26,7 @@ const ConfirmCheckbox = ({ checked, onChange, label }) => {
         id={id}
         type="checkbox"
         checked={checked}
-        onChange={e => onChange(e.target.checked)}
+        onChange={(e) => onChange(e.target.checked)}
         className="mt-0.5 h-4 w-4 rounded-sm border-border text-primary focus:ring-border-focus"
       />
       <span className="text-sm text-text-primary">{label}</span>
@@ -84,17 +84,25 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
   }, [canShowCode, order.meetupCodeExpiresAt]);
 
   // The QR endpoint needs auth headers, so it is fetched as a blob and shown through an object URL.
-  const { data: qrBlob, isLoading: isQrLoading, refetch: refetchQr } = useQuery({
+  const {
+    data: qrBlob,
+    isLoading: isQrLoading,
+    refetch: refetchQr,
+  } = useQuery({
     queryKey: QUERY_KEYS.orders.meetupQr(order.orderNumber),
-    queryFn: async () => (await apiClient.get(API_ENDPOINTS.ORDERS.GET_MEETUP_QR(order.orderNumber), { responseType: 'blob' })).data,
+    queryFn: async () =>
+      (await apiClient.get(API_ENDPOINTS.ORDERS.GET_MEETUP_QR(order.orderNumber), { responseType: 'blob' })).data,
     enabled: canShowCode,
     staleTime: 0,
     gcTime: 0,
   });
   const qrImageUrl = useMemo(() => (qrBlob ? URL.createObjectURL(qrBlob) : ''), [qrBlob]);
-  useEffect(() => () => {
-    if (qrImageUrl) URL.revokeObjectURL(qrImageUrl);
-  }, [qrImageUrl]);
+  useEffect(
+    () => () => {
+      if (qrImageUrl) URL.revokeObjectURL(qrImageUrl);
+    },
+    [qrImageUrl],
+  );
 
   const handleRegenerateCode = async () => {
     try {
@@ -204,7 +212,8 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
                 {order.meetupVerificationCode || '------'}
               </span>
               <p className="mt-1 text-sm text-text-secondary">
-                {t('time_remaining_label', 'Kalan Süre')}: <span className="font-medium tabular-nums text-text-primary">{formatTime(qrCountdown)}</span>
+                {t('time_remaining_label', 'Kalan Süre')}:{' '}
+                <span className="font-medium tabular-nums text-text-primary">{formatTime(qrCountdown)}</span>
               </p>
 
               {canConfirmHandover && (
@@ -213,15 +222,27 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
                     {t('alternative_delivery_confirmation', 'Alternatif Teslimat Onayı')}
                   </span>
                   <p className="text-sm text-text-secondary">
-                    {t('alternative_delivery_desc', 'Satıcı kodu sisteme giremezse, ürünü teslim aldıktan sonra doğrudan buradan onaylayabilirsiniz.')}
+                    {t(
+                      'alternative_delivery_desc',
+                      'Satıcı kodu sisteme giremezse, ürünü teslim aldıktan sonra doğrudan buradan onaylayabilirsiniz.',
+                    )}
                   </p>
                   <ConfirmCheckbox
                     checked={confirmCheckbox}
                     onChange={setConfirmCheckbox}
-                    label={t('received_item_confirm_label', 'Ürünü elden eksiksiz teslim aldım ve işlemi tamamlamak istiyorum.')}
+                    label={t(
+                      'received_item_confirm_label',
+                      'Ürünü elden eksiksiz teslim aldım ve işlemi tamamlamak istiyorum.',
+                    )}
                   />
-                  <Button className="w-full" onClick={handleConfirmCompletion} disabled={isConfirming || !confirmCheckbox}>
-                    {isConfirming ? t('completing_transaction', 'İşlem Tamamlanıyor...') : t('received_and_confirm', 'Teslim Aldım & Onayla')}
+                  <Button
+                    className="w-full"
+                    onClick={handleConfirmCompletion}
+                    disabled={isConfirming || !confirmCheckbox}
+                  >
+                    {isConfirming
+                      ? t('completing_transaction', 'İşlem Tamamlanıyor...')
+                      : t('received_and_confirm', 'Teslim Aldım & Onayla')}
                   </Button>
                   <FieldError error={confirmError} />
                 </div>
@@ -229,7 +250,9 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
             </>
           ) : (
             <div className="py-4">
-              <p className="mb-3 text-sm text-text-secondary">{t('code_expired_message', 'Kodun geçerlilik süresi doldu.')}</p>
+              <p className="mb-3 text-sm text-text-secondary">
+                {t('code_expired_message', 'Kodun geçerlilik süresi doldu.')}
+              </p>
               <Button onClick={handleRegenerateCode}>{t('kodu_yenile', 'Kodu Yenile')}</Button>
             </div>
           )}
@@ -247,7 +270,10 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
                 {t('verification_temporarily_locked', 'Doğrulama geçici olarak kilitlendi')}
               </p>
               <p className="mt-1 text-sm tabular-nums text-text-secondary">
-                {t('please_retry_after', { defaultValue: 'Lütfen {{time}} sonra tekrar deneyin.', time: formatTime(lockCountdown) })}
+                {t('please_retry_after', {
+                  defaultValue: 'Lütfen {{time}} sonra tekrar deneyin.',
+                  time: formatTime(lockCountdown),
+                })}
               </p>
             </div>
           ) : (
@@ -261,7 +287,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
                   type="text"
                   inputMode="numeric"
                   value={pinCode}
-                  onChange={e => setPinCode(e.target.value.replace(/\D/g, '').substring(0, 6))}
+                  onChange={(e) => setPinCode(e.target.value.replace(/\D/g, '').substring(0, 6))}
                   aria-invalid={Boolean(verifyError)}
                   aria-describedby={verifyError ? pinErrorId : undefined}
                   className={`${verifyError ? inputError : inputNormal} h-10 flex-1 text-center text-base font-medium tabular-nums`}
@@ -286,12 +312,18 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
             {t('delivery_verified_title', 'Ürün Teslimatı Doğrulandı')}
           </span>
           <p className="text-sm text-text-secondary">
-            {t('delivery_verified_desc', 'Teslimat onaylandı. Siparişi tamamlayarak Escrow bakiyesini satıcıya aktarabilirsiniz.')}
+            {t(
+              'delivery_verified_desc',
+              'Teslimat onaylandı. Siparişi tamamlayarak Escrow bakiyesini satıcıya aktarabilirsiniz.',
+            )}
           </p>
           <ConfirmCheckbox
             checked={confirmCheckbox}
             onChange={setConfirmCheckbox}
-            label={t('confirm_item_handed_over', 'Ürünün elden teslim edildiğini ve siparişin tamamlandığını onaylıyorum.')}
+            label={t(
+              'confirm_item_handed_over',
+              'Ürünün elden teslim edildiğini ve siparişin tamamlandığını onaylıyorum.',
+            )}
           />
           <Button className="w-full" onClick={handleConfirmCompletion} disabled={isConfirming || !confirmCheckbox}>
             {isConfirming ? t('completing', 'Tamamlanıyor…') : t('complete_order', 'Siparişi Tamamla')}
@@ -308,7 +340,10 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
               {t('transaction_completed_successfully', 'İşlem Başarıyla Tamamlandı')}
             </span>
             <p className="mt-0.5 text-sm text-text-secondary">
-              {t('meetup_completed_escrow_released', 'Elden güvenli teslimat onaylandı ve ödeme satıcının cüzdanına aktarıldı.')}
+              {t(
+                'meetup_completed_escrow_released',
+                'Elden güvenli teslimat onaylandı ve ödeme satıcının cüzdanına aktarıldı.',
+              )}
             </p>
             {order.completedAt && (
               <p className="mt-2 text-sm tabular-nums text-text-tertiary">

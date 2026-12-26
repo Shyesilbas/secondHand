@@ -21,13 +21,20 @@ const AccountHubWallet = () => {
         {loading ? (
           <Skeleton className="mt-2 h-10 w-44" />
         ) : eWallet ? (
-          <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-text-primary">{formatCurrency(eWallet.balance)}</p>
+          <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-text-primary">
+            {formatCurrency(eWallet.balance)}
+          </p>
         ) : (
-          <p className="mt-1 text-base text-text-primary">{error && !hasNoWallet ? error : t('hub_wallet_none', 'Henüz bir cüzdanın yok.')}</p>
+          <p className="mt-1 text-base text-text-primary">
+            {error && !hasNoWallet ? error : t('hub_wallet_none', 'Henüz bir cüzdanın yok.')}
+          </p>
         )}
         {held > 0 && (
           <p className="mt-1.5 text-sm tabular-nums text-text-secondary">
-            {t('orders_sales_held', { defaultValue: '{{amount}} satış geliri güvencede bekliyor', amount: formatCurrency(held) })}
+            {t('orders_sales_held', {
+              defaultValue: '{{amount}} satış geliri güvencede bekliyor',
+              amount: formatCurrency(held),
+            })}
           </p>
         )}
       </div>

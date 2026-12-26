@@ -30,20 +30,20 @@ const ProfilePage = () => {
   const sections = [
     {
       key: 'personal',
-      label: t('personal_info', 'Kişisel bilgiler')
+      label: t('personal_info', 'Kişisel bilgiler'),
     },
     {
       key: 'addresses',
-      label: t('addresses', 'Adresler')
+      label: t('addresses', 'Adresler'),
     },
     {
       key: 'security',
-      label: t('account_and_security', 'Hesap ve güvenlik')
+      label: t('account_and_security', 'Hesap ve güvenlik'),
     },
     {
       key: 'blocked',
-      label: t('blocked_users', 'Engellediklerin')
-    }
+      label: t('blocked_users', 'Engellediklerin'),
+    },
   ];
 
   return (
@@ -51,7 +51,10 @@ const ProfilePage = () => {
       <ProfileHeader user={user} />
 
       <div className="mt-8 flex flex-col gap-8 lg:mt-10 lg:flex-row lg:items-start lg:gap-16">
-        <nav aria-label={t('profile_sections', 'Profil bölümleri')} className="-mx-4 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:px-0 lg:w-52 lg:shrink-0 lg:overflow-visible">
+        <nav
+          aria-label={t('profile_sections', 'Profil bölümleri')}
+          className="-mx-4 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:px-0 lg:w-52 lg:shrink-0 lg:overflow-visible"
+        >
           <ul className="flex w-max gap-1 lg:w-full lg:flex-col">
             {sections.map(({ key, label }) => (
               <li key={key}>

@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 
@@ -39,7 +39,7 @@ const Toast = ({ id, type = 'success', message, title, onClose, autoClose = true
         type="button"
         onClick={() => onClose(id)}
         className="-mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-text-tertiary transition-colors hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-        aria-label={t("close")}
+        aria-label={t('close')}
       >
         <X className="h-4 w-4" strokeWidth={1.5} aria-hidden />
       </button>

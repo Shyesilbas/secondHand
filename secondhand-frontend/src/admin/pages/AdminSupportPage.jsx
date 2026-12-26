@@ -39,7 +39,7 @@ const AdminSupportPage = () => {
         title={t('admin_support_title', 'Yardım talepleri')}
         subtitle={t(
           'admin_support_subtitle',
-          'Kullanıcıların sipariş ve ödeme kayıtlarından gönderdiği talepler. Yanıt verdiğinizde görev kapanır ve kullanıcı bilgilendirilir.'
+          'Kullanıcıların sipariş ve ödeme kayıtlarından gönderdiği talepler. Yanıt verdiğinizde görev kapanır ve kullanıcı bilgilendirilir.',
         )}
       />
 
@@ -50,20 +50,36 @@ const AdminSupportPage = () => {
           placeholder={t('admin_support_search', 'Talep no, kullanıcı, sipariş no veya ödeme referansı')}
           className="relative min-w-0 flex-1 sm:max-w-sm"
         />
-        <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className={selectCompact} aria-label={t('admin_filter_status', 'Durum')}>
+        <select
+          value={filters.status}
+          onChange={(e) => setFilter('status', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_filter_status', 'Durum')}
+        >
           {openStatusOptions(t, 'supportStatus', t('admin_all_statuses', 'Tüm durumlar')).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
-        <select value={filters.category} onChange={(e) => setFilter('category', e.target.value)} className={selectCompact} aria-label={t('admin_filter_category', 'Kategori')}>
+        <select
+          value={filters.category}
+          onChange={(e) => setFilter('category', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_filter_category', 'Kategori')}
+        >
           {enumOptions(t, 'supportCategory', t('admin_all_categories', 'Tüm kategoriler')).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
         {scoped && (
           <Button variant="ghost" size="sm" onClick={() => setFilter({ userId: '', orderId: '' })}>
             <X className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            {filters.orderId ? t('admin_scope_order', 'Tek sipariş') : t('admin_scope_user', 'Kullanıcı #{{id}}', { id: filters.userId })}
+            {filters.orderId
+              ? t('admin_scope_order', 'Tek sipariş')
+              : t('admin_scope_user', 'Kullanıcı #{{id}}', { id: filters.userId })}
           </Button>
         )}
       </div>
@@ -105,15 +121,31 @@ const AdminSupportPage = () => {
                 </AdminCell>
                 <AdminCell>
                   <span className="text-text-tertiary">{enumLabel(t, 'supportSubject', r.subjectType)}: </span>
-                  {r.orderNumber ? <AdminOrderLink orderNumber={r.orderNumber} /> : <span className="tabular-nums">{String(r.paymentId || '').slice(0, 8)}</span>}
+                  {r.orderNumber ? (
+                    <AdminOrderLink orderNumber={r.orderNumber} />
+                  ) : (
+                    <span className="tabular-nums">{String(r.paymentId || '').slice(0, 8)}</span>
+                  )}
                   {r.itemCount > 0 && (
-                    <span className="block text-text-tertiary">{t('admin_support_items', '{{n}} kalem', { n: r.itemCount })}</span>
+                    <span className="block text-text-tertiary">
+                      {t('admin_support_items', '{{n}} kalem', { n: r.itemCount })}
+                    </span>
                   )}
                 </AdminCell>
-                <AdminCell><AdminStatusDot group="supportStatus" value={r.status} /></AdminCell>
+                <AdminCell>
+                  <AdminStatusDot group="supportStatus" value={r.status} />
+                </AdminCell>
                 <AdminCell className="whitespace-nowrap">
-                  <span className="text-text-primary">{r.task?.assignedAdminName || t('admin_task_pool', 'Havuz')}</span>
-                  {sla && <span className={`block tabular-nums ${sla.overdue ? 'text-status-error-text' : 'text-text-tertiary'}`}>{sla.text}</span>}
+                  <span className="text-text-primary">
+                    {r.task?.assignedAdminName || t('admin_task_pool', 'Havuz')}
+                  </span>
+                  {sla && (
+                    <span
+                      className={`block tabular-nums ${sla.overdue ? 'text-status-error-text' : 'text-text-tertiary'}`}
+                    >
+                      {sla.text}
+                    </span>
+                  )}
                 </AdminCell>
               </tr>
             );

@@ -1,13 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowLeft,
-  CheckCheck,
-  RefreshCw,
-  Search,
-  Trash2,
-  X
-} from 'lucide-react';
+import { ArrowLeft, CheckCheck, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { Button } from '../../common/components/ui/index.js';
 
 const EmailListToolbar = ({
@@ -22,7 +15,7 @@ const EmailListToolbar = ({
   disableMarkAllRead,
   isMarkingAllRead,
   onDeleteAll,
-  disableDeleteAll
+  disableDeleteAll,
 }) => {
   const { t } = useTranslation();
   const searchId = useId();

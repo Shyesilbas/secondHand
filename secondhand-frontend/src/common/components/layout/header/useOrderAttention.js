@@ -14,7 +14,10 @@ export const useOrderAttention = (orderCount = 0) => {
     ...(toShipCount > 0 && {
       sold: {
         count: toShipCount,
-        label: t('orders_to_ship_count', { defaultValue: '{{count}} sipariş kargolanmayı bekliyor', count: toShipCount }),
+        label: t('orders_to_ship_count', {
+          defaultValue: '{{count}} sipariş kargolanmayı bekliyor',
+          count: toShipCount,
+        }),
       },
     }),
   };

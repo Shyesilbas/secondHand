@@ -39,7 +39,10 @@ export const ListingQuickEdit = ({ listing, onClose, onChanged, showSuccess, sho
       showSuccess(t('changes_saved', 'Değişiklikler kaydedildi'), listing.title);
       saved = true;
     } catch (error) {
-      showError(t('update_failed_title', 'Güncellenemedi'), getErrorMessage(error, t('listing_update_failed', 'İlan güncellenemedi.')));
+      showError(
+        t('update_failed_title', 'Güncellenemedi'),
+        getErrorMessage(error, t('listing_update_failed', 'İlan güncellenemedi.')),
+      );
     } finally {
       // Refetch after a failure too: the stock may already be saved when the price is refused.
       onChanged?.();
@@ -53,14 +56,16 @@ export const ListingQuickEdit = ({ listing, onClose, onChanged, showSuccess, sho
       isOpen
       onClose={onClose}
       title={showQty ? t('price_and_stock', 'Fiyat ve stok') : t('price', 'Fiyat')}
-      footer={(
+      footer={
         <>
-          <Link to={ROUTES.EDIT_LISTING(listing.id)} className={buttonClasses('ghost', 'lg')}>{t('edit_all_details', 'Tüm bilgileri düzenle')}</Link>
+          <Link to={ROUTES.EDIT_LISTING(listing.id)} className={buttonClasses('ghost', 'lg')}>
+            {t('edit_all_details', 'Tüm bilgileri düzenle')}
+          </Link>
           <Button type="submit" form={formId} size="lg" disabled={!canSave}>
             {saving ? t('saving', 'Kaydediliyor...') : t('save', 'Kaydet')}
           </Button>
         </>
-      )}
+      }
     >
       <form id={formId} onSubmit={save} className="space-y-6">
         <div className="flex items-center gap-4">
@@ -71,7 +76,13 @@ export const ListingQuickEdit = ({ listing, onClose, onChanged, showSuccess, sho
         </div>
         <div>
           <FieldLabel htmlFor={priceId}>{t('price', 'Fiyat')}</FieldLabel>
-          <PriceField id={priceId} value={price} onChange={setPrice} currency={listing.currency || 'TRY'} hasError={priceChanged && !(nextPrice > 0)} />
+          <PriceField
+            id={priceId}
+            value={price}
+            onChange={setPrice}
+            currency={listing.currency || 'TRY'}
+            hasError={priceChanged && !(nextPrice > 0)}
+          />
         </div>
         {showQty && (
           <div className="sm:w-1/2">

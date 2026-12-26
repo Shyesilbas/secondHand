@@ -6,13 +6,7 @@ import { useAdminMutation } from '../hooks/useAdminQueries.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { inputNormal } from '../../common/components/forms/inputStyles.js';
-import {
-  Alert,
-  Button,
-  Card,
-  Modal,
-  PageHeader,
-} from '../../common/components/ui/index.js';
+import { Alert, Button, Card, Modal, PageHeader } from '../../common/components/ui/index.js';
 
 const BROADCAST_TEMPLATES = [
   {
@@ -145,7 +139,7 @@ const AdminAnnouncementsPage = () => {
         t('admin_commission_heading', 'Komisyon Duyurusu (E-posta)'),
         t('admin_commission_sent', 'Komisyon duyurusu {{count}} kullanıcı için kuyruğa alındı.', {
           count: queued,
-        })
+        }),
       );
     },
     onError: (err) => {
@@ -179,7 +173,7 @@ const AdminAnnouncementsPage = () => {
         title={t('admin_announcements_title', 'Duyurular ve Sistem Bildirimleri')}
         subtitle={t(
           'admin_announcements_desc',
-          'Hazır duyuru şablonları ve yönlendirme seçenekleriyle tüm kullanıcılara tek satırda (zero-fan-out) bildirim yayınlayın veya komisyon e-posta duyurusunu tetikleyin.'
+          'Hazır duyuru şablonları ve yönlendirme seçenekleriyle tüm kullanıcılara tek satırda (zero-fan-out) bildirim yayınlayın veya komisyon e-posta duyurusunu tetikleyin.',
         )}
       />
 
@@ -244,7 +238,10 @@ const AdminAnnouncementsPage = () => {
                 maxLength={1000}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder={t('admin_broadcast_message_placeholder', 'Kullanıcılara görünecek bildirim metnini yazın...')}
+                placeholder={t(
+                  'admin_broadcast_message_placeholder',
+                  'Kullanıcılara görünecek bildirim metnini yazın...',
+                )}
                 className={inputNormal}
                 required
               />
@@ -308,11 +305,7 @@ const AdminAnnouncementsPage = () => {
             </div>
 
             <div className="pt-2 flex justify-end">
-              <Button
-                type="submit"
-                variant="primary"
-                disabled={!canSendBroadcast || broadcastMutation.isPending}
-              >
+              <Button type="submit" variant="primary" disabled={!canSendBroadcast || broadcastMutation.isPending}>
                 <Send className="w-4 h-4" strokeWidth={1.5} />
                 <span>
                   {broadcastMutation.isPending
@@ -335,7 +328,7 @@ const AdminAnnouncementsPage = () => {
             <p className="text-sm text-text-secondary">
               {t(
                 'admin_commission_desc',
-                'Güncel komisyon ve ücret kurallarını tüm aktif kullanıcılara hazır şablonla e-posta olarak kuyruğa alır. Daha önce gönderilen kullanıcılar otomatik atlanır.'
+                'Güncel komisyon ve ücret kurallarını tüm aktif kullanıcılara hazır şablonla e-posta olarak kuyruğa alır. Daha önce gönderilen kullanıcılar otomatik atlanır.',
               )}
             </p>
 
@@ -344,7 +337,7 @@ const AdminAnnouncementsPage = () => {
                 type="success"
                 message={t('admin_commission_last_result', 'Son tetiklemede {{count}} kullanıcı kuyruğa alındı.', {
                   count: lastCommissionCount,
-                  })}
+                })}
               />
             )}
           </div>
@@ -369,14 +362,15 @@ const AdminAnnouncementsPage = () => {
           <>
             <Button
               variant="soft"
-
               onClick={() => setConfirmBroadcastOpen(false)}
               disabled={broadcastMutation.isPending}
             >
               {t('cancel', 'Vazgeç')}
             </Button>
             <Button variant="primary" onClick={sendBroadcast} disabled={broadcastMutation.isPending}>
-              {broadcastMutation.isPending ? t('sending', 'Gönderiliyor...') : t('admin_broadcast_submit', 'Tüm Kullanıcılara Yayınla')}
+              {broadcastMutation.isPending
+                ? t('sending', 'Gönderiliyor...')
+                : t('admin_broadcast_submit', 'Tüm Kullanıcılara Yayınla')}
             </Button>
           </>
         }
@@ -385,7 +379,7 @@ const AdminAnnouncementsPage = () => {
           <p className="text-sm text-text-secondary">
             {t(
               'admin_broadcast_confirm_body',
-              'Bu bildirim tüm kullanıcılara gönderilecek ve geri alınamaz. Devam etmek istiyor musunuz?'
+              'Bu bildirim tüm kullanıcılara gönderilecek ve geri alınamaz. Devam etmek istiyor musunuz?',
             )}
           </p>
           <div className="space-y-1 rounded-lg bg-background-tertiary px-5 py-4">
@@ -404,7 +398,6 @@ const AdminAnnouncementsPage = () => {
           <>
             <Button
               variant="soft"
-
               onClick={() => setConfirmCommissionOpen(false)}
               disabled={commissionMutation.isPending}
             >
@@ -412,7 +405,6 @@ const AdminAnnouncementsPage = () => {
             </Button>
             <Button
               variant="primary"
-
               onClick={() => commissionMutation.mutate()}
               disabled={commissionMutation.isPending}
             >
@@ -425,7 +417,7 @@ const AdminAnnouncementsPage = () => {
           <p className="text-sm text-text-secondary">
             {t(
               'admin_commission_confirm_body',
-              'Aktif kullanıcılara tek seferlik komisyon ve ücret tablosu e-postası gönderilecek. Devam etmek istiyor musunuz?'
+              'Aktif kullanıcılara tek seferlik komisyon ve ücret tablosu e-postası gönderilecek. Devam etmek istiyor musunuz?',
             )}
           </p>
         </div>

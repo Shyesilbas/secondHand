@@ -11,7 +11,13 @@ import OfferAnalyticsCard from '../components/OfferAnalyticsCard.jsx';
 import ActiveDeliveriesTracker from '../components/ActiveDeliveriesTracker.jsx';
 import PriceDropWatchlist from '../components/PriceDropWatchlist.jsx';
 import {
-  CardEmpty, CardLink, DashboardSection, DashboardError, DashboardShell, DashboardSkeleton, MetricOverview
+  CardEmpty,
+  CardLink,
+  DashboardSection,
+  DashboardError,
+  DashboardShell,
+  DashboardSkeleton,
+  MetricOverview,
 } from '../components/DashboardUi.jsx';
 import { DASHBOARD_CURRENCY } from '../dashboardConstants.js';
 
@@ -34,7 +40,10 @@ const BuyerDashboardPage = () => {
     endDate,
     onStartDateChange: setStartDate,
     onEndDateChange: setEndDate,
-    onPresetSelect: (start, end) => { setStartDate(start); setEndDate(end); }
+    onPresetSelect: (start, end) => {
+      setStartDate(start);
+      setEndDate(end);
+    },
   };
 
   let content;
@@ -59,7 +68,10 @@ const BuyerDashboardPage = () => {
           <MetricRow
             title={t('dash_orders', 'Sipariş')}
             value={dashboard.totalOrders || 0}
-            subtitle={t('dash_completed_count', { defaultValue: '{{count}} tamamlandı', count: dashboard.completedOrders || 0 })}
+            subtitle={t('dash_completed_count', {
+              defaultValue: '{{count}} tamamlandı',
+              count: dashboard.completedOrders || 0,
+            })}
           />
           <MetricRow
             title={t('dash_avg_order', 'Ortalama sipariş')}
@@ -68,13 +80,20 @@ const BuyerDashboardPage = () => {
           <MetricRow
             title={t('dash_on_the_way', 'Yolda')}
             value={deliveries.length}
-            subtitle={deliveries.length > 0 ? t('dash_on_the_way_hint', 'Hazırlanan veya kargodaki') : t('dash_on_the_way_none', 'Bekleyen teslimat yok')}
+            subtitle={
+              deliveries.length > 0
+                ? t('dash_on_the_way_hint', 'Hazırlanan veya kargodaki')
+                : t('dash_on_the_way_none', 'Bekleyen teslimat yok')
+            }
             to={ROUTES.MY_ORDERS}
           />
         </MetricOverview>
 
         {deliveries.length > 0 && (
-          <DashboardSection title={t('dash_deliveries', 'Yoldaki siparişler')} action={<CardLink to={ROUTES.MY_ORDERS}>{t('dash_my_orders', 'Siparişlerim')}</CardLink>}>
+          <DashboardSection
+            title={t('dash_deliveries', 'Yoldaki siparişler')}
+            action={<CardLink to={ROUTES.MY_ORDERS}>{t('dash_my_orders', 'Siparişlerim')}</CardLink>}
+          >
             <ActiveDeliveriesTracker activeDeliveries={deliveries} />
           </DashboardSection>
         )}
@@ -86,18 +105,29 @@ const BuyerDashboardPage = () => {
         </DashboardSection>
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-          <DashboardSection title={t('dash_orders_by_status', 'Siparişler')} action={<CardLink to={ROUTES.MY_ORDERS}>{t('dash_my_orders', 'Siparişlerim')}</CardLink>}>
+          <DashboardSection
+            title={t('dash_orders_by_status', 'Siparişler')}
+            action={<CardLink to={ROUTES.MY_ORDERS}>{t('dash_my_orders', 'Siparişlerim')}</CardLink>}
+          >
             <OrderStatusBreakdown data={dashboard.ordersByStatus || {}} />
           </DashboardSection>
           <DashboardSection title={t('dash_spending_by_category', 'Kategoriye göre harcama')}>
-            <CategoryBreakdown data={dashboard.categorySpending || {}} label={t('dash_total_spending', 'Toplam harcama')} />
+            <CategoryBreakdown
+              data={dashboard.categorySpending || {}}
+              label={t('dash_total_spending', 'Toplam harcama')}
+            />
           </DashboardSection>
         </div>
 
-        <DashboardSection title={t('dash_my_offers', 'Tekliflerin')} action={<CardLink to={ROUTES.OFFERS}>{t('dash_view_offers', 'Teklifleri gör')}</CardLink>}>
-          {dashboard.offerStats
-            ? <OfferAnalyticsCard offerStats={dashboard.offerStats} />
-            : <CardEmpty>{t('dash_no_offers', 'Henüz teklif göndermedin.')}</CardEmpty>}
+        <DashboardSection
+          title={t('dash_my_offers', 'Tekliflerin')}
+          action={<CardLink to={ROUTES.OFFERS}>{t('dash_view_offers', 'Teklifleri gör')}</CardLink>}
+        >
+          {dashboard.offerStats ? (
+            <OfferAnalyticsCard offerStats={dashboard.offerStats} />
+          ) : (
+            <CardEmpty>{t('dash_no_offers', 'Henüz teklif göndermedin.')}</CardEmpty>
+          )}
         </DashboardSection>
 
         {priceDrops.length > 0 && (

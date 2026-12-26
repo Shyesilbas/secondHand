@@ -27,7 +27,7 @@ export const RegisterForm = ({
   agreementsLoading,
   acceptedAgreements,
   onToggleAgreement,
-  onReadAgreement
+  onReadAgreement,
 }) => {
   const { t } = useTranslation();
   const [step, setStep] = useState(1);
@@ -35,7 +35,7 @@ export const RegisterForm = ({
   const errors = { ...parentErrors, ...accountErrors };
 
   const onFieldChange = (e) => {
-    if (accountErrors[e.target.name]) setAccountErrors(prev => ({ ...prev, [e.target.name]: '' }));
+    if (accountErrors[e.target.name]) setAccountErrors((prev) => ({ ...prev, [e.target.name]: '' }));
     handleChange(e);
   };
 
@@ -60,10 +60,14 @@ export const RegisterForm = ({
   return (
     <div className="flex flex-col">
       <AuthHeader
-        title={step === 1 ? t('auth_register_title', 'Hesap oluştur') : t('auth_register_details_title', 'Seni tanıyalım')}
-        subtitle={step === 1
-          ? t('auth_register_subtitle', 'E-posta adresin ve bir şifreyle başla.')
-          : t('auth_register_details_subtitle', 'Siparişlerin ve kargo için gereken bilgiler.')}
+        title={
+          step === 1 ? t('auth_register_title', 'Hesap oluştur') : t('auth_register_details_title', 'Seni tanıyalım')
+        }
+        subtitle={
+          step === 1
+            ? t('auth_register_subtitle', 'E-posta adresin ve bir şifreyle başla.')
+            : t('auth_register_details_subtitle', 'Siparişlerin ve kargo için gereken bilgiler.')
+        }
       >
         <p className="mt-4 text-xs tabular-nums text-text-tertiary">
           {t('auth_register_step', { defaultValue: 'Adım {{step}}/2', step })}
@@ -96,7 +100,9 @@ export const RegisterForm = ({
               error={errors.password}
               autoComplete="new-password"
             />
-            <div className="mt-2"><PasswordRules password={formData.password} /></div>
+            <div className="mt-2">
+              <PasswordRules password={formData.password} />
+            </div>
           </div>
           <PasswordField
             label={t('auth_password_repeat', 'Şifre tekrar')}
@@ -106,15 +112,32 @@ export const RegisterForm = ({
             error={errors.confirmPassword}
             autoComplete="new-password"
           />
-          <Button type="submit" className="w-full">{t('continue', 'Devam Et')}</Button>
+          <Button type="submit" className="w-full">
+            {t('continue', 'Devam Et')}
+          </Button>
         </form>
       ) : (
         <form onSubmit={submit} noValidate className="space-y-4">
           {errors.submit && <Alert type="error" message={errors.submit} />}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <AuthField label={t('auth_name', 'Ad')} name="name" value={formData.name} onChange={onFieldChange} error={errors.name} autoComplete="given-name" autoFocus />
-            <AuthField label={t('auth_surname', 'Soyad')} name="surname" value={formData.surname} onChange={onFieldChange} error={errors.surname} autoComplete="family-name" />
+            <AuthField
+              label={t('auth_name', 'Ad')}
+              name="name"
+              value={formData.name}
+              onChange={onFieldChange}
+              error={errors.name}
+              autoComplete="given-name"
+              autoFocus
+            />
+            <AuthField
+              label={t('auth_surname', 'Soyad')}
+              name="surname"
+              value={formData.surname}
+              onChange={onFieldChange}
+              error={errors.surname}
+              autoComplete="family-name"
+            />
           </div>
           <AuthField
             label={t('auth_phone', 'Telefon')}
@@ -145,17 +168,17 @@ export const RegisterForm = ({
           />
 
           <div className="border-t border-border-light pt-4">
-            {agreementsLoading
-              ? <Skeleton className="h-16 w-full" />
-              : (
-                <AgreementsSection
-                  agreements={agreements}
-                  acceptedAgreements={acceptedAgreements}
-                  onToggle={onToggleAgreement}
-                  onRead={onReadAgreement}
-                  error={errors.agreements}
-                />
-              )}
+            {agreementsLoading ? (
+              <Skeleton className="h-16 w-full" />
+            ) : (
+              <AgreementsSection
+                agreements={agreements}
+                acceptedAgreements={acceptedAgreements}
+                onToggle={onToggleAgreement}
+                onRead={onReadAgreement}
+                error={errors.agreements}
+              />
+            )}
           </div>
 
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
@@ -165,7 +188,9 @@ export const RegisterForm = ({
             </Button>
             <Button type="submit" className="flex-1" disabled={isLoading}>
               {isLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden strokeWidth={1.5} />}
-              {isLoading ? t('auth_creating_account', 'Hesap oluşturuluyor…') : t('auth_create_account', 'Hesabı oluştur')}
+              {isLoading
+                ? t('auth_creating_account', 'Hesap oluşturuluyor…')
+                : t('auth_create_account', 'Hesabı oluştur')}
             </Button>
           </div>
         </form>
@@ -180,7 +205,9 @@ export const RegisterForm = ({
 
       <p className="mt-8 text-center text-sm text-text-secondary">
         {t('auth_have_account', 'Zaten hesabın var mı?')}{' '}
-        <Link to={ROUTES.LOGIN} className="font-medium text-text-primary hover:underline">{t('auth_login_link', 'Giriş yap')}</Link>
+        <Link to={ROUTES.LOGIN} className="font-medium text-text-primary hover:underline">
+          {t('auth_login_link', 'Giriş yap')}
+        </Link>
       </p>
     </div>
   );

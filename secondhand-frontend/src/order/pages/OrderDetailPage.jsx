@@ -87,14 +87,17 @@ const OrderDetail = ({ orderId, isSeller }) => {
 
   if (isLoading) return <OrderDetailsSkeleton />;
   if (error || !order) {
-    return <ErrorState title={t('od_load_failed', 'Sipariş detayları yüklenemedi')} description={error} onRetry={refetch} />;
+    return (
+      <ErrorState title={t('od_load_failed', 'Sipariş detayları yüklenemedi')} description={error} onRetry={refetch} />
+    );
   }
 
   const items = order.orderItems || [];
   const can = (action) => !isSeller && hasOrderAction(order, action);
   const isModifiable = can(ORDER_ACTIONS.EDIT);
   const sellers = isSeller ? [] : sellersOf(items);
-  const buyerName = getBuyerName(order) || t('od_user_fallback', { defaultValue: 'Kullanıcı #{{id}}', id: order.userId });
+  const buyerName =
+    getBuyerName(order) || t('od_user_fallback', { defaultValue: 'Kullanıcı #{{id}}', id: order.userId });
   const supportSubject = {
     type: 'ORDER',
     orderId: order.id,
@@ -165,15 +168,22 @@ const OrderDetail = ({ orderId, isSeller }) => {
                 isDirectChat
               />
             </section>
-          ) : sellers.length > 0 && (
-            <section>
-              <h2 className={SECTION_TITLE}>{t('seller', 'Satıcı')}</h2>
-              <div className="space-y-5">
-                {sellers.map((seller) => (
-                  <OrderCounterpart key={seller.id ?? seller.name} userId={seller.id} name={seller.name} chatTarget={seller.listing?.id ? seller.listing : null} />
-                ))}
-              </div>
-            </section>
+          ) : (
+            sellers.length > 0 && (
+              <section>
+                <h2 className={SECTION_TITLE}>{t('seller', 'Satıcı')}</h2>
+                <div className="space-y-5">
+                  {sellers.map((seller) => (
+                    <OrderCounterpart
+                      key={seller.id ?? seller.name}
+                      userId={seller.id}
+                      name={seller.name}
+                      chatTarget={seller.listing?.id ? seller.listing : null}
+                    />
+                  ))}
+                </div>
+              </section>
+            )
           )}
 
           {(order.shippingAddress || isModifiable) && (
@@ -248,8 +258,20 @@ const OrderDetail = ({ orderId, isSeller }) => {
       <PaymentReceiptModal isOpen={Boolean(payment)} onClose={closeReceipt} payment={payment} />
       {!isSeller && (
         <>
-          <CancelRefundModal isOpen={cancelRefundType === 'cancel'} onClose={() => setCancelRefundType(null)} onSubmit={actions.handleCancelOrder} type="cancel" order={order} />
-          <CancelRefundModal isOpen={cancelRefundType === 'refund'} onClose={() => setCancelRefundType(null)} onSubmit={actions.handleRefundOrder} type="refund" order={order} />
+          <CancelRefundModal
+            isOpen={cancelRefundType === 'cancel'}
+            onClose={() => setCancelRefundType(null)}
+            onSubmit={actions.handleCancelOrder}
+            type="cancel"
+            order={order}
+          />
+          <CancelRefundModal
+            isOpen={cancelRefundType === 'refund'}
+            onClose={() => setCancelRefundType(null)}
+            onSubmit={actions.handleRefundOrder}
+            type="refund"
+            order={order}
+          />
         </>
       )}
     </>

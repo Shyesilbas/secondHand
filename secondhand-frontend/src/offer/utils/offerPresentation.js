@@ -9,6 +9,8 @@ export const OFFER_STATUS_PRESENTATION = {
   [OFFER_STATUSES.COMPLETED]: { variant: 'neutral', labelKey: 'offer_status_completed' },
 };
 
-export const offerCounterpart = (offer, activeTab) => (activeTab === OFFER_TABS.MADE
-  ? `${offer.sellerName || ''} ${offer.sellerSurname || ''}`
-  : `${offer.buyerName || ''} ${offer.buyerSurname || ''}`).trim();
+export const offerCounterpart = (offer, activeTab) =>
+  (activeTab === OFFER_TABS.MADE
+    ? `${offer.sellerName || ''} ${offer.sellerSurname || ''}`
+    : `${offer.buyerName || ''} ${offer.buyerSurname || ''}`
+  ).trim();

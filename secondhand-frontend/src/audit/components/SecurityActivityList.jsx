@@ -100,7 +100,7 @@ const SecurityActivityList = ({
           title={t('no_security_events_found', 'Güvenlik Olayı Bulunamadı')}
           description={t(
             'no_security_events_desc',
-            'Seçili filtrelere uygun veya kayıtlı herhangi bir güvenlik hareketi bulunamadı.'
+            'Seçili filtrelere uygun veya kayıtlı herhangi bir güvenlik hareketi bulunamadı.',
           )}
         />
       </div>
@@ -135,20 +135,14 @@ const SecurityActivityList = ({
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                  <h4 className="text-sm font-medium text-text-primary">
-                    {getEventTypeDisplay(log.eventType)}
-                  </h4>
+                  <h4 className="text-sm font-medium text-text-primary">{getEventTypeDisplay(log.eventType)}</h4>
                   <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${statusBadge.textClass}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${statusBadge.dotClass}`} aria-hidden />
                     {statusBadge.labelKey ? t(statusBadge.labelKey, statusBadge.label) : statusBadge.label}
                   </span>
                 </div>
 
-                {log.details && (
-                  <p className="mt-0.5 line-clamp-1 text-sm text-text-secondary">
-                    {log.details}
-                  </p>
-                )}
+                {log.details && <p className="mt-0.5 line-clamp-1 text-sm text-text-secondary">{log.details}</p>}
 
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-tertiary">
                   <span className="inline-flex items-center gap-1.5 truncate">
@@ -169,9 +163,7 @@ const SecurityActivityList = ({
             </div>
 
             <div className="flex shrink-0 items-center gap-3">
-              <span className="text-sm tabular-nums text-text-tertiary">
-                {formatDateTime(log.createdAt)}
-              </span>
+              <span className="text-sm tabular-nums text-text-tertiary">{formatDateTime(log.createdAt)}</span>
               <ChevronRight
                 className="h-4 w-4 text-text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
                 strokeWidth={1.5}

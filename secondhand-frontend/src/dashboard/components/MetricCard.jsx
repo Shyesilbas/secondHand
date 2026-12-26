@@ -9,7 +9,9 @@ const Trend = ({ value }) => {
   const Icon = value > 0 ? TrendingUp : TrendingDown;
   return (
     <p className="mt-3 flex flex-wrap items-center gap-x-1.5 text-sm text-text-secondary">
-      <span className={`inline-flex items-center gap-1.5 font-semibold tabular-nums ${value > 0 ? 'text-status-success-text' : 'text-status-error-text'}`}>
+      <span
+        className={`inline-flex items-center gap-1.5 font-semibold tabular-nums ${value > 0 ? 'text-status-success-text' : 'text-status-error-text'}`}
+      >
         <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden />
         {formatPercent(Math.abs(value), 1)}
       </span>
@@ -35,14 +37,23 @@ const MetricRow = ({ title, value, subtitle, to, emphasis = false }) => {
         <h3 className="text-base font-semibold text-text-primary group-hover:underline">{title}</h3>
         {subtitle && <p className="mt-0.5 text-sm text-text-tertiary">{subtitle}</p>}
       </div>
-      <p className={`shrink-0 text-xl font-bold tabular-nums tracking-tight ${emphasis ? 'text-status-warning-text' : 'text-text-primary'}`}>{value}</p>
+      <p
+        className={`shrink-0 text-xl font-bold tabular-nums tracking-tight ${emphasis ? 'text-status-warning-text' : 'text-text-primary'}`}
+      >
+        {value}
+      </p>
       {to && <ChevronRight className="-ml-2 h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />}
     </>
   );
   const layout = 'flex items-center gap-4 py-4';
 
   return to ? (
-    <Link to={to} className={`group ${layout} rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus`}>{body}</Link>
+    <Link
+      to={to}
+      className={`group ${layout} rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus`}
+    >
+      {body}
+    </Link>
   ) : (
     <div className={layout}>{body}</div>
   );

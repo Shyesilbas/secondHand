@@ -54,19 +54,35 @@ const ListingCardMenu = ({ listing, displayPrice, isOwner, canMakeOffer, classNa
             onCloseAutoFocus={keepFocusInDialog}
             className="z-tooltip min-w-52 rounded-md border border-border bg-background-primary p-1.5 shadow-md"
           >
-            <MenuItem icon={Eye} onSelect={() => openDialog(DIALOG.INFO)}>{t('quick_view', 'Hızlı Bakış')}</MenuItem>
+            <MenuItem icon={Eye} onSelect={() => openDialog(DIALOG.INFO)}>
+              {t('quick_view', 'Hızlı Bakış')}
+            </MenuItem>
             {canMakeOffer && (
-              <MenuItem icon={HandCoins} onSelect={() => openDialog(DIALOG.OFFER)}>{t('make_offer', 'Teklif Ver')}</MenuItem>
+              <MenuItem icon={HandCoins} onSelect={() => openDialog(DIALOG.OFFER)}>
+                {t('make_offer', 'Teklif Ver')}
+              </MenuItem>
             )}
-            {user && <MenuItem icon={List} onSelect={() => openDialog(DIALOG.LIST)}>{t('add_to_list', 'Listeye ekle')}</MenuItem>}
-            <MenuItem icon={Scale} disabled={compare.isUnavailable} onSelect={compare.toggle}>{compare.label}</MenuItem>
+            {user && (
+              <MenuItem icon={List} onSelect={() => openDialog(DIALOG.LIST)}>
+                {t('add_to_list', 'Listeye ekle')}
+              </MenuItem>
+            )}
+            <MenuItem icon={Scale} disabled={compare.isUnavailable} onSelect={compare.toggle}>
+              {compare.label}
+            </MenuItem>
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
 
       <Suspense fallback={null}>
         {dialog === DIALOG.INFO && (
-          <ListingInfoModal isOpen onClose={closeDialog} listing={listing} displayPrice={displayPrice} isOwner={isOwner} />
+          <ListingInfoModal
+            isOpen
+            onClose={closeDialog}
+            listing={listing}
+            displayPrice={displayPrice}
+            isOwner={isOwner}
+          />
         )}
         {dialog === DIALOG.OFFER && <MakeOfferModal isOpen onClose={closeDialog} listing={listing} />}
         {dialog === DIALOG.LIST && (

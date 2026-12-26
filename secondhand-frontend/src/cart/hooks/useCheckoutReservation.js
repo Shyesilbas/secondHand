@@ -55,9 +55,20 @@ export const useCheckoutReservation = () => {
       storeExpiry(expiry);
     } catch (err) {
       logger.warn('Could not initiate stock reservation:', err);
-      setError(parseError(err).errorCode === INSUFFICIENT_STOCK
-        ? t('checkout_reservation_no_stock', 'Ürünler şu an ayrılamadı: stok bitmiş ya da başka bir alıcı için ayrılmış olabilir. Biraz sonra tekrar dene.')
-        : getErrorMessage(err, t('checkout_reservation_failed', 'Sepetinizdeki ürünler rezerve edilemedi. Bazı ürünlerin stoğu tükenmiş olabilir.')));
+      setError(
+        parseError(err).errorCode === INSUFFICIENT_STOCK
+          ? t(
+              'checkout_reservation_no_stock',
+              'Ürünler şu an ayrılamadı: stok bitmiş ya da başka bir alıcı için ayrılmış olabilir. Biraz sonra tekrar dene.',
+            )
+          : getErrorMessage(
+              err,
+              t(
+                'checkout_reservation_failed',
+                'Sepetinizdeki ürünler rezerve edilemedi. Bazı ürünlerin stoğu tükenmiş olabilir.',
+              ),
+            ),
+      );
     } finally {
       setIsReserving(false);
     }

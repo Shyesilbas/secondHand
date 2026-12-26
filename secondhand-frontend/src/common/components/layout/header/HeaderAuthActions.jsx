@@ -35,12 +35,29 @@ const HeaderAuthActions = ({ user, emailCount, chatCount, cartCount, attention, 
           width="w-[28rem]"
         >
           <div className="grid grid-cols-2 gap-x-2">
-            <HeaderMenuGroup titleKey="nav_buying" items={BUYING_ITEMS} statuses={attention.statuses} onClose={menus.closeAll} />
-            <HeaderMenuGroup titleKey="nav_selling" items={SELLING_ITEMS} statuses={attention.statuses} onClose={menus.closeAll} />
+            <HeaderMenuGroup
+              titleKey="nav_buying"
+              items={BUYING_ITEMS}
+              statuses={attention.statuses}
+              onClose={menus.closeAll}
+            />
+            <HeaderMenuGroup
+              titleKey="nav_selling"
+              items={SELLING_ITEMS}
+              statuses={attention.statuses}
+              onClose={menus.closeAll}
+            />
           </div>
         </HeaderIconMenu>
       </div>
-      <HeaderIconMenu name="inbox" menus={menus} icon={Inbox} title={t('inbox', 'Gelen Kutusu')} badge={inboxTotal} width="w-60">
+      <HeaderIconMenu
+        name="inbox"
+        menus={menus}
+        icon={Inbox}
+        title={t('inbox', 'Gelen Kutusu')}
+        badge={inboxTotal}
+        width="w-60"
+      >
         <HeaderMenuGroup items={INBOX_ITEMS} statuses={inboxStatuses} onClose={menus.closeAll} />
         <hr className="mx-3 my-1.5 border-0 border-t border-border-light" />
         <HeaderMenuGroup items={COMMUNITY_ITEMS} onClose={menus.closeAll} />

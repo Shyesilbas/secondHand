@@ -8,14 +8,7 @@ import { useNotification } from '../../notification/NotificationContext.jsx';
 import { Card, EmptyState, SkeletonList, Tabs } from '../../common/components/ui/index.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
-const AgreementsList = ({
-  agreements,
-  userAgreements,
-  loading,
-  filter,
-  setFilter,
-  onAccepted
-}) => {
+const AgreementsList = ({ agreements, userAgreements, loading, filter, setFilter, onAccepted }) => {
   const { t } = useTranslation();
   const [acceptingAgreement, setAcceptingAgreement] = useState(null);
   const [modalAgreement, setModalAgreement] = useState(null);
@@ -26,12 +19,14 @@ const AgreementsList = ({
       setAcceptingAgreement(agreement.agreementId);
       await agreementService.acceptAgreement({
         agreementId: agreement.agreementId,
-        isAcceptedTheLastVersion: true
+        isAcceptedTheLastVersion: true,
       });
       notification.showSuccess(null, t('agreement_accepted_success', 'Sözleşme onaylandı.'), { toast: true });
       onAccepted?.();
     } catch (err) {
-      notification.showError(null, getErrorMessage(err, t('agreement_accept_failed', 'Sözleşme onaylanamadı.')), { toast: true });
+      notification.showError(null, getErrorMessage(err, t('agreement_accept_failed', 'Sözleşme onaylanamadı.')), {
+        toast: true,
+      });
     } finally {
       setAcceptingAgreement(null);
     }

@@ -1,7 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import EnumDropdown from '../../../common/components/ui/EnumDropdown.jsx';
 import SearchableDropdown from '../../../common/components/ui/SearchableDropdown.jsx';
-import { ChoicePills, FieldError, FieldLabel, SwitchRow, UnitInput } from '../../../common/components/forms/FormPrimitives.jsx';
+import {
+  ChoicePills,
+  FieldError,
+  FieldLabel,
+  SwitchRow,
+  UnitInput,
+} from '../../../common/components/forms/FormPrimitives.jsx';
 import { inputError, inputNormal } from '../../../common/components/forms/inputStyles.js';
 import { formText } from '../../config/listingFormCopy.js';
 import { fieldOptions, isDisabled, isRequired, labelWithUnit } from '../../utils/formFields.js';
@@ -19,9 +25,12 @@ const ListingField = ({ field, ctx }) => {
   const optional = !isRequired(field, ctx);
   const disabled = isDisabled(field, ctx);
   const { label, unit } = labelWithUnit(field);
-  const hint = formText((typeof field.getDescription === 'function' ? field.getDescription(ctx) : null) || field.description);
+  const hint = formText(
+    (typeof field.getDescription === 'function' ? field.getDescription(ctx) : null) || field.description,
+  );
   const id = `listing-field-${field.name}`;
-  const change = (next) => (typeof field.onChange === 'function' ? field.onChange({ value: next, ctx }) : ctx.setValue(field.name, next));
+  const change = (next) =>
+    typeof field.onChange === 'function' ? field.onChange({ value: next, ctx }) : ctx.setValue(field.name, next);
 
   let control;
   let wide = Boolean(field.fullWidth);
@@ -29,7 +38,9 @@ const ListingField = ({ field, ctx }) => {
 
   if (field.type === 'toggle') {
     ownsHint = true;
-    control = <SwitchRow name={field.name} label={label} description={hint} checked={Boolean(value)} onChange={change} />;
+    control = (
+      <SwitchRow name={field.name} label={label} description={hint} checked={Boolean(value)} onChange={change} />
+    );
   } else if (field.type === 'enum' || field.type === 'searchable') {
     const options = fieldOptions(field, ctx);
     const dropdownLabel = optional ? `${label} (${t('field_optional', 'isteğe bağlı')})` : label;
@@ -47,7 +58,17 @@ const ListingField = ({ field, ctx }) => {
         />
       );
     } else if (field.type === 'enum') {
-      control = <EnumDropdown label={dropdownLabel} enumKey={field.enumKey} value={value} onChange={change} options={options} disabled={disabled} usePortal />;
+      control = (
+        <EnumDropdown
+          label={dropdownLabel}
+          enumKey={field.enumKey}
+          value={value}
+          onChange={change}
+          options={options}
+          disabled={disabled}
+          usePortal
+        />
+      );
     } else {
       control = (
         <SearchableDropdown
@@ -66,7 +87,9 @@ const ListingField = ({ field, ctx }) => {
   } else if (field.type === 'textarea') {
     control = (
       <>
-        <FieldLabel htmlFor={id} optional={optional}>{label}</FieldLabel>
+        <FieldLabel htmlFor={id} optional={optional}>
+          {label}
+        </FieldLabel>
         <textarea
           id={id}
           name={field.name}
@@ -81,7 +104,9 @@ const ListingField = ({ field, ctx }) => {
   } else {
     control = (
       <>
-        <FieldLabel htmlFor={id} optional={optional}>{label}</FieldLabel>
+        <FieldLabel htmlFor={id} optional={optional}>
+          {label}
+        </FieldLabel>
         <UnitInput
           id={id}
           type={INPUT_TYPES[field.type] || 'text'}

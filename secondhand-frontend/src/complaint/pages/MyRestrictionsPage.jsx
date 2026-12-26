@@ -57,15 +57,23 @@ const MyRestrictionsPage = () => {
 
         {query.isLoading ? (
           <div className="space-y-3">
-            {[0, 1].map((i) => <Skeleton key={i} className="h-32 w-full" />)}
+            {[0, 1].map((i) => (
+              <Skeleton key={i} className="h-32 w-full" />
+            ))}
           </div>
         ) : query.isError ? (
-          <ErrorState description={getErrorMessage(query.error, t('restrictions_error', 'Kısıtlamalar yüklenemedi.'))} onRetry={query.refetch} />
+          <ErrorState
+            description={getErrorMessage(query.error, t('restrictions_error', 'Kısıtlamalar yüklenemedi.'))}
+            onRetry={query.refetch}
+          />
         ) : rows.length === 0 ? (
           <EmptyState
             icon={ShieldCheck}
             title={t('restrictions_empty', 'Hesabınızda kısıtlama yok')}
-            description={t('restrictions_empty_desc', 'Topluluk kurallarına uyduğunuz sürece tüm işlemleri kullanabilirsiniz.')}
+            description={t(
+              'restrictions_empty_desc',
+              'Topluluk kurallarına uyduğunuz sürece tüm işlemleri kullanabilirsiniz.',
+            )}
           />
         ) : (
           <div className="space-y-3">
@@ -101,7 +109,9 @@ const MyRestrictionsPage = () => {
                         <Button
                           variant="secondary"
                           size="sm"
-                          onClick={() => setAppeal({ type: 'SANCTION', sanctionId: s.id, label: s.sanctionNo, items: [] })}
+                          onClick={() =>
+                            setAppeal({ type: 'SANCTION', sanctionId: s.id, label: s.sanctionNo, items: [] })
+                          }
                         >
                           {t('restrictions_appeal', 'İtiraz et')}
                         </Button>

@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { listingService } from '../services/listingService.js';
@@ -17,19 +17,19 @@ import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 // --- Components ---
 
 const PageLoader = () => {
- return (
- <PageContainer className="space-y-9 py-10" aria-busy="true">
- <Skeleton className="h-11 w-72" />
- <div className="grid grid-cols-1 gap-x-14 gap-y-9 lg:grid-cols-12">
- <div className="space-y-6 lg:col-span-8">
- <Skeleton className="h-14 w-full" />
- <Skeleton className="h-40 w-full" />
- <Skeleton className="h-14 w-full" />
- </div>
- <Skeleton className="hidden h-96 rounded-xl lg:col-span-4 lg:block" />
- </div>
- </PageContainer>
- );
+  return (
+    <PageContainer className="space-y-9 py-10" aria-busy="true">
+      <Skeleton className="h-11 w-72" />
+      <div className="grid grid-cols-1 gap-x-14 gap-y-9 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-8">
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-14 w-full" />
+        </div>
+        <Skeleton className="hidden h-96 rounded-xl lg:col-span-4 lg:block" />
+      </div>
+    </PageContainer>
+  );
 };
 const PageError = ({ error, onBack, onRetry }) => {
   const { t } = useTranslation();
@@ -48,88 +48,101 @@ const PageError = ({ error, onBack, onRetry }) => {
     </div>
   );
 };
-const EditListingPage = ({
- service = null,
- type = null
-}) => {
- const { t } = useTranslation();
- const {
- id
- } = useParams();
- const navigate = useNavigate();
- const {
- user,
- isAuthenticated
- } = useAuthState();
- const notification = useNotification();
- const queryClient = useQueryClient();
+const EditListingPage = ({ service = null, type = null }) => {
+  const { t } = useTranslation();
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuthState();
+  const notification = useNotification();
+  const queryClient = useQueryClient();
 
- // 1. Fetch Logic
- const serviceConfig = useMemo(() => {
- if (service) {
- return service;
- }
- if (type) {
- return getListingConfig(type)?.service || null;
- }
- return null;
- }, [type, service]);
- const { data, isLoading, error: queryError, refetch } = useQuery({
- queryKey: QUERY_KEYS.listings.edit(id),
- queryFn: async () => {
- // Without an explicit type, read the base listing first to pick the type-specific editor service.
- const activeService = serviceConfig || getListingConfig((await listingService.getListingById(id))?.type)?.service;
- if (!activeService?.getById) throw new Error('Editor service not found for this listing type');
- return activeService.getById(id);
- },
- enabled: !!id,
- staleTime: 0
- });
- const error = queryError ? getErrorMessage(queryError, 'İlan detayları yüklenemedi.') : null;
+  // 1. Fetch Logic
+  const serviceConfig = useMemo(() => {
+    if (service) {
+      return service;
+    }
+    if (type) {
+      return getListingConfig(type)?.service || null;
+    }
+    return null;
+  }, [type, service]);
+  const {
+    data,
+    isLoading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: QUERY_KEYS.listings.edit(id),
+    queryFn: async () => {
+      // Without an explicit type, read the base listing first to pick the type-specific editor service.
+      const activeService = serviceConfig || getListingConfig((await listingService.getListingById(id))?.type)?.service;
+      if (!activeService?.getById) throw new Error('Editor service not found for this listing type');
+      return activeService.getById(id);
+    },
+    enabled: !!id,
+    staleTime: 0,
+  });
+  const error = queryError ? getErrorMessage(queryError, 'İlan detayları yüklenemedi.') : null;
 
- // 2. Authorization Check
- useEffect(() => {
- if (!isLoading && data && isAuthenticated) {
- const isOwner = user?.id === data?.sellerId;
- if (!isOwner) {
- notification.showError(t('listing_edit_denied_title', 'Bu ilanı düzenleyemezsiniz'), t('listing_edit_denied_body', 'Yalnızca kendi ilanlarınızı düzenleyebilirsiniz.'));
- navigate(ROUTES.MY_LISTINGS, {
- replace: true
- });
- }
- }
- }, [isLoading, data, isAuthenticated, user, navigate, notification, t]);
+  // 2. Authorization Check
+  useEffect(() => {
+    if (!isLoading && data && isAuthenticated) {
+      const isOwner = user?.id === data?.sellerId;
+      if (!isOwner) {
+        notification.showError(
+          t('listing_edit_denied_title', 'Bu ilanı düzenleyemezsiniz'),
+          t('listing_edit_denied_body', 'Yalnızca kendi ilanlarınızı düzenleyebilirsiniz.'),
+        );
+        navigate(ROUTES.MY_LISTINGS, {
+          replace: true,
+        });
+      }
+    }
+  }, [isLoading, data, isAuthenticated, user, navigate, notification, t]);
 
- // 3. Update Handler
- const handleUpdate = async updatedFields => {
- try {
- const currentType = type || data?.type;
- const activeService = service || getListingConfig(currentType)?.service || null;
- if (!activeService?.update) {
- throw new Error('Update service not found for this listing type');
- }
- await activeService.update(id, updatedFields);
- queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.all });
- } catch (err) {
- // The form shows the error and decides where to go on success (my listings, or the fee page for a draft).
- logger.error('Update failed:', err);
- throw err;
- }
- };
- if (isLoading) return <PageLoader />;
- if (error) return <PageError error={error} onRetry={refetch} onBack={() => navigate(ROUTES.MY_LISTINGS)} />;
- if (!data) return <PageError error="Listing not found" onBack={() => navigate(ROUTES.MY_LISTINGS)} />;
+  // 3. Update Handler
+  const handleUpdate = async (updatedFields) => {
+    try {
+      const currentType = type || data?.type;
+      const activeService = service || getListingConfig(currentType)?.service || null;
+      if (!activeService?.update) {
+        throw new Error('Update service not found for this listing type');
+      }
+      await activeService.update(id, updatedFields);
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.all });
+    } catch (err) {
+      // The form shows the error and decides where to go on success (my listings, or the fee page for a draft).
+      logger.error('Update failed:', err);
+      throw err;
+    }
+  };
+  if (isLoading) return <PageLoader />;
+  if (error) return <PageError error={error} onRetry={refetch} onBack={() => navigate(ROUTES.MY_LISTINGS)} />;
+  if (!data) return <PageError error="Listing not found" onBack={() => navigate(ROUTES.MY_LISTINGS)} />;
 
- // 4. Render Form
- // We render the specific form component directly without a wrapping container
- // The form component handles its own layout (GenericListingForm via ListingEditor)
+  // 4. Render Form
+  // We render the specific form component directly without a wrapping container
+  // The form component handles its own layout (GenericListingForm via ListingEditor)
 
- const listingType = type || data.type;
- const config = listingTypeRegistry[listingType];
- const EditComponent = config?.editComponent;
- if (!EditComponent) {
- return <PageError error={`No editor available for listing type: ${listingType}`} onBack={() => navigate(ROUTES.MY_LISTINGS)} />;
- }
- return <EditComponent initialData={data} isEdit={true} isDraft={data.status === 'DRAFT'} onUpdate={handleUpdate} onBack={() => navigate(-1)} />;
+  const listingType = type || data.type;
+  const config = listingTypeRegistry[listingType];
+  const EditComponent = config?.editComponent;
+  if (!EditComponent) {
+    return (
+      <PageError
+        error={`No editor available for listing type: ${listingType}`}
+        onBack={() => navigate(ROUTES.MY_LISTINGS)}
+      />
+    );
+  }
+  return (
+    <EditComponent
+      initialData={data}
+      isEdit={true}
+      isDraft={data.status === 'DRAFT'}
+      onUpdate={handleUpdate}
+      onBack={() => navigate(-1)}
+    />
+  );
 };
 export default EditListingPage;

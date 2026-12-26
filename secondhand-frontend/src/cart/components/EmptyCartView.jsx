@@ -12,7 +12,7 @@ const EmptyCartView = ({
   favoritesError,
   onRetryFavorites,
   favoriteListings,
-  userId
+  userId,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -26,7 +26,7 @@ const EmptyCartView = ({
         description={t('empty_cart_description', 'Beğendiğiniz ürünleri sepete ekleyerek başlayabilirsiniz.')}
         primaryAction={{
           label: t('browse_listings', 'İlanlara Gözat'),
-          onClick: () => navigate(ROUTES.LISTINGS)
+          onClick: () => navigate(ROUTES.LISTINGS),
         }}
       />
       {isAuthenticated ? (

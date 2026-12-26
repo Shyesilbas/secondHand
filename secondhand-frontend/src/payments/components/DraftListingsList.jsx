@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import ListingCardActions from '../../listing/components/ListingCardActions.jsx';
 import { formatPaymentAmount } from '../utils/formatPaymentAmount.js';
 
@@ -9,9 +9,9 @@ const DraftListingsList = ({ listings = [], selectedListing, onSelectListing, on
   return (
     <section className="lg:col-span-7">
       <h2 className="text-lg font-semibold text-text-primary">
-        {t("draft_listings")} <span className="font-normal tabular-nums text-text-tertiary">{listings.length}</span>
+        {t('draft_listings')} <span className="font-normal tabular-nums text-text-tertiary">{listings.length}</span>
       </h2>
-      <p className="mt-0.5 text-sm text-text-secondary">{t("choose_a_listing_to_pay_the_listing_fee")}</p>
+      <p className="mt-0.5 text-sm text-text-secondary">{t('choose_a_listing_to_pay_the_listing_fee')}</p>
 
       <ul className="mt-4 space-y-3">
         {listings.map((listing) => {

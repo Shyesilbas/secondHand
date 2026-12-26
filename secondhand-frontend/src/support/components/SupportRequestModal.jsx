@@ -47,7 +47,7 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
       : isSanction
         ? { sanctionId: subject?.sanctionId, size: 5 }
         : { paymentId: subject?.paymentId, size: 5 },
-    { enabled: isOpen && Boolean(subject?.orderId || subject?.paymentId || subject?.sanctionId) }
+    { enabled: isOpen && Boolean(subject?.orderId || subject?.paymentId || subject?.sanctionId) },
   );
   const create = useCreateSupportRequest();
 
@@ -99,19 +99,27 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
         onSuccess: (created) => {
           showSuccess(
             t('support_sent_title', 'Talebiniz alındı'),
-            t('support_sent_desc', '{{no}} numaralı talebiniz bir yöneticiye iletildi. Yanıt bildirim olarak gelecek.', { no: created?.requestNo })
+            t(
+              'support_sent_desc',
+              '{{no}} numaralı talebiniz bir yöneticiye iletildi. Yanıt bildirim olarak gelecek.',
+              { no: created?.requestNo },
+            ),
           );
           onClose();
         },
-      }
+      },
     );
   };
 
   const footer = openRequest ? (
-    <Button variant="soft" onClick={onClose}>{t('close', 'Kapat')}</Button>
+    <Button variant="soft" onClick={onClose}>
+      {t('close', 'Kapat')}
+    </Button>
   ) : (
     <>
-      <Button variant="soft" onClick={onClose} disabled={create.isPending}>{t('cancel', 'İptal')}</Button>
+      <Button variant="soft" onClick={onClose} disabled={create.isPending}>
+        {t('cancel', 'İptal')}
+      </Button>
       <Button type="submit" form="support-request-form" disabled={create.isPending || existing.isLoading}>
         {create.isPending ? t('support_sending', 'Gönderiliyor...') : t('support_send', 'Talebi gönder')}
       </Button>
@@ -122,7 +130,11 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
     <Modal
       isOpen={isOpen}
       onClose={create.isPending ? () => {} : onClose}
-      title={isSanction ? t('support_modal_title_sanction', 'Kısıtlamaya itiraz et') : t('support_modal_title', 'Yardım iste')}
+      title={
+        isSanction
+          ? t('support_modal_title_sanction', 'Kısıtlamaya itiraz et')
+          : t('support_modal_title', 'Yardım iste')
+      }
       description={subject?.label}
       size="md"
       footer={footer}
@@ -135,7 +147,10 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
       ) : openRequest ? (
         <div className="space-y-4 text-sm">
           <p className="text-text-secondary">
-            {t('support_already_open', 'Bu kayıt için açık bir talebiniz var. Yönetici yanıtladığında bildirim alacaksınız.')}
+            {t(
+              'support_already_open',
+              'Bu kayıt için açık bir talebiniz var. Yönetici yanıtladığında bildirim alacaksınız.',
+            )}
           </p>
           <div className="rounded-lg bg-background-tertiary px-5 py-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -145,7 +160,11 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
             <p className="mt-1 whitespace-pre-wrap text-text-secondary">{openRequest.message}</p>
             <p className="mt-1 tabular-nums text-text-tertiary">{formatDateTime(openRequest.createdAt)}</p>
           </div>
-          <Link to={ROUTES.SUPPORT_REQUESTS} onClick={onClose} className="font-semibold text-text-link hover:text-text-linkHover">
+          <Link
+            to={ROUTES.SUPPORT_REQUESTS}
+            onClick={onClose}
+            className="font-semibold text-text-link hover:text-text-linkHover"
+          >
             {t('support_see_all', 'Tüm yardım taleplerim')}
           </Link>
         </div>
@@ -154,7 +173,9 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
           {items.length > 0 && (
             <fieldset>
               <legend className="mb-2 text-sm font-semibold text-text-primary">
-                {isOrder ? t('support_items_label', 'İlgili ürünler') : t('support_items_label_payment', 'İlgili ürünler (isteğe bağlı)')}
+                {isOrder
+                  ? t('support_items_label', 'İlgili ürünler')
+                  : t('support_items_label_payment', 'İlgili ürünler (isteğe bağlı)')}
                 {items.length > 1 && (
                   <span className="ml-1 font-normal tabular-nums text-text-tertiary">
                     {t('support_items_count', '({{s}} / {{n}} seçili)', { s: selected.length, n: items.length })}
@@ -173,7 +194,10 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-base font-semibold text-text-primary">{item.title}</span>
                       <span className="block text-sm tabular-nums text-text-tertiary">
-                        {t('support_item_meta', '{{q}} adet · {{p}}', { q: item.quantity, p: formatCurrency(item.totalPrice, subject.currency) })}
+                        {t('support_item_meta', '{{q}} adet · {{p}}', {
+                          q: item.quantity,
+                          p: formatCurrency(item.totalPrice, subject.currency),
+                        })}
                       </span>
                     </span>
                   </label>
@@ -195,7 +219,9 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
             >
               <option value="">{t('support_category_ph', 'Konu seçin')}</option>
               {categories.map(([value, key, fallback]) => (
-                <option key={value} value={value}>{t(key, fallback)}</option>
+                <option key={value} value={value}>
+                  {t(key, fallback)}
+                </option>
               ))}
             </select>
             {touched && <FieldError error={errors.category} />}
@@ -212,20 +238,31 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className={`${touched && errors.message ? inputError : inputNormal} resize-none`}
-              placeholder={t('support_message_ph', 'Ne oldu, ne bekliyorsunuz? Ekibimiz siparişinizin tüm kayıtlarını görerek yanıt verecek.')}
+              placeholder={t(
+                'support_message_ph',
+                'Ne oldu, ne bekliyorsunuz? Ekibimiz siparişinizin tüm kayıtlarını görerek yanıt verecek.',
+              )}
             />
             <div className="mt-1 flex items-start justify-between gap-3">
               {touched ? <FieldError error={errors.message} /> : <span />}
-              <span className="text-xs tabular-nums text-text-tertiary">{trimmed.length} / {SUPPORT_MESSAGE_MAX}</span>
+              <span className="text-xs tabular-nums text-text-tertiary">
+                {trimmed.length} / {SUPPORT_MESSAGE_MAX}
+              </span>
             </div>
           </div>
 
-          {create.isError && <FieldError error={getErrorMessage(create.error, t('support_send_error', 'Talep gönderilemedi.'))} />}
+          {create.isError && (
+            <FieldError error={getErrorMessage(create.error, t('support_send_error', 'Talep gönderilemedi.'))} />
+          )}
 
           {pastRequests.length > 0 && (
             <p className="text-sm text-text-tertiary">
               {t('support_past', 'Bu kayıt için daha önce {{n}} talebiniz yanıtlandı.', { n: pastRequests.length })}{' '}
-              <Link to={ROUTES.SUPPORT_REQUESTS} onClick={onClose} className="font-semibold text-text-link hover:text-text-linkHover">
+              <Link
+                to={ROUTES.SUPPORT_REQUESTS}
+                onClick={onClose}
+                className="font-semibold text-text-link hover:text-text-linkHover"
+              >
                 {t('support_see_all', 'Tüm yardım taleplerim')}
               </Link>
             </p>

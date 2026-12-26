@@ -26,12 +26,35 @@ export const useAccountTasks = () => {
     queryFn: () => offerService.listMade(PAGE, PAGE_SIZE),
   });
 
-  const tasks = useMemo(() => [
-    ...bought.pending.map(({ order, step }) => ({ key: `buy-${order.id}`, kind: 'order', viewMode: ORDER_VIEW_MODES.BUYER, order, step })),
-    ...sold.pending.map(({ order, step }) => ({ key: `sell-${order.id}`, kind: 'order', viewMode: ORDER_VIEW_MODES.SELLER, order, step })),
-    ...pickOffers(made.data, OFFER_STATUSES.ACCEPTED).map((offer) => ({ key: `pay-${offer.id}`, kind: 'offerToPay', offer })),
-    ...pickOffers(received.data, OFFER_STATUSES.PENDING).map((offer) => ({ key: `answer-${offer.id}`, kind: 'offerToAnswer', offer })),
-  ], [bought.pending, sold.pending, made.data, received.data]);
+  const tasks = useMemo(
+    () => [
+      ...bought.pending.map(({ order, step }) => ({
+        key: `buy-${order.id}`,
+        kind: 'order',
+        viewMode: ORDER_VIEW_MODES.BUYER,
+        order,
+        step,
+      })),
+      ...sold.pending.map(({ order, step }) => ({
+        key: `sell-${order.id}`,
+        kind: 'order',
+        viewMode: ORDER_VIEW_MODES.SELLER,
+        order,
+        step,
+      })),
+      ...pickOffers(made.data, OFFER_STATUSES.ACCEPTED).map((offer) => ({
+        key: `pay-${offer.id}`,
+        kind: 'offerToPay',
+        offer,
+      })),
+      ...pickOffers(received.data, OFFER_STATUSES.PENDING).map((offer) => ({
+        key: `answer-${offer.id}`,
+        kind: 'offerToAnswer',
+        offer,
+      })),
+    ],
+    [bought.pending, sold.pending, made.data, received.data],
+  );
 
   const sources = [bought, sold, received, made];
   return {

@@ -71,9 +71,11 @@ const CategorySubHeader = () => {
                   to={to}
                   onClick={value === ALL_LISTINGS ? startAtTop : undefined}
                   aria-current={isActive ? (onListings ? 'page' : 'true') : undefined}
-                  className={`${ITEM} ${isActive
-                    ? 'border-primary text-text-primary'
-                    : 'border-transparent text-text-secondary hover:border-border hover:text-text-primary'}`}
+                  className={`${ITEM} ${
+                    isActive
+                      ? 'border-primary text-text-primary'
+                      : 'border-transparent text-text-secondary hover:border-border hover:text-text-primary'
+                  }`}
                 >
                   {label}
                 </Link>

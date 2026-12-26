@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ROUTES } from '../../common/constants/routes.js';
@@ -31,7 +31,11 @@ const SellerCard = ({ s }) => {
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-semibold text-text-primary">{fullName}</h3>
           <p className="mt-0.5 flex items-center gap-1.5 text-sm text-text-tertiary">
-            <Star className="h-3.5 w-3.5 shrink-0 fill-status-warning text-status-warning" strokeWidth={1.5} aria-hidden />
+            <Star
+              className="h-3.5 w-3.5 shrink-0 fill-status-warning text-status-warning"
+              strokeWidth={1.5}
+              aria-hidden
+            />
             <span className="font-medium tabular-nums text-text-secondary">{s.averageRating?.toFixed(1) || '0.0'}</span>
             <span aria-hidden>·</span>
             <span className="truncate">{formatMonthYear(s.createdAt)}</span>
@@ -40,7 +44,7 @@ const SellerCard = ({ s }) => {
       </div>
       <div className="mt-4 flex items-center gap-1.5 border-t border-border-light pt-3 text-sm font-medium text-text-secondary">
         <Award className="h-4 w-4 shrink-0 text-accent-teal" strokeWidth={1.5} aria-hidden />
-        {t("great_seller")}
+        {t('great_seller')}
       </div>
     </Link>
   );
@@ -64,31 +68,47 @@ const SellerCardSkeleton = () => (
 
 const GreatSellersSection = () => {
   const { t } = useTranslation();
-  const { data: sellers = [], isLoading, error } = useQuery({
+  const {
+    data: sellers = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: QUERY_KEYS.users.greatSellers(LIMIT),
     queryFn: () => userService.listGreatSellers(LIMIT),
-    staleTime: 10 * MINUTE_MS
+    staleTime: 10 * MINUTE_MS,
   });
 
   let body;
   if (isLoading) {
-    body = <div className={GRID} aria-busy="true">{Array.from({ length: 8 }, (_, i) => <SellerCardSkeleton key={i} />)}</div>;
+    body = (
+      <div className={GRID} aria-busy="true">
+        {Array.from({ length: 8 }, (_, i) => (
+          <SellerCardSkeleton key={i} />
+        ))}
+      </div>
+    );
   } else if (error || !sellers.length) {
     body = (
       <p className={`${CARD} py-10 text-center text-sm text-text-secondary`}>
-        {error ? t("unable_to_load_featured_sellers_at_this_") : t("new_community_verified_sellers_will_appe")}
+        {error ? t('unable_to_load_featured_sellers_at_this_') : t('new_community_verified_sellers_will_appe')}
       </p>
     );
   } else {
-    body = <div className={GRID}>{sellers.map((s) => <SellerCard key={s.id} s={s} />)}</div>;
+    body = (
+      <div className={GRID}>
+        {sellers.map((s) => (
+          <SellerCard key={s.id} s={s} />
+        ))}
+      </div>
+    );
   }
 
   return (
     <HomeSection
-      title={t("trust_verified_sellers")}
-      description={t("high_performance_sellers_recognized_for_")}
+      title={t('trust_verified_sellers')}
+      description={t('high_performance_sellers_recognized_for_')}
       linkTo={ROUTES.LISTINGS}
-      linkLabel={t("view_all_marketplace_listings")}
+      linkLabel={t('view_all_marketplace_listings')}
     >
       {body}
       <GreatSellerRulesCallout className="mt-8" />

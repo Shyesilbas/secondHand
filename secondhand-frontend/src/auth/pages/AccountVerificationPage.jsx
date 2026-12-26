@@ -20,7 +20,10 @@ const RESEND_COOLDOWN_S = 60;
 const AccountVerificationPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { authState: { user }, updateUser } = useAuth();
+  const {
+    authState: { user },
+    updateUser,
+  } = useAuth();
   const notification = useNotification();
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
@@ -35,7 +38,7 @@ const AccountVerificationPage = () => {
 
   useEffect(() => {
     if (countdown <= 0) return undefined;
-    const timer = setTimeout(() => setCountdown(c => c - 1), 1000);
+    const timer = setTimeout(() => setCountdown((c) => c - 1), 1000);
     return () => clearTimeout(timer);
   }, [countdown]);
 
@@ -66,7 +69,10 @@ const AccountVerificationPage = () => {
     try {
       await verificationService.verify({ code });
       updateUser({ accountVerified: true });
-      notification.showSuccess(t('auth_verified_title', 'Hesabın doğrulandı'), t('auth_verified_text', 'Artık tüm özellikleri kullanabilirsin.'));
+      notification.showSuccess(
+        t('auth_verified_title', 'Hesabın doğrulandı'),
+        t('auth_verified_text', 'Artık tüm özellikleri kullanabilirsin.'),
+      );
       navigate(ROUTES.PROFILE, { replace: true });
     } catch (err) {
       setError(getErrorMessage(err, t('auth_verify_failed', 'Kod doğrulanamadı. Kodu kontrol edip tekrar dene.')));
@@ -79,12 +85,24 @@ const AccountVerificationPage = () => {
     <AuthCard>
       <AuthHeader
         title={t('auth_verify_title', 'Hesabını doğrula')}
-        subtitle={codeSent
-          ? t('auth_verify_sent', { defaultValue: '6 haneli kodu {{email}} adresine gönderdik. Kod 10 dakika geçerli.', email: user?.email })
-          : t('auth_verify_intro', { defaultValue: 'Satış yapabilmek ve güvenle alışveriş için e-posta adresini doğrula: {{email}}', email: user?.email })}
+        subtitle={
+          codeSent
+            ? t('auth_verify_sent', {
+                defaultValue: '6 haneli kodu {{email}} adresine gönderdik. Kod 10 dakika geçerli.',
+                email: user?.email,
+              })
+            : t('auth_verify_intro', {
+                defaultValue: 'Satış yapabilmek ve güvenle alışveriş için e-posta adresini doğrula: {{email}}',
+                email: user?.email,
+              })
+        }
       />
 
-      {error && <div className="mb-5"><Alert type="error" message={error} /></div>}
+      {error && (
+        <div className="mb-5">
+          <Alert type="error" message={error} />
+        </div>
+      )}
 
       {!codeSent ? (
         <Button className="w-full" onClick={sendCode} disabled={isSending}>
@@ -93,16 +111,30 @@ const AccountVerificationPage = () => {
         </Button>
       ) : (
         <form onSubmit={verify} className="space-y-5">
-          <OtpDigitInputGroup value={code} onChange={(v) => { setCode(v); if (error) setError(''); }} dataSlotPrefix="verify" />
+          <OtpDigitInputGroup
+            value={code}
+            onChange={(v) => {
+              setCode(v);
+              if (error) setError('');
+            }}
+            dataSlotPrefix="verify"
+          />
           <Button type="submit" className="w-full" disabled={isVerifying || code.length !== OTP_CODE_LENGTH}>
             {isVerifying && <Loader2 className="h-4 w-4 animate-spin" aria-hidden strokeWidth={1.5} />}
             {isVerifying ? t('auth_verifying', 'Doğrulanıyor…') : t('auth_verify_submit', 'Doğrula')}
           </Button>
           <p className="text-center text-sm text-text-secondary">
             {countdown > 0 ? (
-              <span className="tabular-nums">{t('auth_resend_in', { defaultValue: '{{s}} sn sonra yeni kod isteyebilirsin', s: countdown })}</span>
+              <span className="tabular-nums">
+                {t('auth_resend_in', { defaultValue: '{{s}} sn sonra yeni kod isteyebilirsin', s: countdown })}
+              </span>
             ) : (
-              <button type="button" onClick={sendCode} disabled={isSending} className="rounded-sm text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50">
+              <button
+                type="button"
+                onClick={sendCode}
+                disabled={isSending}
+                className="rounded-sm text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+              >
                 {t('auth_resend_code', 'Kodu tekrar gönder')}
               </button>
             )}
@@ -111,7 +143,10 @@ const AccountVerificationPage = () => {
       )}
 
       <div className="mt-6 text-center">
-        <Link to={ROUTES.PROFILE} className="rounded-sm text-sm text-text-secondary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+        <Link
+          to={ROUTES.PROFILE}
+          className="rounded-sm text-sm text-text-secondary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        >
           {t('auth_verify_later', 'Daha sonra')}
         </Link>
       </div>

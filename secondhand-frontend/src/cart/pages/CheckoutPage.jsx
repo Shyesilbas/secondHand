@@ -1,5 +1,5 @@
 import PageContainer from '@/common/components/layout/PageContainer';
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useCallback, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -32,13 +32,9 @@ const CheckoutPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const {
-    cartItems,
-    cartCount,
-    resetCartState
-  } = useCart();
+  const { cartItems, cartCount, resetCartState } = useCart();
   const offerId = useMemo(() => new URLSearchParams(location.search).get('offerId'), [location.search]);
-  
+
   // Accept coupon code forwarded from ShoppingCartPage
   const initialCoupon = location.state?.couponCode || null;
   const [appliedCouponCode] = useState(initialCoupon);
@@ -48,7 +44,7 @@ const CheckoutPage = () => {
   const reservation = useCheckoutReservation();
 
   const cartKey = useMemo(() => {
-    const base = cartItems.map(i => `${i.id}:${i.quantity}`).join('|');
+    const base = cartItems.map((i) => `${i.id}:${i.quantity}`).join('|');
     return `${base}|offer:${offerId || ''}`;
   }, [cartItems, offerId]);
 
@@ -71,21 +67,31 @@ const CheckoutPage = () => {
       return cartItems;
     }
     const listingId = offerContext.offer.listingId;
-    const filtered = cartItems.filter(ci => ci?.listing?.id !== listingId);
-    return [...filtered, {
-      id: `offer-${offerContext.offer.id}`,
-      quantity: offerContext.offer.quantity,
-      listing: offerContext.listing,
-      isOffer: true,
-      offerTotalPrice: offerContext.offer.totalPrice
-    }];
+    const filtered = cartItems.filter((ci) => ci?.listing?.id !== listingId);
+    return [
+      ...filtered,
+      {
+        id: `offer-${offerContext.offer.id}`,
+        quantity: offerContext.offer.quantity,
+        listing: offerContext.listing,
+        isOffer: true,
+        offerTotalPrice: offerContext.offer.totalPrice,
+      },
+    ];
   }, [cartItems, offerContext]);
 
   // Fetch pricing preview using useQuery
-  const { data: pricingQueryData, isError: pricingFailed, refetch: refetchPricing } = useQuery({
+  const {
+    data: pricingQueryData,
+    isError: pricingFailed,
+    refetch: refetchPricing,
+  } = useQuery({
     queryKey: QUERY_KEYS.cart.checkoutPreview(cartKey, appliedCouponCode, offerId),
     queryFn: async () => {
-      const requested = appliedCouponCode != null && String(appliedCouponCode).trim() !== '' ? String(appliedCouponCode).trim().toUpperCase() : null;
+      const requested =
+        appliedCouponCode != null && String(appliedCouponCode).trim() !== ''
+          ? String(appliedCouponCode).trim().toUpperCase()
+          : null;
       try {
         const data = await couponService.preview(requested, offerId);
         return { data, success: true };
@@ -103,11 +109,23 @@ const CheckoutPage = () => {
 
   const pricing = pricingQueryData?.data || null;
   // The preview drops a coupon that no longer applies; checkout rejects it, so say so before the buyer pays.
-  const requestedCoupon = appliedCouponCode != null && String(appliedCouponCode).trim() !== '' ? String(appliedCouponCode).trim().toUpperCase() : null;
+  const requestedCoupon =
+    appliedCouponCode != null && String(appliedCouponCode).trim() !== ''
+      ? String(appliedCouponCode).trim().toUpperCase()
+      : null;
   const couponDropped = pricingQueryData?.success === true && requestedCoupon != null && !pricing?.couponCode;
-  const couponError = pricingQueryData?.success === false
-    ? getErrorMessage(pricingQueryData.error, t('checkout_coupon_not_applied', 'Kupon uygulanamadı; fiyatlar kuponsuz gösteriliyor.'))
-    : couponDropped ? t('checkout_coupon_no_longer_applies', 'Kuponunuz artık geçerli değil. Devam etmek için sepete dönüp kuponu kaldırın.') : null;
+  const couponError =
+    pricingQueryData?.success === false
+      ? getErrorMessage(
+          pricingQueryData.error,
+          t('checkout_coupon_not_applied', 'Kupon uygulanamadı; fiyatlar kuponsuz gösteriliyor.'),
+        )
+      : couponDropped
+        ? t(
+            'checkout_coupon_no_longer_applies',
+            'Kuponunuz artık geçerli değil. Devam etmek için sepete dönüp kuponu kaldırın.',
+          )
+        : null;
 
   // Payable total from the backend preview only; null until it loads, and payment stays disabled meanwhile.
   const calculateGoodsTotal = useCallback(() => getPricedTotal(pricing), [pricing]);
@@ -117,21 +135,24 @@ const CheckoutPage = () => {
   const { schedule: feeSchedule } = useFeeSchedule();
   // A seller order at or above the free-shipping threshold ships free: the seller carries the fee.
   const sellerOrderCount = useMemo(
-    () => countShippingOrders(
-      pricing,
-      feeSchedule?.freeShippingThreshold,
-      new Set(displayCartItems.map((item) => item.listing?.sellerId).filter(Boolean)).size,
-    ).paid,
-    [pricing, feeSchedule, displayCartItems]
+    () =>
+      countShippingOrders(
+        pricing,
+        feeSchedule?.freeShippingThreshold,
+        new Set(displayCartItems.map((item) => item.listing?.sellerId).filter(Boolean)).size,
+      ).paid,
+    [pricing, feeSchedule, displayCartItems],
   );
-  const checkout = useCheckout(effectiveCartCount, calculateGoodsTotal, resetCartState, appliedCouponCode, offerId,
-    { feePerOrder: feeSchedule?.shippingFee, orderCount: sellerOrderCount });
+  const checkout = useCheckout(effectiveCartCount, calculateGoodsTotal, resetCartState, appliedCouponCode, offerId, {
+    feePerOrder: feeSchedule?.shippingFee,
+    orderCount: sellerOrderCount,
+  });
   const calculateTotal = checkout.calculateTotal;
   const [currentStep, setCurrentStep] = useState(CART_CHECKOUT_DEFAULTS.INITIAL_STEP);
 
   const steps = CART_CHECKOUT_STEPS;
 
-  const handleStepChange = step => {
+  const handleStepChange = (step) => {
     setCurrentStep(step);
   };
   const currency = getCheckoutCurrency(displayCartItems);
@@ -173,7 +194,13 @@ const CheckoutPage = () => {
   /* ── Main checkout experience ────────────────────────────── */
 
   const summary = (
-    <CheckoutOrderSummary cartItems={displayCartItems} pricing={pricing} shippingFee={checkout.shippingFee} deliveryMethod={checkout.deliveryMethod} freeShippingThreshold={feeSchedule?.freeShippingThreshold} />
+    <CheckoutOrderSummary
+      cartItems={displayCartItems}
+      pricing={pricing}
+      shippingFee={checkout.shippingFee}
+      deliveryMethod={checkout.deliveryMethod}
+      freeShippingThreshold={feeSchedule?.freeShippingThreshold}
+    />
   );
 
   return (
@@ -209,12 +236,22 @@ const CheckoutPage = () => {
           className="flex min-h-10 w-full items-center justify-between rounded text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <span className="flex items-center gap-1.5 text-text-secondary">
-            {isOrderSummaryExpanded ? t('hide_order_summary', 'Sipariş Özetini Gizle') : t('show_order_summary', 'Sipariş Özetini Göster')}
-            <ChevronDown className={`h-4 w-4 text-text-tertiary transition-transform duration-150 ${isOrderSummaryExpanded ? 'rotate-180' : ''}`} strokeWidth={1.5} aria-hidden />
+            {isOrderSummaryExpanded
+              ? t('hide_order_summary', 'Sipariş Özetini Gizle')
+              : t('show_order_summary', 'Sipariş Özetini Göster')}
+            <ChevronDown
+              className={`h-4 w-4 text-text-tertiary transition-transform duration-150 ${isOrderSummaryExpanded ? 'rotate-180' : ''}`}
+              strokeWidth={1.5}
+              aria-hidden
+            />
           </span>
-          {calculateTotal() != null
-            ? <span className="text-lg font-bold tabular-nums tracking-tight text-text-price">{formatCurrency(calculateTotal(), currency)}</span>
-            : <Skeleton className="h-5 w-20" />}
+          {calculateTotal() != null ? (
+            <span className="text-lg font-bold tabular-nums tracking-tight text-text-price">
+              {formatCurrency(calculateTotal(), currency)}
+            </span>
+          ) : (
+            <Skeleton className="h-5 w-20" />
+          )}
         </button>
         {isOrderSummaryExpanded && <div className="mt-3">{summary}</div>}
       </div>
@@ -228,8 +265,12 @@ const CheckoutPage = () => {
                 message={reservation.error}
                 action={
                   <div className="flex gap-2">
-                    <Button variant="secondary" size="sm" onClick={() => navigate(ROUTES.SHOPPING_CART)}>{t('back_to_cart', 'Sepete dön')}</Button>
-                    <Button size="sm" onClick={reservation.reserve}>{t('try_again', 'Tekrar Dene')}</Button>
+                    <Button variant="secondary" size="sm" onClick={() => navigate(ROUTES.SHOPPING_CART)}>
+                      {t('back_to_cart', 'Sepete dön')}
+                    </Button>
+                    <Button size="sm" onClick={reservation.reserve}>
+                      {t('try_again', 'Tekrar Dene')}
+                    </Button>
                   </div>
                 }
               />
@@ -238,16 +279,35 @@ const CheckoutPage = () => {
                 {reservation.secondsLeft === 0 && (
                   <Alert
                     type="warning"
-                    message={t('checkout_reservation_ended', 'Ayırma süresi doldu; ürünler artık senin için ayrılı değil. Ödemeden önce yeniden ayır.')}
-                    action={(
-                      <Button variant="secondary" size="sm" onClick={reservation.reserve} disabled={reservation.isReserving}>
+                    message={t(
+                      'checkout_reservation_ended',
+                      'Ayırma süresi doldu; ürünler artık senin için ayrılı değil. Ödemeden önce yeniden ayır.',
+                    )}
+                    action={
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={reservation.reserve}
+                        disabled={reservation.isReserving}
+                      >
                         {t('checkout_reserve_again', 'Yeniden ayır')}
                       </Button>
-                    )}
+                    }
                   />
                 )}
                 {pricingFailed && (
-                  <Alert type="warning" message={t('checkout_pricing_preview_failed', 'Fiyat bilgisi yüklenemedi. Gösterilen toplam yaklaşık bir değerdir.')} action={<Button variant="secondary" size="sm" onClick={() => refetchPricing()}>{t('try_again', 'Tekrar Dene')}</Button>} />
+                  <Alert
+                    type="warning"
+                    message={t(
+                      'checkout_pricing_preview_failed',
+                      'Fiyat bilgisi yüklenemedi. Gösterilen toplam yaklaşık bir değerdir.',
+                    )}
+                    action={
+                      <Button variant="secondary" size="sm" onClick={() => refetchPricing()}>
+                        {t('try_again', 'Tekrar Dene')}
+                      </Button>
+                    }
+                  />
                 )}
                 {couponError && <Alert type="warning" message={couponError} />}
                 <CheckoutStep

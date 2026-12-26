@@ -35,13 +35,15 @@ const CompareButton = memo(({ listing, size = 'sm', className = '', variant = 'r
       aria-pressed={isAdded}
       onClick={handleClick}
       disabled={isUnavailable}
-      className={`${isSoft ? 'h-11 w-11 rounded-full' : `${sizeClasses[size]} rounded`} flex items-center justify-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isSoft
-          ? (isAdded ? 'bg-accent-teal-50 text-accent-teal-800' : 'bg-background-tertiary text-text-primary hover:bg-secondary-200')
+      className={`${isSoft ? 'h-11 w-11 rounded-full' : `${sizeClasses[size]} rounded`} flex items-center justify-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+        isSoft
+          ? isAdded
+            ? 'bg-accent-teal-50 text-accent-teal-800'
+            : 'bg-background-tertiary text-text-primary hover:bg-secondary-200'
           : isAdded
             ? 'border border-accent-teal bg-accent-teal-50 text-accent-teal-800'
             : 'border border-border bg-background-primary text-text-secondary hover:border-card-border-hover hover:text-text-primary'
-        } ${isUnavailable ? 'opacity-50 cursor-not-allowed' : ''
-        } ${className}`}
+      } ${isUnavailable ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
       title={label}
     >
       <Scale className={isSoft ? 'h-5 w-5' : iconSizes[size]} strokeWidth={1.5} aria-hidden />

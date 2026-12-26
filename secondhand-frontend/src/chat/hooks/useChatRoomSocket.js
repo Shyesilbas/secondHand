@@ -19,7 +19,8 @@ export const useChatRoomSocket = ({ userId, enabled, roomId, onMessage, onSubscr
     const client = getClient();
     if (!isConnected || !roomId || !client?.connected) return undefined;
 
-    const signal = (action) => client.send(`/app/chat.${action}`, {}, JSON.stringify({ chatRoomId: roomId, senderId: userId }));
+    const signal = (action) =>
+      client.send(`/app/chat.${action}`, {}, JSON.stringify({ chatRoomId: roomId, senderId: userId }));
     signal('joinRoom');
     const subscription = client.subscribe(`/topic/chat/${roomId}`, (message) => {
       try {

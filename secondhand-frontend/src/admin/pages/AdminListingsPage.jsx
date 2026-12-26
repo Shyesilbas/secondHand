@@ -43,9 +43,16 @@ const AdminListingsPage = () => {
   const deactivate = useAdminMutation(({ id, reason }) => adminApi.deactivateListing(id, { reason }), {
     onSuccess: () => {
       setTarget(null);
-      showSuccess(t('admin_listing_deactivated_title', 'İlan pasife alındı'), t('admin_listing_deactivated', 'Satıcıya gerekçeyle e-posta gönderildi.'));
+      showSuccess(
+        t('admin_listing_deactivated_title', 'İlan pasife alındı'),
+        t('admin_listing_deactivated', 'Satıcıya gerekçeyle e-posta gönderildi.'),
+      );
     },
-    onError: (err) => showError(t('admin_action_failed', 'İşlem başarısız'), getErrorMessage(err, t('admin_listing_deactivate_error', 'İlan pasife alınamadı.'))),
+    onError: (err) =>
+      showError(
+        t('admin_action_failed', 'İşlem başarısız'),
+        getErrorMessage(err, t('admin_listing_deactivate_error', 'İlan pasife alınamadı.')),
+      ),
   });
 
   const rows = listings.data?.content ?? [];
@@ -54,7 +61,10 @@ const AdminListingsPage = () => {
     <div className="space-y-6">
       <PageHeader
         title={t('admin_listings_title', 'İlanlar')}
-        subtitle={t('admin_listings_subtitle', 'İlanı pasife almak satıcı için itiraz edilebilir bir moderasyon kaydı açar.')}
+        subtitle={t(
+          'admin_listings_subtitle',
+          'İlanı pasife almak satıcı için itiraz edilebilir bir moderasyon kaydı açar.',
+        )}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -64,14 +74,28 @@ const AdminListingsPage = () => {
           placeholder={t('admin_listings_search', 'Başlık, ilan no veya satıcı')}
           className="relative min-w-0 flex-1 sm:max-w-sm"
         />
-        <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className={selectCompact} aria-label={t('admin_filter_status', 'Durum')}>
+        <select
+          value={filters.status}
+          onChange={(e) => setFilter('status', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_filter_status', 'Durum')}
+        >
           {enumOptions(t, 'listingStatus', t('admin_all_statuses', 'Tüm durumlar')).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
-        <select value={filters.type} onChange={(e) => setFilter('type', e.target.value)} className={selectCompact} aria-label={t('admin_filter_type', 'Kategori')}>
+        <select
+          value={filters.type}
+          onChange={(e) => setFilter('type', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_filter_type', 'Kategori')}
+        >
           {enumOptions(t, 'listingType', t('admin_all_categories', 'Tüm kategoriler')).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
         {filters.sellerId && (
@@ -106,7 +130,8 @@ const AdminListingsPage = () => {
               <AdminCell className="max-w-xs">
                 <AdminListingLink id={l.id} listingNo={l.listingNo} title={l.title} className="font-medium" />
                 <p className="truncate tabular-nums text-text-tertiary">
-                  {l.listingNo} · {enumLabel(t, 'listingType', l.listingType)} · <span className="text-text-price">{fmtMoney(l.price, l.currency)}</span>
+                  {l.listingNo} · {enumLabel(t, 'listingType', l.listingType)} ·{' '}
+                  <span className="text-text-price">{fmtMoney(l.price, l.currency)}</span>
                 </p>
                 <p className="tabular-nums text-text-tertiary">{fmtDateTime(l.createdAt)}</p>
               </AdminCell>
@@ -114,10 +139,14 @@ const AdminListingsPage = () => {
                 <AdminUserLink id={l.sellerId} label={l.sellerName || l.sellerEmail} />
                 <p className="truncate text-text-tertiary">{l.sellerEmail}</p>
               </AdminCell>
-              <AdminCell><AdminStatusDot group="listingStatus" value={l.status} /></AdminCell>
+              <AdminCell>
+                <AdminStatusDot group="listingStatus" value={l.status} />
+              </AdminCell>
               <AdminCell align="right" className="tabular-nums">
                 {l.complaintCount > 0 ? (
-                  <Link to={`${ROUTES.ADMIN_MODERATION}?listingId=${l.id}`} className={adminLinkClass}>{l.complaintCount}</Link>
+                  <Link to={`${ROUTES.ADMIN_MODERATION}?listingId=${l.id}`} className={adminLinkClass}>
+                    {l.complaintCount}
+                  </Link>
                 ) : (
                   <span className="text-text-tertiary">0</span>
                 )}

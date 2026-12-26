@@ -16,12 +16,25 @@ const PARTS = {
   rearLeftDoor: [286, 194, 96, 44],
   rearLeftFender: [390, 194, 112, 44],
 };
-const WHEELS = [[84, 2], [418, 2], [84, 234], [418, 234]];
+const WHEELS = [
+  [84, 2],
+  [418, 2],
+  [84, 234],
+  [418, 234],
+];
 
 // The letter repeats the color, so the map also reads without color.
 const TONES = {
-  ORIGINAL: { shape: 'fill-status-success-bg', text: 'fill-status-success-text', swatch: 'bg-status-success-bg text-status-success-text' },
-  LOCAL_PAINTED: { shape: 'fill-status-warning-border', text: 'fill-text-primary', swatch: 'bg-status-warning-border text-text-primary' },
+  ORIGINAL: {
+    shape: 'fill-status-success-bg',
+    text: 'fill-status-success-text',
+    swatch: 'bg-status-success-bg text-status-success-text',
+  },
+  LOCAL_PAINTED: {
+    shape: 'fill-status-warning-border',
+    text: 'fill-text-primary',
+    swatch: 'bg-status-warning-border text-text-primary',
+  },
   PAINTED: { shape: 'fill-accent-amber', text: 'fill-secondary-900', swatch: 'bg-accent-amber text-secondary-900' },
   CHANGED: { shape: 'fill-status-error', text: 'fill-white', swatch: 'bg-status-error text-white' },
 };
@@ -49,9 +62,16 @@ const CarDamageMap = ({ parts, choices, value, selected, onSelect }) => {
           <span>{t('damage_front', 'Ön')}</span>
           <span>{t('damage_rear', 'Arka')}</span>
         </div>
-        <svg viewBox="0 0 558 250" className="block h-auto w-full" role="group" aria-label={t('damage_map_label', 'Aracın üstten görünüşü')}>
+        <svg
+          viewBox="0 0 558 250"
+          className="block h-auto w-full"
+          role="group"
+          aria-label={t('damage_map_label', 'Aracın üstten görünüşü')}
+        >
           <rect x="26" y="34" width="506" height="182" rx="64" className="fill-secondary-200" />
-          {WHEELS.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="56" height="14" rx="6" className="fill-text-secondary" />)}
+          {WHEELS.map(([x, y]) => (
+            <rect key={`${x}-${y}`} x={x} y={y} width="56" height="14" rx="6" className="fill-text-secondary" />
+          ))}
           {parts.map((part) => {
             const [x, y, width, height] = PARTS[part.value];
             const choice = choiceOf(part);
@@ -78,7 +98,14 @@ const CarDamageMap = ({ parts, choices, value, selected, onSelect }) => {
                   className={`${tone.shape} transition-colors duration-150 group-focus-visible:stroke-border-focus ${active ? 'stroke-border-focus' : 'stroke-border-dark'}`}
                 />
                 {choice && (
-                  <text x={x + width / 2} y={y + height / 2 + 8} textAnchor="middle" fontSize="22" className={`font-semibold ${tone.text}`} aria-hidden>
+                  <text
+                    x={x + width / 2}
+                    y={y + height / 2 + 8}
+                    textAnchor="middle"
+                    fontSize="22"
+                    className={`font-semibold ${tone.text}`}
+                    aria-hidden
+                  >
                     {letterOf(choice)}
                   </text>
                 )}
@@ -90,7 +117,9 @@ const CarDamageMap = ({ parts, choices, value, selected, onSelect }) => {
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-text-secondary" aria-hidden>
         {[...choices, { value: '', label: t('damage_unmarked', 'İşaretlenmedi') }].map((choice) => (
           <li key={choice.value} className="flex items-center gap-2">
-            <span className={`flex h-6 w-6 items-center justify-center rounded-sm border border-border-dark text-xs font-semibold ${(TONES[choice.value] || EMPTY).swatch}`}>
+            <span
+              className={`flex h-6 w-6 items-center justify-center rounded-sm border border-border-dark text-xs font-semibold ${(TONES[choice.value] || EMPTY).swatch}`}
+            >
               {choice.value && letterOf(choice)}
             </span>
             {choice.label}

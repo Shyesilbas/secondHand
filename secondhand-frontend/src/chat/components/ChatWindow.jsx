@@ -24,25 +24,18 @@ const ChatWindow = ({
   isEmbedded = false,
   fetchNextPage,
   hasNextPage,
-  isFetchingNextPage
+  isFetchingNextPage,
 }) => {
   const { t } = useTranslation();
   const { user } = useAuthState();
-  const {
-    messageText,
-    setMessageText,
-    messagesEndRef,
-    inputRef,
-    handleKeyPress,
-    handleSendMessage,
-    scrollToBottom
-  } = useChatWindow({ selectedChatRoom, onSendMessage });
+  const { messageText, setMessageText, messagesEndRef, inputRef, handleKeyPress, handleSendMessage, scrollToBottom } =
+    useChatWindow({ selectedChatRoom, onSendMessage });
 
   const { canSendMessages } = useRestrictionFlags();
   const roomLockReasons = {
     BLOCKED: t('chat_lock_blocked', 'Bu kullanıcıyla mesajlaşma kapalı.'),
     LISTING_MESSAGING_DISABLED: t('chat_lock_listing_disabled', 'Bu ilan/sohbet için mesajlaşma kapatıldı.'),
-    USER_MESSAGING_DISABLED: t('chat_lock_user_disabled', 'Bu kullanıcı mesaj almıyor.')
+    USER_MESSAGING_DISABLED: t('chat_lock_user_disabled', 'Bu kullanıcı mesaj almıyor.'),
   };
   let inputDisabledReason = null;
   if (!canSendMessages) {

@@ -65,7 +65,10 @@ const HeaderProfileMenu = ({ user, menus, onLogout }) => {
         </button>
 
         {isOpen && (
-          <HeaderDropdownPanel width="w-72 sm:w-[30rem]" className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain">
+          <HeaderDropdownPanel
+            width="w-72 sm:w-[30rem]"
+            className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain"
+          >
             <div className="border-b border-border-light px-3 py-2.5">
               <Link
                 to={ROUTES.PROFILE}
@@ -89,7 +92,11 @@ const HeaderProfileMenu = ({ user, menus, onLogout }) => {
                 onClick={onClose}
                 className="my-1.5 flex items-start gap-2.5 rounded border border-status-warning-border bg-status-warning-bg p-2.5 transition-colors duration-150 hover:border-status-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-icon" strokeWidth={1.5} aria-hidden />
+                <AlertTriangle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-icon"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold leading-tight text-status-warning-text">
                     {t('verify_account', 'Hesabı Doğrula')}

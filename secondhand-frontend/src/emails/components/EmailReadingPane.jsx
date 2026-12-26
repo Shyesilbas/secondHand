@@ -11,7 +11,7 @@ const EmailReadingPane = ({
   onSelectPrev,
   onSelectNext,
   hasPrev,
-  hasNext
+  hasNext,
 }) => {
   const { t } = useTranslation();
 
@@ -50,7 +50,7 @@ const EmailReadingPane = ({
             title={t('select_an_item_to_read', 'Okumak için bir öğe seçin')}
             description={t(
               'nothing_is_selected_choose_a_message_in_',
-              'Hiçbir şey seçilmedi. Listeden bir mesaj seçin.'
+              'Hiçbir şey seçilmedi. Listeden bir mesaj seçin.',
             )}
           />
         </div>

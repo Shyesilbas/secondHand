@@ -9,78 +9,85 @@ import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 export const useFavorites = (page = FAVORITE_DEFAULTS.PAGE, size = FAVORITE_DEFAULTS.PAGE_SIZE, options = {}) => {
-    const { t } = useTranslation();
-    const { user, isAuthenticated } = useAuthState();
-    const isEnabled = options.enabled ?? true;
-    const [currentPage, setCurrentPage] = useState(page);
-    const notification = useNotification();
-    const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  const { user, isAuthenticated } = useAuthState();
+  const isEnabled = options.enabled ?? true;
+  const [currentPage, setCurrentPage] = useState(page);
+  const notification = useNotification();
+  const queryClient = useQueryClient();
 
-    useEffect(() => {
-        setCurrentPage(FAVORITE_DEFAULTS.PAGE);
-    }, [user?.id]);
+  useEffect(() => {
+    setCurrentPage(FAVORITE_DEFAULTS.PAGE);
+  }, [user?.id]);
 
-    const {
-        data: favoritesData,
-        isLoading,
-        error,
-        refetch
-    } = useQuery({
-        queryKey: QUERY_KEYS.favorites.page(user?.id, currentPage, size),
-        queryFn: () => favoriteService.getMyFavorites({ page: currentPage, size }),
-        enabled: !!(isAuthenticated && user?.id) && isEnabled,
-        staleTime: FAVORITE_DEFAULTS.STALE_TIME_MS,
-        gcTime: FAVORITE_DEFAULTS.GC_TIME_MS,
-        placeholderData: (previousData) => previousData
-    });
+  const {
+    data: favoritesData,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: QUERY_KEYS.favorites.page(user?.id, currentPage, size),
+    queryFn: () => favoriteService.getMyFavorites({ page: currentPage, size }),
+    enabled: !!(isAuthenticated && user?.id) && isEnabled,
+    staleTime: FAVORITE_DEFAULTS.STALE_TIME_MS,
+    gcTime: FAVORITE_DEFAULTS.GC_TIME_MS,
+    placeholderData: (previousData) => previousData,
+  });
 
-    const favorites = favoritesData?.content || [];
-    const pagination = {
-        number: favoritesData?.number ?? FAVORITE_DEFAULTS.PAGE,
-        size: favoritesData?.size ?? size,
-        totalPages: favoritesData?.totalPages ?? 0,
-        totalElements: favoritesData?.totalElements ?? 0,
-    };
+  const favorites = favoritesData?.content || [];
+  const pagination = {
+    number: favoritesData?.number ?? FAVORITE_DEFAULTS.PAGE,
+    size: favoritesData?.size ?? size,
+    totalPages: favoritesData?.totalPages ?? 0,
+    totalElements: favoritesData?.totalElements ?? 0,
+  };
 
-    const loadPage = useCallback((newPage) => {
-        setCurrentPage(newPage);
-    }, []);
+  const loadPage = useCallback((newPage) => {
+    setCurrentPage(newPage);
+  }, []);
 
-    const toggleFavoriteMutation = useMutation({
-        mutationFn: (listing) => favoriteService.toggleFavorite(listing.id),
-        onSuccess: (response, listing) => {
-            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favorites.byUser(user?.id) });
+  const toggleFavoriteMutation = useMutation({
+    mutationFn: (listing) => favoriteService.toggleFavorite(listing.id),
+    onSuccess: (response, listing) => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favorites.byUser(user?.id) });
 
-            notification.showSuccess(
-                null,
-                response.isFavorited ? t('favorite_msg_added_to_favorites', 'Favorilere eklendi') : t('favorite_msg_removed_from_favorites', 'Favorilerden çıkarıldı')
-            );
+      notification.showSuccess(
+        null,
+        response.isFavorited
+          ? t('favorite_msg_added_to_favorites', 'Favorilere eklendi')
+          : t('favorite_msg_removed_from_favorites', 'Favorilerden çıkarıldı'),
+      );
 
-            return {
-                ...listing.favoriteStats,
-                isFavorited: response.isFavorited,
-                favoriteCount: response.favoriteCount
-            };
-        },
-        onError: (err) => {
-            notification.showError(
-                null,
-                getErrorMessage(err, t('favorite_msg_toggle_favorite_failed', 'Favori durumu güncellenemedi'))
-            );
-        }
-    });
+      return {
+        ...listing.favoriteStats,
+        isFavorited: response.isFavorited,
+        favoriteCount: response.favoriteCount,
+      };
+    },
+    onError: (err) => {
+      notification.showError(
+        null,
+        getErrorMessage(err, t('favorite_msg_toggle_favorite_failed', 'Favori durumu güncellenemedi')),
+      );
+    },
+  });
 
-    const toggleFavorite = (listing) => {
-        return toggleFavoriteMutation.mutateAsync(listing);
-    };
+  const toggleFavorite = (listing) => {
+    return toggleFavoriteMutation.mutateAsync(listing);
+  };
 
-    return {
-        favorites,
-        pagination,
-        isLoading,
-        error: error ? getErrorMessage(error, t('favorite_msg_load_favorites_failed', 'Favoriler yüklenemedi.') || 'Favoriler yüklenemedi.') : null,
-        fetchFavorites: refetch, // Alias for backward compatibility
-        loadPage,
-        toggleFavorite,
-    };
+  return {
+    favorites,
+    pagination,
+    isLoading,
+    error: error
+      ? getErrorMessage(
+          error,
+          t('favorite_msg_load_favorites_failed', 'Favoriler yüklenemedi.') || 'Favoriler yüklenemedi.',
+        )
+      : null,
+    fetchFavorites: refetch, // Alias for backward compatibility
+    loadPage,
+    toggleFavorite,
+  };
 };

@@ -17,7 +17,8 @@ const FavoritesPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') === FAVORITES_PAGE_TABS.LISTS ? FAVORITES_PAGE_TABS.LISTS : FAVORITES_PAGE_TABS.FAVORITES;
+  const activeTab =
+    searchParams.get('tab') === FAVORITES_PAGE_TABS.LISTS ? FAVORITES_PAGE_TABS.LISTS : FAVORITES_PAGE_TABS.FAVORITES;
   const setActiveTab = (tab) => setSearchParams(tab === FAVORITES_PAGE_TABS.LISTS ? { tab } : {}, { replace: true });
   const [showCreateListModal, setShowCreateListModal] = useState(false);
 
@@ -29,22 +30,25 @@ const FavoritesPage = () => {
       number: FAVORITE_DEFAULTS.PAGE,
       size: FAVORITE_DEFAULTS.PAGE_SIZE,
       totalPages: 0,
-      totalElements: 0
+      totalElements: 0,
     },
     fetchFavorites,
-    loadPage
+    loadPage,
   } = useFavorites();
 
   const {
     data: myLists = [],
     isLoading: listsLoading,
     error: listsError,
-    refetch: refetchLists
+    refetch: refetchLists,
   } = useMyFavoriteLists();
 
-  const handlePageChange = useCallback((nextPage) => {
-    loadPage(nextPage);
-  }, [loadPage]);
+  const handlePageChange = useCallback(
+    (nextPage) => {
+      loadPage(nextPage);
+    },
+    [loadPage],
+  );
 
   const favoritedListings = useMemo(() => {
     return favorites
@@ -59,12 +63,12 @@ const FavoritesPage = () => {
             ...listing.favoriteStats,
             favoriteCount,
             isFavorited: true,
-            favorited: true
+            favorited: true,
           },
           reviewStats: listing.reviewStats ?? {
             totalReviews: 0,
-            averageRating: listing?.averageRating ?? 0
-          }
+            averageRating: listing?.averageRating ?? 0,
+          },
         };
       })
       .filter(Boolean);
@@ -79,9 +83,7 @@ const FavoritesPage = () => {
       <PageContainer className="py-5">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-4">
-            <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
-              {t('favorites', 'Favoriler')}
-            </h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-text-primary">{t('favorites', 'Favoriler')}</h1>
 
             <Tabs
               variant="segmented"
@@ -89,7 +91,12 @@ const FavoritesPage = () => {
               activeKey={activeTab}
               onChange={setActiveTab}
               items={[
-                { key: FAVORITES_PAGE_TABS.FAVORITES, label: t('saved', 'Kaydedilenler'), icon: Heart, count: pagination.totalElements },
+                {
+                  key: FAVORITES_PAGE_TABS.FAVORITES,
+                  label: t('saved', 'Kaydedilenler'),
+                  icon: Heart,
+                  count: pagination.totalElements,
+                },
                 { key: FAVORITES_PAGE_TABS.LISTS, label: t('lists', 'Listeler'), icon: List, count: myLists.length },
               ]}
             />
@@ -114,8 +121,8 @@ const FavoritesPage = () => {
           </div>
         </div>
 
-        {activeTab === FAVORITES_PAGE_TABS.FAVORITES && (
-          isLoading ? (
+        {activeTab === FAVORITES_PAGE_TABS.FAVORITES &&
+          (isLoading ? (
             <ListingGrid listings={[]} isLoading />
           ) : error ? (
             <ErrorState
@@ -128,10 +135,13 @@ const FavoritesPage = () => {
               icon={Heart}
               titleAs="h2"
               title={t('no_saved_listings_yet', 'Henüz kaydedilmiş ilan yok')}
-              description={t('tap_the_heart_on_a_listing_to_save_it_he', 'Hızlı erişim için bir ilandaki kalp simgesine dokunarak onu buraya kaydedin.')}
+              description={t(
+                'tap_the_heart_on_a_listing_to_save_it_he',
+                'Hızlı erişim için bir ilandaki kalp simgesine dokunarak onu buraya kaydedin.',
+              )}
               primaryAction={{
                 label: t('browse_listings', 'İlanlara Gözat'),
-                onClick: () => navigate(ROUTES.LISTINGS)
+                onClick: () => navigate(ROUTES.LISTINGS),
               }}
               className="shadow-sm"
             />
@@ -148,26 +158,25 @@ const FavoritesPage = () => {
                 </Card>
               )}
             </>
-          )
-        )}
+          ))}
 
-        {activeTab === FAVORITES_PAGE_TABS.LISTS && (
-          listsLoading ? (
+        {activeTab === FAVORITES_PAGE_TABS.LISTS &&
+          (listsLoading ? (
             <SkeletonGrid count={4} columns="grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" />
           ) : listsError ? (
-            <ErrorState
-              title={t('lists_load_failed', 'Listeler yüklenemedi')}
-              onRetry={refetchLists}
-            />
+            <ErrorState title={t('lists_load_failed', 'Listeler yüklenemedi')} onRetry={refetchLists} />
           ) : myLists.length === 0 ? (
             <EmptyState
               icon={List}
               titleAs="h2"
               title={t('no_lists_yet', 'Henüz liste yok')}
-              description={t('create_a_list_to_group_favorites_by_them', 'Favorilerinizi temaya, bütçeye veya istediğiniz başka bir şeye göre gruplandırmak için liste oluşturun.')}
+              description={t(
+                'create_a_list_to_group_favorites_by_them',
+                'Favorilerinizi temaya, bütçeye veya istediğiniz başka bir şeye göre gruplandırmak için liste oluşturun.',
+              )}
               primaryAction={{
                 label: t('create_your_first_list', 'İlk listenizi oluşturun'),
-                onClick: () => setShowCreateListModal(true)
+                onClick: () => setShowCreateListModal(true),
               }}
               className="shadow-sm"
             />
@@ -177,8 +186,7 @@ const FavoritesPage = () => {
                 <FavoriteListCard key={list.id} list={list} />
               ))}
             </div>
-          )
-        )}
+          ))}
 
         <FavoriteListModal
           isOpen={showCreateListModal}

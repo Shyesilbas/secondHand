@@ -22,12 +22,17 @@ export default function AuraPriceAdvisorGauge({ min, max, avg, current, currency
   const isHigh = ['high', 'yüksek', 'pahalı'].some((word) => verdict.includes(word));
   const label = isGoodDeal
     ? t('price_status_good', 'Uygun fiyat')
-    : isHigh ? t('price_status_high', 'Yüksek fiyat') : t('price_status_fair', 'Piyasa fiyatı');
+    : isHigh
+      ? t('price_status_high', 'Yüksek fiyat')
+      : t('price_status_fair', 'Piyasa fiyatı');
 
   return (
     <div className="max-w-md py-1 tabular-nums">
       {/* Shifted by its own share of the width, so the label stays inside the line at both ends. */}
-      <p className="relative w-max text-base font-bold text-text-primary" style={{ left: `${position}%`, transform: `translateX(-${position}%)` }}>
+      <p
+        className="relative w-max text-base font-bold text-text-primary"
+        style={{ left: `${position}%`, transform: `translateX(-${position}%)` }}
+      >
         <span className="sr-only">{t('this_listing', 'Bu İlan')}: </span>
         {formatPrice(currentNum)} <span className="text-sm font-medium text-text-tertiary">{label}</span>
       </p>
@@ -38,9 +43,19 @@ export default function AuraPriceAdvisorGauge({ min, max, avg, current, currency
         />
       </div>
       <div className="mt-2 flex justify-between gap-3 text-sm text-text-tertiary">
-        <span><span className="sr-only">{t('lowest', 'En Düşük')}: </span>{formatPrice(minNum)}</span>
-        {!isNaN(avgNum) && <span>{t('average', 'Ortalama')} {formatPrice(avgNum)}</span>}
-        <span><span className="sr-only">{t('highest', 'En Yüksek')}: </span>{formatPrice(maxNum)}</span>
+        <span>
+          <span className="sr-only">{t('lowest', 'En Düşük')}: </span>
+          {formatPrice(minNum)}
+        </span>
+        {!isNaN(avgNum) && (
+          <span>
+            {t('average', 'Ortalama')} {formatPrice(avgNum)}
+          </span>
+        )}
+        <span>
+          <span className="sr-only">{t('highest', 'En Yüksek')}: </span>
+          {formatPrice(maxNum)}
+        </span>
       </div>
     </div>
   );

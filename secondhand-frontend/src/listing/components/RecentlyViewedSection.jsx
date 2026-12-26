@@ -10,7 +10,7 @@ import { ROUTES } from '../../common/constants/routes.js';
 const RecentlyViewedSection = ({ currentListingId = null, className = '' }) => {
   const { t } = useTranslation();
   const { recentlyViewed, removeRecentlyViewed, clearRecentlyViewed } = useRecentlyViewed();
-  const items = recentlyViewed.filter(item => item.id !== currentListingId);
+  const items = recentlyViewed.filter((item) => item.id !== currentListingId);
 
   if (items.length === 0) return null;
 
@@ -30,7 +30,7 @@ const RecentlyViewedSection = ({ currentListingId = null, className = '' }) => {
       </div>
 
       <ul className="-mx-1 flex snap-x gap-5 overflow-x-auto px-1 pb-2">
-        {items.map(item => (
+        {items.map((item) => (
           <li key={item.id} className="group relative w-64 shrink-0 snap-start">
             <Link
               to={ROUTES.LISTING_DETAIL(item.id)}
@@ -38,7 +38,12 @@ const RecentlyViewedSection = ({ currentListingId = null, className = '' }) => {
             >
               <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary-200">
                 {item.coverImage ? (
-                  <img src={fitCloudinaryUrl(item.coverImage, { width: 200, height: 200 })} alt="" loading="lazy" className="h-full w-full object-contain" />
+                  <img
+                    src={fitCloudinaryUrl(item.coverImage, { width: 200, height: 200 })}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-contain"
+                  />
                 ) : (
                   <ImageOff className="h-5 w-5 text-text-muted" strokeWidth={1.5} aria-hidden />
                 )}

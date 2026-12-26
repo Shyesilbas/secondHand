@@ -80,7 +80,9 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
         {side === 'filed' && complaint.description && (
           <section>
             <SectionTitle>{t('description', 'Açıklama')}</SectionTitle>
-            <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-text-primary">{complaint.description}</p>
+            <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-text-primary">
+              {complaint.description}
+            </p>
           </section>
         )}
 
@@ -89,7 +91,13 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
             <SectionTitle>{t('complaint_evidence_images_short', 'Kanıt görselleri')}</SectionTitle>
             <div className="grid grid-cols-3 gap-2">
               {complaint.evidenceImageUrls.map((url) => (
-                <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-md">
+                <a
+                  key={url}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block overflow-hidden rounded-md"
+                >
                   <img src={url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
                 </a>
               ))}
@@ -112,17 +120,24 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
             <SectionTitle>{t('aura_review', 'Aura incelemesi')}</SectionTitle>
             <div className="grid grid-cols-1 gap-2">
               {complaint.violationCategory && (
-                <p><span className="text-text-tertiary">{t('violation', 'İhlal')}: </span>{labelOf(VIOLATION_LABELS, complaint.violationCategory, t)}</p>
+                <p>
+                  <span className="text-text-tertiary">{t('violation', 'İhlal')}: </span>
+                  {labelOf(VIOLATION_LABELS, complaint.violationCategory, t)}
+                </p>
               )}
               {complaint.penaltyAction && complaint.penaltyAction !== 'NONE' && (
-                <p><span className="text-text-tertiary">{t('penalty', 'Yaptırım')}: </span>{labelOf(PENALTY_LABELS, complaint.penaltyAction, t)}</p>
+                <p>
+                  <span className="text-text-tertiary">{t('penalty', 'Yaptırım')}: </span>
+                  {labelOf(PENALTY_LABELS, complaint.penaltyAction, t)}
+                </p>
               )}
               {complaint.resolvedAt && (
-                <p><span className="text-text-tertiary">{t('resolved')}: </span><span className="tabular-nums">{formatDate(complaint.resolvedAt)}</span></p>
+                <p>
+                  <span className="text-text-tertiary">{t('resolved')}: </span>
+                  <span className="tabular-nums">{formatDate(complaint.resolvedAt)}</span>
+                </p>
               )}
-              {complaint.adminNotes && (
-                <p className="leading-relaxed text-text-secondary">{complaint.adminNotes}</p>
-              )}
+              {complaint.adminNotes && <p className="leading-relaxed text-text-secondary">{complaint.adminNotes}</p>}
             </div>
           </section>
         )}

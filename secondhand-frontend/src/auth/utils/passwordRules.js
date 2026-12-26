@@ -9,11 +9,21 @@ const SPECIAL_RE = /[@$!%*?&.]/;
 const ALLOWED_RE = /^[A-Za-z\d@$!%*?&.]*$/;
 
 export const PASSWORD_RULES = [
-  { id: 'length', labelKey: 'rule_length', label: `En az ${PASSWORD_MIN_LENGTH} karakter`, test: (p) => p.length >= PASSWORD_MIN_LENGTH },
+  {
+    id: 'length',
+    labelKey: 'rule_length',
+    label: `En az ${PASSWORD_MIN_LENGTH} karakter`,
+    test: (p) => p.length >= PASSWORD_MIN_LENGTH,
+  },
   { id: 'upper', labelKey: 'rule_upper', label: 'Bir büyük harf', test: (p) => /[A-Z]/.test(p) },
   { id: 'lower', labelKey: 'rule_lower', label: 'Bir küçük harf', test: (p) => /[a-z]/.test(p) },
   { id: 'digit', labelKey: 'rule_digit', label: 'Bir rakam', test: (p) => /\d/.test(p) },
-  { id: 'special', labelKey: 'rule_special', label: `Bir özel karakter (${PASSWORD_SPECIALS})`, test: (p) => SPECIAL_RE.test(p) },
+  {
+    id: 'special',
+    labelKey: 'rule_special',
+    label: `Bir özel karakter (${PASSWORD_SPECIALS})`,
+    test: (p) => SPECIAL_RE.test(p),
+  },
 ];
 
 /** First problem with the password in the active language, or '' when it is valid. */
@@ -25,7 +35,7 @@ export const getPasswordError = (password) => {
       ? `Password can only contain letters, numbers, and ${PASSWORD_SPECIALS} characters.`
       : `Şifrede yalnızca harf, rakam ve ${PASSWORD_SPECIALS} karakterleri kullanılabilir.`;
   }
-  const failed = PASSWORD_RULES.find(rule => !rule.test(password));
+  const failed = PASSWORD_RULES.find((rule) => !rule.test(password));
   if (!failed) return '';
   if (isEn) {
     const labels = {

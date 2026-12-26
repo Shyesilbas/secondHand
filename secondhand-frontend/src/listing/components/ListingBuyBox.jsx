@@ -41,7 +41,7 @@ const ListingBuyBox = ({
   onShowInsights,
   onShare,
   copiedLink,
-  onChanged
+  onChanged,
 }) => {
   const { t } = useTranslation();
   const dateLocale = activeLocale();
@@ -49,13 +49,14 @@ const ListingBuyBox = ({
   const [isSafetyOpen, setIsSafetyOpen] = useState(false);
   const viewCount = listing.viewCount ?? listing.viewStats?.totalViews ?? 0;
 
-  const purchaseNote = !canCheckout && !canMakeOffers
-    ? t('restricted_buy_and_offer', 'Hesabındaki kısıtlama nedeniyle satın alma yapamaz ve teklif veremezsin.')
-    : !canCheckout
-      ? t('restricted_buy', 'Hesabındaki kısıtlama nedeniyle satın alma yapamazsın.')
-      : !canMakeOffers
-        ? t('restricted_offer', 'Hesabındaki kısıtlama nedeniyle teklif veremezsin.')
-        : null;
+  const purchaseNote =
+    !canCheckout && !canMakeOffers
+      ? t('restricted_buy_and_offer', 'Hesabındaki kısıtlama nedeniyle satın alma yapamaz ve teklif veremezsin.')
+      : !canCheckout
+        ? t('restricted_buy', 'Hesabındaki kısıtlama nedeniyle satın alma yapamazsın.')
+        : !canMakeOffers
+          ? t('restricted_offer', 'Hesabındaki kısıtlama nedeniyle teklif veremezsin.')
+          : null;
   const messageNote = !canSendMessages
     ? t('restricted_message', 'Hesabındaki kısıtlama nedeniyle mesaj gönderemezsin.')
     : listing.canSendMessage === false
@@ -65,9 +66,12 @@ const ListingBuyBox = ({
   const disabledNotes = [canPurchase && purchaseNote, messageNote].filter(Boolean);
 
   const facts = [
-    stock && { label: stock.label, className: stock.isUrgent ? 'font-semibold text-status-warning-text' : 'font-semibold text-text-primary' },
+    stock && {
+      label: stock.label,
+      className: stock.isUrgent ? 'font-semibold text-status-warning-text' : 'font-semibold text-text-primary',
+    },
     price.hasCampaign && listing.campaignName && { label: listing.campaignName, className: '' },
-    ...socialProof.map(label => ({ label, className: '' })),
+    ...socialProof.map((label) => ({ label, className: '' })),
   ].filter(Boolean);
 
   return (
@@ -104,7 +108,7 @@ const ListingBuyBox = ({
           )}
         </div>
         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm tabular-nums text-text-tertiary">
-          {facts.map(fact => (
+          {facts.map((fact) => (
             <Fragment key={fact.label}>
               <span className={fact.className}>{fact.label}</span>
               <span aria-hidden>·</span>
@@ -147,13 +151,23 @@ const ListingBuyBox = ({
                 <Button variant="soft" size="lg" className="!px-3" onClick={onMakeOffer} disabled={!canMakeOffers}>
                   {t('make_an_offer', 'Teklif Ver')}
                 </Button>
-                <ContactSellerButton listing={listing} variant="soft" size="lg" className="!px-3" label={t('send_message', 'Mesaj gönder')} />
+                <ContactSellerButton
+                  listing={listing}
+                  variant="soft"
+                  size="lg"
+                  className="!px-3"
+                  label={t('send_message', 'Mesaj gönder')}
+                />
               </div>
             </>
           ) : (
             <ContactSellerButton listing={listing} variant="primary" size="xl" className="w-full" />
           )}
-          {disabledNotes.map(note => <p key={note} className="text-sm text-status-warning-text">{note}</p>)}
+          {disabledNotes.map((note) => (
+            <p key={note} className="text-sm text-status-warning-text">
+              {note}
+            </p>
+          ))}
         </div>
       )}
 

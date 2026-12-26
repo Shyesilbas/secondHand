@@ -35,7 +35,7 @@ export const useForumThreads = () => {
       if (!thread?.id) return null;
       return clampReaction(thread.id in reactionOverrides ? reactionOverrides[thread.id] : thread.viewerReaction);
     },
-    [reactionOverrides]
+    [reactionOverrides],
   );
 
   // Guards against double submits while a request for the same key is in flight.
@@ -68,7 +68,7 @@ export const useForumThreads = () => {
         return { ok: false, error: getErrorMessage(e, t('forum_msg_publish_thread_failed', 'Konu yayınlanamadı.')) };
       }
     },
-    [queryClient, t]
+    [queryClient, t],
   );
 
   const changeThreadStatus = useCallback(
@@ -83,7 +83,7 @@ export const useForumThreads = () => {
           return { ok: false };
         }
       }),
-    [queryClient, runExclusive, showError, t]
+    [queryClient, runExclusive, showError, t],
   );
 
   const deleteThread = useCallback(
@@ -98,7 +98,7 @@ export const useForumThreads = () => {
           return { ok: false };
         }
       }),
-    [queryClient, runExclusive, showError, t]
+    [queryClient, runExclusive, showError, t],
   );
 
   const reactToThread = useCallback(
@@ -116,7 +116,7 @@ export const useForumThreads = () => {
           showError('Forum', getErrorMessage(e, t('forum_msg_reaction_failed', 'Tepki kaydedilemedi.')));
         }
       }),
-    [getEffectiveThreadReaction, queryClient, runExclusive, showError, t]
+    [getEffectiveThreadReaction, queryClient, runExclusive, showError, t],
   );
 
   return {

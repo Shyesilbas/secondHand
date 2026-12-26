@@ -43,7 +43,12 @@ export const useListingSearch = ({ mode, activeTerm, updateFilters }) => {
   }, [updateFilters]);
 
   const maybeListingNo = mode !== 'mine' && LISTING_NO_PATTERN.test(activeTerm);
-  const { data: listingByNo, isLoading, error, refetch } = useQuery({
+  const {
+    data: listingByNo,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: QUERY_KEYS.listings.byNo(activeTerm),
     queryFn: () => listingService.getListingByNo(activeTerm),
     enabled: maybeListingNo,

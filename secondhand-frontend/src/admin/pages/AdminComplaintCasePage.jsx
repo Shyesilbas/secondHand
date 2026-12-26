@@ -36,28 +36,34 @@ const AdminComplaintCasePage = () => {
   const [appealReason, setAppealReason] = useState('');
   const [sanctionTarget, setSanctionTarget] = useState(null);
 
-  const apply = useAdminMutation(({ dismiss }) => adminApi.applyComplaintNextStep(complaintId, { reason: reason.trim(), dismiss }), {
-    onSuccess: (res, { dismiss }) => {
-      setReason('');
-      showSuccess(
-        t('admin_complaint_decided_title', 'Karar kaydedildi'),
-        dismiss
-          ? t('admin_complaint_dismissed', 'Şikayet reddedildi, taraflar bilgilendirildi.')
-          : t('admin_complaint_step_applied', '{{action}} uygulandı, taraflar bilgilendirildi.', {
-              action: enumLabel(t, 'penalty', res?.penaltyAction),
-            })
-      );
+  const apply = useAdminMutation(
+    ({ dismiss }) => adminApi.applyComplaintNextStep(complaintId, { reason: reason.trim(), dismiss }),
+    {
+      onSuccess: (res, { dismiss }) => {
+        setReason('');
+        showSuccess(
+          t('admin_complaint_decided_title', 'Karar kaydedildi'),
+          dismiss
+            ? t('admin_complaint_dismissed', 'Şikayet reddedildi, taraflar bilgilendirildi.')
+            : t('admin_complaint_step_applied', '{{action}} uygulandı, taraflar bilgilendirildi.', {
+                action: enumLabel(t, 'penalty', res?.penaltyAction),
+              }),
+        );
+      },
     },
-  });
+  );
 
   const decideAppeal = useAdminMutation(
     ({ decision }) => adminApi.decideAppeal(complaintId, { decision, reason: appealReason.trim() }),
     {
       onSuccess: () => {
         setAppealReason('');
-        showSuccess(t('admin_appeal_decided_title', 'İtiraz kararı kaydedildi'), t('admin_appeal_decided', 'Kullanıcı bilgilendirildi.'));
+        showSuccess(
+          t('admin_appeal_decided_title', 'İtiraz kararı kaydedildi'),
+          t('admin_appeal_decided', 'Kullanıcı bilgilendirildi.'),
+        );
       },
-    }
+    },
   );
 
   if (caseQuery.isLoading) {
@@ -89,14 +95,20 @@ const AdminComplaintCasePage = () => {
     <div className="space-y-6">
       <PageHeader
         back={
-          <Link to={ROUTES.ADMIN_MODERATION} className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary">
+          <Link
+            to={ROUTES.ADMIN_MODERATION}
+            className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"
+          >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
             {t('admin_back_to_moderation', 'Şikayet ve itirazlar')}
           </Link>
         }
         title={c.reason || t('admin_complaint_untitled', 'Şikayet')}
         badge={<AdminStatusDot group="complaintStatus" value={c.status} />}
-        subtitle={t('admin_complaint_meta', '{{id}} · {{date}} tarihinde bildirildi', { id: c.id, date: fmtDateTime(c.createdAt) })}
+        subtitle={t('admin_complaint_meta', '{{id}} · {{date}} tarihinde bildirildi', {
+          id: c.id,
+          date: fmtDateTime(c.createdAt),
+        })}
       />
 
       <div className="space-y-2">
@@ -122,15 +134,24 @@ const AdminComplaintCasePage = () => {
                     </span>
                   </AdminField>
                 )}
-                <AdminField label={t('admin_complaint_review_from', 'İncelemeye açıldı')}>{fmtDateTime(c.eligibleForReviewAt)}</AdminField>
-                {c.resolvedAt && <AdminField label={t('admin_complaint_resolved_at', 'Sonuçlandı')}>{fmtDateTime(c.resolvedAt)}</AdminField>}
+                <AdminField label={t('admin_complaint_review_from', 'İncelemeye açıldı')}>
+                  {fmtDateTime(c.eligibleForReviewAt)}
+                </AdminField>
+                {c.resolvedAt && (
+                  <AdminField label={t('admin_complaint_resolved_at', 'Sonuçlandı')}>
+                    {fmtDateTime(c.resolvedAt)}
+                  </AdminField>
+                )}
               </AdminFieldGrid>
 
               {c.reportedMessage && (
                 <div className="border-l-2 border-border pl-4">
                   <p className="text-sm text-text-tertiary">
-                    {t('admin_reported_message', 'Bildirilen mesaj')} · {c.reportedMessage.senderEmail || '-'} · {fmtDateTime(c.reportedMessage.sentAt)}
-                    {c.reportedMessage.removedByModeration ? ` · ${t('admin_message_removed', 'moderasyonla kaldırıldı')}` : ''}
+                    {t('admin_reported_message', 'Bildirilen mesaj')} · {c.reportedMessage.senderEmail || '-'} ·{' '}
+                    {fmtDateTime(c.reportedMessage.sentAt)}
+                    {c.reportedMessage.removedByModeration
+                      ? ` · ${t('admin_message_removed', 'moderasyonla kaldırıldı')}`
+                      : ''}
                   </p>
                   <p className="mt-1 whitespace-pre-wrap text-sm text-text-primary">{c.reportedMessage.content}</p>
                 </div>
@@ -141,7 +162,13 @@ const AdminComplaintCasePage = () => {
                   <p className="mb-2 text-sm text-text-tertiary">{t('admin_evidence', 'Kanıt görselleri')}</p>
                   <div className="flex flex-wrap gap-2">
                     {c.evidenceImageUrls.map((url) => (
-                      <a key={url} href={url} target="_blank" rel="noreferrer" className="block h-24 w-32 overflow-hidden rounded bg-secondary-200">
+                      <a
+                        key={url}
+                        href={url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block h-24 w-32 overflow-hidden rounded bg-secondary-200"
+                      >
                         <img src={url} alt="" className="h-full w-full object-cover" loading="lazy" />
                       </a>
                     ))}
@@ -154,7 +181,9 @@ const AdminComplaintCasePage = () => {
           {(c.violationCategory || c.penaltyAction || c.aiReviewedAt) && (
             <AdminSection title={t('admin_complaint_outcome', 'Değerlendirme')}>
               <AdminFieldGrid>
-                <AdminField label={t('admin_violation', 'İhlal')}>{enumLabel(t, 'violation', c.violationCategory)}</AdminField>
+                <AdminField label={t('admin_violation', 'İhlal')}>
+                  {enumLabel(t, 'violation', c.violationCategory)}
+                </AdminField>
                 <AdminField label={t('admin_penalty', 'Uygulanan yaptırım')}>
                   <AdminStatusDot group="penalty" value={c.penaltyAction || 'NONE'} />
                 </AdminField>
@@ -163,7 +192,9 @@ const AdminComplaintCasePage = () => {
                     {fmtDateTime(c.aiReviewedAt)}
                     {c.aiConfidenceScore != null && (
                       <span className="block text-sm tabular-nums text-text-tertiary">
-                        {t('admin_ai_confidence', 'Güven: %{{v}}', { v: Math.round(Number(c.aiConfidenceScore) * 100) })}
+                        {t('admin_ai_confidence', 'Güven: %{{v}}', {
+                          v: Math.round(Number(c.aiConfidenceScore) * 100),
+                        })}
                       </span>
                     )}
                   </AdminField>
@@ -186,10 +217,16 @@ const AdminComplaintCasePage = () => {
               <div className="space-y-4">
                 <p className="whitespace-pre-wrap text-sm text-text-primary">{c.appeal.appealReason || '-'}</p>
                 <AdminFieldGrid>
-                  <AdminField label={t('admin_appeal_submitted', 'Gönderildi')}>{fmtDateTime(c.appeal.appealSubmittedAt)}</AdminField>
-                  <AdminField label={t('admin_appeal_ai_fallback', 'Aura AI devri')}>{fmtDateTime(c.appeal.aiFallbackAt)}</AdminField>
+                  <AdminField label={t('admin_appeal_submitted', 'Gönderildi')}>
+                    {fmtDateTime(c.appeal.appealSubmittedAt)}
+                  </AdminField>
+                  <AdminField label={t('admin_appeal_ai_fallback', 'Aura AI devri')}>
+                    {fmtDateTime(c.appeal.aiFallbackAt)}
+                  </AdminField>
                   {c.appeal.appealDecisionNotes && (
-                    <AdminField label={t('admin_appeal_decision_note', 'Karar notu')}>{c.appeal.appealDecisionNotes}</AdminField>
+                    <AdminField label={t('admin_appeal_decision_note', 'Karar notu')}>
+                      {c.appeal.appealDecisionNotes}
+                    </AdminField>
                   )}
                 </AdminFieldGrid>
                 {appealPending && (
@@ -207,7 +244,12 @@ const AdminComplaintCasePage = () => {
                       placeholder={t('admin_appeal_reason_ph', 'Kullanıcıya iletilecek gerekçe (en az 3 karakter)')}
                     />
                     {decideAppeal.isError && (
-                      <Alert message={getErrorMessage(decideAppeal.error, t('admin_appeal_decision_error', 'İtiraz kararı kaydedilemedi.'))} />
+                      <Alert
+                        message={getErrorMessage(
+                          decideAppeal.error,
+                          t('admin_appeal_decision_error', 'İtiraz kararı kaydedilemedi.'),
+                        )}
+                      />
                     )}
                     <div className="flex flex-wrap justify-end gap-2">
                       <Button
@@ -218,7 +260,11 @@ const AdminComplaintCasePage = () => {
                       >
                         {t('admin_appeal_reject', 'İtirazı reddet')}
                       </Button>
-                      <Button size="sm" disabled={decideAppeal.isPending || appealTooShort} onClick={() => decideAppeal.mutate({ decision: 'APPROVED' })}>
+                      <Button
+                        size="sm"
+                        disabled={decideAppeal.isPending || appealTooShort}
+                        onClick={() => decideAppeal.mutate({ decision: 'APPROVED' })}
+                      >
                         {t('admin_appeal_approve', 'İtirazı onayla, yaptırımı kaldır')}
                       </Button>
                     </div>
@@ -233,9 +279,15 @@ const AdminComplaintCasePage = () => {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {[
-                    [t('admin_ladder_warnings', 'Aktif uyarı'), `${ladder.effectiveWarnings} / ${ladder.warningEscalationThreshold}`],
+                    [
+                      t('admin_ladder_warnings', 'Aktif uyarı'),
+                      `${ladder.effectiveWarnings} / ${ladder.warningEscalationThreshold}`,
+                    ],
                     [t('admin_ladder_upheld', 'Onaylı şikayet'), ladder.upheldComplaintCount],
-                    [t('admin_ladder_temp_bans', 'Önceki geçici kısıtlama'), `${ladder.priorTempBanCount} / ${ladder.tempBansBeforePermBan}`],
+                    [
+                      t('admin_ladder_temp_bans', 'Önceki geçici kısıtlama'),
+                      `${ladder.priorTempBanCount} / ${ladder.tempBansBeforePermBan}`,
+                    ],
                   ].map(([label, value]) => (
                     <div key={label}>
                       <p className="text-sm text-text-tertiary">{label}</p>
@@ -244,8 +296,12 @@ const AdminComplaintCasePage = () => {
                   ))}
                 </div>
                 <div>
-                  <p className="text-sm text-text-tertiary">{t('admin_ladder_recommended_label', 'Yaptırım basamağına göre sıradaki adım')}</p>
-                  <p className="mt-0.5 text-base font-semibold text-text-primary">{enumLabel(t, 'penalty', ladder.recommendedAction)}</p>
+                  <p className="text-sm text-text-tertiary">
+                    {t('admin_ladder_recommended_label', 'Yaptırım basamağına göre sıradaki adım')}
+                  </p>
+                  <p className="mt-0.5 text-base font-semibold text-text-primary">
+                    {enumLabel(t, 'penalty', ladder.recommendedAction)}
+                  </p>
                   <p className="mt-0.5 text-sm text-text-secondary">{ladder.recommendationExplanation}</p>
                 </div>
                 <div>
@@ -259,19 +315,37 @@ const AdminComplaintCasePage = () => {
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     className={inputNormal}
-                    placeholder={t('admin_complaint_reason_ph', 'Taraflara gönderilecek bildirimde ve denetim kaydında yer alır.')}
+                    placeholder={t(
+                      'admin_complaint_reason_ph',
+                      'Taraflara gönderilecek bildirimde ve denetim kaydında yer alır.',
+                    )}
                   />
                 </div>
-                {apply.isError && <Alert message={getErrorMessage(apply.error, t('admin_complaint_step_error', 'Karar uygulanamadı.'))} />}
+                {apply.isError && (
+                  <Alert
+                    message={getErrorMessage(apply.error, t('admin_complaint_step_error', 'Karar uygulanamadı.'))}
+                  />
+                )}
                 <div className="flex flex-wrap justify-end gap-2">
-                  <Button variant="secondary" size="sm" disabled={apply.isPending || reasonTooShort} onClick={() => apply.mutate({ dismiss: true })}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={apply.isPending || reasonTooShort}
+                    onClick={() => apply.mutate({ dismiss: true })}
+                  >
                     {t('admin_complaint_dismiss_btn', 'Şikayeti reddet')}
                   </Button>
-                  <Button size="sm" disabled={apply.isPending || reasonTooShort} onClick={() => apply.mutate({ dismiss: false })}>
+                  <Button
+                    size="sm"
+                    disabled={apply.isPending || reasonTooShort}
+                    onClick={() => apply.mutate({ dismiss: false })}
+                  >
                     <Gavel className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                     {apply.isPending
                       ? t('saving', 'Uygulanıyor...')
-                      : t('admin_complaint_apply', 'Uygula: {{action}}', { action: enumLabel(t, 'penalty', ladder.recommendedAction) })}
+                      : t('admin_complaint_apply', 'Uygula: {{action}}', {
+                          action: enumLabel(t, 'penalty', ladder.recommendedAction),
+                        })}
                   </Button>
                 </div>
               </div>
@@ -282,14 +356,19 @@ const AdminComplaintCasePage = () => {
             <AdminSection title={t('admin_ladder_history', 'Şikayet edilenin geçmişi')} padding="none">
               <ul className="divide-y divide-border-light">
                 {ladder.recentHistory.map((h) => (
-                  <li key={h.complaintId} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
+                  <li
+                    key={h.complaintId}
+                    className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"
+                  >
                     <div className="min-w-0">
                       <AdminComplaintLink id={h.complaintId} label={h.reason || h.complaintId} />
                       <p className="text-text-tertiary">{fmtDateTime(h.createdAt)}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                       <AdminStatusDot group="complaintStatus" value={h.status} />
-                      {h.penaltyAction && h.penaltyAction !== 'NONE' && <AdminStatusDot group="penalty" value={h.penaltyAction} />}
+                      {h.penaltyAction && h.penaltyAction !== 'NONE' && (
+                        <AdminStatusDot group="penalty" value={h.penaltyAction} />
+                      )}
                     </div>
                   </li>
                 ))}

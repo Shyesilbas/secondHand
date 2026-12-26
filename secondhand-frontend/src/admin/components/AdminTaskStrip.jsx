@@ -22,16 +22,20 @@ const AdminTaskStrip = ({ task, label }) => {
   const [assignOpen, setAssignOpen] = useState(false);
 
   const claim = useAdminMutation(() => adminApi.claimTask(task.id), {
-    onSuccess: () => showSuccess(t('admin_task_claimed_title', 'Görev üstlenildi'), t('admin_task_claimed', 'Kayıt artık sizin üzerinizde.')),
-    onError: (err) => showError(t('admin_task_claim_error_title', 'Üstlenilemedi'), getErrorMessage(err, t('admin_task_claim_error', 'Görev üstlenilemedi.'))),
+    onSuccess: () =>
+      showSuccess(
+        t('admin_task_claimed_title', 'Görev üstlenildi'),
+        t('admin_task_claimed', 'Kayıt artık sizin üzerinizde.'),
+      ),
+    onError: (err) =>
+      showError(
+        t('admin_task_claim_error_title', 'Üstlenilemedi'),
+        getErrorMessage(err, t('admin_task_claim_error', 'Görev üstlenilemedi.')),
+      ),
   });
 
   if (!task) {
-    return (
-      <p className="text-sm text-text-tertiary">
-        {t('admin_task_strip_none', 'Bu kayıt için açık görev yok.')}
-      </p>
-    );
+    return <p className="text-sm text-text-tertiary">{t('admin_task_strip_none', 'Bu kayıt için açık görev yok.')}</p>;
   }
 
   const live = task.status === 'OPEN' || task.status === 'IN_PROGRESS';
@@ -52,7 +56,9 @@ const AdminTaskStrip = ({ task, label }) => {
             : t('admin_task_in_pool', 'Havuzda, atama bekliyor')}
         </span>
         {sla && (
-          <span className={`inline-flex items-center gap-1 tabular-nums ${sla.overdue ? 'text-status-error-text' : 'text-status-warning-text'}`}>
+          <span
+            className={`inline-flex items-center gap-1 tabular-nums ${sla.overdue ? 'text-status-error-text' : 'text-status-warning-text'}`}
+          >
             <Clock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
             {sla.text}
           </span>

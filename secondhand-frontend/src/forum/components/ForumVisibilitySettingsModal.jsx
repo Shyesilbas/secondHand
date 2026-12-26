@@ -5,7 +5,7 @@ import { Button, Modal } from '../../common/components/ui/index.js';
 import {
   getForumVisibilitySettings,
   setForumCommentAuthorVisibility,
-  setForumThreadAuthorVisibility
+  setForumThreadAuthorVisibility,
 } from '../utils/forumVisibilitySettings.js';
 import { FORUM_AUTHOR_VISIBILITY } from '../forumConstants.js';
 

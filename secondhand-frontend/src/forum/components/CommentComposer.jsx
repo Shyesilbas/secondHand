@@ -7,7 +7,15 @@ import { inputNormal } from '../../common/components/forms/inputStyles.js';
 const MAX_LENGTH = 4000;
 
 /** Text field of a new comment or a reply; the buttons appear once there is something to send or cancel. */
-export const CommentComposer = ({ value, onChange, onSubmit, onCancel, placeholder, submitLabel, autoFocus = false }) => {
+export const CommentComposer = ({
+  value,
+  onChange,
+  onSubmit,
+  onCancel,
+  placeholder,
+  submitLabel,
+  autoFocus = false,
+}) => {
   const { t } = useTranslation();
   const [sending, setSending] = useState(false);
   const hasText = Boolean(value.trim());
@@ -37,7 +45,11 @@ export const CommentComposer = ({ value, onChange, onSubmit, onCancel, placehold
       />
       {(hasText || onCancel) && (
         <div className="mt-2.5 flex justify-end gap-2">
-          {onCancel && <Button variant="soft" onClick={onCancel} disabled={sending}>{t('give_up', 'Vazgeç')}</Button>}
+          {onCancel && (
+            <Button variant="soft" onClick={onCancel} disabled={sending}>
+              {t('give_up', 'Vazgeç')}
+            </Button>
+          )}
           <Button onClick={submit} disabled={sending || !hasText}>
             {sending ? t('sending', 'Gönderiliyor...') : submitLabel}
           </Button>

@@ -47,7 +47,11 @@ const AdminSearchField = ({ value, onSearch, placeholder, className = 'relative 
         send(text);
       }}
     >
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" strokeWidth={1.5} aria-hidden />
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary"
+        strokeWidth={1.5}
+        aria-hidden
+      />
       <input
         type="text"
         inputMode="search"

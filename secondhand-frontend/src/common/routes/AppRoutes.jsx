@@ -209,7 +209,10 @@ const AppRoutes = () => {
           <Route path={ROUTES.MY_RESTRICTIONS} element={<MyRestrictionsPage />} />
           <Route path={ROUTES.FAVORITES} element={<FavoritesPage />} />
           <Route path={ROUTES.CREATE_LISTING} element={<CreateListingPage />} />
-          <Route path={ROUTES.CREATE_LISTING_SUBTYPE(':listingType')} element={<Navigate to={ROUTES.CREATE_LISTING} replace />} />
+          <Route
+            path={ROUTES.CREATE_LISTING_SUBTYPE(':listingType')}
+            element={<Navigate to={ROUTES.CREATE_LISTING} replace />}
+          />
           <Route path={ROUTES.PAY_LISTING_FEE} element={<PayListingFeePage />} />
           <Route path={ROUTES.PAYMENT_METHODS} element={<PaymentMethodsPage />} />
           <Route path={ROUTES.EWALLET} element={<PaymentMethodsPage />} />

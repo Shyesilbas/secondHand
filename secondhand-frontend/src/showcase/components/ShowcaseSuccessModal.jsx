@@ -7,14 +7,7 @@ import { useRequiredAgreements } from '../../agreements/hooks/useAgreements.js';
 import { agreementLabel } from '../../agreements/agreements.js';
 import AgreementModal from '../../agreements/components/AgreementModal.jsx';
 
-const ShowcaseSuccessModal = ({
-  isOpen,
-  onClose,
-  listingTitle,
-  days,
-  pricePaid,
-  isExtension = false
-}) => {
+const ShowcaseSuccessModal = ({ isOpen, onClose, listingTitle, days, pricePaid, isExtension = false }) => {
   const { t } = useTranslation();
   const [selectedAgreement, setSelectedAgreement] = useState(null);
   const { agreements: paymentAgreements = [] } = useRequiredAgreements('ONLINE_PAYMENT');
@@ -38,11 +31,7 @@ const ShowcaseSuccessModal = ({
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <CheckCircle2
-              className="mt-0.5 h-6 w-6 shrink-0 text-status-success"
-              strokeWidth={1.5}
-              aria-hidden
-            />
+            <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-status-success" strokeWidth={1.5} aria-hidden />
             <p className="text-base text-text-secondary">
               {listingTitle ? (
                 <>
@@ -50,14 +39,8 @@ const ShowcaseSuccessModal = ({
                 </>
               ) : null}
               {isExtension
-                ? t(
-                  'showcase_extended_desc',
-                  'ilanınızın vitrin süresi başarıyla uzatıldı.'
-                )
-                : t(
-                  'showcase_success_desc',
-                  'ilanınız öne çıkarıldı.'
-                )}
+                ? t('showcase_extended_desc', 'ilanınızın vitrin süresi başarıyla uzatıldı.')
+                : t('showcase_success_desc', 'ilanınız öne çıkarıldı.')}
             </p>
           </div>
 
@@ -68,7 +51,9 @@ const ShowcaseSuccessModal = ({
                   <dt className="text-text-secondary">
                     {isExtension ? t('added_duration', 'Eklenen Süre') : t('showcase_duration', 'Vitrin Süresi')}
                   </dt>
-                  <dd className="font-semibold tabular-nums text-text-primary">{t('days_count', { count: days, defaultValue: '{{count}} Gün' })}</dd>
+                  <dd className="font-semibold tabular-nums text-text-primary">
+                    {t('days_count', { count: days, defaultValue: '{{count}} Gün' })}
+                  </dd>
                 </div>
               )}
               {pricePaid && (
@@ -89,19 +74,10 @@ const ShowcaseSuccessModal = ({
               </span>
               <div>
                 {paymentAgreements.map((agreement) => (
-                  <div
-                    key={agreement.agreementId}
-                    className="flex items-center justify-between gap-2 py-1.5 text-sm"
-                  >
+                  <div key={agreement.agreementId} className="flex items-center justify-between gap-2 py-1.5 text-sm">
                     <div className="flex min-w-0 items-center gap-2">
-                      <FileCheck2
-                        className="h-3.5 w-3.5 shrink-0 text-status-success"
-                        strokeWidth={1.5}
-                        aria-hidden
-                      />
-                      <span className="truncate text-text-primary">
-                        {agreementLabel(t, agreement.agreementType)}
-                      </span>
+                      <FileCheck2 className="h-3.5 w-3.5 shrink-0 text-status-success" strokeWidth={1.5} aria-hidden />
+                      <span className="truncate text-text-primary">{agreementLabel(t, agreement.agreementType)}</span>
                     </div>
                     <button
                       type="button"

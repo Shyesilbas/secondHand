@@ -21,21 +21,17 @@ const MyShowcasesPanel = ({ userId }) => {
   const [confirmCancelId, setConfirmCancelId] = useState(null);
   const [activeExtendShowcase, setActiveExtendShowcase] = useState(null);
 
-  const {
-    showcases,
-    isLoading,
-    error,
-    cancelShowcase,
-    isMutating,
-    cancelError,
-    refresh,
-  } = useMyShowcases(userId);
+  const { showcases, isLoading, error, cancelShowcase, isMutating, cancelError, refresh } = useMyShowcases(userId);
 
   const actionError = localError || cancelError || error;
 
   // The number of days is chosen in the dialog, next to its price.
   const handleExtend = (showcase) =>
-    setActiveExtendShowcase({ id: showcase.id, listingId: showcase.listing?.id, listingTitle: showcase.listing?.title || '' });
+    setActiveExtendShowcase({
+      id: showcase.id,
+      listingId: showcase.listing?.id,
+      listingTitle: showcase.listing?.title || '',
+    });
 
   const handleCancel = async () => {
     if (!confirmCancelId) return;
@@ -91,19 +87,16 @@ const MyShowcasesPanel = ({ userId }) => {
           <p className="mt-0.5 text-sm text-text-tertiary">
             {t(
               'manage_and_track_your_active_listing_pro',
-              'Aktif ilan promosyonlarınızı ve görsel öne çıkarmalarınızı yönetin ve takip edin.'
+              'Aktif ilan promosyonlarınızı ve görsel öne çıkarmalarınızı yönetin ve takip edin.',
             )}
           </p>
         </div>
-        <Tabs
-          ariaLabel={t('my_showcases', 'Vitrinlerim')}
-          items={tabs}
-          activeKey={activeTab}
-          onChange={setActiveTab}
-        />
+        <Tabs ariaLabel={t('my_showcases', 'Vitrinlerim')} items={tabs} activeKey={activeTab} onChange={setActiveTab} />
       </div>
       {actionError && (
-        <div className="mt-4"><Alert message={actionError} /></div>
+        <div className="mt-4">
+          <Alert message={actionError} />
+        </div>
       )}
       <div className="mt-5">
         {isLoading ? (
@@ -116,8 +109,14 @@ const MyShowcasesPanel = ({ userId }) => {
               activeTab === 'expired'
                 ? t('no_expired_showcases', 'Süresi dolmuş vitrin ilanınız bulunmuyor.')
                 : activeTab === 'active'
-                ? t('no_active_showcases', 'Şu anda yayında olan vitrin ilanınız yok. İlanlarınızı vitrine taşıyarak daha hızlı satış yapabilirsiniz.')
-                : t('no_showcases_desc', 'İlanlarınızı vitrine taşıyarak ana sayfa ve arama sonuçlarında en üst sıralarda gösterin.')
+                  ? t(
+                      'no_active_showcases',
+                      'Şu anda yayında olan vitrin ilanınız yok. İlanlarınızı vitrine taşıyarak daha hızlı satış yapabilirsiniz.',
+                    )
+                  : t(
+                      'no_showcases_desc',
+                      'İlanlarınızı vitrine taşıyarak ana sayfa ve arama sonuçlarında en üst sıralarda gösterin.',
+                    )
             }
           />
         ) : (
@@ -135,13 +134,19 @@ const MyShowcasesPanel = ({ userId }) => {
                 <li key={showcase.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded bg-secondary-200 text-text-muted">
                     {thumbUrl ? (
-                      <img src={thumbUrl} alt="" className={`h-full w-full object-cover ${showcase.isExpired ? 'opacity-60 grayscale' : ''}`} />
+                      <img
+                        src={thumbUrl}
+                        alt=""
+                        className={`h-full w-full object-cover ${showcase.isExpired ? 'opacity-60 grayscale' : ''}`}
+                      />
                     ) : (
                       <ImageIcon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
                     )}
                   </div>
                   <div className="min-w-0 flex-1 basis-48">
-                    <h3 className="truncate text-sm font-medium text-text-primary" title={title}>{title}</h3>
+                    <h3 className="truncate text-sm font-medium text-text-primary" title={title}>
+                      {title}
+                    </h3>
                     <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm tabular-nums text-text-tertiary">
                       <span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden />
                       <span className={endsSoon ? 'text-status-warning-text' : ''}>{statusText}</span>
@@ -153,7 +158,12 @@ const MyShowcasesPanel = ({ userId }) => {
                   </div>
                   <div className="flex items-center gap-1">
                     {!showcase.isExpired && (
-                      <Button variant="ghost" size="sm" onClick={() => setConfirmCancelId(showcase.id)} disabled={isMutating}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setConfirmCancelId(showcase.id)}
+                        disabled={isMutating}
+                      >
                         {t('cancel_showcase', 'Vitrini İptal Et')}
                       </Button>
                     )}
@@ -188,7 +198,7 @@ const MyShowcasesPanel = ({ userId }) => {
         <p className="text-base text-text-secondary">
           {t(
             'are_you_sure_you_want_to_stop_boosting_t',
-            'Bu ilanı öne çıkarmayı durdurmak istediğinize emin misiniz? Bu, ilanı derhal tüm premium vitrin alanlarından kaldıracaktır.'
+            'Bu ilanı öne çıkarmayı durdurmak istediğinize emin misiniz? Bu, ilanı derhal tüm premium vitrin alanlarından kaldıracaktır.',
           )}
         </p>
       </Modal>

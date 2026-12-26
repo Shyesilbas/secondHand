@@ -34,7 +34,10 @@ const AdminUsersPage = () => {
     <div className="space-y-6">
       <PageHeader
         title={t('admin_users_title', 'Kullanıcılar')}
-        subtitle={t('admin_users_subtitle', 'Kullanıcıyı açarak geçmişini, kayıtlarını ve hesap işlemlerini tek sayfada görün.')}
+        subtitle={t(
+          'admin_users_subtitle',
+          'Kullanıcıyı açarak geçmişini, kayıtlarını ve hesap işlemlerini tek sayfada görün.',
+        )}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -44,9 +47,16 @@ const AdminUsersPage = () => {
           placeholder={t('admin_users_search', 'Ad, soyad, e-posta veya telefon')}
           className="relative min-w-0 flex-1 sm:max-w-sm"
         />
-        <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className={selectCompact} aria-label={t('admin_filter_status', 'Durum')}>
+        <select
+          value={filters.status}
+          onChange={(e) => setFilter('status', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_filter_status', 'Durum')}
+        >
           {enumOptions(t, 'accountStatus', t('admin_all_statuses', 'Tüm durumlar')).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
         <label className="inline-flex h-9 items-center gap-2 px-2 text-sm text-text-secondary">
@@ -86,11 +96,16 @@ const AdminUsersPage = () => {
                 </Link>
                 <p className="truncate text-text-tertiary">{u.email}</p>
               </AdminCell>
-              <AdminCell><AdminStatusDot group="accountStatus" value={u.accountStatus} /></AdminCell>
+              <AdminCell>
+                <AdminStatusDot group="accountStatus" value={u.accountStatus} />
+              </AdminCell>
               <AdminCell>
                 {u.chatRestricted || u.listingRestricted ? (
                   <span className="text-text-secondary">
-                    {[u.chatRestricted && t('admin_restrict_chat', 'Mesajlaşma'), u.listingRestricted && t('admin_restrict_listing', 'İlan verme')]
+                    {[
+                      u.chatRestricted && t('admin_restrict_chat', 'Mesajlaşma'),
+                      u.listingRestricted && t('admin_restrict_listing', 'İlan verme'),
+                    ]
                       .filter(Boolean)
                       .join(', ')}
                     <span className="block tabular-nums text-text-tertiary">{fmtDateTime(u.bannedUntil)}</span>
@@ -99,7 +114,9 @@ const AdminUsersPage = () => {
                   <span className="text-text-tertiary">-</span>
                 )}
               </AdminCell>
-              <AdminCell align="right" className="tabular-nums">{u.warningCount}</AdminCell>
+              <AdminCell align="right" className="tabular-nums">
+                {u.warningCount}
+              </AdminCell>
             </tr>
           ))}
         </AdminTable>

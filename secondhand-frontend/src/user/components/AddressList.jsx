@@ -18,7 +18,7 @@ const AddressList = memo(({ isActive }) => {
     addAddress,
     updateAddress,
     selectMainAddress,
-    deleteAddress
+    deleteAddress,
   } = useAddresses({ enabled: isActive });
 
   const { showSuccess, showError, showConfirmation } = useNotification();
@@ -37,10 +37,7 @@ const AddressList = memo(({ isActive }) => {
       try {
         await addAddress(addressData);
         setShowAddAddress(false);
-        showSuccess(
-          t('address_added_title', 'Adres Eklendi'),
-          t('address_added_desc', 'Adresiniz başarıyla eklendi.')
-        );
+        showSuccess(t('address_added_title', 'Adres Eklendi'), t('address_added_desc', 'Adresiniz başarıyla eklendi.'));
       } catch (err) {
         logger.error('Failed to add address:', err);
         setAddError(t('failed_to_add_address', 'Adres eklenirken bir hata oluştu.'));
@@ -48,7 +45,7 @@ const AddressList = memo(({ isActive }) => {
         setAdding(false);
       }
     },
-    [addAddress, showSuccess, t]
+    [addAddress, showSuccess, t],
   );
 
   const handleUpdateAddress = useCallback(
@@ -61,7 +58,7 @@ const AddressList = memo(({ isActive }) => {
         setSelectedAddress(null);
         showSuccess(
           t('address_updated_title', 'Adres Güncellendi'),
-          t('address_updated_desc', 'Adresiniz başarıyla güncellendi.')
+          t('address_updated_desc', 'Adresiniz başarıyla güncellendi.'),
         );
       } catch (err) {
         logger.error('Failed to update address:', err);
@@ -70,7 +67,7 @@ const AddressList = memo(({ isActive }) => {
         setUpdating(false);
       }
     },
-    [updateAddress, selectedAddress, showSuccess, t]
+    [updateAddress, selectedAddress, showSuccess, t],
   );
 
   const handleSelectAsMain = useCallback(
@@ -79,46 +76,40 @@ const AddressList = memo(({ isActive }) => {
         await selectMainAddress(addressId);
         showSuccess(
           t('main_address_set_title', 'Varsayılan Adres Belirlendi'),
-          t('main_address_set_desc', 'Seçilen adres varsayılan teslimat adresi olarak ayarlandı.')
+          t('main_address_set_desc', 'Seçilen adres varsayılan teslimat adresi olarak ayarlandı.'),
         );
       } catch (err) {
         logger.error('Failed to select main address:', err);
         showError(
           t('error', 'Hata'),
-          getErrorMessage(err, t('failed_to_set_main_address', 'Varsayılan adres güncellenemedi.'))
+          getErrorMessage(err, t('failed_to_set_main_address', 'Varsayılan adres güncellenemedi.')),
         );
       }
     },
-    [selectMainAddress, showSuccess, showError, t]
+    [selectMainAddress, showSuccess, showError, t],
   );
 
   const handleDeleteAddress = useCallback(
     (addressId) => {
       showConfirmation(
         t('delete_address_title', 'Adresi Sil'),
-        t(
-          'delete_address_confirm',
-          'Bu adresi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.'
-        ),
+        t('delete_address_confirm', 'Bu adresi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.'),
         async () => {
           try {
             await deleteAddress(addressId);
             showSuccess(
               t('address_deleted_title', 'Adres Silindi'),
-              t('address_deleted_desc', 'Adresiniz başarıyla silindi.')
+              t('address_deleted_desc', 'Adresiniz başarıyla silindi.'),
             );
           } catch (err) {
             logger.error('Failed to delete address:', err);
-            showError(
-              t('error', 'Hata'),
-              getErrorMessage(err, t('failed_to_delete_address', 'Adres silinemedi.'))
-            );
+            showError(t('error', 'Hata'), getErrorMessage(err, t('failed_to_delete_address', 'Adres silinemedi.')));
           }
         },
-        { confirmLabel: t('delete', 'Sil'), danger: true }
+        { confirmLabel: t('delete', 'Sil'), danger: true },
       );
     },
-    [deleteAddress, showConfirmation, showSuccess, showError, t]
+    [deleteAddress, showConfirmation, showSuccess, showError, t],
   );
 
   const handleEditAddress = useCallback((address) => {
@@ -146,11 +137,7 @@ const AddressList = memo(({ isActive }) => {
       {addresses.length > 0 && (
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-text-tertiary">{t('main_address_hint', 'Ödemede önce ana adresin seçilir.')}</p>
-          <Button
-            size="lg"
-            onClick={handleAddClick}
-            className="shrink-0"
-          >
+          <Button size="lg" onClick={handleAddClick} className="shrink-0">
             <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             <span>{t('add_address', 'Adres Ekle')}</span>
           </Button>
@@ -181,21 +168,15 @@ const AddressList = memo(({ isActive }) => {
           <SkeletonList />
         </div>
       ) : error ? (
-        <Alert
-          type="error"
-          message={t('failed_to_load_addresses', 'Adresler yüklenemedi.')}
-        />
+        <Alert type="error" message={t('failed_to_load_addresses', 'Adresler yüklenemedi.')} />
       ) : addresses.length === 0 ? (
         <EmptyState
           icon={MapPin}
           title={t('no_addresses_found', 'Kayıtlı adres bulunamadı')}
-          description={t(
-            'no_addresses_found_add_your_first_addres',
-            'Adres bulunamadı. İlk adresinizi ekleyin!'
-          )}
+          description={t('no_addresses_found_add_your_first_addres', 'Adres bulunamadı. İlk adresinizi ekleyin!')}
           primaryAction={{
             label: t('add_address', 'Adres Ekle'),
-            onClick: handleAddClick
+            onClick: handleAddClick,
           }}
         />
       ) : (

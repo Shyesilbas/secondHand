@@ -1,24 +1,22 @@
-
-
 const FavoriteRequestDTO = {
- listingId: '',
+  listingId: '',
 };
 
 export const FavoriteStatsDTO = {
- listingId: '',
- favoriteCount: 0,
- isFavorited: false,
+  listingId: '',
+  favoriteCount: 0,
+  isFavorited: false,
 };
 
 export const createFavoriteRequest = (listingId) => {
- if (!listingId) {
- throw new Error('Listing ID is required');
- }
- 
- return {
- ...FavoriteRequestDTO,
- listingId: listingId.toString().trim(),
- };
+  if (!listingId) {
+    throw new Error('Listing ID is required');
+  }
+
+  return {
+    ...FavoriteRequestDTO,
+    listingId: listingId.toString().trim(),
+  };
 };
 
 /**

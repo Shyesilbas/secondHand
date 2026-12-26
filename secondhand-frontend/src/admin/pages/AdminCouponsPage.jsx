@@ -23,7 +23,7 @@ import {
   hasLiveAudienceStats,
   CouponFieldError,
   isDormantAudience,
-  numOrUndef
+  numOrUndef,
 } from '../utils/couponFormUtils.js';
 
 const DEFAULTS = { code: '', active: '', page: 0 };
@@ -48,7 +48,12 @@ const AdminCouponsPage = () => {
 
   const showSaveError = (title, e, fallback) => {
     const fieldErrors = e?.validationErrors;
-    if (fieldErrors && typeof fieldErrors === 'object' && !Array.isArray(fieldErrors) && Object.keys(fieldErrors).length) {
+    if (
+      fieldErrors &&
+      typeof fieldErrors === 'object' &&
+      !Array.isArray(fieldErrors) &&
+      Object.keys(fieldErrors).length
+    ) {
       setFormErrors(fieldErrors);
     }
     showError(title, getErrorMessage(e, fallback));
@@ -64,7 +69,7 @@ const AdminCouponsPage = () => {
   const { data: audienceStats, isFetching: audienceStatsLoading } = useCouponAudienceStats(
     form.audience,
     effectiveDays,
-    Boolean(modal) && hasLiveAudienceStats(form.audience)
+    Boolean(modal) && hasLiveAudienceStats(form.audience),
   );
 
   const setAudienceSelection = useCallback(
@@ -78,7 +83,7 @@ const AdminCouponsPage = () => {
             eligibleUserIdsText: '',
             ...FIRST_ORDER_PRESET,
             title: t(FIRST_ORDER_PRESET.titleKey),
-            description: t(FIRST_ORDER_PRESET.descriptionKey)
+            description: t(FIRST_ORDER_PRESET.descriptionKey),
           };
         }
         if (value === 'ALL_USERS') {
@@ -90,13 +95,13 @@ const AdminCouponsPage = () => {
             audience: value,
             forAllUsers: false,
             eligibleUserIdsText: '',
-            inactivityDays: p.inactivityDays || '30'
+            inactivityDays: p.inactivityDays || '30',
           };
         }
         return { ...p, audience: value, forAllUsers: false };
       });
     },
-    [t]
+    [t],
   );
 
   const closeCouponModal = useCallback(() => {
@@ -111,7 +116,11 @@ const AdminCouponsPage = () => {
       closeCouponModal();
     },
     onError: (e) =>
-      showSaveError(t('admin_coupon_create_failed', 'Kupon oluşturulamadı'), e, t('admin_coupon_create_failed_desc', 'Kupon oluşturulurken bir hata oluştu.'))
+      showSaveError(
+        t('admin_coupon_create_failed', 'Kupon oluşturulamadı'),
+        e,
+        t('admin_coupon_create_failed_desc', 'Kupon oluşturulurken bir hata oluştu.'),
+      ),
   });
 
   const updateMut = useAdminMutation(({ id, body }) => adminCouponApi.update(id, body), {
@@ -120,7 +129,11 @@ const AdminCouponsPage = () => {
       closeCouponModal();
     },
     onError: (e) =>
-      showSaveError(t('admin_coupon_update_failed', 'Kupon güncellenemedi'), e, t('admin_coupon_update_failed_desc', 'Kupon güncellenirken bir hata oluştu.'))
+      showSaveError(
+        t('admin_coupon_update_failed', 'Kupon güncellenemedi'),
+        e,
+        t('admin_coupon_update_failed_desc', 'Kupon güncellenirken bir hata oluştu.'),
+      ),
   });
 
   const openCreate = () => {
@@ -167,7 +180,13 @@ const AdminCouponsPage = () => {
     const code = filters.code.trim().toLowerCase();
     return [...coupons]
       .sort((a, b) => String(b.code || '').localeCompare(String(a.code || '')))
-      .filter((c) => !code || String(c.code || '').toLowerCase().includes(code))
+      .filter(
+        (c) =>
+          !code ||
+          String(c.code || '')
+            .toLowerCase()
+            .includes(code),
+      )
       .filter((c) => filters.active === '' || String(Boolean(c.active)) === filters.active);
   }, [coupons, filters.code, filters.active]);
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
@@ -199,7 +218,9 @@ const AdminCouponsPage = () => {
           aria-label={t('admin_filter_status', 'Durum')}
         >
           {enumOptions(t, 'couponActive', t('admin_all_statuses', 'Tüm durumlar')).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
       </div>
@@ -209,7 +230,9 @@ const AdminCouponsPage = () => {
         isEmpty={pageRows.length === 0}
         emptyIcon={Tag}
         emptyTitle={coupons.length ? t('no_coupon_code_matches') : t('no_coupons_yet_create_one_with_new_coupo')}
-        emptyDescription={coupons.length ? t('admin_coupon_empty_filtered', 'Seçili filtrelere uyan kupon yok.') : undefined}
+        emptyDescription={
+          coupons.length ? t('admin_coupon_empty_filtered', 'Seçili filtrelere uyan kupon yok.') : undefined
+        }
       >
         <AdminCouponsTable
           rows={pageRows}

@@ -18,10 +18,15 @@ const useList = (key, fn, options = {}) =>
 export const useAdminNavCounts = () =>
   useQuery({ queryKey: K.navCounts, queryFn: adminApi.getNavCounts, staleTime: 15 * SECOND_MS, ...LIVE });
 
-export const useAdminAccounts = () => useQuery({ queryKey: K.accounts, queryFn: adminApi.listAccounts, staleTime: 30 * SECOND_MS });
+export const useAdminAccounts = () =>
+  useQuery({ queryKey: K.accounts, queryFn: adminApi.listAccounts, staleTime: 30 * SECOND_MS });
 
 export const useAdminAccountMonthlyStats = (id) =>
-  useQuery({ queryKey: K.accountMonthlyStats(id), queryFn: () => adminApi.getAccountMonthlyStats(id), enabled: Boolean(id) });
+  useQuery({
+    queryKey: K.accountMonthlyStats(id),
+    queryFn: () => adminApi.getAccountMonthlyStats(id),
+    enabled: Boolean(id),
+  });
 
 export const useAdminTasks = (filters) => useList(K.taskList(filters), () => adminApi.listTasks(filters), LIVE);
 
@@ -41,7 +46,8 @@ export const useAdminAppeals = (filters, options) =>
 export const useAdminComplaintCase = (id) =>
   useQuery({ queryKey: K.complaintCase(id), queryFn: () => adminApi.getComplaintCase(id), enabled: Boolean(id) });
 
-export const useAdminOrders = (filters, options) => useList(K.orderList(filters), () => adminApi.listOrders(filters), options);
+export const useAdminOrders = (filters, options) =>
+  useList(K.orderList(filters), () => adminApi.listOrders(filters), options);
 
 export const useAdminOrderDetail = (orderNumber) =>
   useQuery({
@@ -56,7 +62,8 @@ export const useAdminSupportRequests = (filters, options) =>
 export const useAdminSupportDetail = (id) =>
   useQuery({ queryKey: K.supportDetail(id), queryFn: () => adminApi.getSupportRequest(id), enabled: Boolean(id) });
 
-export const useAdminSanctions = (filters) => useList(K.sanctionList(filters), () => adminApi.listSanctions(filters), LIVE);
+export const useAdminSanctions = (filters) =>
+  useList(K.sanctionList(filters), () => adminApi.listSanctions(filters), LIVE);
 
 export const useAdminSanctionStats = () =>
   useQuery({ queryKey: K.sanctionStats, queryFn: adminApi.getSanctionStats, staleTime: 15 * SECOND_MS, ...LIVE });

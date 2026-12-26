@@ -3,7 +3,6 @@ import PageContainer from '../../common/components/layout/PageContainer.jsx';
 import { SkeletonGrid } from '../../common/components/ui/Skeleton.jsx';
 import { HOME_GRID_COLUMNS, HOME_GRID_GAP, HOME_GRID_SIZE } from './homeLayout.js';
 
-
 /** Home page section: title, optional one-line description, optional "see all" link. */
 const HomeSection = ({ title, description, linkTo, linkLabel, children }) => (
   <section>

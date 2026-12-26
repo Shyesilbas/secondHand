@@ -11,12 +11,31 @@ import { LISTING_STATUS } from '../types/index.js';
 // (deactivate, reactivate, markAsSold). An action is offered only when every selected listing allows it,
 // because the endpoint is all-or-nothing.
 const ACTIONS = [
-  { action: 'DEACTIVATE', from: [LISTING_STATUS.ACTIVE], icon: EyeOff, label: 'bulk_deactivate', done: 'bulk_deactivated' },
-  { action: 'REACTIVATE', from: [LISTING_STATUS.INACTIVE], icon: PlayCircle, label: 'bulk_reactivate', done: 'bulk_reactivated' },
-  { action: 'MARK_SOLD', from: [LISTING_STATUS.ACTIVE], icon: CheckCircle2, label: 'bulk_mark_sold', done: 'bulk_marked_sold' },
+  {
+    action: 'DEACTIVATE',
+    from: [LISTING_STATUS.ACTIVE],
+    icon: EyeOff,
+    label: 'bulk_deactivate',
+    done: 'bulk_deactivated',
+  },
+  {
+    action: 'REACTIVATE',
+    from: [LISTING_STATUS.INACTIVE],
+    icon: PlayCircle,
+    label: 'bulk_reactivate',
+    done: 'bulk_reactivated',
+  },
+  {
+    action: 'MARK_SOLD',
+    from: [LISTING_STATUS.ACTIVE],
+    icon: CheckCircle2,
+    label: 'bulk_mark_sold',
+    done: 'bulk_marked_sold',
+  },
 ];
 
-const LINK = 'rounded text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50';
+const LINK =
+  'rounded text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50';
 
 /**
  * Floating bar for My Listings select mode: the count, select this page / select all my listings / clear,
@@ -33,7 +52,7 @@ const MyListingsBulkBar = ({
   onSelectAll,
   onClear,
   onClose,
-  onDone
+  onDone,
 }) => {
   const { t } = useTranslation();
   const notification = useNotification();
@@ -98,7 +117,12 @@ const MyListingsBulkBar = ({
                 </button>
               )}
               {!allSelected && (
-                <button type="button" onClick={onSelectAll} disabled={selectingAll || totalCount === 0} className={LINK}>
+                <button
+                  type="button"
+                  onClick={onSelectAll}
+                  disabled={selectingAll || totalCount === 0}
+                  className={LINK}
+                >
                   {selectingAll
                     ? t('bulk_selecting_all')
                     : t(isFiltered ? 'bulk_select_all_matching' : 'bulk_select_all_mine', { count: totalCount })}

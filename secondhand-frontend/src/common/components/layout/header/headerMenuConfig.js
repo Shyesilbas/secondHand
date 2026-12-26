@@ -1,6 +1,26 @@
 import {
-  Banknote, Bell, Bookmark, ChartNoAxesColumn, CircleUser, Flag, HandCoins, Heart, LifeBuoy, Mail, Megaphone,
-  MessageSquare, Package, ReceiptText, Shield, ShieldAlert, Sparkles, Star, Tag, Ticket, Users, Wallet,
+  Banknote,
+  Bell,
+  Bookmark,
+  ChartNoAxesColumn,
+  CircleUser,
+  Flag,
+  HandCoins,
+  Heart,
+  LifeBuoy,
+  Mail,
+  Megaphone,
+  MessageSquare,
+  Package,
+  ReceiptText,
+  Shield,
+  ShieldAlert,
+  Sparkles,
+  Star,
+  Tag,
+  Ticket,
+  Users,
+  Wallet,
 } from 'lucide-react';
 import { matchPath } from 'react-router-dom';
 import { ROUTES } from '../../../constants/routes.js';
@@ -58,7 +78,7 @@ const NOT_A_LISTING = [ROUTES.LISTINGS_PREFILTER, ROUTES.CREATE_LISTING];
 
 /** Id in the path of a listing detail page; null on every other page. */
 export const getDetailListingId = (pathname) =>
-  NOT_A_LISTING.includes(pathname) ? null : matchPath(ROUTES.LISTING_DETAIL(':id'), pathname)?.params.id ?? null;
+  NOT_A_LISTING.includes(pathname) ? null : (matchPath(ROUTES.LISTING_DETAIL(':id'), pathname)?.params.id ?? null);
 
 /** The category bar shows on the home, listings and listing detail pages. */
 export const hasCategoryBar = (pathname) =>

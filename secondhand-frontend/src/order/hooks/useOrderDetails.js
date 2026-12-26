@@ -11,9 +11,7 @@ export const useOrderDetails = (orderId, isSellerView = false, options = {}) => 
 
   const queryFn = async () => {
     if (!orderId) return null;
-    return isSellerView
-      ? await orderService.getSellerOrderById(orderId)
-      : await orderService.getById(orderId);
+    return isSellerView ? await orderService.getSellerOrderById(orderId) : await orderService.getById(orderId);
   };
 
   const { data, isLoading, error, refetch } = useQuery({

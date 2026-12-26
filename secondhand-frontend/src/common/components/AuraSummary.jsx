@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Sparkles, AlertCircle } from 'lucide-react';
@@ -8,12 +8,7 @@ import Skeleton from './ui/Skeleton.jsx';
 import { QUERY_KEYS } from '../constants/queryKeys.js';
 import { MINUTE_MS } from '../constants/time.js';
 
-export const AuraSummary = ({
-  type = 'listing',
-  id,
-  title,
-  textClassName = 'text-sm'
-}) => {
+export const AuraSummary = ({ type = 'listing', id, title, textClassName = 'text-sm' }) => {
   const { t } = useTranslation();
   const containerRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -27,13 +22,17 @@ export const AuraSummary = ({
           observer.disconnect();
         }
       },
-      { rootMargin: '200px' }
+      { rootMargin: '200px' },
     );
     observer.observe(containerRef.current);
     return () => observer.disconnect();
   }, [isVisible]);
 
-  const { data: summaryData, isLoading, error } = useQuery({
+  const {
+    data: summaryData,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: QUERY_KEYS.ai.summary(type, id),
     queryFn: async () => {
       if (!id) return null;
@@ -47,7 +46,7 @@ export const AuraSummary = ({
     enabled: Boolean(id) && isVisible,
     staleTime: 5 * MINUTE_MS,
     gcTime: 10 * MINUTE_MS,
-    retry: 1
+    retry: 1,
   });
 
   const summary = typeof summaryData === 'string' ? summaryData : summaryData?.data || null;
@@ -77,11 +76,11 @@ export const AuraSummary = ({
       ) : error ? (
         <p className="flex items-center gap-2 text-sm text-text-tertiary">
           <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
-          <span>{t("aura_summary_unavailable", "Analiz şu anda yüklenemedi.")}</span>
+          <span>{t('aura_summary_unavailable', 'Analiz şu anda yüklenemedi.')}</span>
         </p>
       ) : (
         <p className={`max-w-prose whitespace-pre-line leading-relaxed text-text-secondary ${textClassName}`}>
-          {summary || t("aura_summary_preparing", "Bu ilan için otomatik Aura AI analizi hazırlanıyor.")}
+          {summary || t('aura_summary_preparing', 'Bu ilan için otomatik Aura AI analizi hazırlanıyor.')}
         </p>
       )}
 

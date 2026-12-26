@@ -25,15 +25,17 @@ export const getShippingStatusLabel = (t, enums, status) => {
 export const getPaymentStatusLabel = (t, enums, status) => {
   if (!status) return '';
   const normalized = statusUpper(status);
-  const key = normalized === PAYMENT_STATUSES.PAID
-    ? 'payment_status_completed'
-    : `payment_status_${normalized.toLowerCase()}`;
+  const key =
+    normalized === PAYMENT_STATUSES.PAID ? 'payment_status_completed' : `payment_status_${normalized.toLowerCase()}`;
   return translateIfPresent(t, key) || resolveEnumLabel(enums, 'paymentStatuses', status) || status;
 };
 
 export const getPaymentProviderLabel = (t, providerName) => {
   if (!providerName) return '';
-  const normalized = String(providerName).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  const normalized = String(providerName)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_');
   return translateIfPresent(t, `payment_provider_${normalized}`) || providerName;
 };
 

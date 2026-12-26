@@ -13,10 +13,10 @@ const ROW = 'flex items-center justify-between gap-4 py-2.5';
 const LABEL = 'text-sm text-text-secondary';
 const VALUE = 'text-sm font-medium tabular-nums text-text-primary';
 
-
-const bandLabel = (band, t) => (band.maxAmount == null
-  ? `${formatCurrency(band.minAmount, 'TRY')} ${t('fees_and_above', 've üzeri')}`
-  : `${formatCurrency(band.minAmount, 'TRY')} - ${formatCurrency(Number(band.maxAmount) - 0.01, 'TRY')}`);
+const bandLabel = (band, t) =>
+  band.maxAmount == null
+    ? `${formatCurrency(band.minAmount, 'TRY')} ${t('fees_and_above', 've üzeri')}`
+    : `${formatCurrency(band.minAmount, 'TRY')} - ${formatCurrency(Number(band.maxAmount) - 0.01, 'TRY')}`;
 
 const rateFor = (bands, amount) => {
   const band = [...bands].reverse().find((b) => Number(b.minAmount) <= amount);
@@ -50,13 +50,19 @@ const FeesPage = () => {
           <Alert
             type="error"
             message={t('fees_load_failed', 'Ücret bilgileri yüklenemedi.')}
-            action={<Button variant="secondary" size="sm" onClick={() => refetch()}>{t('retry', 'Tekrar dene')}</Button>}
+            action={
+              <Button variant="secondary" size="sm" onClick={() => refetch()}>
+                {t('retry', 'Tekrar dene')}
+              </Button>
+            }
           />
         )}
 
         {isLoading && (
           <div className="grid gap-6 md:grid-cols-2">
-            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-40 w-full" />)}
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-40 w-full" />
+            ))}
           </div>
         )}
 
@@ -65,7 +71,10 @@ const FeesPage = () => {
             <Card>
               <h2 className={H2}>{t('fees_commission_title', 'Satış komisyonu')}</h2>
               <p className="mt-1 text-sm text-text-tertiary">
-                {t('fees_commission_desc', 'Araç ve emlak dışındaki ilanlarda ilan ücreti alınmaz; satıştan, ürün tutarına göre komisyon kesilir.')}
+                {t(
+                  'fees_commission_desc',
+                  'Araç ve emlak dışındaki ilanlarda ilan ücreti alınmaz; satıştan, ürün tutarına göre komisyon kesilir.',
+                )}
               </p>
               <div className="mt-4 divide-y divide-border-light">
                 {schedule.commission.bands.map((band) => (
@@ -76,17 +85,23 @@ const FeesPage = () => {
                 ))}
               </div>
               <p className="mt-3 text-sm text-text-tertiary">
-                {t('fees_commission_base', 'Komisyon, kalem bazında alıcının ödediği tutar ve platform kupon payı üzerinden hesaplanır.')}
-                {' '}
-                {t('fees_commission_since', '{{date}} tarihinden itibaren oluşturulan siparişlere uygulanır.', { date: formatDate(schedule.commission.effectiveFrom) })}
+                {t(
+                  'fees_commission_base',
+                  'Komisyon, kalem bazında alıcının ödediği tutar ve platform kupon payı üzerinden hesaplanır.',
+                )}{' '}
+                {t('fees_commission_since', '{{date}} tarihinden itibaren oluşturulan siparişlere uygulanır.', {
+                  date: formatDate(schedule.commission.effectiveFrom),
+                })}
               </p>
             </Card>
 
             <Card>
               <h2 className={H2}>{t('fees_listing_title', 'İlan oluşturma ücreti')}</h2>
               <p className="mt-1 text-sm text-text-tertiary">
-                {t('fees_listing_desc', 'Yalnızca şu ilan türleri için alınır; bu ilanlardan satış komisyonu kesilmez:')}
-                {' '}
+                {t(
+                  'fees_listing_desc',
+                  'Yalnızca şu ilan türleri için alınır; bu ilanlardan satış komisyonu kesilmez:',
+                )}{' '}
                 {schedule.listingFee.feeBearingTypes.map(typeLabel).join(', ')}
               </p>
               <div className="mt-4 divide-y divide-border-light">
@@ -95,14 +110,21 @@ const FeesPage = () => {
                   <span className={VALUE}>{formatCurrency(schedule.listingFee.creationFee, 'TRY')}</span>
                 </div>
                 <div className={ROW}>
-                  <span className={LABEL}>{t('tax', 'Vergi')} (%{Number(schedule.listingFee.taxPercentage)})</span>
+                  <span className={LABEL}>
+                    {t('tax', 'Vergi')} (%{Number(schedule.listingFee.taxPercentage)})
+                  </span>
                   <span className={VALUE}>
-                    {formatCurrency(Number(schedule.listingFee.totalFee) - Number(schedule.listingFee.creationFee), 'TRY')}
+                    {formatCurrency(
+                      Number(schedule.listingFee.totalFee) - Number(schedule.listingFee.creationFee),
+                      'TRY',
+                    )}
                   </span>
                 </div>
                 <div className={ROW}>
                   <span className="text-sm font-semibold text-text-primary">{t('total', 'toplam')}</span>
-                  <span className="text-sm font-semibold tabular-nums text-text-price">{formatCurrency(schedule.listingFee.totalFee, 'TRY')}</span>
+                  <span className="text-sm font-semibold tabular-nums text-text-price">
+                    {formatCurrency(schedule.listingFee.totalFee, 'TRY')}
+                  </span>
                 </div>
               </div>
             </Card>
@@ -110,14 +132,23 @@ const FeesPage = () => {
             <Card>
               <h2 className={H2}>{t('fees_shipping_title', 'Kargo ücreti')}</h2>
               <p className="mt-1 text-sm text-text-tertiary">
-                {t('fees_shipping_desc', 'Kargo ile teslim edilen siparişlerde alıcıdan sipariş başına bir kez alınır; elden teslimde alınmaz. Sipariş tamamen iptal edilirse iade edilir.')}
+                {t(
+                  'fees_shipping_desc',
+                  'Kargo ile teslim edilen siparişlerde alıcıdan sipariş başına bir kez alınır; elden teslimde alınmaz. Sipariş tamamen iptal edilirse iade edilir.',
+                )}
               </p>
               <div className="mt-4">
-                <span className="text-xl font-semibold tabular-nums text-text-price">{formatCurrency(schedule.shippingFee, 'TRY')}</span>
+                <span className="text-xl font-semibold tabular-nums text-text-price">
+                  {formatCurrency(schedule.shippingFee, 'TRY')}
+                </span>
               </div>
               {schedule.freeShippingThreshold != null ? (
                 <p className={`${NOTE} mt-3`}>
-                  {t('fees_free_shipping', 'Bir satıcıdan yaptığınız alışverişin ürün tutarı (kupon sonrası) {{amount}} ve üzerindeyse kargo ücretsizdir. Bu durumda kargo ücretini satıcı karşılar ve satıcının ödemesinden kesilir.', { amount: formatCurrency(schedule.freeShippingThreshold, 'TRY') })}
+                  {t(
+                    'fees_free_shipping',
+                    'Bir satıcıdan yaptığınız alışverişin ürün tutarı (kupon sonrası) {{amount}} ve üzerindeyse kargo ücretsizdir. Bu durumda kargo ücretini satıcı karşılar ve satıcının ödemesinden kesilir.',
+                    { amount: formatCurrency(schedule.freeShippingThreshold, 'TRY') },
+                  )}
                 </p>
               ) : null}
             </Card>
@@ -146,12 +177,37 @@ const FeesPage = () => {
             <section>
               <h2 className={H2}>{t('fees_how_title', 'Komisyon nasıl hesaplanır?')}</h2>
               <ul className="mt-3 list-disc space-y-2 pl-5">
-                <li className={NOTE}>{t('fees_how_item', 'Komisyon siparişin tamamına değil, her ürün kalemine ayrı uygulanır; oran kalemin tutarına göre seçilir.')}</li>
-                <li className={NOTE}>{t('fees_how_base', 'Baz tutar, alıcının o kalem için ödediği tutar ile varsa platform kuponunun karşıladığı paydır. Satıcı kupon nedeniyle daha az komisyon ödemez.')}</li>
-                <li className={NOTE}>{t('fees_how_when', 'Komisyon satış tamamlanıp ödeme satıcıya aktarılırken kesilir; satıcı cüzdanına net tutar geçer.')}</li>
-                <li className={NOTE}>{t('fees_how_shipping', 'Ücretsiz kargo uygulanan siparişlerde kargo ücreti, komisyondan sonra satıcının payından ayrıca düşülür; ödeme ekranında "Kargo kesintisi" olarak görünür.')}</li>
+                <li className={NOTE}>
+                  {t(
+                    'fees_how_item',
+                    'Komisyon siparişin tamamına değil, her ürün kalemine ayrı uygulanır; oran kalemin tutarına göre seçilir.',
+                  )}
+                </li>
+                <li className={NOTE}>
+                  {t(
+                    'fees_how_base',
+                    'Baz tutar, alıcının o kalem için ödediği tutar ile varsa platform kuponunun karşıladığı paydır. Satıcı kupon nedeniyle daha az komisyon ödemez.',
+                  )}
+                </li>
+                <li className={NOTE}>
+                  {t(
+                    'fees_how_when',
+                    'Komisyon satış tamamlanıp ödeme satıcıya aktarılırken kesilir; satıcı cüzdanına net tutar geçer.',
+                  )}
+                </li>
+                <li className={NOTE}>
+                  {t(
+                    'fees_how_shipping',
+                    'Ücretsiz kargo uygulanan siparişlerde kargo ücreti, komisyondan sonra satıcının payından ayrıca düşülür; ödeme ekranında "Kargo kesintisi" olarak görünür.',
+                  )}
+                </li>
                 <li className={NOTE}>{t('fees_how_refund', 'İptal veya iade edilen kalemde komisyon alınmaz.')}</li>
-                <li className={NOTE}>{t('fees_how_date', 'Komisyon yalnızca belirtilen tarihten sonra oluşturulan siparişlere uygulanır; önceki siparişler etkilenmez.')}</li>
+                <li className={NOTE}>
+                  {t(
+                    'fees_how_date',
+                    'Komisyon yalnızca belirtilen tarihten sonra oluşturulan siparişlere uygulanır; önceki siparişler etkilenmez.',
+                  )}
+                </li>
               </ul>
             </section>
 
@@ -161,7 +217,8 @@ const FeesPage = () => {
                 {[500, 2500, 12000].map((amount) => {
                   const rate = rateFor(schedule.commission.bands, amount);
                   const commission = (amount * rate) / 100;
-                  const freeShipping = schedule.freeShippingThreshold != null && amount >= Number(schedule.freeShippingThreshold);
+                  const freeShipping =
+                    schedule.freeShippingThreshold != null && amount >= Number(schedule.freeShippingThreshold);
                   const shippingDeduction = freeShipping ? Number(schedule.shippingFee) : 0;
                   return (
                     <div key={amount} className="py-3">
@@ -170,18 +227,26 @@ const FeesPage = () => {
                         <span className={VALUE}>{formatCurrency(amount, 'TRY')}</span>
                       </div>
                       <div className={ROW}>
-                        <span className={LABEL}>{t('fees_example_commission', 'Komisyon')} (%{rate})</span>
+                        <span className={LABEL}>
+                          {t('fees_example_commission', 'Komisyon')} (%{rate})
+                        </span>
                         <span className={VALUE}>-{formatCurrency(commission, 'TRY')}</span>
                       </div>
                       {freeShipping ? (
                         <div className={ROW}>
-                          <span className={LABEL}>{t('fees_example_shipping', 'Kargo kesintisi (ücretsiz kargo)')}</span>
+                          <span className={LABEL}>
+                            {t('fees_example_shipping', 'Kargo kesintisi (ücretsiz kargo)')}
+                          </span>
                           <span className={VALUE}>-{formatCurrency(shippingDeduction, 'TRY')}</span>
                         </div>
                       ) : null}
                       <div className={ROW}>
-                        <span className="text-sm font-semibold text-text-primary">{t('fees_example_net', 'Size aktarılan')}</span>
-                        <span className="text-sm font-semibold tabular-nums text-text-price">{formatCurrency(amount - commission - shippingDeduction, 'TRY')}</span>
+                        <span className="text-sm font-semibold text-text-primary">
+                          {t('fees_example_net', 'Size aktarılan')}
+                        </span>
+                        <span className="text-sm font-semibold tabular-nums text-text-price">
+                          {formatCurrency(amount - commission - shippingDeduction, 'TRY')}
+                        </span>
                       </div>
                     </div>
                   );
@@ -194,11 +259,21 @@ const FeesPage = () => {
               <div className="mt-3 divide-y divide-border-light">
                 <div className="py-3">
                   <p className="text-sm font-medium text-text-primary">{t('fees_who_seller', 'Satıcı')}</p>
-                  <p className={NOTE}>{t('fees_who_seller_desc', 'Araç ve emlak ilanında ilan oluşturma ücreti; diğer ilanlarda satış başına komisyon. Vitrin tercih ederse vitrin ücreti. Ücretsiz kargo eşiğini aşan siparişlerde kargo ücretini de satıcı karşılar.')}</p>
+                  <p className={NOTE}>
+                    {t(
+                      'fees_who_seller_desc',
+                      'Araç ve emlak ilanında ilan oluşturma ücreti; diğer ilanlarda satış başına komisyon. Vitrin tercih ederse vitrin ücreti. Ücretsiz kargo eşiğini aşan siparişlerde kargo ücretini de satıcı karşılar.',
+                    )}
+                  </p>
                 </div>
                 <div className="py-3">
                   <p className="text-sm font-medium text-text-primary">{t('fees_who_buyer', 'Alıcı')}</p>
-                  <p className={NOTE}>{t('fees_who_buyer_desc', 'Ürün bedeli ve kargo ile teslimde her satıcı siparişi için kargo ücreti (ücretsiz kargo eşiğinin altındaysa). Alıcıdan komisyon alınmaz; elden teslimde kargo ücreti yoktur.')}</p>
+                  <p className={NOTE}>
+                    {t(
+                      'fees_who_buyer_desc',
+                      'Ürün bedeli ve kargo ile teslimde her satıcı siparişi için kargo ücreti (ücretsiz kargo eşiğinin altındaysa). Alıcıdan komisyon alınmaz; elden teslimde kargo ücreti yoktur.',
+                    )}
+                  </p>
                 </div>
               </div>
             </section>
@@ -206,9 +281,24 @@ const FeesPage = () => {
             <section>
               <h2 className={H2}>{t('fees_cancel_title', 'İptal, iade ve kupon')}</h2>
               <ul className="mt-3 list-disc space-y-2 pl-5">
-                <li className={NOTE}>{t('fees_cancel_shipping', 'Sipariş tüm kalemleriyle iptal edilirse kargo ücreti alıcıya iade edilir. Tek kalem iptalinde kargo ücreti iade edilmez.')}</li>
-                <li className={NOTE}>{t('fees_cancel_listing', 'Ödenmiş ilan oluşturma ve vitrin ücretleri, ilan satılmasa da iade edilmez.')}</li>
-                <li className={NOTE}>{t('fees_coupon_platform', 'Platform kuponlarının indirimi platform tarafından karşılanır ve satıcının brüt tutarına eklenir; satıcı bu nedenle zarar etmez.')}</li>
+                <li className={NOTE}>
+                  {t(
+                    'fees_cancel_shipping',
+                    'Sipariş tüm kalemleriyle iptal edilirse kargo ücreti alıcıya iade edilir. Tek kalem iptalinde kargo ücreti iade edilmez.',
+                  )}
+                </li>
+                <li className={NOTE}>
+                  {t(
+                    'fees_cancel_listing',
+                    'Ödenmiş ilan oluşturma ve vitrin ücretleri, ilan satılmasa da iade edilmez.',
+                  )}
+                </li>
+                <li className={NOTE}>
+                  {t(
+                    'fees_coupon_platform',
+                    'Platform kuponlarının indirimi platform tarafından karşılanır ve satıcının brüt tutarına eklenir; satıcı bu nedenle zarar etmez.',
+                  )}
+                </li>
               </ul>
             </section>
           </div>

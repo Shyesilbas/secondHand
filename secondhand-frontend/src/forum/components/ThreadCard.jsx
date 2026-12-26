@@ -37,7 +37,9 @@ export const ThreadCard = ({ thread, isSelected, onSelect, reaction }) => {
         {thread?.description && (
           <span className="mt-1 line-clamp-2 break-words text-sm text-text-secondary">{thread.description}</span>
         )}
-        <span className={`mt-2.5 flex items-center gap-1 text-sm font-medium tabular-nums ${reaction === FORUM_REACTIONS.LIKE ? 'text-text-link' : 'text-text-tertiary'}`}>
+        <span
+          className={`mt-2.5 flex items-center gap-1 text-sm font-medium tabular-nums ${reaction === FORUM_REACTIONS.LIKE ? 'text-text-link' : 'text-text-tertiary'}`}
+        >
           <ChevronUp className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           {t('forum_vote_count', { defaultValue: '{{total}} oy', total: formatNumber(votes) })}
         </span>

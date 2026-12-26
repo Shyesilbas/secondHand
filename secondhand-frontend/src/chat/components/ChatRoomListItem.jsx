@@ -13,23 +13,12 @@ const getInitials = (title) => {
   return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
 };
 
-const ChatRoomListItem = ({
-  room,
-  isSelected,
-  onClick,
-  userId,
-  onDeleteConversation
-}) => {
+const ChatRoomListItem = ({ room, isSelected, onClick, userId, onDeleteConversation }) => {
   const { t } = useTranslation();
   const unreadCount = room.unreadCount || 0;
   const hasUnread = unreadCount > 0;
 
-  const title =
-    room.otherParticipantName ||
-    room.listingTitle ||
-    room.roomName ||
-    room.title ||
-    t('user', 'Kullanıcı');
+  const title = room.otherParticipantName || room.listingTitle || room.roomName || room.title || t('user', 'Kullanıcı');
 
   const subtitle =
     room.roomType === CHAT_ROOM_TYPES.LISTING
@@ -59,9 +48,7 @@ const ChatRoomListItem = ({
         <div
           aria-hidden
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-            isSelected
-              ? 'bg-accent-teal-100 text-accent-teal-800'
-              : 'bg-background-tertiary text-text-secondary'
+            isSelected ? 'bg-accent-teal-100 text-accent-teal-800' : 'bg-background-tertiary text-text-secondary'
           }`}
         >
           {getInitials(title)}
@@ -71,9 +58,7 @@ const ChatRoomListItem = ({
           <div className="flex items-center justify-between gap-2">
             <span
               className={`truncate text-sm ${
-                hasUnread || isSelected
-                  ? 'font-semibold text-text-primary'
-                  : 'font-medium text-text-primary'
+                hasUnread || isSelected ? 'font-semibold text-text-primary' : 'font-medium text-text-primary'
               }`}
             >
               {title}

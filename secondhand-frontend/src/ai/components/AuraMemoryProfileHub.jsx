@@ -45,10 +45,15 @@ const ChipEditor = ({ label, items, addLabel, placeholder, maxItems, onChange })
 
   return (
     <div role="group" aria-labelledby={labelId}>
-      <FieldLabel as="span" id={labelId}>{label}</FieldLabel>
+      <FieldLabel as="span" id={labelId}>
+        {label}
+      </FieldLabel>
       <div className="flex flex-wrap gap-2">
         {items.map((item) => (
-          <span key={item} className="inline-flex h-10 min-w-0 max-w-full items-center rounded-full bg-background-tertiary pl-4 text-sm font-medium text-text-primary">
+          <span
+            key={item}
+            className="inline-flex h-10 min-w-0 max-w-full items-center rounded-full bg-background-tertiary pl-4 text-sm font-medium text-text-primary"
+          >
             <span className="truncate">{item}</span>
             <button
               type="button"
@@ -72,15 +77,17 @@ const ChipEditor = ({ label, items, addLabel, placeholder, maxItems, onChange })
             aria-label={addLabel}
             className={`h-10 w-44 rounded-full border border-border bg-background-primary px-4 text-sm text-text-primary placeholder:text-text-muted ${FOCUS}`}
           />
-        ) : items.length < maxItems && (
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-dashed border-border-dark px-4 text-sm font-semibold text-text-secondary hover:bg-background-secondary hover:text-text-primary ${FOCUS}`}
-          >
-            <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            {addLabel}
-          </button>
+        ) : (
+          items.length < maxItems && (
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-dashed border-border-dark px-4 text-sm font-semibold text-text-secondary hover:bg-background-secondary hover:text-text-primary ${FOCUS}`}
+            >
+              <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+              {addLabel}
+            </button>
+          )
         )}
       </div>
     </div>
@@ -103,17 +110,18 @@ const MemoryForm = ({ memory }) => {
     userNotes: memory?.userNotes || '',
   });
 
-  const save = (next) => update.mutate({
-    userName: next.userName,
-    preferredTone: next.preferredTone,
-    permanentInterests: next.interests,
-    userNotes: next.userNotes,
-    secondHandProfile: {
-      categories: profile?.categories || [],
-      brands: next.brands,
-      budget: { min: toAmount(next.min), max: toAmount(next.max), currency: next.currency },
-    },
-  });
+  const save = (next) =>
+    update.mutate({
+      userName: next.userName,
+      preferredTone: next.preferredTone,
+      permanentInterests: next.interests,
+      userNotes: next.userNotes,
+      secondHandProfile: {
+        categories: profile?.categories || [],
+        brands: next.brands,
+        budget: { min: toAmount(next.min), max: toAmount(next.max), currency: next.currency },
+      },
+    });
   const change = (field) => (e) => setDraft((prev) => ({ ...prev, [field]: e.target.value }));
   const changeAndSave = (field, value) => {
     const next = { ...draft, [field]: value };
@@ -125,17 +133,37 @@ const MemoryForm = ({ memory }) => {
   return (
     <div className="space-y-6 text-left">
       {update.isError && (
-        <Alert type="error" message={getErrorMessage(update.error, t('aura_memory_save_failed', 'Değişiklik kaydedilemedi. Lütfen tekrar dene.'))} />
+        <Alert
+          type="error"
+          message={getErrorMessage(
+            update.error,
+            t('aura_memory_save_failed', 'Değişiklik kaydedilemedi. Lütfen tekrar dene.'),
+          )}
+        />
       )}
 
       <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
         <div>
           <FieldLabel htmlFor={`${id}-name`}>{t('how_to_address_you', 'Sana nasıl hitap etsin?')}</FieldLabel>
-          <input id={`${id}-name`} type="text" maxLength={LIMITS.NAME} value={draft.userName} onChange={change('userName')} onBlur={saveOnBlur} placeholder={t('name_placeholder', 'İsim')} className={inputNormal} />
+          <input
+            id={`${id}-name`}
+            type="text"
+            maxLength={LIMITS.NAME}
+            value={draft.userName}
+            onChange={change('userName')}
+            onBlur={saveOnBlur}
+            placeholder={t('name_placeholder', 'İsim')}
+            className={inputNormal}
+          />
         </div>
         <div>
           <FieldLabel htmlFor={`${id}-tone`}>{t('conversation_tone', 'Konuşma tonu')}</FieldLabel>
-          <select id={`${id}-tone`} value={draft.preferredTone} onChange={(e) => changeAndSave('preferredTone', e.target.value)} className={inputNormal}>
+          <select
+            id={`${id}-tone`}
+            value={draft.preferredTone}
+            onChange={(e) => changeAndSave('preferredTone', e.target.value)}
+            className={inputNormal}
+          >
             <option value="Friendly">{t('tone_friendly', 'Samimi / Dostça')}</option>
             <option value="Formal">{t('tone_formal', 'Resmi')}</option>
             <option value="Casual">{t('tone_casual', 'Günlük / Rahat')}</option>
@@ -166,16 +194,40 @@ const MemoryForm = ({ memory }) => {
         <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
           <label>
             <span className="mb-1 block text-sm text-text-tertiary">{t('budget_min', 'En az')}</span>
-            <input type="number" min="0" inputMode="numeric" value={draft.min} onChange={change('min')} onBlur={saveOnBlur} className={inputNormal} />
+            <input
+              type="number"
+              min="0"
+              inputMode="numeric"
+              value={draft.min}
+              onChange={change('min')}
+              onBlur={saveOnBlur}
+              className={inputNormal}
+            />
           </label>
           <label>
             <span className="mb-1 block text-sm text-text-tertiary">{t('budget_max', 'En çok')}</span>
-            <input type="number" min="0" inputMode="numeric" value={draft.max} onChange={change('max')} onBlur={saveOnBlur} className={inputNormal} />
+            <input
+              type="number"
+              min="0"
+              inputMode="numeric"
+              value={draft.max}
+              onChange={change('max')}
+              onBlur={saveOnBlur}
+              className={inputNormal}
+            />
           </label>
           <label className="col-span-2 sm:col-span-1">
             <span className="mb-1 block text-sm text-text-tertiary">{t('currency', 'Para Birimi')}</span>
-            <select value={draft.currency} onChange={(e) => changeAndSave('currency', e.target.value)} className={inputNormal}>
-              {CURRENCIES.map((code) => <option key={code} value={code}>{code}</option>)}
+            <select
+              value={draft.currency}
+              onChange={(e) => changeAndSave('currency', e.target.value)}
+              className={inputNormal}
+            >
+              {CURRENCIES.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
             </select>
           </label>
         </div>
@@ -196,7 +248,11 @@ const MemoryForm = ({ memory }) => {
       </div>
 
       <p role="status" className="h-5 text-sm text-text-tertiary">
-        {update.isPending ? t('saving', 'Kaydediliyor...') : update.isSuccess ? t('aura_memory_saved', 'Kaydedildi') : ''}
+        {update.isPending
+          ? t('saving', 'Kaydediliyor...')
+          : update.isSuccess
+            ? t('aura_memory_saved', 'Kaydedildi')
+            : ''}
       </p>
     </div>
   );
@@ -218,7 +274,9 @@ export default function AuraMemoryProfileHub() {
     );
   }
   if (isError && !memory) {
-    return <ErrorState size="compact" title={t('aura_memory_load_failed', 'Aura hafızası yüklenemedi')} onRetry={refetch} />;
+    return (
+      <ErrorState size="compact" title={t('aura_memory_load_failed', 'Aura hafızası yüklenemedi')} onRetry={refetch} />
+    );
   }
   return <MemoryForm memory={memory} />;
 }

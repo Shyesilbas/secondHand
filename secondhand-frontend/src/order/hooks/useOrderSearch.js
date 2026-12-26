@@ -12,52 +12,61 @@ const MIN_CHARS = 2;
  * the other party's name (partial, Turkish letters folded).
  */
 export const useOrderSearch = () => {
- const [searchParams, setSearchParams] = useSearchParams();
- const q = (searchParams.get('q') || '').trim();
- const [searchTerm, setSearchTerm] = useState(q);
- const debounced = useDebouncedValue(searchTerm.trim(), DEBOUNCE_MS);
- const lastSent = useRef(q);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const q = (searchParams.get('q') || '').trim();
+  const [searchTerm, setSearchTerm] = useState(q);
+  const debounced = useDebouncedValue(searchTerm.trim(), DEBOUNCE_MS);
+  const lastSent = useRef(q);
 
- const setQuery = useCallback((value) => {
- lastSent.current = value;
- setSearchParams((prev) => {
- const next = new URLSearchParams(prev);
- if (value) next.set('q', value);
- else next.delete('q');
- return next;
- }, { replace: true });
- }, [setSearchParams]);
+  const setQuery = useCallback(
+    (value) => {
+      lastSent.current = value;
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (value) next.set('q', value);
+          else next.delete('q');
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
 
- // Keep the box in step when the URL changes from outside (back button, a link).
- useEffect(() => {
- if (q !== lastSent.current) {
- lastSent.current = q;
- setSearchTerm(q);
- }
- }, [q]);
+  // Keep the box in step when the URL changes from outside (back button, a link).
+  useEffect(() => {
+    if (q !== lastSent.current) {
+      lastSent.current = q;
+      setSearchTerm(q);
+    }
+  }, [q]);
 
- useEffect(() => {
- const next = debounced.length >= MIN_CHARS ? debounced : '';
- if (next !== lastSent.current) setQuery(next);
- }, [debounced, setQuery]);
+  useEffect(() => {
+    const next = debounced.length >= MIN_CHARS ? debounced : '';
+    if (next !== lastSent.current) setQuery(next);
+  }, [debounced, setQuery]);
 
- const handleSearch = useCallback((e) => {
- e.preventDefault();
- const next = searchTerm.trim();
- if (next !== lastSent.current) setQuery(next);
- }, [searchTerm, setQuery]);
+  const handleSearch = useCallback(
+    (e) => {
+      e.preventDefault();
+      const next = searchTerm.trim();
+      if (next !== lastSent.current) setQuery(next);
+    },
+    [searchTerm, setQuery],
+  );
 
- const clearSearch = useCallback(() => {
- setSearchTerm('');
- setQuery('');
- }, [setQuery]);
+  const clearSearch = useCallback(() => {
+    setSearchTerm('');
+    setQuery('');
+  }, [setQuery]);
 
- return {
- orderNumber: q,
- searchTerm,
- setSearchTerm,
- isSearchMode: Boolean(q),
- handleSearch,
- clearSearch,
- };
+  return {
+    orderNumber: q,
+    searchTerm,
+    setSearchTerm,
+    isSearchMode: Boolean(q),
+    handleSearch,
+    clearSearch,
+  };
 };

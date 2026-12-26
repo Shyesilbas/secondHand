@@ -32,7 +32,9 @@ const StatTile = ({ label, value, active, attention, onClick }) => (
     }`}
   >
     <span className="block text-sm text-text-tertiary">{label}</span>
-    <span className={`mt-1 block text-2xl font-semibold tabular-nums ${attention ? 'text-status-warning-text' : 'text-text-primary'}`}>
+    <span
+      className={`mt-1 block text-2xl font-semibold tabular-nums ${attention ? 'text-status-warning-text' : 'text-text-primary'}`}
+    >
       {value ?? '-'}
     </span>
   </button>
@@ -60,15 +62,28 @@ const AdminSanctionsPage = () => {
 
   const preset = (changes) => setFilter({ ...DEFAULTS, query: filters.query, ...changes });
   const isPreset = (changes) =>
-    Object.entries({ ...DEFAULTS, query: filters.query, page: filters.page, ...changes }).every(([k, v]) => filters[k] === v);
+    Object.entries({ ...DEFAULTS, query: filters.query, page: filters.page, ...changes }).every(
+      ([k, v]) => filters[k] === v,
+    );
   const filtered = Object.entries(DEFAULTS).some(([k, v]) => k !== 'page' && k !== 'query' && filters[k] !== v);
 
   const tiles = [
-    ['admin_sanctions_pending', 'Onay bekleyen', s?.pendingApproval, { status: 'PENDING_APPROVAL' }, (s?.pendingApproval ?? 0) > 0],
+    [
+      'admin_sanctions_pending',
+      'Onay bekleyen',
+      s?.pendingApproval,
+      { status: 'PENDING_APPROVAL' },
+      (s?.pendingApproval ?? 0) > 0,
+    ],
     ['admin_sanctions_active', 'Yürürlükte', s?.activeTotal, { status: 'ACTIVE' }],
     ['admin_sanctions_blocked', 'Kapalı hesap', s?.activeAccountBlocks, { status: 'ACTIVE', scope: 'account' }],
     ['admin_sanctions_ending', '24 saatte bitecek', s?.endingWithin24Hours, { endingSoon: true }],
-    ['admin_sanctions_deviation', 'Politikadan sapma (30 gün)', s?.policyDeviationsLast30Days, { policyDeviation: true }],
+    [
+      'admin_sanctions_deviation',
+      'Politikadan sapma (30 gün)',
+      s?.policyDeviationsLast30Days,
+      { policyDeviation: true },
+    ],
   ];
 
   return (
@@ -77,13 +92,15 @@ const AdminSanctionsPage = () => {
         title={t('admin_sanctions_title', 'Kısıtlamalar')}
         subtitle={t(
           'admin_sanctions_subtitle',
-          'Tüm kullanıcıların kısıtlama kayıtları. Hesap kapatmalar ikinci bir yöneticinin onayıyla yürürlüğe girer.'
+          'Tüm kullanıcıların kısıtlama kayıtları. Hesap kapatmalar ikinci bir yöneticinin onayıyla yürürlüğe girer.',
         )}
       />
 
       {stats.isLoading ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {tiles.map(([key]) => <Skeleton key={key} className="h-20" />)}
+          {tiles.map(([key]) => (
+            <Skeleton key={key} className="h-20" />
+          ))}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -114,19 +131,51 @@ const AdminSanctionsPage = () => {
           onSearch={(q) => setFilter('query', q)}
           placeholder={t('admin_sanctions_search', 'Kısıtlama no, ad soyad, e-posta veya kullanıcı no')}
         />
-        <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className={selectCompact} aria-label={t('admin_filter_status', 'Durum')}>
-          {enumOptions(t, 'sanctionStatus', t('admin_all_statuses', 'Tüm durumlar')).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        <select
+          value={filters.status}
+          onChange={(e) => setFilter('status', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_filter_status', 'Durum')}
+        >
+          {enumOptions(t, 'sanctionStatus', t('admin_all_statuses', 'Tüm durumlar')).map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
         </select>
-        <select value={filters.scope} onChange={(e) => setFilter('scope', e.target.value)} className={selectCompact} aria-label={t('admin_sanction_mode', 'Kapsam')}>
+        <select
+          value={filters.scope}
+          onChange={(e) => setFilter('scope', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_sanction_mode', 'Kapsam')}
+        >
           <option value="">{t('admin_sanctions_all_scopes', 'Tüm kapsamlar')}</option>
           <option value="account">{t('admin_sanction_mode_account', 'Hesabı kapat')}</option>
           <option value="actions">{t('admin_sanction_mode_actions', 'Belirli işlemleri kısıtla')}</option>
         </select>
-        <select value={filters.reasonCategory} onChange={(e) => setFilter('reasonCategory', e.target.value)} className={selectCompact} aria-label={t('admin_sanction_reason', 'Gerekçe kategorisi')}>
-          {enumOptions(t, 'sanctionReason', t('admin_sanctions_all_reasons', 'Tüm gerekçeler')).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        <select
+          value={filters.reasonCategory}
+          onChange={(e) => setFilter('reasonCategory', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_sanction_reason', 'Gerekçe kategorisi')}
+        >
+          {enumOptions(t, 'sanctionReason', t('admin_sanctions_all_reasons', 'Tüm gerekçeler')).map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
         </select>
-        <select value={filters.source} onChange={(e) => setFilter('source', e.target.value)} className={selectCompact} aria-label={t('admin_sanctions_source', 'Kaynak')}>
-          {enumOptions(t, 'sanctionSource', t('admin_sanctions_all_sources', 'Tüm kaynaklar')).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        <select
+          value={filters.source}
+          onChange={(e) => setFilter('source', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_sanctions_source', 'Kaynak')}
+        >
+          {enumOptions(t, 'sanctionSource', t('admin_sanctions_all_sources', 'Tüm kaynaklar')).map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
         </select>
         {filtered && (
           <Button variant="ghost" size="sm" onClick={() => preset({})}>
@@ -151,7 +200,11 @@ const AdminSanctionsPage = () => {
             footer={
               (sanctions.data?.totalPages ?? 0) > 1 && (
                 <div className="border-t border-border-light px-5 py-3">
-                  <Pagination page={filters.page} totalPages={sanctions.data.totalPages} onPageChange={(p) => setFilter('page', p)} />
+                  <Pagination
+                    page={filters.page}
+                    totalPages={sanctions.data.totalPages}
+                    onPageChange={(p) => setFilter('page', p)}
+                  />
                 </div>
               )
             }

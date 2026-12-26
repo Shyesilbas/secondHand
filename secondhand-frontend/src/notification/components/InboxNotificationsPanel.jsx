@@ -13,7 +13,7 @@ import { NOTIFICATION_VIEWS, groupNotificationsByTimeline } from '../notificatio
 
 const VIEWS = [
   { key: NOTIFICATION_VIEWS.ALL, labelKey: 'all', defaultLabel: 'Tümü' },
-  { key: NOTIFICATION_VIEWS.UNREAD, labelKey: 'unread', defaultLabel: 'Okunmamış' }
+  { key: NOTIFICATION_VIEWS.UNREAD, labelKey: 'unread', defaultLabel: 'Okunmamış' },
 ];
 const SKELETON_ROWS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
@@ -36,15 +36,8 @@ const InboxNotificationsPanel = () => {
   const { t } = useTranslation();
   const [view, setView] = useState(NOTIFICATION_VIEWS.ALL);
   const { unreadCount = 0, markAsRead, markAllAsRead } = useInAppNotificationsContext();
-  const {
-    notifications,
-    isLoading,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage
-  } = useNotificationFeed(view);
+  const { notifications, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useNotificationFeed(view);
 
   const groups = useMemo(() => groupNotificationsByTimeline(notifications), [notifications]);
   const showUnread = view === NOTIFICATION_VIEWS.UNREAD;
@@ -53,20 +46,27 @@ const InboxNotificationsPanel = () => {
   if (isLoading) {
     content = <FeedSkeleton />;
   } else if (isError) {
-    content = (
-      <ErrorState title={t('notifications_load_failed', 'Bildirimler yüklenemedi')} onRetry={refetch} />
-    );
+    content = <ErrorState title={t('notifications_load_failed', 'Bildirimler yüklenemedi')} onRetry={refetch} />;
   } else if (notifications.length === 0) {
     content = (
       <EmptyState
         icon={Bell}
-        title={showUnread
-          ? t('no_unread_notifications', 'Okunmamış bildirim yok')
-          : t('no_notifications_yet', 'Henüz bildirim yok')}
-        description={showUnread
-          ? t('all_notifications_read', 'Tüm bildirimlerini okudun.')
-          : t('notifications_empty_help', 'Siparişlerin, tekliflerin ve mesajlarınla ilgili güncellemeler burada görünür.')}
-        primaryAction={showUnread ? { label: t('show_all', 'Tümünü göster'), onClick: () => setView(NOTIFICATION_VIEWS.ALL) } : null}
+        title={
+          showUnread
+            ? t('no_unread_notifications', 'Okunmamış bildirim yok')
+            : t('no_notifications_yet', 'Henüz bildirim yok')
+        }
+        description={
+          showUnread
+            ? t('all_notifications_read', 'Tüm bildirimlerini okudun.')
+            : t(
+                'notifications_empty_help',
+                'Siparişlerin, tekliflerin ve mesajlarınla ilgili güncellemeler burada görünür.',
+              )
+        }
+        primaryAction={
+          showUnread ? { label: t('show_all', 'Tümünü göster'), onClick: () => setView(NOTIFICATION_VIEWS.ALL) } : null
+        }
       />
     );
   } else {
@@ -102,7 +102,9 @@ const InboxNotificationsPanel = () => {
     <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col">
       <header className="shrink-0 pb-5 pt-4 sm:pt-6">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('notifications', 'Bildirimler')}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+            {t('notifications', 'Bildirimler')}
+          </h1>
           {unreadCount > 0 && (
             <Button variant="soft" size="sm" onClick={markAllAsRead}>
               <CheckCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden />
@@ -125,10 +127,7 @@ const InboxNotificationsPanel = () => {
         />
       </header>
 
-      <div
-        className="-mx-3 min-h-0 flex-1 overflow-y-auto overscroll-contain"
-        aria-busy={isLoading}
-      >
+      <div className="-mx-3 min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-busy={isLoading}>
         {content}
       </div>
     </div>

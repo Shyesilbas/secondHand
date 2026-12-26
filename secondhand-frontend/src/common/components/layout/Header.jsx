@@ -25,7 +25,7 @@ const Header = () => {
   const { t } = useTranslation();
   const {
     authState: { isAuthenticated, user },
-    logout
+    logout,
   } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -43,7 +43,7 @@ const Header = () => {
 
   const { emailCount, chatCount, cartCount, orderCount } = useBadgeCounts({
     enabled: isAuthenticated,
-    userId: user?.id
+    userId: user?.id,
   });
 
   const attention = useOrderAttention(orderCount);
@@ -58,7 +58,7 @@ const Header = () => {
         await logout();
         navigate(ROUTES.HOME);
       },
-      { confirmLabel: t('sign_out', 'Çıkış Yap') }
+      { confirmLabel: t('sign_out', 'Çıkış Yap') },
     );
   };
 
@@ -70,7 +70,12 @@ const Header = () => {
           className="flex items-center justify-center gap-2 border-b border-status-warning-border bg-status-warning-bg px-4 py-1.5 text-center text-xs font-medium text-status-warning-text"
         >
           <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-status-warning-icon" strokeWidth={1.5} aria-hidden />
-          <span>{t('account_unverified_bar', 'Hesabınız henüz doğrulanmadı. Tüm özellikleri aktif kullanabilmek için e-postanızı doğrulayın.')}</span>
+          <span>
+            {t(
+              'account_unverified_bar',
+              'Hesabınız henüz doğrulanmadı. Tüm özellikleri aktif kullanabilmek için e-postanızı doğrulayın.',
+            )}
+          </span>
           <Link
             to={ROUTES.VERIFY_ACCOUNT}
             className="ml-1 whitespace-nowrap font-semibold underline underline-offset-2 transition-colors duration-150 hover:text-text-primary"
@@ -81,7 +86,9 @@ const Header = () => {
       )}
 
       {/* Fixed height so scroll never shifts content. From `lg` up the category bar below draws the bottom line itself. */}
-      <header className={`sticky top-0 z-dropdown w-full border-b border-border-light bg-background-page ${categoryBar ? 'lg:border-transparent' : ''}`}>
+      <header
+        className={`sticky top-0 z-dropdown w-full border-b border-border-light bg-background-page ${categoryBar ? 'lg:border-transparent' : ''}`}
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center gap-2 sm:gap-4">
             {/* Brand + Desktop Nav */}

@@ -29,5 +29,7 @@ export const saveListingDraft = (userId, listingType, draft) => {
 };
 
 /** Whether both selections answer the category screen the same way. */
-export const isSameSelection = (listingType, a, b) => getCreateFlowSelectorSteps(listingType)
-  .every(({ initialDataKey: key }) => String(a?.[key] ?? '') === String(b?.[key] ?? ''));
+export const isSameSelection = (listingType, a, b) =>
+  getCreateFlowSelectorSteps(listingType).every(
+    ({ initialDataKey: key }) => String(a?.[key] ?? '') === String(b?.[key] ?? ''),
+  );

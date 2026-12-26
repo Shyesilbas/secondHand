@@ -15,7 +15,8 @@ export const SANCTION_REASONS = Object.freeze([
 
 export const SANCTION_MESSAGE_TEMPLATES = Object.freeze({
   HARASSMENT: 'Diğer kullanıcılara hakaret veya taciz içeren mesajlar gönderdiğiniz tespit edildi.',
-  FRAUD_RISK: 'Hesabınızda dolandırıcılık şüphesi taşıyan işlemler tespit edildi. İnceleme süresince bazı işlemleriniz kısıtlandı.',
+  FRAUD_RISK:
+    'Hesabınızda dolandırıcılık şüphesi taşıyan işlemler tespit edildi. İnceleme süresince bazı işlemleriniz kısıtlandı.',
   OFF_PLATFORM_TRADING: 'Kullanıcıları platform dışında ödeme veya iletişime yönlendirdiğiniz tespit edildi.',
   PROHIBITED_LISTING: 'Kurallarımıza aykırı ilan yayınladığınız tespit edildi.',
   PAYMENT_ABUSE: 'Ödeme veya iade süreçlerinin kötüye kullanıldığı tespit edildi.',

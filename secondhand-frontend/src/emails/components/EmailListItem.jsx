@@ -25,7 +25,11 @@ const EmailListItem = ({ email, isSelected, onSelect, onDelete, isDeleting }) =>
         <span className="flex items-center justify-between gap-3">
           <span className="flex min-w-0 items-center gap-2">
             {isUnread && (
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent-teal" role="img" aria-label={t('unread', 'Okunmadı')} />
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent-teal"
+                role="img"
+                aria-label={t('unread', 'Okunmadı')}
+              />
             )}
             <span className="truncate text-sm text-text-tertiary">{categoryLabel}</span>
           </span>

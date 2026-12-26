@@ -15,7 +15,7 @@ const PREDEFINED_HUBS = [
   'Mecidiyeköy Meydanı / Metro Çıkışı',
   'Beşiktaş Çarşı / Kartal Heykeli',
   'Kızılay Meydanı (Ankara)',
-  'Konak Vapur İskelesi (İzmir)'
+  'Konak Vapur İskelesi (İzmir)',
 ];
 
 // The radio inputs are visually hidden, so the card shows their keyboard focus.
@@ -53,17 +53,17 @@ const CheckoutAddressStep = ({
   setMeetupLocation,
   cartItems,
   onNext,
-  onBack
+  onBack,
 }) => {
   const { t } = useTranslation();
   const { addAddress, loading: addressMutating, error: addressError } = useAddresses();
   const [isAddAddressModalOpen, setIsAddAddressModalOpen] = useState(false);
   const hasAddresses = Array.isArray(addresses) && addresses.length > 0;
   const [billingSameAsShipping, setBillingSameAsShipping] = useState(
-    () => !selectedBillingAddressId || selectedBillingAddressId === selectedShippingAddressId
+    () => !selectedBillingAddressId || selectedBillingAddressId === selectedShippingAddressId,
   );
   const [customLocationActive, setCustomLocationActive] = useState(
-    () => !!meetupLocation && !PREDEFINED_HUBS.includes(meetupLocation)
+    () => !!meetupLocation && !PREDEFINED_HUBS.includes(meetupLocation),
   );
   const [extrasOpen, setExtrasOpen] = useState(() => !!(orderName || notes));
   const isMeetup = deliveryMethod === 'SAFE_MEETUP';
@@ -97,7 +97,7 @@ const CheckoutAddressStep = ({
   useEffect(() => {
     if (isMeetup && hasAddresses) {
       if (!selectedShippingAddressId) {
-        const mainAddress = addresses.find(a => a.mainAddress);
+        const mainAddress = addresses.find((a) => a.mainAddress);
         const defaultId = mainAddress ? mainAddress.id : addresses[0].id;
         setSelectedShippingAddressId(Number(defaultId));
         setSelectedBillingAddressId(Number(defaultId));
@@ -105,13 +105,22 @@ const CheckoutAddressStep = ({
         setSelectedBillingAddressId(selectedShippingAddressId);
       }
     }
-  }, [isMeetup, selectedShippingAddressId, selectedBillingAddressId, addresses, hasAddresses, setSelectedShippingAddressId, setSelectedBillingAddressId]);
+  }, [
+    isMeetup,
+    selectedShippingAddressId,
+    selectedBillingAddressId,
+    addresses,
+    hasAddresses,
+    setSelectedShippingAddressId,
+    setSelectedBillingAddressId,
+  ]);
 
-  const canMeetup = Array.isArray(cartItems) && cartItems.length > 0 && cartItems.every(item => Boolean(item.listing?.allowMeetup));
+  const canMeetup =
+    Array.isArray(cartItems) && cartItems.length > 0 && cartItems.every((item) => Boolean(item.listing?.allowMeetup));
   const sellerLocations = useMemo(() => {
     if (!Array.isArray(cartItems)) return [];
     const locations = cartItems
-      .map(item => [item.listing?.city, item.listing?.district].filter(Boolean).join(' / '))
+      .map((item) => [item.listing?.city, item.listing?.district].filter(Boolean).join(' / '))
       .filter(Boolean);
     return Array.from(new Set(locations));
   }, [cartItems]);
@@ -130,16 +139,21 @@ const CheckoutAddressStep = ({
       value: 'CARGO',
       title: t('checkout_cargo', 'Kargo ile gönderim'),
       body: t('checkout_cargo_desc', 'Ücretsiz, takip numaralı. Satıcı 72 saat içinde kargolar.'),
-      disabled: false
+      disabled: false,
     },
     {
       value: 'SAFE_MEETUP',
       title: t('checkout_meetup', 'Elden güvenli buluşma'),
       body: canMeetup
-        ? [t('checkout_meetup_desc', 'Buluşmada ürünü inceleyip PIN kodu ile teslim alırsın.'), sellerLocations.length > 0 ? sellerLocations.join(', ') : null].filter(Boolean).join(' ')
+        ? [
+            t('checkout_meetup_desc', 'Buluşmada ürünü inceleyip PIN kodu ile teslim alırsın.'),
+            sellerLocations.length > 0 ? sellerLocations.join(', ') : null,
+          ]
+            .filter(Boolean)
+            .join(' ')
         : t('checkout_meetup_unavailable', 'Sepetteki bazı ürünler elden teslimatı desteklemiyor.'),
-      disabled: !canMeetup
-    }
+      disabled: !canMeetup,
+    },
   ];
 
   const addAddressButton = (
@@ -158,10 +172,13 @@ const CheckoutAddressStep = ({
       <div>
         <CheckoutSection title={t('delivery_method', 'Teslimat yöntemi')}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup">
-            {deliveryOptions.map(option => {
+            {deliveryOptions.map((option) => {
               const selected = deliveryMethod === option.value;
               return (
-                <label key={option.value} className={`flex items-start gap-3 rounded-lg border bg-background-primary p-5 transition-colors duration-150 ${optionClass(selected, option.disabled)}`}>
+                <label
+                  key={option.value}
+                  className={`flex items-start gap-3 rounded-lg border bg-background-primary p-5 transition-colors duration-150 ${optionClass(selected, option.disabled)}`}
+                >
                   <input
                     type="radio"
                     name="deliveryMethod"
@@ -183,9 +200,11 @@ const CheckoutAddressStep = ({
 
           {isMeetup && (
             <div className="mt-4">
-              <p className="mb-2 text-sm font-semibold text-text-primary">{t('checkout_meetup_point', 'Buluşma noktası')}</p>
+              <p className="mb-2 text-sm font-semibold text-text-primary">
+                {t('checkout_meetup_point', 'Buluşma noktası')}
+              </p>
               <div className="flex flex-wrap gap-2">
-                {PREDEFINED_HUBS.map(hub => {
+                {PREDEFINED_HUBS.map((hub) => {
                   const selected = !customLocationActive && meetupLocation === hub;
                   return (
                     <button
@@ -197,7 +216,9 @@ const CheckoutAddressStep = ({
                         setCustomLocationActive(false);
                       }}
                       className={`inline-flex items-center min-h-10 gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors duration-150 ${
-                        selected ? 'border-accent-teal text-text-primary ring-1 ring-accent-teal' : 'border-border text-text-secondary hover:border-card-border-hover hover:text-text-primary'
+                        selected
+                          ? 'border-accent-teal text-text-primary ring-1 ring-accent-teal'
+                          : 'border-border text-text-secondary hover:border-card-border-hover hover:text-text-primary'
                       }`}
                     >
                       {selected && <Check className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />}
@@ -213,7 +234,9 @@ const CheckoutAddressStep = ({
                     if (PREDEFINED_HUBS.includes(meetupLocation)) setMeetupLocation('');
                   }}
                   className={`inline-flex items-center min-h-10 gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors duration-150 ${
-                    customLocationActive ? 'border-accent-teal text-text-primary ring-1 ring-accent-teal' : 'border-border text-text-secondary hover:border-card-border-hover hover:text-text-primary'
+                    customLocationActive
+                      ? 'border-accent-teal text-text-primary ring-1 ring-accent-teal'
+                      : 'border-border text-text-secondary hover:border-card-border-hover hover:text-text-primary'
                   }`}
                 >
                   <MapPin className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
@@ -224,7 +247,7 @@ const CheckoutAddressStep = ({
                 <input
                   type="text"
                   value={meetupLocation || ''}
-                  onChange={e => setMeetupLocation(e.target.value)}
+                  onChange={(e) => setMeetupLocation(e.target.value)}
                   className={`${inputNormal} mt-3`}
                   placeholder={t('checkout_meetup_placeholder', 'Örn: Levent Metro çıkışı')}
                   aria-label={t('checkout_meetup_point', 'Buluşma noktası')}
@@ -241,7 +264,9 @@ const CheckoutAddressStep = ({
         >
           {!hasAddresses ? (
             <div>
-              <p className="text-sm text-text-secondary">{t('checkout_add_first_address', 'Siparişi tamamlamak için bir adres ekle.')}</p>
+              <p className="text-sm text-text-secondary">
+                {t('checkout_add_first_address', 'Siparişi tamamlamak için bir adres ekle.')}
+              </p>
               <Button variant="soft" className="mt-3" onClick={() => setIsAddAddressModalOpen(true)}>
                 <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                 <span>{t('add_address', 'Adres Ekle')}</span>
@@ -250,22 +275,27 @@ const CheckoutAddressStep = ({
           ) : (
             <>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2" role="radiogroup">
-                {addresses.map(address => {
+                {addresses.map((address) => {
                   const selected = String(selectedShippingAddressId) === String(address.id);
                   return (
-                    <label key={address.id} className={`flex items-start gap-3 rounded-lg border bg-background-primary p-5 transition-colors duration-150 ${optionClass(selected)}`}>
+                    <label
+                      key={address.id}
+                      className={`flex items-start gap-3 rounded-lg border bg-background-primary p-5 transition-colors duration-150 ${optionClass(selected)}`}
+                    >
                       <input
                         type="radio"
                         name="shipping"
                         value={address.id}
                         checked={selected}
-                        onChange={e => handleShippingChange(e.target.value)}
+                        onChange={(e) => handleShippingChange(e.target.value)}
                         className="sr-only"
                       />
                       <RadioDot selected={selected} />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2">
-                          <span className="truncate text-base font-semibold text-text-primary">{address.title || t('address', 'Adres')}</span>
+                          <span className="truncate text-base font-semibold text-text-primary">
+                            {address.title || t('address', 'Adres')}
+                          </span>
                           {address.mainAddress && (
                             <span className="inline-flex shrink-0 items-center gap-1.5 text-sm text-text-tertiary">
                               <span className="h-1.5 w-1.5 rounded-full bg-text-tertiary" aria-hidden />
@@ -273,7 +303,9 @@ const CheckoutAddressStep = ({
                             </span>
                           )}
                         </span>
-                        <span className="mt-0.5 line-clamp-2 block text-sm text-text-secondary">{address.addressLine}</span>
+                        <span className="mt-0.5 line-clamp-2 block text-sm text-text-secondary">
+                          {address.addressLine}
+                        </span>
                         <span className="mt-0.5 block text-sm text-text-tertiary">
                           {[address.city, address.state].filter(Boolean).join(' / ')} {address.postalCode}
                         </span>
@@ -297,14 +329,15 @@ const CheckoutAddressStep = ({
                   {!billingSameAsShipping && (
                     <select
                       value={selectedBillingAddressId || ''}
-                      onChange={e => setSelectedBillingAddressId(Number(e.target.value))}
+                      onChange={(e) => setSelectedBillingAddressId(Number(e.target.value))}
                       className={`${inputNormal} sm:max-w-sm`}
                       aria-label={t('billing_address', 'Fatura adresi')}
                     >
                       <option value="">{t('choose_billing_address', 'Fatura adresi seçin')}</option>
-                      {addresses.map(a => (
+                      {addresses.map((a) => (
                         <option key={a.id} value={a.id}>
-                          {a.title ? `${a.title}: ` : ''}{a.addressLine} ({a.city})
+                          {a.title ? `${a.title}: ` : ''}
+                          {a.addressLine} ({a.city})
                         </option>
                       ))}
                     </select>
@@ -324,13 +357,15 @@ const CheckoutAddressStep = ({
           {extrasOpen ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-1 block text-sm font-medium text-text-tertiary">{t('order_name', 'Sipariş adı…')}</span>
+                <span className="mb-1 block text-sm font-medium text-text-tertiary">
+                  {t('order_name', 'Sipariş adı…')}
+                </span>
                 <input
                   type="text"
                   className={inputNormal}
                   placeholder={t('e_g_birthday_gift', 'örn. Doğum günü hediyesi')}
                   value={orderName || ''}
-                  onChange={e => setOrderName(e.target.value)}
+                  onChange={(e) => setOrderName(e.target.value)}
                   maxLength={100}
                 />
               </label>
@@ -341,7 +376,7 @@ const CheckoutAddressStep = ({
                   className={inputNormal}
                   placeholder={t('delivery_notes', 'Teslimat notları')}
                   value={notes || ''}
-                  onChange={e => setNotes(e.target.value)}
+                  onChange={(e) => setNotes(e.target.value)}
                 />
               </label>
             </div>

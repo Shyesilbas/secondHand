@@ -26,7 +26,9 @@ const ListingBasics = ({ formData, errors = {}, onInputChange, enums, showQuanti
     <>
       <FormSection id="listing-form-basics" title={t('title_and_description', 'Başlık ve açıklama')}>
         <div>
-          <FieldLabel htmlFor="listing-title" counter={`${formData.title?.length || 0}/${TITLE_MAX}`}>{t('listing_title', 'İlan Başlığı')}</FieldLabel>
+          <FieldLabel htmlFor="listing-title" counter={`${formData.title?.length || 0}/${TITLE_MAX}`}>
+            {t('listing_title', 'İlan Başlığı')}
+          </FieldLabel>
           <input
             id="listing-title"
             type="text"
@@ -40,7 +42,9 @@ const ListingBasics = ({ formData, errors = {}, onInputChange, enums, showQuanti
           <FieldError error={errors.title} />
         </div>
         <div>
-          <FieldLabel htmlFor="listing-description" counter={`${formData.description?.length || 0}/${DESCRIPTION_MAX}`}>{t('description', 'Açıklama')}</FieldLabel>
+          <FieldLabel htmlFor="listing-description" counter={`${formData.description?.length || 0}/${DESCRIPTION_MAX}`}>
+            {t('description', 'Açıklama')}
+          </FieldLabel>
           <textarea
             id="listing-description"
             name="description"
@@ -93,7 +97,10 @@ const ListingBasics = ({ formData, errors = {}, onInputChange, enums, showQuanti
             checked={Boolean(formData.canSendMessage ?? defaultCanSendMessage)}
             onChange={(checked) => setChecked('canSendMessage', checked)}
             label={t('allow_buyers_to_message', 'Alıcılar bu ilan için mesaj gönderebilsin')}
-            description={t('allow_buyers_to_message_hint', 'Kapatırsan bu ilandaki yeni ve mevcut tüm sohbetler kilitlenir.')}
+            description={t(
+              'allow_buyers_to_message_hint',
+              'Kapatırsan bu ilandaki yeni ve mevcut tüm sohbetler kilitlenir.',
+            )}
           />
           <div data-field="allowMeetup">
             <SwitchRow
@@ -101,7 +108,10 @@ const ListingBasics = ({ formData, errors = {}, onInputChange, enums, showQuanti
               checked={Boolean(formData.allowMeetup)}
               onChange={(checked) => setChecked('allowMeetup', checked)}
               label={t('allow_meetup', 'Kendi şehrimde elden teslim ederim')}
-              description={t('allow_meetup_hint', 'Alıcıyla güvenli bir noktada buluşursun. Sipariş gelince telefon numaralarınız karşılıklı görünür.')}
+              description={t(
+                'allow_meetup_hint',
+                'Alıcıyla güvenli bir noktada buluşursun. Sipariş gelince telefon numaralarınız karşılıklı görünür.',
+              )}
             />
             <FieldError error={errors.allowMeetup} />
           </div>

@@ -39,12 +39,18 @@ const PrefilterOptions = ({ options, total, selectedValue, onPick }) => {
               className={`group flex min-h-20 w-full items-center gap-5 rounded py-4 text-left ${FOCUS}`}
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-lg font-semibold tracking-tight text-text-primary">{optionLabel(option)}</span>
-                {option.description && <span className="mt-0.5 block text-sm text-text-tertiary">{option.description}</span>}
+                <span className="block text-lg font-semibold tracking-tight text-text-primary">
+                  {optionLabel(option)}
+                </span>
+                {option.description && (
+                  <span className="mt-0.5 block text-sm text-text-tertiary">{option.description}</span>
+                )}
               </span>
-              {isSelected(option)
-                ? <Check className="h-6 w-6 shrink-0 text-accent-teal" strokeWidth={2} aria-hidden />
-                : <ChevronRight className="h-5 w-5 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />}
+              {isSelected(option) ? (
+                <Check className="h-6 w-6 shrink-0 text-accent-teal" strokeWidth={2} aria-hidden />
+              ) : (
+                <ChevronRight className="h-5 w-5 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
+              )}
             </button>
           </li>
         ))}
@@ -57,7 +63,11 @@ const PrefilterOptions = ({ options, total, selectedValue, onPick }) => {
     return (
       <div className="gap-x-8 sm:columns-2 xl:columns-3">
         {groups.map(([letter, items]) => (
-          <section key={letter} aria-label={letter} className={`pb-5 ${items.length <= KEEP_TOGETHER_MAX ? 'break-inside-avoid' : ''}`}>
+          <section
+            key={letter}
+            aria-label={letter}
+            className={`pb-5 ${items.length <= KEEP_TOGETHER_MAX ? 'break-inside-avoid' : ''}`}
+          >
             <h2 className="text-base font-semibold text-text-tertiary">{letter}</h2>
             <ul>
               {items.map((option) => (

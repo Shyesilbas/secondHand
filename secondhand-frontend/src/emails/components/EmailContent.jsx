@@ -18,11 +18,11 @@ const formatFullEmailDate = (dateString, locale = 'tr-TR') => {
     const datePart = d.toLocaleDateString(locale, {
       day: 'numeric',
       month: 'long',
-      year: 'numeric'
+      year: 'numeric',
     });
     const timePart = d.toLocaleTimeString(locale, {
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
     return `${datePart}, ${timePart}`;
   } catch {
@@ -37,7 +37,7 @@ const EmailContent = ({
   onSelectPrev,
   onSelectNext,
   hasPrev = false,
-  hasNext = false
+  hasNext = false,
 }) => {
   const { t } = useTranslation();
   const dateLocale = activeLocale();
@@ -51,7 +51,7 @@ const EmailContent = ({
   const detectedCode = useMemo(() => extractOtpFromEmailRecord(email), [email]);
   const processedHtml = useMemo(
     () => getProcessedContent(email?.content, { colorScheme }),
-    [email?.content, colorScheme]
+    [email?.content, colorScheme],
   );
 
   const measureIframeHeight = useCallback(() => {
@@ -104,9 +104,12 @@ const EmailContent = ({
     }
   }, [email?.id]);
 
-  useEffect(() => () => {
-    resizeObserverRef.current?.disconnect();
-  }, []);
+  useEffect(
+    () => () => {
+      resizeObserverRef.current?.disconnect();
+    },
+    [],
+  );
 
   if (!email) return null;
 
@@ -129,9 +132,7 @@ const EmailContent = ({
       {/* Subject with date and sender below it, actions on the right */}
       <header className="flex shrink-0 flex-wrap items-start justify-between gap-4 px-5 pb-4 pt-5 sm:px-8 sm:pt-7">
         <div className="min-w-60 flex-1">
-          <h2 className="break-words text-2xl font-bold tracking-tight text-text-primary">
-            {cleanSubject}
-          </h2>
+          <h2 className="break-words text-2xl font-bold tracking-tight text-text-primary">{cleanSubject}</h2>
 
           {(email.sentAt || showSender) && (
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-text-tertiary">
@@ -143,7 +144,8 @@ const EmailContent = ({
               {email.sentAt && showSender && <span aria-hidden>·</span>}
               {showSender && (
                 <span>
-                  {t('sender', 'Gönderen')}: <span className="font-medium text-text-secondary">{email.senderEmail}</span>
+                  {t('sender', 'Gönderen')}:{' '}
+                  <span className="font-medium text-text-secondary">{email.senderEmail}</span>
                 </span>
               )}
             </div>
@@ -167,7 +169,9 @@ const EmailContent = ({
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-                  <span>{t('copy_code', 'Kodu Kopyala')}: {detectedCode}</span>
+                  <span>
+                    {t('copy_code', 'Kodu Kopyala')}: {detectedCode}
+                  </span>
                 </>
               )}
             </Button>

@@ -10,13 +10,13 @@ const CHANGE_EVENT = 'recentlyViewedChanged';
  * Helper to safely parse local storage JSON
  */
 const getStoredListings = () => {
- try {
- const data = localStorage.getItem(STORAGE_KEYS.RECENTLY_VIEWED);
- return data ? JSON.parse(data) : [];
- } catch (err) {
- logger.error('Error reading recently viewed listings from localStorage:', err);
- return [];
- }
+  try {
+    const data = localStorage.getItem(STORAGE_KEYS.RECENTLY_VIEWED);
+    return data ? JSON.parse(data) : [];
+  } catch (err) {
+    logger.error('Error reading recently viewed listings from localStorage:', err);
+    return [];
+  }
 };
 
 // Every change starts from storage, never from a component's copy, which may be older than another one's change.
@@ -55,7 +55,9 @@ export const useRecentlyViewed = () => {
       currency: listing.currency || 'TRY',
       coverImage: listing.imageUrl || listing.imageUrls?.[0] || null,
     };
-    updateStoredListings((items) => [item, ...items.filter((other) => other.id !== item.id)].slice(0, MAX_RECENTLY_VIEWED));
+    updateStoredListings((items) =>
+      [item, ...items.filter((other) => other.id !== item.id)].slice(0, MAX_RECENTLY_VIEWED),
+    );
   }, []);
 
   const removeRecentlyViewed = useCallback((id) => {

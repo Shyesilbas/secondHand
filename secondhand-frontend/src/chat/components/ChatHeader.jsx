@@ -22,7 +22,7 @@ const ChatHeader = ({
   onBack,
   onDeleteConversation,
   onConversationDeleted,
-  isEmbedded = false
+  isEmbedded = false,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -53,15 +53,18 @@ const ChatHeader = ({
     if (!selectedChatRoom?.otherParticipantId) return;
     notification.showConfirmation(
       t('block_user', 'Kullanıcıyı engelle'),
-      t('block_user_confirm', 'Bu kullanıcıyı engellemek istiyor musunuz? İki taraf da birbirinin ilanlarını göremez, mesaj ve teklif gönderemez.'),
+      t(
+        'block_user_confirm',
+        'Bu kullanıcıyı engellemek istiyor musunuz? İki taraf da birbirinin ilanlarını göremez, mesaj ve teklif gönderemez.',
+      ),
       () => {
         blockMutation.mutate(selectedChatRoom.otherParticipantId, {
           onSuccess: () => {
             onClose?.();
-          }
+          },
         });
       },
-      { confirmLabel: t('block_user', 'Kullanıcıyı engelle'), danger: true }
+      { confirmLabel: t('block_user', 'Kullanıcıyı engelle'), danger: true },
     );
     setShowOptions(false);
   };
@@ -93,7 +96,7 @@ const ChatHeader = ({
         onConversationDeleted?.(selectedChatRoom.id);
         if (!isEmbedded) onClose?.();
       },
-      { confirmLabel: t('delete', 'Sil'), danger: true }
+      { confirmLabel: t('delete', 'Sil'), danger: true },
     );
     setShowOptions(false);
   };
@@ -208,12 +211,7 @@ const ChatHeader = ({
         )}
 
         {!isEmbedded && onClose && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onClose}
-            aria-label={t('close', 'Kapat')}
-          >
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t('close', 'Kapat')}>
             <X className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           </Button>
         )}

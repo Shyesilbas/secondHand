@@ -17,7 +17,10 @@ import AdminSanctionModal from '../components/AdminSanctionModal.jsx';
 import AdminSanctionList from '../components/AdminSanctionList.jsx';
 
 const StatTile = ({ label, value, sub, to }) => (
-  <Link to={to} className="block rounded-md border border-border-light bg-background-primary px-4 py-3 shadow-sm transition hover:border-border hover:shadow-md">
+  <Link
+    to={to}
+    className="block rounded-md border border-border-light bg-background-primary px-4 py-3 shadow-sm transition hover:border-border hover:shadow-md"
+  >
     <p className="text-sm text-text-tertiary">{label}</p>
     <p className="mt-1 text-lg font-semibold tabular-nums text-text-primary">{value}</p>
     {sub && <p className="text-sm tabular-nums text-text-tertiary">{sub}</p>}
@@ -36,7 +39,8 @@ const AdminUserDetailPage = () => {
     setAction(null);
     showSuccess(t('admin_saved', 'Kaydedildi'), message);
   };
-  const failed = (fallback) => (err) => showError(t('admin_action_failed', 'İşlem başarısız'), getErrorMessage(err, fallback));
+  const failed = (fallback) => (err) =>
+    showError(t('admin_action_failed', 'İşlem başarısız'), getErrorMessage(err, fallback));
 
   const revoke = useAdminMutation((reason) => adminApi.revokeUserSessions(userId, { reason }), {
     onSuccess: done(t('admin_user_sessions_revoked', 'Tüm oturumlar kapatıldı.')),
@@ -48,13 +52,20 @@ const AdminUserDetailPage = () => {
       <div className="space-y-4">
         <Skeleton className="h-10 w-1/3" />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20" />)}
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-20" />
+          ))}
         </div>
       </div>
     );
   }
   if (detail.isError) {
-    return <ErrorState description={getErrorMessage(detail.error, t('admin_user_load_error', 'Kullanıcı yüklenemedi.'))} onRetry={() => detail.refetch()} />;
+    return (
+      <ErrorState
+        description={getErrorMessage(detail.error, t('admin_user_load_error', 'Kullanıcı yüklenemedi.'))}
+        onRetry={() => detail.refetch()}
+      />
+    );
   }
 
   const d = detail.data;
@@ -66,7 +77,10 @@ const AdminUserDetailPage = () => {
     <div className="space-y-6">
       <PageHeader
         back={
-          <Link to={ROUTES.ADMIN_USERS} className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary">
+          <Link
+            to={ROUTES.ADMIN_USERS}
+            className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"
+          >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
             {t('admin_nav_users', 'Kullanıcılar')}
           </Link>
@@ -101,8 +115,16 @@ const AdminUserDetailPage = () => {
           sub={t('admin_user_stat_active', '{{n}} yayında', { n: d.activeListingCount })}
           to={`${ROUTES.ADMIN_LISTINGS}?sellerId=${u.id}`}
         />
-        <StatTile label={t('admin_user_stat_purchases', 'Alışlar')} value={d.ordersAsBuyerCount} to={`${ROUTES.ADMIN_ORDERS}?buyerId=${u.id}`} />
-        <StatTile label={t('admin_user_stat_sales', 'Satışlar')} value={d.ordersAsSellerCount} to={`${ROUTES.ADMIN_ORDERS}?sellerId=${u.id}`} />
+        <StatTile
+          label={t('admin_user_stat_purchases', 'Alışlar')}
+          value={d.ordersAsBuyerCount}
+          to={`${ROUTES.ADMIN_ORDERS}?buyerId=${u.id}`}
+        />
+        <StatTile
+          label={t('admin_user_stat_sales', 'Satışlar')}
+          value={d.ordersAsSellerCount}
+          to={`${ROUTES.ADMIN_ORDERS}?sellerId=${u.id}`}
+        />
         <StatTile
           label={t('admin_user_stat_complaints', 'Hakkındaki şikayetler')}
           value={d.complaintsAgainstCount}
@@ -136,7 +158,9 @@ const AdminUserDetailPage = () => {
               <AdminField label={t('admin_user_warning_count', 'Uyarı sayısı')}>
                 <span className="tabular-nums">{u.warningCount}</span>
               </AdminField>
-              <AdminField label={t('admin_user_last_penalty', 'Son yaptırım')}>{fmtDateTime(d.lastPenalizedAt)}</AdminField>
+              <AdminField label={t('admin_user_last_penalty', 'Son yaptırım')}>
+                {fmtDateTime(d.lastPenalizedAt)}
+              </AdminField>
             </AdminFieldGrid>
           </AdminSection>
 

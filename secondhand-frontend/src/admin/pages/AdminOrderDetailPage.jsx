@@ -27,7 +27,12 @@ const AdminOrderDetailPage = () => {
     );
   }
   if (detail.isError) {
-    return <ErrorState description={getErrorMessage(detail.error, t('admin_order_load_error', 'Sipariş yüklenemedi.'))} onRetry={() => detail.refetch()} />;
+    return (
+      <ErrorState
+        description={getErrorMessage(detail.error, t('admin_order_load_error', 'Sipariş yüklenemedi.'))}
+        onRetry={() => detail.refetch()}
+      />
+    );
   }
 
   const d = detail.data;
@@ -39,7 +44,10 @@ const AdminOrderDetailPage = () => {
     <div className="space-y-6">
       <PageHeader
         back={
-          <Link to={ROUTES.ADMIN_ORDERS} className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary">
+          <Link
+            to={ROUTES.ADMIN_ORDERS}
+            className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"
+          >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
             {t('admin_nav_orders', 'Siparişler')}
           </Link>
@@ -66,12 +74,15 @@ const AdminOrderDetailPage = () => {
                       <div className="min-w-0">
                         <AdminListingLink id={item.listingId} listingNo={item.listingNo} title={item.listingTitle} />
                         <p className="text-text-tertiary">
-                          {item.listingNo} · {t('admin_seller', 'Satıcı')}: <AdminUserLink id={item.sellerId} label={item.sellerEmail} />
+                          {item.listingNo} · {t('admin_seller', 'Satıcı')}:{' '}
+                          <AdminUserLink id={item.sellerId} label={item.sellerEmail} />
                         </p>
                         {(item.campaignName || Number(item.couponDiscount) > 0) && (
                           <p className="text-text-tertiary">
                             {item.campaignName ? `${item.campaignName} -${fmtMoney(item.campaignDiscount)}` : ''}
-                            {Number(item.couponDiscount) > 0 ? ` ${t('admin_coupon', 'Kupon')} -${fmtMoney(item.couponDiscount)}` : ''}
+                            {Number(item.couponDiscount) > 0
+                              ? ` ${t('admin_coupon', 'Kupon')} -${fmtMoney(item.couponDiscount)}`
+                              : ''}
                           </p>
                         )}
                       </div>
@@ -88,11 +99,15 @@ const AdminOrderDetailPage = () => {
                         <AdminStatusDot group="paymentStatus" value={escrow.status} />
                         <span className="tabular-nums">{fmtMoney(escrow.amount, o.currency)}</span>
                         <span className="tabular-nums text-text-tertiary">
-                          {t('admin_escrow_commission', 'Komisyon {{v}}', { v: fmtMoney(escrow.commissionAmount, o.currency) })}
+                          {t('admin_escrow_commission', 'Komisyon {{v}}', {
+                            v: fmtMoney(escrow.commissionAmount, o.currency),
+                          })}
                         </span>
                         {Number(escrow.shippingDeduction) > 0 && (
                           <span className="tabular-nums text-text-tertiary">
-                            {t('admin_escrow_shipping', 'Kargo kesintisi {{v}}', { v: fmtMoney(escrow.shippingDeduction, o.currency) })}
+                            {t('admin_escrow_shipping', 'Kargo kesintisi {{v}}', {
+                              v: fmtMoney(escrow.shippingDeduction, o.currency),
+                            })}
                           </span>
                         )}
                         <span className="tabular-nums text-text-tertiary">
@@ -109,10 +124,14 @@ const AdminOrderDetailPage = () => {
           <AdminSection title={t('admin_order_payments', 'Ödeme kayıtları')} padding="none">
             {d.payments?.length ? (
               <ul className="divide-y divide-border-light">
-                {d.payments.map((pay) => <AdminPaymentRow key={pay.id} payment={pay} />)}
+                {d.payments.map((pay) => (
+                  <AdminPaymentRow key={pay.id} payment={pay} />
+                ))}
               </ul>
             ) : (
-              <p className="px-5 py-4 text-sm text-text-tertiary">{t('admin_order_no_payments', 'Bu siparişe bağlı ödeme kaydı yok.')}</p>
+              <p className="px-5 py-4 text-sm text-text-tertiary">
+                {t('admin_order_no_payments', 'Bu siparişe bağlı ödeme kaydı yok.')}
+              </p>
             )}
           </AdminSection>
 
@@ -132,7 +151,9 @@ const AdminOrderDetailPage = () => {
                 ))}
               </ul>
             ) : (
-              <p className="px-5 py-4 text-sm text-text-tertiary">{t('admin_order_no_support', 'Bu sipariş için yardım talebi yok.')}</p>
+              <p className="px-5 py-4 text-sm text-text-tertiary">
+                {t('admin_order_no_support', 'Bu sipariş için yardım talebi yok.')}
+              </p>
             )}
           </AdminSection>
         </div>
@@ -150,7 +171,13 @@ const AdminOrderDetailPage = () => {
               {[
                 [t('admin_order_subtotal', 'Ara toplam'), p.subtotal],
                 [t('admin_order_campaign', 'Kampanya indirimi'), p.campaignDiscount, true],
-                [p.couponCode ? t('admin_order_coupon_code', 'Kupon ({{code}})', { code: p.couponCode }) : t('admin_order_coupon', 'Kupon indirimi'), p.couponDiscount, true],
+                [
+                  p.couponCode
+                    ? t('admin_order_coupon_code', 'Kupon ({{code}})', { code: p.couponCode })
+                    : t('admin_order_coupon', 'Kupon indirimi'),
+                  p.couponDiscount,
+                  true,
+                ],
                 [t('admin_order_shipping_fee', 'Kargo ücreti'), p.shippingFee],
                 [t('admin_order_seller_shipping', 'Satıcıdan kesilen kargo'), p.sellerShippingCharge],
               ]
@@ -158,14 +185,19 @@ const AdminOrderDetailPage = () => {
                 .map(([label, value, negative]) => (
                   <div key={label} className="flex justify-between gap-3">
                     <dt className="text-text-tertiary">{label}</dt>
-                    <dd className="tabular-nums text-text-primary">{negative ? '-' : ''}{fmtMoney(value, o.currency)}</dd>
+                    <dd className="tabular-nums text-text-primary">
+                      {negative ? '-' : ''}
+                      {fmtMoney(value, o.currency)}
+                    </dd>
                   </div>
                 ))}
               <div className="flex justify-between gap-3 border-t border-border-light pt-2">
                 <dt className="font-medium text-text-primary">{t('admin_order_total', 'Toplam')}</dt>
                 <dd className="font-semibold tabular-nums text-text-price">{fmtMoney(p.totalAmount, o.currency)}</dd>
               </div>
-              {p.shippingFeeRefunded && <p className="text-text-tertiary">{t('admin_order_shipping_refunded', 'Kargo ücreti iade edildi.')}</p>}
+              {p.shippingFeeRefunded && (
+                <p className="text-text-tertiary">{t('admin_order_shipping_refunded', 'Kargo ücreti iade edildi.')}</p>
+              )}
             </dl>
           </AdminSection>
 
@@ -173,13 +205,20 @@ const AdminOrderDetailPage = () => {
             <AdminFieldGrid columns="">
               {d.shipping ? (
                 <>
-                  <AdminField label={t('admin_col_status', 'Durum')}><AdminStatusDot group="shippingStatus" value={d.shipping.status} /></AdminField>
+                  <AdminField label={t('admin_col_status', 'Durum')}>
+                    <AdminStatusDot group="shippingStatus" value={d.shipping.status} />
+                  </AdminField>
                   <AdminField label={t('admin_shipping_provider', 'Kargo firması')}>
                     {d.shipping.providerName || '-'}
                     {d.shipping.trackingNumber && (
                       <span className="block tabular-nums text-text-tertiary">
                         {d.shipping.trackingUrl ? (
-                          <a href={d.shipping.trackingUrl} target="_blank" rel="noreferrer" className="text-text-link hover:underline">
+                          <a
+                            href={d.shipping.trackingUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-text-link hover:underline"
+                          >
                             {d.shipping.trackingNumber}
                           </a>
                         ) : (
@@ -189,7 +228,9 @@ const AdminOrderDetailPage = () => {
                     )}
                   </AdminField>
                   <AdminField label={t('admin_shipping_dates', 'Yola çıkış / teslim')}>
-                    <span className="tabular-nums">{fmtDateTime(d.shipping.inTransitAt)} / {fmtDateTime(d.shipping.deliveredAt)}</span>
+                    <span className="tabular-nums">
+                      {fmtDateTime(d.shipping.inTransitAt)} / {fmtDateTime(d.shipping.deliveredAt)}
+                    </span>
                   </AdminField>
                 </>
               ) : (
@@ -200,7 +241,9 @@ const AdminOrderDetailPage = () => {
                 <span className="break-all tabular-nums">{d.paymentReference || '-'}</span>
                 {d.paymentProviderName && <span className="block text-text-tertiary">{d.paymentProviderName}</span>}
               </AdminField>
-              {d.completedAt && <AdminField label={t('admin_order_completed', 'Tamamlandı')}>{fmtDateTime(d.completedAt)}</AdminField>}
+              {d.completedAt && (
+                <AdminField label={t('admin_order_completed', 'Tamamlandı')}>{fmtDateTime(d.completedAt)}</AdminField>
+              )}
             </AdminFieldGrid>
           </AdminSection>
         </div>

@@ -20,7 +20,7 @@ const RegisterPage = () => {
     handleAgreementToggle,
     handleAgreementClick,
     handleCloseModal,
-    handleAcceptFromModal
+    handleAcceptFromModal,
   } = useRegisterForm();
 
   return (
@@ -33,7 +33,10 @@ const RegisterPage = () => {
         genderOptions={genderOptions}
         gendersLoading={gendersLoading}
         handleChange={handleChange}
-        onSubmit={(e) => { e.preventDefault(); submit(); }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
         agreements={agreements}
         agreementsLoading={agreementsLoading}
         acceptedAgreements={acceptedAgreements}

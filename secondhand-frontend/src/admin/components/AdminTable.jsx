@@ -8,7 +8,10 @@ const AdminTable = ({ columns, children, page, totalPages, onPageChange }) => (
         <thead>
           <tr className="border-b border-border-light bg-background-secondary text-sm text-text-tertiary">
             {columns.map((col) => (
-              <th key={col.key} className={`whitespace-nowrap px-4 py-2.5 font-medium ${col.align === 'right' ? 'text-right' : ''}`}>
+              <th
+                key={col.key}
+                className={`whitespace-nowrap px-4 py-2.5 font-medium ${col.align === 'right' ? 'text-right' : ''}`}
+              >
                 {col.label}
               </th>
             ))}

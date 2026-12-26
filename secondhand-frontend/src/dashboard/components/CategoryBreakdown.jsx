@@ -11,7 +11,13 @@ const categoryLabel = (key, t) => {
     const translated = t(k);
     if (translated && translated !== k) return translated;
   }
-  return PREFILTER_CATEGORY_COPY[key]?.label || key.replace(/_/g, ' ').toLowerCase().replace(/^\w/, c => c.toUpperCase());
+  return (
+    PREFILTER_CATEGORY_COPY[key]?.label ||
+    key
+      .replace(/_/g, ' ')
+      .toLowerCase()
+      .replace(/^\w/, (c) => c.toUpperCase())
+  );
 };
 
 /** Amount per category, largest first, each with a bar relative to the largest. */
@@ -20,7 +26,7 @@ const CategoryBreakdown = ({ data = {}, currency = DASHBOARD_CURRENCY, label }) 
 
   const entries = Object.entries(data)
     .map(([key, value]) => ({ key, value: parseFloat(value || 0) }))
-    .filter(e => e.value > 0)
+    .filter((e) => e.value > 0)
     .sort((a, b) => b.value - a.value);
   const total = entries.reduce((sum, e) => sum + e.value, 0);
 
@@ -32,7 +38,7 @@ const CategoryBreakdown = ({ data = {}, currency = DASHBOARD_CURRENCY, label }) 
 
   return (
     <div className="space-y-4">
-      {entries.map(entry => (
+      {entries.map((entry) => (
         <div key={entry.key}>
           <div className="mb-1 flex items-center justify-between gap-3 text-sm">
             <span className="truncate text-text-secondary">{categoryLabel(entry.key, t)}</span>
@@ -42,7 +48,10 @@ const CategoryBreakdown = ({ data = {}, currency = DASHBOARD_CURRENCY, label }) 
             </span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-background-tertiary" aria-hidden>
-            <div className="h-full rounded-full bg-text-secondary" style={{ width: `${(entry.value / maxValue) * 100}%` }} />
+            <div
+              className="h-full rounded-full bg-text-secondary"
+              style={{ width: `${(entry.value / maxValue) * 100}%` }}
+            />
           </div>
         </div>
       ))}

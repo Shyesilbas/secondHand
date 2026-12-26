@@ -17,7 +17,10 @@ const ReservationNotice = ({ secondsLeft }) => {
     >
       <Clock className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
       <span>
-        {t('checkout_reservation_left', { defaultValue: 'Ürünler {{time}} daha senin için ayrıldı.', time: formatTimer(secondsLeft) })}
+        {t('checkout_reservation_left', {
+          defaultValue: 'Ürünler {{time}} daha senin için ayrıldı.',
+          time: formatTimer(secondsLeft),
+        })}
         {isEnding && ` ${t('checkout_reservation_ending', 'Süre dolunca başkaları da satın alabilir.')}`}
       </span>
     </p>

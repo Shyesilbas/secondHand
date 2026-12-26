@@ -5,7 +5,13 @@ const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const hexToRgbTuple = (hex) => {
   if (!hex || !HEX_RE.test(hex)) return null;
   const raw = hex.slice(1);
-  const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw;
+  const full =
+    raw.length === 3
+      ? raw
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : raw;
   const n = parseInt(full, 16);
   return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
 };
@@ -21,9 +27,7 @@ const readCssVar = (name) => {
  */
 export const resolveRgbColor = (cssVarName, fallbackHex, alpha = 1) => {
   const raw = readCssVar(cssVarName);
-  const tuple = raw
-    ? raw.replace(/\s+/g, ', ')
-    : hexToRgbTuple(fallbackHex) || '31, 27, 22';
+  const tuple = raw ? raw.replace(/\s+/g, ', ') : hexToRgbTuple(fallbackHex) || '31, 27, 22';
   return alpha < 1 ? `rgba(${tuple}, ${alpha})` : `rgb(${tuple})`;
 };
 

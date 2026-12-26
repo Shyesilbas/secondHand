@@ -40,7 +40,7 @@ const AdminLoginPage = () => {
       navigate(target, { replace: true });
     } catch (err) {
       setErrorMessage(
-        getErrorMessage(err, t('admin_login_failed', 'Yönetici girişi başarısız. Bilgilerinizi kontrol edin.'))
+        getErrorMessage(err, t('admin_login_failed', 'Yönetici girişi başarısız. Bilgilerinizi kontrol edin.')),
       );
     } finally {
       setSubmitting(false);
@@ -58,9 +58,7 @@ const AdminLoginPage = () => {
           </span>
         </div>
 
-        {errorMessage && (
-          <Alert message={errorMessage} />
-        )}
+        {errorMessage && <Alert message={errorMessage} />}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
@@ -98,9 +96,7 @@ const AdminLoginPage = () => {
           <Button type="submit" disabled={submitting} className="w-full">
             <Lock className="w-4 h-4" strokeWidth={1.5} />
             <span>
-              {submitting
-                ? t('admin_login_submitting', 'Oturum açılıyor...')
-                : t('admin_login_submit', 'Giriş yap')}
+              {submitting ? t('admin_login_submitting', 'Oturum açılıyor...') : t('admin_login_submit', 'Giriş yap')}
             </span>
           </Button>
         </form>

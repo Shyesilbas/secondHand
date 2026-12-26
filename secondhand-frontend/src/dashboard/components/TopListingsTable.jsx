@@ -36,7 +36,9 @@ const TopListingsTable = ({ listings = [] }) => {
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="truncate text-base font-semibold text-text-primary group-hover:underline">{listing.title}</p>
+              <p className="truncate text-base font-semibold text-text-primary group-hover:underline">
+                {listing.title}
+              </p>
               <p className="text-sm tabular-nums text-text-tertiary">
                 {t('dash_sale_count', { defaultValue: '{{count}} satış', count: listing.orderCount || 0 })}
                 {listing.averageRating > 0 && ` · ${listing.averageRating.toFixed(1)} puan`}

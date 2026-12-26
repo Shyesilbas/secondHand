@@ -8,7 +8,7 @@ export const EMAIL_FILTERS = Object.freeze({
   ACCOUNT_SECURITY: 'ACCOUNT_SECURITY',
   SYSTEM_NOTIFICATIONS: 'SYSTEM_NOTIFICATIONS',
   LEGAL: 'LEGAL',
-  PROMOTIONS: 'PROMOTIONS'
+  PROMOTIONS: 'PROMOTIONS',
 });
 
 export const EMAIL_FOLDER_ITEMS = Object.freeze([
@@ -18,7 +18,7 @@ export const EMAIL_FOLDER_ITEMS = Object.freeze([
   { id: EMAIL_FILTERS.OFFERS, label: 'Teklifler' },
   { id: EMAIL_FILTERS.ACCOUNT_SECURITY, label: 'Güvenlik' },
   { id: EMAIL_FILTERS.SYSTEM_NOTIFICATIONS, label: 'Bildirimler' },
-  { id: EMAIL_FILTERS.LEGAL, label: 'Sözleşmeler' }
+  { id: EMAIL_FILTERS.LEGAL, label: 'Sözleşmeler' },
 ]);
 
 export const EMAIL_DEFAULTS = Object.freeze({

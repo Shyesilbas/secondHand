@@ -10,7 +10,8 @@ import { getCheckoutCurrency } from '../utils/pricedLines.js';
 import { useFeeSchedule } from '../../fees/hooks/useFeeSchedule.js';
 import { countShippingOrders } from '../utils/shipping.js';
 
-const LINK = 'shrink-0 rounded-sm text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+const LINK =
+  'shrink-0 rounded-sm text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 
 const OrderSummary = ({
   cartItems,
@@ -18,14 +19,14 @@ const OrderSummary = ({
   pricing,
   disabled = false,
   couponInput = '',
-  setCouponInput = () => { },
+  setCouponInput = () => {},
   appliedCouponCode = null,
   couponError = null,
   isPreviewLoading = false,
   isRepricing = false,
-  onApplyCoupon = () => { },
-  onRemoveCoupon = () => { },
-  onOpenCouponsModal = () => { },
+  onApplyCoupon = () => {},
+  onRemoveCoupon = () => {},
+  onOpenCouponsModal = () => {},
   isPremium = false,
   onOpenPremiumModal = null,
 }) => {
@@ -44,7 +45,8 @@ const OrderSummary = ({
   const { schedule: feeSchedule } = useFeeSchedule();
   const shippingOrders = countShippingOrders(pricing, feeSchedule?.freeShippingThreshold);
   const shippingEstimate = (Number(feeSchedule?.shippingFee) || 0) * shippingOrders.paid;
-  const amount = (value, skeletonClass = 'h-4 w-16') => (pricing ? formatCurrency(value, currency) : <Skeleton className={skeletonClass} />);
+  const amount = (value, skeletonClass = 'h-4 w-16') =>
+    pricing ? formatCurrency(value, currency) : <Skeleton className={skeletonClass} />;
 
   const handleCouponSubmit = (e) => {
     e.preventDefault();
@@ -57,7 +59,10 @@ const OrderSummary = ({
 
   return (
     <aside className="lg:sticky lg:top-24">
-      <section className="space-y-6 rounded-lg border border-border-light bg-background-primary p-6 sm:p-8" aria-label={t('order_summary', 'Sipariş özeti')}>
+      <section
+        className="space-y-6 rounded-lg border border-border-light bg-background-primary p-6 sm:p-8"
+        aria-label={t('order_summary', 'Sipariş özeti')}
+      >
         <div className={`transition-opacity duration-150 ${isRepricing ? 'opacity-50' : ''}`} aria-busy={isRepricing}>
           <p className="text-sm font-semibold text-text-secondary">
             {t('order_total', 'Sipariş toplamı')} ({t('vat_included', 'KDV dahil')})
@@ -67,7 +72,9 @@ const OrderSummary = ({
           </div>
         </div>
 
-        <dl className={`space-y-2.5 text-sm text-text-secondary transition-opacity duration-150 ${isRepricing ? 'opacity-50' : ''}`}>
+        <dl
+          className={`space-y-2.5 text-sm text-text-secondary transition-opacity duration-150 ${isRepricing ? 'opacity-50' : ''}`}
+        >
           <div className={row}>
             <dt>{t('subtotal', 'Ara toplam')}</dt>
             <dd className="font-medium tabular-nums text-text-primary">{amount(pricing?.originalSubtotal)}</dd>
@@ -87,11 +94,13 @@ const OrderSummary = ({
           <div className={row}>
             <dt>{t('shipping', 'Kargo')}</dt>
             <dd className="text-right font-medium tabular-nums text-text-primary">
-              {!pricing || !feeSchedule
-                ? <Skeleton className="h-4 w-16" />
-                : shippingEstimate > 0
-                  ? formatCurrency(shippingEstimate, currency)
-                  : t('free', 'Ücretsiz')}
+              {!pricing || !feeSchedule ? (
+                <Skeleton className="h-4 w-16" />
+              ) : shippingEstimate > 0 ? (
+                formatCurrency(shippingEstimate, currency)
+              ) : (
+                t('free', 'Ücretsiz')
+              )}
             </dd>
           </div>
         </dl>
@@ -103,18 +112,32 @@ const OrderSummary = ({
         {appliedCouponCode ? (
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-text-primary">
-              {isPreviewLoading
-                ? <Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" strokeWidth={1.5} aria-hidden />
-                : <Check className="h-4 w-4 shrink-0 text-accent-teal" strokeWidth={1.5} aria-hidden />}
-              <span className="truncate">{t('coupon', 'Kupon')}: {appliedCouponCode}</span>
+              {isPreviewLoading ? (
+                <Loader2
+                  className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+              ) : (
+                <Check className="h-4 w-4 shrink-0 text-accent-teal" strokeWidth={1.5} aria-hidden />
+              )}
+              <span className="truncate">
+                {t('coupon', 'Kupon')}: {appliedCouponCode}
+              </span>
             </span>
-            <button type="button" onClick={onRemoveCoupon} className={LINK}>{t('remove', 'Kaldır')}</button>
+            <button type="button" onClick={onRemoveCoupon} className={LINK}>
+              {t('remove', 'Kaldır')}
+            </button>
           </div>
         ) : isCouponOpen ? (
           <form onSubmit={handleCouponSubmit} className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor={couponInputId} className="text-sm font-semibold text-text-primary">{t('coupon', 'Kupon')}</label>
-              <button type="button" onClick={onOpenCouponsModal} className={LINK}>{t('active_coupons_show', 'Kuponları göster')}</button>
+              <label htmlFor={couponInputId} className="text-sm font-semibold text-text-primary">
+                {t('coupon', 'Kupon')}
+              </label>
+              <button type="button" onClick={onOpenCouponsModal} className={LINK}>
+                {t('active_coupons_show', 'Kuponları göster')}
+              </button>
             </div>
             <div className="flex items-stretch gap-2">
               <input
@@ -127,7 +150,12 @@ const OrderSummary = ({
                 aria-describedby={couponError ? couponErrorId : undefined}
                 className={`${couponError ? inputError : inputNormal} h-10 min-w-0 flex-1`}
               />
-              <Button type="submit" variant="secondary" disabled={isPreviewLoading || !couponInput.trim()} className="shrink-0">
+              <Button
+                type="submit"
+                variant="secondary"
+                disabled={isPreviewLoading || !couponInput.trim()}
+                className="shrink-0"
+              >
                 {t('apply', 'Uygula')}
               </Button>
             </div>
@@ -155,7 +183,9 @@ const OrderSummary = ({
             <Crown className="mt-0.5 h-5 w-5 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
             <span>
               {t('priority_shipping_question', 'Kargonuz öncelikli hazırlansın mı?')}{' '}
-              <button type="button" onClick={onOpenPremiumModal} className={LINK}>Premium</button>
+              <button type="button" onClick={onOpenPremiumModal} className={LINK}>
+                Premium
+              </button>
             </span>
           </p>
         ) : null}

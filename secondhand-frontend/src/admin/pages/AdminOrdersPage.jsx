@@ -51,14 +51,28 @@ const AdminOrdersPage = () => {
           placeholder={t('admin_orders_search', 'Sipariş no, alıcı, satıcı veya ürün')}
           className="relative min-w-0 flex-1 sm:max-w-xs"
         />
-        <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className={selectCompact} aria-label={t('admin_filter_order_status', 'Sipariş durumu')}>
+        <select
+          value={filters.status}
+          onChange={(e) => setFilter('status', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_filter_order_status', 'Sipariş durumu')}
+        >
           {enumOptions(t, 'orderStatus', t('admin_all_order_statuses', 'Tüm sipariş durumları')).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
-        <select value={filters.paymentStatus} onChange={(e) => setFilter('paymentStatus', e.target.value)} className={selectCompact} aria-label={t('admin_filter_payment_status', 'Ödeme durumu')}>
+        <select
+          value={filters.paymentStatus}
+          onChange={(e) => setFilter('paymentStatus', e.target.value)}
+          className={selectCompact}
+          aria-label={t('admin_filter_payment_status', 'Ödeme durumu')}
+        >
           {enumOptions(t, 'paymentStatus', t('admin_all_payment_statuses', 'Tüm ödeme durumları')).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
         {scope && (
@@ -90,7 +104,10 @@ const AdminOrdersPage = () => {
           {rows.map((o) => (
             <tr key={o.id} className="transition-colors duration-150 hover:bg-background-secondary">
               <AdminCell>
-                <Link to={ROUTES.ADMIN_ORDER_DETAIL(o.orderNumber)} className={`${adminLinkClass} font-medium tabular-nums`}>
+                <Link
+                  to={ROUTES.ADMIN_ORDER_DETAIL(o.orderNumber)}
+                  className={`${adminLinkClass} font-medium tabular-nums`}
+                >
                   {o.orderNumber}
                 </Link>
                 <p className="tabular-nums text-text-tertiary">
@@ -103,9 +120,13 @@ const AdminOrdersPage = () => {
               </AdminCell>
               <AdminCell>
                 <AdminStatusDot group="orderStatus" value={o.status} />
-                <span className="block"><AdminStatusDot group="paymentStatus" value={o.paymentStatus} /></span>
+                <span className="block">
+                  <AdminStatusDot group="paymentStatus" value={o.paymentStatus} />
+                </span>
               </AdminCell>
-              <AdminCell align="right" className="whitespace-nowrap tabular-nums text-text-price">{fmtMoney(o.totalAmount, o.currency)}</AdminCell>
+              <AdminCell align="right" className="whitespace-nowrap tabular-nums text-text-price">
+                {fmtMoney(o.totalAmount, o.currency)}
+              </AdminCell>
             </tr>
           ))}
         </AdminTable>

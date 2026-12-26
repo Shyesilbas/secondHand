@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
@@ -29,7 +29,7 @@ const OrderSuccessModal = ({
   meetupLocation,
   orderItems = [],
   itemsLoading = false,
-  sellerOrderCount = 1
+  sellerOrderCount = 1,
 }) => {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
@@ -56,8 +56,14 @@ const OrderSuccessModal = ({
       ? t('order_success_cargo_title', 'Siparişiniz hazırlanıyor')
       : t('order_success_generic_title', 'Siparişiniz alındı');
   const description = isMeetup
-    ? t('order_success_meetup_body', 'Ödemeniz güvenli escrow havuzunda güvence altına alındı. Satıcı ile belirlenen noktada görüşebilirsiniz.')
-    : t('order_success_cargo_body', 'Ödemeniz alındı ve güvenli havuza aktarıldı. Satıcı ürününüzü kargoya vermek üzere hazırlıyor.');
+    ? t(
+        'order_success_meetup_body',
+        'Ödemeniz güvenli escrow havuzunda güvence altına alındı. Satıcı ile belirlenen noktada görüşebilirsiniz.',
+      )
+    : t(
+        'order_success_cargo_body',
+        'Ödemeniz alındı ve güvenli havuza aktarıldı. Satıcı ürününüzü kargoya vermek üzere hazırlıyor.',
+      );
 
   return (
     <div className="w-full overflow-hidden rounded-xl bg-background-primary">
@@ -70,8 +76,9 @@ const OrderSuccessModal = ({
         {sellerOrderCount > 1 && (
           <p className="mx-auto mt-3 max-w-md text-sm text-text-secondary">
             {t('order_success_split_note', {
-              defaultValue: 'Ürünler {{count}} farklı satıcıdan olduğu için {{count}} ayrı sipariş oluşturuldu. Her satıcı kendi siparişini ayrı kargolar.',
-              count: sellerOrderCount
+              defaultValue:
+                'Ürünler {{count}} farklı satıcıdan olduğu için {{count}} ayrı sipariş oluşturuldu. Her satıcı kendi siparişini ayrı kargolar.',
+              count: sellerOrderCount,
             })}
           </p>
         )}
@@ -86,7 +93,11 @@ const OrderSuccessModal = ({
               className="-m-1 rounded-full p-2 text-text-tertiary transition-colors hover:text-text-primary"
               aria-label={t('order_success_copy_number', 'Sipariş numarasını kopyala')}
             >
-              {copied ? <Check className="h-4 w-4" strokeWidth={1.5} /> : <Copy className="h-4 w-4" strokeWidth={1.5} />}
+              {copied ? (
+                <Check className="h-4 w-4" strokeWidth={1.5} />
+              ) : (
+                <Copy className="h-4 w-4" strokeWidth={1.5} />
+              )}
             </button>
           </div>
         )}
@@ -115,10 +126,14 @@ const OrderSuccessModal = ({
         {(isMeetup || isCargo) && (
           <section>
             <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold tracking-tight text-text-primary">
+              {isMeetup ? (
+                <MapPin className="h-5 w-5 text-text-secondary" strokeWidth={1.5} aria-hidden />
+              ) : (
+                <Truck className="h-5 w-5 text-text-secondary" strokeWidth={1.5} aria-hidden />
+              )}
               {isMeetup
-                ? <MapPin className="h-5 w-5 text-text-secondary" strokeWidth={1.5} aria-hidden />
-                : <Truck className="h-5 w-5 text-text-secondary" strokeWidth={1.5} aria-hidden />}
-              {isMeetup ? t('order_success_meetup_heading', 'Buluşma ve doğrulama kodu') : t('order_success_cargo_heading', 'Teslimat bilgileri')}
+                ? t('order_success_meetup_heading', 'Buluşma ve doğrulama kodu')
+                : t('order_success_cargo_heading', 'Teslimat bilgileri')}
             </h2>
 
             {isMeetup ? (
@@ -129,24 +144,39 @@ const OrderSuccessModal = ({
                     <span className="font-medium text-text-primary">{meetupLocation}</span>
                   </p>
                 )}
-                <p>{t('order_success_meetup_pin', 'Satıcı ile buluştuğunuzda ürünü inceleyin. Ürünü sağlam ve tarif edildiği gibi teslim aldıysanız, "Siparişlerim" sayfasındaki 6 haneli doğrulama kodunu satıcıya ileterek satışı onaylayın.')}</p>
-                <p className="text-text-tertiary">{t('order_success_meetup_deadline', 'Buluşmayı tamamlamak için 4 iş gününüz var.')}</p>
+                <p>
+                  {t(
+                    'order_success_meetup_pin',
+                    'Satıcı ile buluştuğunuzda ürünü inceleyin. Ürünü sağlam ve tarif edildiği gibi teslim aldıysanız, "Siparişlerim" sayfasındaki 6 haneli doğrulama kodunu satıcıya ileterek satışı onaylayın.',
+                  )}
+                </p>
+                <p className="text-text-tertiary">
+                  {t('order_success_meetup_deadline', 'Buluşmayı tamamlamak için 4 iş gününüz var.')}
+                </p>
               </div>
             ) : (
               <div className="space-y-3 text-sm">
                 {shippingAddress ? (
                   <div className="rounded-lg bg-background-tertiary px-5 py-4">
-                    <p className="font-medium text-text-primary">{shippingAddress.title || t('order_success_address', 'Teslimat adresi')}</p>
+                    <p className="font-medium text-text-primary">
+                      {shippingAddress.title || t('order_success_address', 'Teslimat adresi')}
+                    </p>
                     <p className="mt-0.5 text-text-secondary">{shippingAddress.addressLine}</p>
                     <p className="text-text-tertiary">
-                      {shippingAddress.city}{shippingAddress.state ? ` / ${shippingAddress.state}` : ''} {shippingAddress.postalCode}
+                      {shippingAddress.city}
+                      {shippingAddress.state ? ` / ${shippingAddress.state}` : ''} {shippingAddress.postalCode}
                     </p>
                   </div>
                 ) : (
-                  <p className="text-text-tertiary">{t('order_success_saved_address', 'Kayıtlı teslimat adresinize gönderilecektir.')}</p>
+                  <p className="text-text-tertiary">
+                    {t('order_success_saved_address', 'Kayıtlı teslimat adresinize gönderilecektir.')}
+                  </p>
                 )}
                 <p className="text-text-tertiary">
-                  {t('order_success_tracking_note', 'Satıcı ürünü kargoya verdiğinde takip numarası sisteme işlenecek ve size SMS/e-posta ile bildirim gönderilecektir.')}
+                  {t(
+                    'order_success_tracking_note',
+                    'Satıcı ürünü kargoya verdiğinde takip numarası sisteme işlenecek ve size SMS/e-posta ile bildirim gönderilecektir.',
+                  )}
                 </p>
               </div>
             )}
@@ -163,7 +193,9 @@ const OrderSuccessModal = ({
         {Array.isArray(orderItems) && orderItems.length > 0 && (
           <section>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-xl font-semibold tracking-tight text-text-primary">{t('order_success_items', 'Sipariş edilen ürünler')}</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-text-primary">
+                {t('order_success_items', 'Sipariş edilen ürünler')}
+              </h2>
               <span className="text-sm tabular-nums text-text-tertiary">
                 {t('order_success_items_count', { defaultValue: '{{count}} ürün', count: orderItems.length })}
               </span>
@@ -176,7 +208,10 @@ const OrderSuccessModal = ({
                 const itemCurrency = item?.currency || currency;
 
                 return (
-                  <li key={item?.id ?? idx} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
+                  <li
+                    key={item?.id ?? idx}
+                    className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
+                  >
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary-200">
                         {image ? (
@@ -209,9 +244,7 @@ const OrderSuccessModal = ({
 
         {agreements.length > 0 && (
           <section className="border-t border-border-light pt-6">
-            <p className="mb-2 text-sm text-text-tertiary">
-              {t('od_accepted_agreements', 'Onaylanan sözleşmeler')}
-            </p>
+            <p className="mb-2 text-sm text-text-tertiary">{t('od_accepted_agreements', 'Onaylanan sözleşmeler')}</p>
             <ul className="space-y-1.5">
               {agreements.map((agreement) => (
                 <li key={agreement.agreementId} className="flex items-start gap-2 text-sm">

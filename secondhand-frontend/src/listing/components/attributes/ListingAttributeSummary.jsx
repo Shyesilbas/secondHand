@@ -6,11 +6,11 @@ import { attributeLabel, formatAttributeValue, listingLevelDefinitions } from '.
  * Shares the cached definitions query with the form section; renders nothing until it has rows.
  */
 const ListingAttributeSummary = ({ section, ctx, attributes, render }) => {
-	const query = useQuery(section.definitionsQuery(ctx));
-	const rows = listingLevelDefinitions(query.data)
-		.map((def) => ({ label: attributeLabel(def), value: formatAttributeValue(def, attributes?.[def.key]) }))
-		.filter((row) => row.value);
-	return rows.length ? render(rows) : null;
+  const query = useQuery(section.definitionsQuery(ctx));
+  const rows = listingLevelDefinitions(query.data)
+    .map((def) => ({ label: attributeLabel(def), value: formatAttributeValue(def, attributes?.[def.key]) }))
+    .filter((row) => row.value);
+  return rows.length ? render(rows) : null;
 };
 
 export default ListingAttributeSummary;

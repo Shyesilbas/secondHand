@@ -15,22 +15,22 @@ export const useInAppNotifications = () => {
   const updateUnreadCount = useCallback(
     (update) => {
       queryClient.setQueryData(QUERY_KEYS.badgeCounts(user?.id), (old) =>
-        old ? { ...old, notificationCount: Math.max(0, update(old.notificationCount || 0)) } : old
+        old ? { ...old, notificationCount: Math.max(0, update(old.notificationCount || 0)) } : old,
       );
       // The feed is paged; refetch it so rows land in the right place.
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifications.all });
     },
-    [queryClient, user?.id]
+    [queryClient, user?.id],
   );
 
   const { mutate: markAsRead } = useMutation({
     mutationFn: (notificationId) => notificationService.markAsRead(notificationId),
-    onSuccess: () => updateUnreadCount((count) => count - 1)
+    onSuccess: () => updateUnreadCount((count) => count - 1),
   });
 
   const { mutate: markAllAsRead } = useMutation({
     mutationFn: () => notificationService.markAllAsRead(),
-    onSuccess: () => updateUnreadCount(() => 0)
+    onSuccess: () => updateUnreadCount(() => 0),
   });
 
   const handleNotificationReceived = useCallback(() => updateUnreadCount((count) => count + 1), [updateUnreadCount]);

@@ -40,14 +40,11 @@ const AddressCard = ({ address, onEdit, onDelete, onSelectAsMain }) => {
 
   const Icon = getAddressTypeIcon(address.addressType);
   const neighborhoodLabel = formatNeighborhood(address.neighborhoodKey);
-  const locationParts = [
-    neighborhoodLabel,
-    address.state || address.district,
-    address.city
-  ].filter(Boolean);
+  const locationParts = [neighborhoodLabel, address.state || address.district, address.city].filter(Boolean);
   const postalCountry = [address.postalCode, address.country].filter(Boolean).join(', ');
   const typeLabel = getAddressTypeLabel(address.addressType);
-  const iconButton = 'flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+  const iconButton =
+    'flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 
   return (
     <div className="flex gap-4 py-5">

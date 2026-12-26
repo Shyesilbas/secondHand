@@ -10,7 +10,20 @@ import FormErrorNote from './form/FormErrorNote.jsx';
  * Step shell of a new listing: title with the category answers, a row of steps, the form, and `aside` beside it.
  * The last step's actions (`finalActions`) sit in `aside` on desktop and in the bottom bar below that.
  */
-const ListingWizard = ({ title, answers, onChangeAnswers, steps, currentStep, errors, onNext, onPrev, onStepPick, aside, finalActions, children }) => {
+const ListingWizard = ({
+  title,
+  answers,
+  onChangeAnswers,
+  steps,
+  currentStep,
+  errors,
+  onNext,
+  onPrev,
+  onStepPick,
+  aside,
+  finalActions,
+  children,
+}) => {
   const { t } = useTranslation();
   const isLastStep = currentStep >= steps.length;
 
@@ -41,8 +54,14 @@ const ListingWizard = ({ title, answers, onChangeAnswers, steps, currentStep, er
               const body = (
                 <>
                   <span className={`block h-1 rounded-full ${done || active ? 'bg-text-primary' : 'bg-border'}`} />
-                  <span className={`mt-3 hidden items-center gap-1.5 text-sm sm:flex ${active ? 'font-bold text-text-primary' : done ? 'font-semibold text-text-primary' : 'text-text-tertiary'}`}>
-                    {done ? <Check className="h-4 w-4 shrink-0 text-text-secondary" strokeWidth={2.5} aria-hidden /> : <span className="tabular-nums">{index + 1}</span>}
+                  <span
+                    className={`mt-3 hidden items-center gap-1.5 text-sm sm:flex ${active ? 'font-bold text-text-primary' : done ? 'font-semibold text-text-primary' : 'text-text-tertiary'}`}
+                  >
+                    {done ? (
+                      <Check className="h-4 w-4 shrink-0 text-text-secondary" strokeWidth={2.5} aria-hidden />
+                    ) : (
+                      <span className="tabular-nums">{index + 1}</span>
+                    )}
                     {step.title}
                   </span>
                 </>
@@ -58,13 +77,19 @@ const ListingWizard = ({ title, answers, onChangeAnswers, steps, currentStep, er
                     >
                       {body}
                     </button>
-                  ) : <div className="py-2 sm:py-0">{body}</div>}
+                  ) : (
+                    <div className="py-2 sm:py-0">{body}</div>
+                  )}
                 </li>
               );
             })}
           </ol>
           <p className="mt-1 text-sm font-semibold text-text-primary sm:hidden">
-            {t('wizard_step_of', { defaultValue: 'Adım {{current}}/{{total}}', current: currentStep, total: steps.length })}
+            {t('wizard_step_of', {
+              defaultValue: 'Adım {{current}}/{{total}}',
+              current: currentStep,
+              total: steps.length,
+            })}
             {' · '}
             {steps[currentStep - 1]?.title}
           </p>
@@ -78,7 +103,9 @@ const ListingWizard = ({ title, answers, onChangeAnswers, steps, currentStep, er
         </div>
       </PageContainer>
 
-      <div className={`sticky bottom-0 z-10 border-t border-border-light bg-background-page ${isLastStep ? 'lg:hidden' : ''}`}>
+      <div
+        className={`sticky bottom-0 z-10 border-t border-border-light bg-background-page ${isLastStep ? 'lg:hidden' : ''}`}
+      >
         <PageContainer className="py-3">
           <FormErrorNote errors={errors} className="mb-2.5" />
           {isLastStep ? (
@@ -96,7 +123,9 @@ const ListingWizard = ({ title, answers, onChangeAnswers, steps, currentStep, er
                 <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
               </Button>
               {currentStep === 1 && (
-                <span className="hidden text-sm text-text-tertiary sm:block">{t('wizard_draft_kept', 'Cevapların bu cihazda 30 gün saklanır.')}</span>
+                <span className="hidden text-sm text-text-tertiary sm:block">
+                  {t('wizard_draft_kept', 'Cevapların bu cihazda 30 gün saklanır.')}
+                </span>
               )}
             </div>
           )}

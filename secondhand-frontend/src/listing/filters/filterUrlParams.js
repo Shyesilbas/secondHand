@@ -100,7 +100,11 @@ const appendFilters = (params, category, filters) => {
     if (Number(filters[key]) > 0) params.append(key, String(filters[key]));
   });
   configFields(category).forEach(({ key, type }) => {
-    if (type === 'enum') [filters[key]].flat().filter((v) => !isBlank(v)).forEach((v) => params.append(key, String(v)));
+    if (type === 'enum')
+      [filters[key]]
+        .flat()
+        .filter((v) => !isBlank(v))
+        .forEach((v) => params.append(key, String(v)));
     else if (type === 'numericRange' || type === 'dateRange') [getMinKey(key), getMaxKey(key)].forEach(appendValue);
     else appendValue(key);
   });

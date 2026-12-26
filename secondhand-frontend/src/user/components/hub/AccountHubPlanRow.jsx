@@ -16,7 +16,18 @@ const AccountHubPlanRow = ({ userId }) => {
   const { t } = useTranslation();
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const { isPremium, expirationDate, dailyAuraUsage, dailyAuraLimit, maxShowcaseSlots, autoRenew, cancelSubscription, isCancelling, toggleAutoRenew, isTogglingAutoRenew } = usePlan();
+  const {
+    isPremium,
+    expirationDate,
+    dailyAuraUsage,
+    dailyAuraLimit,
+    maxShowcaseSlots,
+    autoRenew,
+    cancelSubscription,
+    isCancelling,
+    toggleAutoRenew,
+    isTogglingAutoRenew,
+  } = usePlan();
   const { showcases } = useMyShowcases(userId);
 
   const now = Date.now();
@@ -34,7 +45,11 @@ const AccountHubPlanRow = ({ userId }) => {
 
   let action;
   if (!isPremium) {
-    action = <Button variant="soft" size="lg" onClick={() => setShowUpgrade(true)}>{t('upgrade_to_premium_action', "Premium'a geç")}</Button>;
+    action = (
+      <Button variant="soft" size="lg" onClick={() => setShowUpgrade(true)}>
+        {t('upgrade_to_premium_action', "Premium'a geç")}
+      </Button>
+    );
   } else if (autoRenew) {
     action = (
       <Button variant="danger" size="lg" onClick={() => setConfirmCancel(true)} disabled={isCancelling}>
@@ -55,7 +70,11 @@ const AccountHubPlanRow = ({ userId }) => {
         <Alert
           type="warning"
           message={`${t('your_membership_expires_soon')} — ${t('expires_on', { date: formatDate(expirationDate) })}${!autoRenew ? ` ${t('auto_renew_off_warning')}` : ''}`}
-          action={<Button variant="secondary" size="sm" onClick={() => setShowUpgrade(true)}>{t('renew', 'Yenile')}</Button>}
+          action={
+            <Button variant="secondary" size="sm" onClick={() => setShowUpgrade(true)}>
+              {t('renew', 'Yenile')}
+            </Button>
+          }
         />
       )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
@@ -65,7 +84,8 @@ const AccountHubPlanRow = ({ userId }) => {
           </h2>
           <p className="mt-1 text-base tabular-nums text-text-tertiary">
             {t('hub_plan_usage', {
-              defaultValue: 'Bugün {{used}} / {{limit}} Aura mesajı kullandın, {{active}} / {{slots}} vitrin hakkın dolu.',
+              defaultValue:
+                'Bugün {{used}} / {{limit}} Aura mesajı kullandın, {{active}} / {{slots}} vitrin hakkın dolu.',
               used: dailyAuraUsage,
               limit: dailyAuraLimit,
               active: activeShowcases,
@@ -85,7 +105,9 @@ const AccountHubPlanRow = ({ userId }) => {
         size="sm"
         footer={
           <>
-            <Button variant="soft" onClick={() => setConfirmCancel(false)}>{t('give_up', 'Vazgeç')}</Button>
+            <Button variant="soft" onClick={() => setConfirmCancel(false)}>
+              {t('give_up', 'Vazgeç')}
+            </Button>
             <Button
               variant="destructive"
               onClick={() => {

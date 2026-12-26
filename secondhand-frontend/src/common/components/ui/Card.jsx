@@ -32,9 +32,7 @@ const Card = ({
   const surfaceClass = SURFACE_CLASSES[surface] ?? SURFACE_CLASSES.primary;
   const borderClass = BORDER_CLASSES[border] ?? BORDER_CLASSES.default;
   const shadowClass = shadow ? 'shadow-sm' : '';
-  const interactiveClass = interactive
-    ? 'transition duration-150 hover:border-border hover:shadow-md'
-    : '';
+  const interactiveClass = interactive ? 'transition duration-150 hover:border-border hover:shadow-md' : '';
 
   return (
     <Component

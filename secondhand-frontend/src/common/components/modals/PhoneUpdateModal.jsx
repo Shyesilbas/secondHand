@@ -4,14 +4,7 @@ import Button from '../ui/Button.jsx';
 import Modal from '../ui/Modal.jsx';
 import { inputNormal } from '../forms/inputStyles.js';
 
-const PhoneUpdateModal = ({
-  isOpen,
-  formData,
-  handleChange,
-  submit,
-  closeModal,
-  isUpdating
-}) => {
+const PhoneUpdateModal = ({ isOpen, formData, handleChange, submit, closeModal, isUpdating }) => {
   const { t } = useTranslation();
 
   const handleSubmit = (e) => {
@@ -31,19 +24,14 @@ const PhoneUpdateModal = ({
             {t('cancel', 'İptal')}
           </Button>
           <Button type="submit" form="phone-update-form" disabled={isUpdating}>
-            {isUpdating
-              ? t('updating_progress', 'Güncelleniyor…')
-              : t('save_phone_number', 'Numarayı Kaydet')}
+            {isUpdating ? t('updating_progress', 'Güncelleniyor…') : t('save_phone_number', 'Numarayı Kaydet')}
           </Button>
         </>
       }
     >
       <form id="phone-update-form" onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label
-            htmlFor="phone-update-new"
-            className="mb-1.5 block text-sm font-semibold text-text-primary"
-          >
+          <label htmlFor="phone-update-new" className="mb-1.5 block text-sm font-semibold text-text-primary">
             {t('new_phone_number', 'Yeni Telefon Numarası')}
           </label>
           <input
@@ -51,19 +39,14 @@ const PhoneUpdateModal = ({
             type="tel"
             autoComplete="tel"
             value={formData.newPhone}
-            onChange={(e) =>
-              handleChange('newPhone', formatPhoneNumber(e.target.value, true))
-            }
+            onChange={(e) => handleChange('newPhone', formatPhoneNumber(e.target.value, true))}
             className={`${inputNormal} tabular-nums`}
             placeholder={t('90_5xx_xxx_xx_xx', '+90 5XX XXX XX XX')}
             required
           />
         </div>
         <div>
-          <label
-            htmlFor="phone-update-password"
-            className="mb-1.5 block text-sm font-semibold text-text-primary"
-          >
+          <label htmlFor="phone-update-password" className="mb-1.5 block text-sm font-semibold text-text-primary">
             {t('current_password', 'Mevcut Şifre')}
           </label>
           <input

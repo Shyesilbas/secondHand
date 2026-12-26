@@ -28,17 +28,18 @@ const CreateListingPage = () => {
   const listingType = st?.fromListingPrefilter && st?.listingType ? String(st.listingType).toUpperCase() : null;
   const selection = st?.selection && typeof st.selection === 'object' ? st.selection : {};
   const SelectedForm = listingType ? createFormRegistry[listingType] : null;
-  const complete = !creationBlocked && Boolean(
-    listingType && SelectedForm && isCreateSelectionComplete(listingType, selection, enums),
-  );
+  const complete =
+    !creationBlocked &&
+    Boolean(listingType && SelectedForm && isCreateSelectionComplete(listingType, selection, enums));
 
   // Read once per visit (history entry), before the form mounts and starts saving over it.
   const visit = location.key;
   const [discardedVisit, setDiscardedVisit] = useState(null);
   const [noticeClosedVisit, setNoticeClosedVisit] = useState(null);
   const storedDraft = useMemo(
+    () => (user?.id && listingType ? readListingDraft(user.id, listingType) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    () => (user?.id && listingType ? readListingDraft(user.id, listingType) : null), [listingType, user?.id, visit],
+    [listingType, user?.id, visit],
   );
   const draft = discardedVisit === visit ? null : storedDraft;
 
@@ -49,7 +50,11 @@ const CreateListingPage = () => {
   }, [complete, enumsLoading, navigate]);
 
   if (creationBlocked) {
-    return <div className="mx-auto max-w-2xl p-6"><RestrictionBanner /></div>;
+    return (
+      <div className="mx-auto max-w-2xl p-6">
+        <RestrictionBanner />
+      </div>
+    );
   }
 
   if (enumsLoading || !complete || !SelectedForm) {
@@ -62,16 +67,21 @@ const CreateListingPage = () => {
   };
 
   // The unfinished listing is another item: the seller decides, because a new form would save over it.
-  if (draft && !isSameSelection(listingType, draft.selection, selection)
-    && isCreateSelectionComplete(listingType, draft.selection, enums)) {
+  if (
+    draft &&
+    !isSameSelection(listingType, draft.selection, selection) &&
+    isCreateSelectionComplete(listingType, draft.selection, enums)
+  ) {
     return (
       <ResumeDraft
         draft={draft}
         listingType={listingType}
-        onResume={() => navigate(ROUTES.CREATE_LISTING, {
-          replace: true,
-          state: { fromListingPrefilter: true, listingType, selection: draft.selection },
-        })}
+        onResume={() =>
+          navigate(ROUTES.CREATE_LISTING, {
+            replace: true,
+            state: { fromListingPrefilter: true, listingType, selection: draft.selection },
+          })
+        }
         onStartNew={discardDraft}
       />
     );
@@ -85,24 +95,31 @@ const CreateListingPage = () => {
         <PageContainer className="pt-5">
           <Alert
             type="info"
-            message={t('listing_draft_restored', 'Yarım bıraktığın ilan geri yüklendi, kaldığın yerden devam edebilirsin.')}
-            action={(
+            message={t(
+              'listing_draft_restored',
+              'Yarım bıraktığın ilan geri yüklendi, kaldığın yerden devam edebilirsin.',
+            )}
+            action={
               <div className="flex gap-2">
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => showConfirmation(
-                    t('listing_draft_restart', 'Baştan başla'),
-                    t('listing_draft_restart_confirm', 'Bu ilan için girdiğin bilgiler silinecek. Devam edilsin mi?'),
-                    discardDraft,
-                    { confirmLabel: t('listing_draft_restart', 'Baştan başla'), danger: true },
-                  )}
+                  onClick={() =>
+                    showConfirmation(
+                      t('listing_draft_restart', 'Baştan başla'),
+                      t('listing_draft_restart_confirm', 'Bu ilan için girdiğin bilgiler silinecek. Devam edilsin mi?'),
+                      discardDraft,
+                      { confirmLabel: t('listing_draft_restart', 'Baştan başla'), danger: true },
+                    )
+                  }
                 >
                   {t('listing_draft_restart', 'Baştan başla')}
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => setNoticeClosedVisit(visit)}>{t('okay', 'Tamam')}</Button>
+                <Button variant="ghost" size="sm" onClick={() => setNoticeClosedVisit(visit)}>
+                  {t('okay', 'Tamam')}
+                </Button>
               </div>
-            )}
+            }
           />
         </PageContainer>
       )}

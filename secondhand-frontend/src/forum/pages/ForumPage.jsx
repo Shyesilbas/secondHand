@@ -11,7 +11,13 @@ import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useLoginPrompt } from '../../auth/hooks/useLoginPrompt.js';
 import { Button, EmptyState, ErrorState, PageHeader } from '../../common/components/ui/index.js';
 import { FilterPills, SearchPill, SelectPill } from '../../common/components/ui/PillControls.jsx';
-import { FORUM_CATEGORIES, FORUM_CATEGORY_OPTIONS, FORUM_LIKED_FILTER, FORUM_REACTIONS, FORUM_SORT_OPTIONS } from '../forumConstants.js';
+import {
+  FORUM_CATEGORIES,
+  FORUM_CATEGORY_OPTIONS,
+  FORUM_LIKED_FILTER,
+  FORUM_REACTIONS,
+  FORUM_SORT_OPTIONS,
+} from '../forumConstants.js';
 
 const WIDE_SCREEN = '(min-width: 1024px)';
 
@@ -28,7 +34,7 @@ const ForumPage = () => {
 
   const visibleThreads = useMemo(
     () => (showLiked ? threads.filter((item) => getEffectiveThreadReaction(item) === FORUM_REACTIONS.LIKE) : threads),
-    [getEffectiveThreadReaction, threads, showLiked]
+    [getEffectiveThreadReaction, threads, showLiked],
   );
 
   // A wide screen shows list and thread side by side, so the first thread opens by itself.
@@ -60,7 +66,13 @@ const ForumPage = () => {
   };
 
   const loadMore = forum.threadsHasMore && (
-    <Button variant="secondary" size="lg" className="mt-4 w-full" onClick={() => forum.loadMoreThreads()} disabled={forum.threadsLoading}>
+    <Button
+      variant="secondary"
+      size="lg"
+      className="mt-4 w-full"
+      onClick={() => forum.loadMoreThreads()}
+      disabled={forum.threadsLoading}
+    >
       {forum.threadsLoading ? t('loading', 'Yükleniyor') : t('load_more', 'Daha fazla yükle')}
     </Button>
   );
@@ -71,11 +83,20 @@ const ForumPage = () => {
       <div className={selectedThreadId ? 'hidden lg:block' : ''}>
         <PageHeader
           title={t('community_forum', 'Topluluk')}
-          subtitle={t('share_ideas_report_issues_and_discuss_wi', 'Önerini yaz, yaşadığın sorunu bildir, diğer üyelerle konuş.')}
+          subtitle={t(
+            'share_ideas_report_issues_and_discuss_wi',
+            'Önerini yaz, yaşadığın sorunu bildir, diğer üyelerle konuş.',
+          )}
           actions={
             <>
               {isAuthenticated && (
-                <Button variant="ghost" size="lg" className="w-11 !px-0" onClick={() => setSettingsOpen(true)} aria-label={t('forum_settings', 'Forum ayarları')}>
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  className="w-11 !px-0"
+                  onClick={() => setSettingsOpen(true)}
+                  aria-label={t('forum_settings', 'Forum ayarları')}
+                >
                   <Settings2 className="h-5 w-5" strokeWidth={1.5} aria-hidden />
                 </Button>
               )}
@@ -88,20 +109,41 @@ const ForumPage = () => {
         />
 
         <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <FilterPills items={filters} activeKey={showLiked ? FORUM_LIKED_FILTER : forum.category} onChange={changeFilter} label={t('forum_category_label', 'Kategori')} />
+          <FilterPills
+            items={filters}
+            activeKey={showLiked ? FORUM_LIKED_FILTER : forum.category}
+            onChange={changeFilter}
+            label={t('forum_category_label', 'Kategori')}
+          />
           <div className="flex items-center gap-2">
-            <SearchPill value={forum.search} onChange={forum.setSearch} placeholder={t('search_threads', 'Konularda ara...')} className="flex-1 lg:w-64 lg:flex-none" />
+            <SearchPill
+              value={forum.search}
+              onChange={forum.setSearch}
+              placeholder={t('search_threads', 'Konularda ara...')}
+              className="flex-1 lg:w-64 lg:flex-none"
+            />
             <SelectPill label={t('forum_sort_label', 'Sıralama')} value={forum.sort} onChange={forum.setSort}>
-              {FORUM_SORT_OPTIONS.map((s) => <option key={s.id} value={s.id}>{t(s.labelKey, s.label)}</option>)}
+              {FORUM_SORT_OPTIONS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {t(s.labelKey, s.label)}
+                </option>
+              ))}
             </SelectPill>
           </div>
         </div>
       </div>
 
       <div className="lg:mt-8 lg:flex lg:items-start lg:gap-14">
-        <div className={`mt-4 lg:sticky lg:top-24 lg:mt-0 lg:max-h-[calc(100dvh-7rem)] lg:w-96 lg:shrink-0 lg:overflow-y-auto lg:overscroll-contain ${selectedThreadId ? 'hidden lg:block' : ''}`}>
+        <div
+          className={`mt-4 lg:sticky lg:top-24 lg:mt-0 lg:max-h-[calc(100dvh-7rem)] lg:w-96 lg:shrink-0 lg:overflow-y-auto lg:overscroll-contain ${selectedThreadId ? 'hidden lg:block' : ''}`}
+        >
           {forum.threadsError ? (
-            <ErrorState size="compact" title={t('forum_load_threads_failed', 'Konular yüklenemedi')} description={forum.threadsError} onRetry={forum.refetchThreads} />
+            <ErrorState
+              size="compact"
+              title={t('forum_load_threads_failed', 'Konular yüklenemedi')}
+              description={forum.threadsError}
+              onRetry={forum.refetchThreads}
+            />
           ) : forum.threadsLoading && threads.length === 0 ? (
             <div className="divide-y divide-border-light" aria-busy="true">
               <ThreadCardSkeleton />
@@ -114,10 +156,16 @@ const ForumPage = () => {
               <EmptyState
                 icon={MessageCircle}
                 size="compact"
-                title={showLiked ? t('forum_no_liked_threads', 'Beğendiğin konu yok') : t('forum_no_threads', 'Konu bulunamadı')}
-                description={showLiked
-                  ? t('forum_no_liked_threads_desc', 'Beğendiğin konular burada listelenir.')
-                  : t('forum_no_threads_desc', 'Başka bir arama dene ya da ilk konuyu sen aç.')}
+                title={
+                  showLiked
+                    ? t('forum_no_liked_threads', 'Beğendiğin konu yok')
+                    : t('forum_no_threads', 'Konu bulunamadı')
+                }
+                description={
+                  showLiked
+                    ? t('forum_no_liked_threads_desc', 'Beğendiğin konular burada listelenir.')
+                    : t('forum_no_threads_desc', 'Başka bir arama dene ya da ilk konuyu sen aç.')
+                }
               />
               {showLiked && loadMore}
             </>
@@ -125,7 +173,13 @@ const ForumPage = () => {
             <>
               <ul className="divide-y divide-border-light">
                 {visibleThreads.map((item) => (
-                  <ThreadCard key={item.id} thread={item} isSelected={selectedThreadId === item.id} onSelect={openThread} reaction={getEffectiveThreadReaction(item)} />
+                  <ThreadCard
+                    key={item.id}
+                    thread={item}
+                    isSelected={selectedThreadId === item.id}
+                    onSelect={openThread}
+                    reaction={getEffectiveThreadReaction(item)}
+                  />
                 ))}
               </ul>
               {loadMore}
@@ -139,16 +193,23 @@ const ForumPage = () => {
               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
               {t('forum_back_to_threads', 'Tüm konular')}
             </Button>
-            {forum.selectedThread
-              ? <ThreadDetail key={selectedThreadId} forum={forum} currentUserId={user?.id ?? null} />
-              : forum.threadLoading
-                ? <ThreadDetailSkeleton />
-                : <ErrorState size="compact" title={t('forum_load_thread_failed', 'Konu yüklenemedi')} />}
+            {forum.selectedThread ? (
+              <ThreadDetail key={selectedThreadId} forum={forum} currentUserId={user?.id ?? null} />
+            ) : forum.threadLoading ? (
+              <ThreadDetailSkeleton />
+            ) : (
+              <ErrorState size="compact" title={t('forum_load_thread_failed', 'Konu yüklenemedi')} />
+            )}
           </div>
         )}
       </div>
 
-      <ThreadComposerModal isOpen={composerOpen} onClose={() => setComposerOpen(false)} category={forum.category} onSubmit={forum.publishThread} />
+      <ThreadComposerModal
+        isOpen={composerOpen}
+        onClose={() => setComposerOpen(false)}
+        category={forum.category}
+        onSubmit={forum.publishThread}
+      />
       <ForumVisibilitySettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </PageContainer>
   );

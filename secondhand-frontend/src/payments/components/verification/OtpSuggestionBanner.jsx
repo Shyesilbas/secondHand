@@ -77,15 +77,29 @@ const OtpSuggestionBanner = ({ suggestedCode, sourceEmail, onApply, appliedCode 
           <p className="text-sm text-text-tertiary">
             {[t('otp_code_in_email', 'E-postandaki kod'), sentAtText].filter(Boolean).join(' · ')}
           </p>
-          <p className="text-xl font-bold tracking-widest tabular-nums text-text-primary" aria-label={t('suggested_verification_code', 'Önerilen doğrulama kodu')}>
+          <p
+            className="text-xl font-bold tracking-widest tabular-nums text-text-primary"
+            aria-label={t('suggested_verification_code', 'Önerilen doğrulama kodu')}
+          >
             {code}
           </p>
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" onClick={copy} aria-label={t('copy', 'Kopyala')} className="!w-9 !px-0 hover:bg-secondary-200">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={copy}
+            aria-label={t('copy', 'Kopyala')}
+            className="!w-9 !px-0 hover:bg-secondary-200"
+          >
             <Copy className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           </Button>
-          <Button variant={isApplied ? 'secondary' : 'primary'} size="sm" onClick={() => onApply?.(code)} disabled={isApplied}>
+          <Button
+            variant={isApplied ? 'secondary' : 'primary'}
+            size="sm"
+            onClick={() => onApply?.(code)}
+            disabled={isApplied}
+          >
             {isApplied && <Check className="h-4 w-4" strokeWidth={2} aria-hidden />}
             {isApplied ? t('otp_code_applied', 'Kod girildi') : t('otp_use_code', 'Kodu kullan')}
           </Button>
@@ -96,7 +110,7 @@ const OtpSuggestionBanner = ({ suggestedCode, sourceEmail, onApply, appliedCode 
         <div>
           <button
             type="button"
-            onClick={() => setEmailOpen(open => !open)}
+            onClick={() => setEmailOpen((open) => !open)}
             aria-expanded={emailOpen}
             className="flex w-full items-center justify-between gap-2 px-5 pb-4 text-left text-sm text-text-secondary transition-colors duration-150 hover:text-text-primary"
           >
@@ -104,7 +118,11 @@ const OtpSuggestionBanner = ({ suggestedCode, sourceEmail, onApply, appliedCode 
               {emailOpen ? t('hide_email', 'E-postayı gizle') : t('show_email', 'E-postayı göster')}
               {sourceEmail?.subject && <span className="text-text-tertiary"> · {sourceEmail.subject}</span>}
             </span>
-            <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-150 ${emailOpen ? 'rotate-180' : ''}`} strokeWidth={1.5} aria-hidden />
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 transition-transform duration-150 ${emailOpen ? 'rotate-180' : ''}`}
+              strokeWidth={1.5}
+              aria-hidden
+            />
           </button>
           {emailOpen && (
             <div className="px-4 pb-4">

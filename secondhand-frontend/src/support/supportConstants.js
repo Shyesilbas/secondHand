@@ -7,7 +7,11 @@ export const SUPPORT_CATEGORIES = Object.freeze([
 ]);
 
 /** The only category of a SANCTION subject (an appeal against a team restriction). */
-export const SUPPORT_SANCTION_CATEGORY = Object.freeze(['SANCTION_APPEAL', 'support_cat_sanction', 'Kısıtlama itirazı']);
+export const SUPPORT_SANCTION_CATEGORY = Object.freeze([
+  'SANCTION_APPEAL',
+  'support_cat_sanction',
+  'Kısıtlama itirazı',
+]);
 
 export const SUPPORT_STATUS = Object.freeze({
   OPEN: ['support_status_open', 'Alındı', 'bg-status-warning'],

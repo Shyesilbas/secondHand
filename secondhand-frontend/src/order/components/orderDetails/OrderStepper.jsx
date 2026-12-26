@@ -6,14 +6,29 @@ const STEPS = {
   SAFE_MEETUP: [
     { key: S.PENDING, labelKey: 'order_status_pending', label: 'Beklemede' },
     { key: S.MEETUP_PENDING, labelKey: 'order_status_meetup_pending', label: 'Buluşma bekleniyor' },
-    { key: S.HANDOVER_CONFIRMED, labelKey: 'order_status_handover_confirmed', label: 'Teslimat doğrulandı', date: (o) => o.meetupVerifiedAt },
+    {
+      key: S.HANDOVER_CONFIRMED,
+      labelKey: 'order_status_handover_confirmed',
+      label: 'Teslimat doğrulandı',
+      date: (o) => o.meetupVerifiedAt,
+    },
     { key: S.COMPLETED, labelKey: 'order_status_completed', label: 'Tamamlandı', date: (o) => o.completedAt },
   ],
   CARGO: [
     { key: S.CONFIRMED, labelKey: 'order_status_confirmed', label: 'Onaylandı' },
     { key: S.PROCESSING, labelKey: 'order_status_processing', label: 'Hazırlanıyor' },
-    { key: S.SHIPPED, labelKey: 'order_status_shipped', label: 'Kargoya verildi', date: (o) => o.shipping?.inTransitAt },
-    { key: S.DELIVERED, labelKey: 'order_status_delivered', label: 'Teslim edildi', date: (o) => o.shipping?.deliveredAt },
+    {
+      key: S.SHIPPED,
+      labelKey: 'order_status_shipped',
+      label: 'Kargoya verildi',
+      date: (o) => o.shipping?.inTransitAt,
+    },
+    {
+      key: S.DELIVERED,
+      labelKey: 'order_status_delivered',
+      label: 'Teslim edildi',
+      date: (o) => o.shipping?.deliveredAt,
+    },
     { key: S.COMPLETED, labelKey: 'order_status_completed', label: 'Tamamlandı', date: (o) => o.completedAt },
   ],
 };
@@ -34,11 +49,18 @@ const OrderStepper = ({ order }) => {
         const date = isReached ? step.date?.(order) : null;
         return (
           <li key={step.key} className="min-w-0 flex-1" aria-current={isCurrent ? 'step' : undefined}>
-            <span className={`block h-1 rounded-full ${isReached ? 'bg-text-primary' : 'bg-text-primary/15'}`} aria-hidden />
-            <span className={`sr-only text-sm sm:not-sr-only sm:mt-3 sm:block ${isCurrent ? 'font-semibold text-text-primary' : isReached ? 'font-medium text-text-primary' : 'font-medium text-text-secondary'}`}>
+            <span
+              className={`block h-1 rounded-full ${isReached ? 'bg-text-primary' : 'bg-text-primary/15'}`}
+              aria-hidden
+            />
+            <span
+              className={`sr-only text-sm sm:not-sr-only sm:mt-3 sm:block ${isCurrent ? 'font-semibold text-text-primary' : isReached ? 'font-medium text-text-primary' : 'font-medium text-text-secondary'}`}
+            >
               {t(step.labelKey, step.label)}
             </span>
-            {date && <span className="hidden text-sm tabular-nums text-text-secondary sm:block">{formatShortDate(date)}</span>}
+            {date && (
+              <span className="hidden text-sm tabular-nums text-text-secondary sm:block">{formatShortDate(date)}</span>
+            )}
           </li>
         );
       })}

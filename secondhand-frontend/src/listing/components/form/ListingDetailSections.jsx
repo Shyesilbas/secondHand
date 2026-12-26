@@ -21,13 +21,22 @@ const FieldsSection = ({ section, ctx, answeredFields }) => {
   if (!shown.length) return null;
 
   return (
-    <FormSection id={detailSectionId(section)} title={formText(section.title)} description={formText(section.description)}>
+    <FormSection
+      id={detailSectionId(section)}
+      title={formText(section.title)}
+      description={formText(section.description)}
+    >
       {locked.length > 0 && (
-        <LockedFacts title={t('catalog_facts', 'Katalogdan geldi, değiştirilemez')} rows={locked.map((item) => item.fact)} />
+        <LockedFacts
+          title={t('catalog_facts', 'Katalogdan geldi, değiştirilemez')}
+          rows={locked.map((item) => item.fact)}
+        />
       )}
       {inputs.length > 0 && (
         <div className="grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2">
-          {inputs.map((field) => <ListingField key={field.name} field={field} ctx={ctx} />)}
+          {inputs.map((field) => (
+            <ListingField key={field.name} field={field} ctx={ctx} />
+          ))}
         </div>
       )}
       {rows.length > 0 && (
@@ -44,22 +53,32 @@ const FieldsSection = ({ section, ctx, answeredFields }) => {
 };
 
 /** Sections of a `details` step. `answeredFields` are names answered on the category screen, which are not asked again. */
-const ListingDetailSections = ({ step, ctx, answeredFields }) => (step.sections || [])
-  .filter((section) => isVisible(section, ctx))
-  .map((section) => {
-    const id = detailSectionId(section);
-    if (section.kind === 'attributes') {
-      return <ListingAttributeSection key={id} id={id} section={section} ctx={ctx} title={formText(section.title)} description={formText(section.description)} />;
-    }
-    if (section.kind === 'component') {
-      const SectionComponent = section.component;
-      return (
-        <FormSection key={id} id={id} title={formText(section.title)} description={formText(section.description)}>
-          <SectionComponent ctx={ctx} section={section} />
-        </FormSection>
-      );
-    }
-    return <FieldsSection key={id} section={section} ctx={ctx} answeredFields={answeredFields} />;
-  });
+const ListingDetailSections = ({ step, ctx, answeredFields }) =>
+  (step.sections || [])
+    .filter((section) => isVisible(section, ctx))
+    .map((section) => {
+      const id = detailSectionId(section);
+      if (section.kind === 'attributes') {
+        return (
+          <ListingAttributeSection
+            key={id}
+            id={id}
+            section={section}
+            ctx={ctx}
+            title={formText(section.title)}
+            description={formText(section.description)}
+          />
+        );
+      }
+      if (section.kind === 'component') {
+        const SectionComponent = section.component;
+        return (
+          <FormSection key={id} id={id} title={formText(section.title)} description={formText(section.description)}>
+            <SectionComponent ctx={ctx} section={section} />
+          </FormSection>
+        );
+      }
+      return <FieldsSection key={id} section={section} ctx={ctx} answeredFields={answeredFields} />;
+    });
 
 export default ListingDetailSections;

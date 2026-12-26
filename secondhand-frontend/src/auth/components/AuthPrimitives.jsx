@@ -26,7 +26,11 @@ export const AuthField = ({ label, name, error, hint, rightElement, className = 
 
   return (
     <div className={className}>
-      {label && <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-text-primary">{label}</label>}
+      {label && (
+        <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-text-primary">
+          {label}
+        </label>
+      )}
       <div className="relative">
         <input
           id={id}
@@ -38,9 +42,17 @@ export const AuthField = ({ label, name, error, hint, rightElement, className = 
         />
         {rightElement && <div className="absolute inset-y-0 right-0 flex items-center pr-2">{rightElement}</div>}
       </div>
-      {error
-        ? <p id={`${id}-error`} className="mt-1.5 text-xs text-status-error-text">{error}</p>
-        : hint && <p id={`${id}-hint`} className="mt-1.5 text-xs text-text-tertiary">{hint}</p>}
+      {error ? (
+        <p id={`${id}-error`} className="mt-1.5 text-xs text-status-error-text">
+          {error}
+        </p>
+      ) : (
+        hint && (
+          <p id={`${id}-hint`} className="mt-1.5 text-xs text-text-tertiary">
+            {hint}
+          </p>
+        )
+      )}
     </div>
   );
 };
@@ -53,16 +65,16 @@ export const PasswordField = (props) => {
     <AuthField
       {...props}
       type={visible ? 'text' : 'password'}
-      rightElement={(
+      rightElement={
         <button
           type="button"
-          onClick={() => setVisible(v => !v)}
+          onClick={() => setVisible((v) => !v)}
           aria-label={visible ? t('auth_hide_password', 'Şifreyi gizle') : t('auth_show_password', 'Şifreyi göster')}
           className="rounded p-1.5 text-text-tertiary transition-colors duration-150 hover:text-text-primary"
         >
           <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden />
         </button>
-      )}
+      }
     />
   );
 };
@@ -72,13 +84,18 @@ export const PasswordRules = ({ password = '' }) => {
   const { t } = useTranslation();
   return (
     <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2" aria-label={t('password_rules', 'Şifre kuralları')}>
-      {PASSWORD_RULES.map(rule => {
+      {PASSWORD_RULES.map((rule) => {
         const ok = rule.test(password);
         return (
-          <li key={rule.id} className={`flex items-center gap-1.5 text-xs ${ok ? 'text-status-success-text' : 'text-text-tertiary'}`}>
-            {ok
-              ? <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
-              : <span className="mx-1 h-1.5 w-1.5 shrink-0 rounded-full bg-border-dark" aria-hidden />}
+          <li
+            key={rule.id}
+            className={`flex items-center gap-1.5 text-xs ${ok ? 'text-status-success-text' : 'text-text-tertiary'}`}
+          >
+            {ok ? (
+              <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
+            ) : (
+              <span className="mx-1 h-1.5 w-1.5 shrink-0 rounded-full bg-border-dark" aria-hidden />
+            )}
             {t(rule.labelKey, rule.label)}
           </li>
         );
@@ -104,10 +121,22 @@ export const GoogleButton = () => {
   return (
     <a href={`${API_BASE_URL}/v1/auth/oauth2/google`} className={`${buttonClasses('secondary')} w-full`}>
       <svg className="h-4 w-4 shrink-0" viewBox="0 0 533.5 544.3" aria-hidden>
-        <path d="M533.5 278.4c0-18.5-1.7-36.4-4.9-53.6H272.1v101.5h147.1c-6.3 34.2-25.5 63.2-54.4 82.6v68h87.7c51.3-47.2 81-116.8 81-198.5z" fill="#4285F4" />
-        <path d="M272.1 544.3c73.2 0 134.7-24.2 179.6-65.4l-87.7-68c-24.3 16.3-55.5 26-91.9 26-70.7 0-130.6-47.7-152-111.8h-90.9v70.2c44.7 88.6 136.2 148.9 243 148.9z" fill="#34A853" />
-        <path d="M120.1 325.1c-10.2-30.2-10.2-62.9 0-93.1V161.8h-90.9c-38.2 76.3-38.2 168.4 0 244.7l90.9-81.4z" fill="#FBBC05" />
-        <path d="M272.1 107.7c39.8-.6 78 14.5 107.3 42.4l80.1-80.1C406.9 24 344.9-.1 272.1 0 165.3 0 73.8 60.2 29.2 148.8l90.9 70.2c21.4-64.1 81.3-111.8 152-111.3z" fill="#EA4335" />
+        <path
+          d="M533.5 278.4c0-18.5-1.7-36.4-4.9-53.6H272.1v101.5h147.1c-6.3 34.2-25.5 63.2-54.4 82.6v68h87.7c51.3-47.2 81-116.8 81-198.5z"
+          fill="#4285F4"
+        />
+        <path
+          d="M272.1 544.3c73.2 0 134.7-24.2 179.6-65.4l-87.7-68c-24.3 16.3-55.5 26-91.9 26-70.7 0-130.6-47.7-152-111.8h-90.9v70.2c44.7 88.6 136.2 148.9 243 148.9z"
+          fill="#34A853"
+        />
+        <path
+          d="M120.1 325.1c-10.2-30.2-10.2-62.9 0-93.1V161.8h-90.9c-38.2 76.3-38.2 168.4 0 244.7l90.9-81.4z"
+          fill="#FBBC05"
+        />
+        <path
+          d="M272.1 107.7c39.8-.6 78 14.5 107.3 42.4l80.1-80.1C406.9 24 344.9-.1 272.1 0 165.3 0 73.8 60.2 29.2 148.8l90.9 70.2c21.4-64.1 81.3-111.8 152-111.3z"
+          fill="#EA4335"
+        />
       </svg>
       {t('auth_continue_with_google', 'Google ile devam et')}
     </a>
@@ -117,6 +146,8 @@ export const GoogleButton = () => {
 /** Centered card for auth screens that live inside the main layout (verify account, change password). */
 export const AuthCard = ({ children }) => (
   <div className="flex items-start justify-center bg-background-secondary px-4 py-12 sm:py-16">
-    <div className="w-full max-w-md rounded-md border border-border-light bg-background-primary p-6 sm:p-8 shadow-sm">{children}</div>
+    <div className="w-full max-w-md rounded-md border border-border-light bg-background-primary p-6 sm:p-8 shadow-sm">
+      {children}
+    </div>
   </div>
 );

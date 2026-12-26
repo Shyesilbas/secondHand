@@ -5,7 +5,14 @@ import ContactSellerButton from '../../../chat/components/ContactSellerButton.js
 import { ROUTES } from '../../../common/constants/routes.js';
 import { useUserReviewStats } from '../../../reviews/hooks/useReviews.js';
 
-const initialsOf = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase('tr');
+const initialsOf = (name) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toLocaleUpperCase('tr');
 
 /** The other side of the order: who they are, their rating, optional contact lines and a message button. */
 const OrderCounterpart = ({ userId, name, lines = [], chatTarget, isDirectChat = false }) => {
@@ -15,12 +22,18 @@ const OrderCounterpart = ({ userId, name, lines = [], chatTarget, isDirectChat =
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-secondary-200 text-lg font-bold text-text-primary" aria-hidden>
+      <span
+        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-secondary-200 text-lg font-bold text-text-primary"
+        aria-hidden
+      >
         {initialsOf(name)}
       </span>
       <div className="min-w-0 flex-1 basis-40">
         {userId ? (
-          <Link to={ROUTES.USER_PROFILE(userId)} className="rounded-sm text-base font-bold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+          <Link
+            to={ROUTES.USER_PROFILE(userId)}
+            className="rounded-sm text-base font-bold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          >
             {name}
           </Link>
         ) : (
@@ -33,11 +46,18 @@ const OrderCounterpart = ({ userId, name, lines = [], chatTarget, isDirectChat =
           </p>
         )}
         {lines.filter(Boolean).map((line) => (
-          <p key={line} className="truncate text-sm tabular-nums text-text-tertiary">{line}</p>
+          <p key={line} className="truncate text-sm tabular-nums text-text-tertiary">
+            {line}
+          </p>
         ))}
       </div>
       {chatTarget && (
-        <ContactSellerButton listing={chatTarget} isDirectChat={isDirectChat} variant="soft" label={t('send_message', 'Mesaj gönder')} />
+        <ContactSellerButton
+          listing={chatTarget}
+          isDirectChat={isDirectChat}
+          variant="soft"
+          label={t('send_message', 'Mesaj gönder')}
+        />
       )}
     </div>
   );

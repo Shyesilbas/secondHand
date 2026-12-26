@@ -6,7 +6,10 @@ import { CATALOG_QUERY_TIMES, createCatalogAttributeQuery } from '../../listing/
 const MIN_QUERY_LENGTH = 2;
 
 /** Digits and X only, as typed in an ISBN field ("978-605-..." -> "978605..."). */
-export const compactIsbn = (value) => String(value ?? '').replace(/[\s-]/g, '').toUpperCase();
+export const compactIsbn = (value) =>
+  String(value ?? '')
+    .replace(/[\s-]/g, '')
+    .toUpperCase();
 
 const looksLikeIsbn = (value) => /^(\d{9}[\dX]|\d{13})$/.test(compactIsbn(value));
 
@@ -15,14 +18,18 @@ const looksLikeIsbn = (value) => /^(\d{9}[\dX]|\d{13})$/.test(compactIsbn(value)
  * anything else searches titles and authors (`/catalog/books/search`). Both return a list of editions.
  */
 export const bookEditionLookupQuery = (term) => {
-	const q = String(term ?? '').trim();
-	const isbn = looksLikeIsbn(q);
-	return {
-		queryKey: QUERY_KEYS.catalog.bookLookup(isbn ? 'isbn' : 'search', isbn ? compactIsbn(q) : q.toLocaleLowerCase('tr')),
-		queryFn: () => get(isbn ? API_ENDPOINTS.CATALOG.BOOKS.EDITIONS_BY_ISBN(compactIsbn(q)) : API_ENDPOINTS.CATALOG.BOOKS.SEARCH(q)),
-		enabled: q.length >= MIN_QUERY_LENGTH,
-		...CATALOG_QUERY_TIMES,
-	};
+  const q = String(term ?? '').trim();
+  const isbn = looksLikeIsbn(q);
+  return {
+    queryKey: QUERY_KEYS.catalog.bookLookup(
+      isbn ? 'isbn' : 'search',
+      isbn ? compactIsbn(q) : q.toLocaleLowerCase('tr'),
+    ),
+    queryFn: () =>
+      get(isbn ? API_ENDPOINTS.CATALOG.BOOKS.EDITIONS_BY_ISBN(compactIsbn(q)) : API_ENDPOINTS.CATALOG.BOOKS.SEARCH(q)),
+    enabled: q.length >= MIN_QUERY_LENGTH,
+    ...CATALOG_QUERY_TIMES,
+  };
 };
 
 /** Attribute definitions of a book type (usage marks; solved pages for test books). */

@@ -29,28 +29,38 @@ import { EMAIL_TYPES } from '../../emails/emails.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { formatCurrency } from '../../common/formatters.js';
 import { ROUTES } from '../../common/constants/routes.js';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Minus,
-  Package,
-  Plus,
-  RotateCw,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Minus, Package, Plus, RotateCw } from 'lucide-react';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
 const PRESET_DURATIONS = [
   { days: 7, badge: null, badgeKey: null },
   { days: 14, badge: 'Popüler', badgeKey: 'badge_popular' },
   { days: 21, badge: null, badgeKey: null },
-  { days: 30, badge: 'Avantajlı', badgeKey: 'badge_advantageous' }
+  { days: 30, badge: 'Avantajlı', badgeKey: 'badge_advantageous' },
 ];
 
 const STEPS = [
-  { step: 1, label: 'Süre Seçimi', labelKey: 'step_duration_selection', hint: 'Vitrin süresini ve paketi belirleyin', hintKey: 'step_duration_hint' },
-  { step: 2, label: 'Onay & Bakiye', labelKey: 'step_confirmation_balance', hint: 'Ödeme özetini ve sözleşmeleri onaylayın', hintKey: 'step_confirmation_hint' },
-  { step: 3, label: 'Doğrulama', labelKey: 'step_verification', hint: 'E-posta adresinize gönderilen kodu girin', hintKey: 'step_verification_hint' }
+  {
+    step: 1,
+    label: 'Süre Seçimi',
+    labelKey: 'step_duration_selection',
+    hint: 'Vitrin süresini ve paketi belirleyin',
+    hintKey: 'step_duration_hint',
+  },
+  {
+    step: 2,
+    label: 'Onay & Bakiye',
+    labelKey: 'step_confirmation_balance',
+    hint: 'Ödeme özetini ve sözleşmeleri onaylayın',
+    hintKey: 'step_confirmation_hint',
+  },
+  {
+    step: 3,
+    label: 'Doğrulama',
+    labelKey: 'step_verification',
+    hint: 'E-posta adresinize gönderilen kodu girin',
+    hintKey: 'step_verification_hint',
+  },
 ];
 
 const ErrorLine = ({ children }) => <Alert message={children} />;
@@ -63,16 +73,17 @@ const ShowcaseModal = ({
   onSuccess,
   isExtension = false,
   showcaseId = null,
-  initialDays = 7
+  initialDays = 7,
 }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user } = useAuthState();
   const { plan, maxShowcaseSlots } = usePlan({ enabled: isOpen });
-  const { showcases, isLoading: isCheckingLimit, refresh: refreshShowcases } = useMyShowcases(
-    user?.id,
-    { enabled: isOpen }
-  );
+  const {
+    showcases,
+    isLoading: isCheckingLimit,
+    refresh: refreshShowcases,
+  } = useMyShowcases(user?.id, { enabled: isOpen });
   const { eWallet, refreshWallet } = useEWallet({ enabled: isOpen });
   const { emails, fetchEmails } = useEmails();
 
@@ -91,7 +102,7 @@ const ShowcaseModal = ({
 
   const activeShowcaseCount = useMemo(
     () => (Array.isArray(showcases) ? showcases.filter((s) => s.status === 'ACTIVE').length : 0),
-    [showcases]
+    [showcases],
   );
   const limitExceeded = !isExtension && activeShowcaseCount >= maxShowcaseSlots;
 
@@ -101,27 +112,18 @@ const ShowcaseModal = ({
     onAgreementToggle,
     onRequiredAgreementsChange,
     areAllAgreementsAccepted,
-    getAcceptedAgreementIds
+    getAcceptedAgreementIds,
   } = useAgreementsState();
 
-  const { listing, isLoading: isListingLoading, error: listingError } = useListingData(
-    listingId,
-    isOpen
-  );
+  const { listing, isLoading: isListingLoading, error: listingError } = useListingData(listingId, isOpen);
   const maxDays = enums?.showcasePricingConfig?.maxDays;
-  const quoteDays = useMemo(
-    () => [...PRESET_DURATIONS.map((opt) => opt.days), days],
-    [days]
-  );
+  const quoteDays = useMemo(() => [...PRESET_DURATIONS.map((opt) => opt.days), days], [days]);
   const {
     data: quotes,
     isError: isQuoteError,
     refetch: refetchQuotes,
   } = useShowcaseQuotes(quoteDays, { enabled: isOpen });
-  const quoteByDays = useMemo(
-    () => new Map((quotes || []).map((q) => [q.days, q])),
-    [quotes]
-  );
+  const quoteByDays = useMemo(() => new Map((quotes || []).map((q) => [q.days, q])), [quotes]);
   const selectedQuote = quoteByDays.get(days) || null;
 
   useEffect(() => {
@@ -143,25 +145,24 @@ const ShowcaseModal = ({
     () =>
       findLatestOtpFromEmails(localEmails || emails, {
         emailType: EMAIL_TYPES.PAYMENT_VERIFICATION,
-        maxScan: 16
+        maxScan: 16,
       }),
-    [emails, localEmails]
+    [emails, localEmails],
   );
 
   useOtpSuggestedToast({
     suggestedCode: suggestedFromInbox,
-    enabled: currentStep === 3
+    enabled: currentStep === 3,
   });
 
   const otpTtlExpiresAt = currentStep === 3 ? otpExpiresAtMs : null;
   const {
     formatted: otpTtlFormatted,
     isExpired: otpTtlExpired,
-    active: otpTtlActive
+    active: otpTtlActive,
   } = useOtpValidityCountdown(otpTtlExpiresAt);
 
-  const otpFilled =
-    sanitizeOtpInput(verificationCode, OTP_CODE_LENGTH).length === OTP_CODE_LENGTH;
+  const otpFilled = sanitizeOtpInput(verificationCode, OTP_CODE_LENGTH).length === OTP_CODE_LENGTH;
 
   const clampDays = (val) => Math.max(1, maxDays ? Math.min(maxDays, val) : val);
 
@@ -182,7 +183,7 @@ const ShowcaseModal = ({
       const verification = await orderService.initiatePaymentVerification({
         transactionType: 'SHOWCASE_PAYMENT',
         listingId,
-        days
+        days,
       });
       const fetchedEmails = await fetchEmails(startTime);
       setLocalEmails(fetchedEmails);
@@ -190,7 +191,12 @@ const ShowcaseModal = ({
       setOtpExpiresAtMs(new Date(verification.expiresAt).getTime());
       setCurrentStep(3);
     } catch (err) {
-      setError(getErrorMessage(err, t('verification_code_send_failed', 'Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.')));
+      setError(
+        getErrorMessage(
+          err,
+          t('verification_code_send_failed', 'Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.'),
+        ),
+      );
     } finally {
       setLoading(false);
     }
@@ -220,7 +226,7 @@ const ShowcaseModal = ({
           verificationCode: code,
           agreementsAccepted: acceptedAgreements?.size > 0,
           acceptedAgreementIds,
-          idempotencyKey: `extend-${listingId}-${days}-${Date.now()}`
+          idempotencyKey: `extend-${listingId}-${days}-${Date.now()}`,
         };
         await showcaseService.extendShowcase(showcaseId, payload);
       } else {
@@ -230,7 +236,7 @@ const ShowcaseModal = ({
           'EWALLET',
           code,
           acceptedAgreements?.size > 0,
-          acceptedAgreementIds
+          acceptedAgreementIds,
         );
       }
 
@@ -239,7 +245,7 @@ const ShowcaseModal = ({
       setSuccessSummary({
         title: listing?.title || listingTitle,
         days,
-        pricePaid: totalCost
+        pricePaid: totalCost,
       });
       setShowSuccessNotification(true);
 
@@ -247,7 +253,7 @@ const ShowcaseModal = ({
       refreshWallet();
       Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.showcases.all }),
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.all })
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.all }),
       ]);
     } catch (err) {
       if (
@@ -289,16 +295,16 @@ const ShowcaseModal = ({
         </div>
         <div className="min-w-0">
           <span className="block text-sm text-text-tertiary">
-            {isExtension ? t('listing_to_extend', 'Süresi Uzatılacak İlan') : t('listing_to_promote', 'Vitrine Çıkacak İlan')}
+            {isExtension
+              ? t('listing_to_extend', 'Süresi Uzatılacak İlan')
+              : t('listing_to_promote', 'Vitrine Çıkacak İlan')}
           </span>
           <p className="truncate text-base font-semibold text-text-primary">{resolvedTitle}</p>
         </div>
       </div>
 
       {listing?.listingNo && (
-        <span className="shrink-0 text-sm tabular-nums text-text-tertiary">
-          #{listing.listingNo}
-        </span>
+        <span className="shrink-0 text-sm tabular-nums text-text-tertiary">#{listing.listingNo}</span>
       )}
     </div>
   );
@@ -315,7 +321,9 @@ const ShowcaseModal = ({
           </legend>
           {enums?.showcasePricingConfig && (
             <span className="text-sm tabular-nums text-text-tertiary">
-              {t('daily_price_with_vat', 'Günlük {{amount}} (KDV dahil)', { amount: formatCurrency(enums.showcasePricingConfig.totalDailyCost, 'TRY') })}
+              {t('daily_price_with_vat', 'Günlük {{amount}} (KDV dahil)', {
+                amount: formatCurrency(enums.showcasePricingConfig.totalDailyCost, 'TRY'),
+              })}
             </span>
           )}
         </div>
@@ -331,10 +339,11 @@ const ShowcaseModal = ({
                 type="button"
                 onClick={() => setDays(opt.days)}
                 aria-pressed={isSelected}
-                className={`relative flex flex-col justify-between rounded-lg border p-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isSelected
-                  ? 'border-accent-teal ring-1 ring-accent-teal'
-                  : 'border-border hover:border-card-border-hover'
-                  }`}
+                className={`relative flex flex-col justify-between rounded-lg border p-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                  isSelected
+                    ? 'border-accent-teal ring-1 ring-accent-teal'
+                    : 'border-border hover:border-card-border-hover'
+                }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="text-sm font-semibold tabular-nums text-text-primary">
@@ -367,10 +376,7 @@ const ShowcaseModal = ({
 
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <label
-            htmlFor="showcase-days"
-            className="block text-sm font-semibold text-text-primary"
-          >
+          <label htmlFor="showcase-days" className="block text-sm font-semibold text-text-primary">
             {t('custom_duration', 'Özel Süre Belirle')}
           </label>
           <p className="text-sm text-text-tertiary">
@@ -441,31 +447,31 @@ const ShowcaseModal = ({
 
       {/* Price Breakdown */}
       <div>
-        <h3 className="mb-2 text-base font-bold tracking-tight text-text-primary">{t('fee_breakdown', 'Ücret Dökümü')}</h3>
+        <h3 className="mb-2 text-base font-bold tracking-tight text-text-primary">
+          {t('fee_breakdown', 'Ücret Dökümü')}
+        </h3>
         <dl className="text-sm">
           <div className="flex justify-between gap-4 py-1.5">
             <dt className="text-text-secondary">{t('selected_showcase_duration', 'Seçilen Vitrin Süresi')}</dt>
-            <dd className="font-medium tabular-nums text-text-primary">{days} {t('days_short', 'gün')}</dd>
+            <dd className="font-medium tabular-nums text-text-primary">
+              {days} {t('days_short', 'gün')}
+            </dd>
           </div>
           {selectedQuote && (
             <>
               <div className="flex justify-between gap-4 py-1.5">
-                <dt className="text-text-secondary">{t('daily_unit_fee_excl_vat', 'Günlük Birim Ücret (KDV Hariç)')}</dt>
-                <dd className="tabular-nums text-text-primary">
-                  {formatCurrency(selectedQuote.dailyCost, 'TRY')}
-                </dd>
+                <dt className="text-text-secondary">
+                  {t('daily_unit_fee_excl_vat', 'Günlük Birim Ücret (KDV Hariç)')}
+                </dt>
+                <dd className="tabular-nums text-text-primary">{formatCurrency(selectedQuote.dailyCost, 'TRY')}</dd>
               </div>
               <div className="flex justify-between gap-4 py-1.5">
                 <dt className="text-text-secondary">{t('subtotal', 'Ara toplam')}</dt>
-                <dd className="tabular-nums text-text-primary">
-                  {formatCurrency(selectedQuote.subtotal, 'TRY')}
-                </dd>
+                <dd className="tabular-nums text-text-primary">{formatCurrency(selectedQuote.subtotal, 'TRY')}</dd>
               </div>
               <div className="flex justify-between gap-4 py-1.5">
                 <dt className="text-text-secondary">KDV (%{selectedQuote.taxPercentage})</dt>
-                <dd className="tabular-nums text-text-primary">
-                  {formatCurrency(selectedQuote.taxAmount, 'TRY')}
-                </dd>
+                <dd className="tabular-nums text-text-primary">{formatCurrency(selectedQuote.taxAmount, 'TRY')}</dd>
               </div>
             </>
           )}
@@ -480,19 +486,22 @@ const ShowcaseModal = ({
 
       {/* E-Wallet Balance Card */}
       <div>
-        <h3 className="mb-2 text-base font-bold tracking-tight text-text-primary">{t('payment_method', 'Ödeme Yöntemi')}</h3>
+        <h3 className="mb-2 text-base font-bold tracking-tight text-text-primary">
+          {t('payment_method', 'Ödeme Yöntemi')}
+        </h3>
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <div>
             <p className="text-base font-semibold text-text-primary">{t('ewallet_balance', 'E-Cüzdan Bakiyesi')}</p>
             <p className="mt-0.5 tabular-nums text-text-secondary">
               {t('current_label', 'Mevcut')}: {formatCurrency(Number(eWallet?.balance ?? 0), 'TRY')}
-              {hasEnoughBalance && ` · ${t('after_transaction_remaining', 'İşlem sonrası kalan')}: ${formatCurrency(selectedQuote.balanceAfterPayment, 'TRY')}`}
+              {hasEnoughBalance &&
+                ` · ${t('after_transaction_remaining', 'İşlem sonrası kalan')}: ${formatCurrency(selectedQuote.balanceAfterPayment, 'TRY')}`}
             </p>
             {selectedQuote && !hasEnoughBalance && (
               <p className="mt-1 text-status-error-text">
                 {t('insufficient_balance_needed', {
                   defaultValue: 'Bu işlem için {{amount}} ek bakiyeye ihtiyacınız var.',
-                  amount: formatCurrency(selectedQuote.shortfall, 'TRY')
+                  amount: formatCurrency(selectedQuote.shortfall, 'TRY'),
                 })}
               </p>
             )}
@@ -520,19 +529,19 @@ const ShowcaseModal = ({
 
   const step2Footer = (
     <>
-        <Button variant="soft" className="sm:mr-auto" onClick={() => backTo(1)} disabled={loading}>
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-          <span>{t('change_duration', 'Süreyi Değiştir')}</span>
-        </Button>
-        <Button
-          onClick={handleRequestVerificationCode}
-          disabled={loading || !hasEnoughBalance || !areAllAgreementsAccepted()}
-        >
-          <span>
-            {loading ? t('sending_code', 'Kod Gönderiliyor…') : t('send_verification_code', 'Doğrulama Kodu Gönder')}
-          </span>
-          <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-        </Button>
+      <Button variant="soft" className="sm:mr-auto" onClick={() => backTo(1)} disabled={loading}>
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+        <span>{t('change_duration', 'Süreyi Değiştir')}</span>
+      </Button>
+      <Button
+        onClick={handleRequestVerificationCode}
+        disabled={loading || !hasEnoughBalance || !areAllAgreementsAccepted()}
+      >
+        <span>
+          {loading ? t('sending_code', 'Kod Gönderiliyor…') : t('send_verification_code', 'Doğrulama Kodu Gönder')}
+        </span>
+        <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+      </Button>
     </>
   );
 
@@ -541,7 +550,10 @@ const ShowcaseModal = ({
       {/* Compact Transaction Summary Bar */}
       <div className="flex items-center justify-between gap-4 rounded-lg bg-background-tertiary px-5 py-4 text-sm">
         <span className="truncate font-semibold text-text-primary">
-          {resolvedTitle} · <span className="tabular-nums text-text-secondary">{days} {t('showcase_days', 'Gün Vitrin')}</span>
+          {resolvedTitle} ·{' '}
+          <span className="tabular-nums text-text-secondary">
+            {days} {t('showcase_days', 'Gün Vitrin')}
+          </span>
         </span>
         <span className="shrink-0 text-xl font-bold tracking-tight tabular-nums text-text-primary">
           {formatCurrency(totalCost, 'TRY')}
@@ -553,13 +565,18 @@ const ShowcaseModal = ({
           {t('security_verification_code', 'Güvenlik Doğrulama Kodu')}
         </h3>
         <p className="mx-auto mt-1 max-w-sm text-sm text-text-secondary">
-          {t('enter_6_digit_code_to_complete_payment', 'Ödemeyi tamamlamak için e-posta adresinize gönderilen 6 haneli doğrulama kodunu girin.')}
+          {t(
+            'enter_6_digit_code_to_complete_payment',
+            'Ödemeyi tamamlamak için e-posta adresinize gönderilen 6 haneli doğrulama kodunu girin.',
+          )}
         </p>
 
         <div className="mt-2.5 flex items-center justify-center gap-3 text-sm">
           {otpTtlActive && (
             <span className="tabular-nums text-text-secondary">
-              <span>{t('time_remaining_label', 'Kalan Süre')}: {otpTtlFormatted}</span>
+              <span>
+                {t('time_remaining_label', 'Kalan Süre')}: {otpTtlFormatted}
+              </span>
             </span>
           )}
           <button
@@ -582,42 +599,39 @@ const ShowcaseModal = ({
           disabled={loading}
           error={error}
           label={t('verification_code', 'Doğrulama kodu')}
-          onComplete={() => { }}
+          onComplete={() => {}}
         />
       </div>
 
       {suggestedFromInbox && (
         <div className="mx-auto max-w-sm">
-          <OtpSuggestionBanner
-            suggestedCode={suggestedFromInbox}
-            onApply={setVerificationCode}
-          />
+          <OtpSuggestionBanner suggestedCode={suggestedFromInbox} onApply={setVerificationCode} />
         </div>
       )}
-
     </div>
   );
 
   const step3Footer = (
     <>
-        <Button variant="soft" className="sm:mr-auto" onClick={() => backTo(2)} disabled={loading}>
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-          <span>{t('back', 'Geri')}</span>
-        </Button>
-        <Button
-          onClick={handleFinalizePayment}
-          disabled={loading || !otpFilled || otpTtlExpired}
-        >
-          <span>
-            {loading
-              ? t('payment_processing', 'Ödeme Tamamlanıyor…')
-              : t('confirm_payment_with_amount', 'Ödemeyi Onayla ({{amount}})', { amount: formatCurrency(totalCost, 'TRY') })}
-          </span>
-        </Button>
+      <Button variant="soft" className="sm:mr-auto" onClick={() => backTo(2)} disabled={loading}>
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+        <span>{t('back', 'Geri')}</span>
+      </Button>
+      <Button onClick={handleFinalizePayment} disabled={loading || !otpFilled || otpTtlExpired}>
+        <span>
+          {loading
+            ? t('payment_processing', 'Ödeme Tamamlanıyor…')
+            : t('confirm_payment_with_amount', 'Ödemeyi Onayla ({{amount}})', {
+                amount: formatCurrency(totalCost, 'TRY'),
+              })}
+        </span>
+      </Button>
     </>
   );
 
-  const title = isExtension ? t('extend_showcase_title', 'Vitrin Süresini Uzat') : t('promote_to_showcase_title', 'İlanı Vitrine Çıkar');
+  const title = isExtension
+    ? t('extend_showcase_title', 'Vitrin Süresini Uzat')
+    : t('promote_to_showcase_title', 'İlanı Vitrine Çıkar');
 
   const renderModalContent = () => {
     if (showSuccessNotification) return null;
@@ -653,7 +667,12 @@ const ShowcaseModal = ({
               </Button>
               <Button
                 onClick={() => {
-                  setUpgradeHint(t('plan_reached_showcase_limit', { defaultValue: 'Planınız ({{plan}}) vitrin limitine ulaştı.', plan }));
+                  setUpgradeHint(
+                    t('plan_reached_showcase_limit', {
+                      defaultValue: 'Planınız ({{plan}}) vitrin limitine ulaştı.',
+                      plan,
+                    }),
+                  );
                   setShowUpgradeModal(true);
                 }}
               >
@@ -664,10 +683,11 @@ const ShowcaseModal = ({
         >
           <p className="text-base text-text-secondary">
             {t('upgrade_plan_showcase_limit_desc', {
-              defaultValue: 'Mevcut {{plan}} planınız aynı anda en fazla {{max}} aktif vitrin ilanına izin vermektedir (Şu an aktif: {{current}}). Daha fazla ilanı vitrine çıkarmak için üyelik planınızı yükseltebilirsiniz.',
+              defaultValue:
+                'Mevcut {{plan}} planınız aynı anda en fazla {{max}} aktif vitrin ilanına izin vermektedir (Şu an aktif: {{current}}). Daha fazla ilanı vitrine çıkarmak için üyelik planınızı yükseltebilirsiniz.',
               plan,
               max: maxShowcaseSlots,
-              current: activeShowcaseCount
+              current: activeShowcaseCount,
             })}
           </p>
         </Modal>
@@ -708,33 +728,32 @@ const ShowcaseModal = ({
             const isActive = currentStep === item.step;
             const isDone = currentStep > item.step;
             return (
-              <li
-                key={item.step}
-                aria-current={isActive ? 'step' : undefined}
-                className="min-w-0"
-              >
+              <li key={item.step} aria-current={isActive ? 'step' : undefined} className="min-w-0">
                 <div
-                  className={`h-1 rounded-full transition-colors duration-150 ${isActive || isDone ? 'bg-text-primary' : 'bg-border'
-                    }`}
+                  className={`h-1 rounded-full transition-colors duration-150 ${
+                    isActive || isDone ? 'bg-text-primary' : 'bg-border'
+                  }`}
                 />
                 <div className="mt-2 flex items-center gap-1.5">
                   <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${isDone
-                      ? 'bg-text-primary text-background-primary'
-                      : isActive
-                        ? 'border border-accent-teal text-accent-teal-800'
-                        : 'border border-border text-text-muted'
-                      }`}
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
+                      isDone
+                        ? 'bg-text-primary text-background-primary'
+                        : isActive
+                          ? 'border border-accent-teal text-accent-teal-800'
+                          : 'border border-border text-text-muted'
+                    }`}
                   >
                     {isDone ? <Check className="h-3 w-3" strokeWidth={2} /> : item.step}
                   </span>
                   <span
-                    className={`truncate text-sm ${isActive
-                      ? 'font-semibold text-text-primary'
-                      : isDone
-                        ? 'font-medium text-text-secondary'
-                        : 'text-text-muted'
-                      }`}
+                    className={`truncate text-sm ${
+                      isActive
+                        ? 'font-semibold text-text-primary'
+                        : isDone
+                          ? 'font-medium text-text-secondary'
+                          : 'text-text-muted'
+                    }`}
                   >
                     {t(item.labelKey, item.label)}
                   </span>

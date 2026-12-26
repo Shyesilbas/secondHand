@@ -44,7 +44,7 @@ export const EMAIL_TYPES = {
   SANCTION_APPLIED: 'SANCTION_APPLIED',
   SANCTION_UPDATED: 'SANCTION_UPDATED',
   SANCTION_LIFTED: 'SANCTION_LIFTED',
-  SANCTION_EXPIRED: 'SANCTION_EXPIRED'
+  SANCTION_EXPIRED: 'SANCTION_EXPIRED',
 };
 
 export const EmailDto = (data) => ({
@@ -56,7 +56,7 @@ export const EmailDto = (data) => ({
   emailType: data.emailType || EMAIL_TYPES.SYSTEM,
   sentAt: data.sentAt || null,
   createdAt: data.createdAt || null,
-  isRead: data.isRead || false
+  isRead: data.isRead || false,
 });
 
 export const EMAIL_TYPE_LABELS = {
@@ -103,7 +103,7 @@ export const EMAIL_TYPE_LABELS = {
   [EMAIL_TYPES.SANCTION_APPLIED]: 'Hesap Kısıtlaması',
   [EMAIL_TYPES.SANCTION_UPDATED]: 'Kısıtlama Güncellendi',
   [EMAIL_TYPES.SANCTION_LIFTED]: 'Kısıtlama Kaldırıldı',
-  [EMAIL_TYPES.SANCTION_EXPIRED]: 'Kısıtlama Sona Erdi'
+  [EMAIL_TYPES.SANCTION_EXPIRED]: 'Kısıtlama Sona Erdi',
 };
 
 const EMOJI_STRIP_RE = /(?:[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]|\u{FE0F}|\u{200D})/gu;
@@ -159,7 +159,10 @@ export const extractEmailPreview = (rawContent, subject = '') => {
     .replace(/<header[^>]*>[\s\S]*?<\/header>/gi, ' ')
     .replace(/<footer[^>]*>[\s\S]*?<\/footer>/gi, ' ')
     .replace(/<h[1-3][^>]*>[\s\S]*?<\/h[1-3]>/gi, ' ')
-    .replace(/<div[^>]*class=["'][^"']*(?:brand-badge|brand-name|crown-icon|benefit-icon)[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, ' ')
+    .replace(
+      /<div[^>]*class=["'][^"']*(?:brand-badge|brand-name|crown-icon|benefit-icon)[^"']*["'][^>]*>[\s\S]*?<\/div>/gi,
+      ' ',
+    )
     .replace(/<div[^>]*class=["'][^"']*(?:header|footer)[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, ' ')
     .replace(/<p[^>]*class=["'][^"']*greeting[^"']*["'][^>]*>[\s\S]*?<\/p>/gi, ' ')
     .replace(/<[^>]+>/g, ' ');
@@ -384,10 +387,6 @@ export const getProcessedContent = (content, { colorScheme = 'light' } = {}) => 
     return `<!DOCTYPE html><html><head><meta charset="utf-8">${schemeMeta}<base target="_top">${editorialStyle}</head><body><div class="container"><div class="content">${cleaned}</div></div></body></html>`;
   }
 
-  const escaped = cleaned
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  const escaped = cleaned.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return `<!DOCTYPE html><html><head><meta charset="utf-8">${schemeMeta}<base target="_top">${editorialStyle}</head><body><div class="container"><div class="content" style="white-space: pre-wrap; word-wrap: break-word;">${escaped}</div></div></body></html>`;
 };
-

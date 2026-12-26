@@ -1,9 +1,5 @@
-export const isValidComplaintDto = (data) => (
-  data &&
-  typeof data === 'object' &&
-  typeof data.complaintId === 'string' &&
-  typeof data.reason === 'string'
-);
+export const isValidComplaintDto = (data) =>
+  data && typeof data === 'object' && typeof data.complaintId === 'string' && typeof data.reason === 'string';
 
 /** Request body of POST /v1/complaints; mirrors the backend ComplaintRequest record. */
 export const createComplaintRequest = ({

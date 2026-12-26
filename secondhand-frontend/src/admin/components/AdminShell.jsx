@@ -194,9 +194,7 @@ const AdminShell = () => {
     <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label={t('admin_nav_aria', 'Yönetim menüsü')}>
       {NAV_GROUPS.map((group) => (
         <div key={group.titleKey}>
-          <p className="px-2.5 mb-2 text-xs font-medium text-text-tertiary">
-            {t(group.titleKey, group.titleDefault)}
-          </p>
+          <p className="px-2.5 mb-2 text-xs font-medium text-text-tertiary">{t(group.titleKey, group.titleDefault)}</p>
           <ul className="space-y-1">
             {group.items.map((item) => {
               const Icon = item.icon;
@@ -221,7 +219,9 @@ const AdminShell = () => {
                       <span
                         title={badgeTitle[item.to]}
                         className={`shrink-0 rounded-sm px-1.5 text-xs font-medium tabular-nums ${
-                          badge.attention ? 'bg-status-error-bg text-status-error-text' : 'bg-background-tertiary text-text-secondary'
+                          badge.attention
+                            ? 'bg-status-error-bg text-status-error-text'
+                            : 'bg-background-tertiary text-text-secondary'
                         }`}
                       >
                         <span className="sr-only">{badgeTitle[item.to]}: </span>
@@ -243,7 +243,9 @@ const AdminShell = () => {
       {admin && (
         <div className="space-y-2 px-1 pb-1">
           <div className="flex items-center justify-between gap-2 px-1.5">
-            <p className="truncate text-sm font-medium text-text-primary" title={admin.fullName}>{admin.fullName}</p>
+            <p className="truncate text-sm font-medium text-text-primary" title={admin.fullName}>
+              {admin.fullName}
+            </p>
             <span className="shrink-0 text-xs tabular-nums text-text-tertiary">{admin.adminNo}</span>
           </div>
           <AdminAvailabilitySwitch />
@@ -295,7 +297,11 @@ const AdminShell = () => {
           className="h-10 w-10 inline-flex items-center justify-center rounded text-text-secondary hover:bg-background-secondary transition-colors duration-150"
           aria-label={t('admin_toggle_menu', 'Menüyü aç/kapat')}
         >
-          {mobileMenuOpen ? <X className="w-5 h-5" strokeWidth={1.5} /> : <Menu className="w-5 h-5" strokeWidth={1.5} />}
+          {mobileMenuOpen ? (
+            <X className="w-5 h-5" strokeWidth={1.5} />
+          ) : (
+            <Menu className="w-5 h-5" strokeWidth={1.5} />
+          )}
         </button>
       </header>
 
@@ -308,11 +314,7 @@ const AdminShell = () => {
           aria-modal="true"
           aria-label={t('admin_panel_title', 'Yönetim paneli')}
         >
-          <div
-            className="fixed inset-0 bg-black/40"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-hidden="true"
-          />
+          <div className="fixed inset-0 bg-black/40" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
           <div className="relative w-64 max-w-full bg-background-primary border-r border-border-light flex flex-col h-full">
             <div className="h-14 px-4 flex items-center justify-between border-b border-border-light">
               <span className="text-sm font-semibold text-text-primary">

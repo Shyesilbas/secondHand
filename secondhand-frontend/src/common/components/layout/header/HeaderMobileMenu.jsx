@@ -37,7 +37,12 @@ const HeaderMobileMenu = ({ isAuthenticated, statuses, onClose }) => {
 
         {isAuthenticated && (
           <div className="mt-3 grid gap-x-4 gap-y-3 sm:grid-cols-2">
-            <HeaderMenuGroup titleKey="nav_buying" items={[...BUYING_ITEMS, ...SAVED_ITEMS]} statuses={statuses} onClose={onClose} />
+            <HeaderMenuGroup
+              titleKey="nav_buying"
+              items={[...BUYING_ITEMS, ...SAVED_ITEMS]}
+              statuses={statuses}
+              onClose={onClose}
+            />
             <HeaderMenuGroup titleKey="nav_selling" items={SELLING_ITEMS} statuses={statuses} onClose={onClose} />
           </div>
         )}

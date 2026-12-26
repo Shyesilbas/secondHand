@@ -6,9 +6,7 @@ import { headerIconTriggerClass } from './HeaderIconButton.jsx';
 const ThemeToggle = () => {
   const { t } = useTranslation();
   const { isDark, toggleColorScheme } = useColorScheme();
-  const label = isDark
-    ? t('switch_to_light_mode', 'Açık temaya geç')
-    : t('switch_to_dark_mode', 'Koyu temaya geç');
+  const label = isDark ? t('switch_to_light_mode', 'Açık temaya geç') : t('switch_to_dark_mode', 'Koyu temaya geç');
 
   return (
     <button

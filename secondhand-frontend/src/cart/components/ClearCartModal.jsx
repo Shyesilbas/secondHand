@@ -2,12 +2,7 @@ import { useTranslation } from 'react-i18next';
 import Modal from '../../common/components/ui/Modal.jsx';
 import Button from '../../common/components/ui/Button.jsx';
 
-const ClearCartModal = ({
-  isOpen,
-  onClose,
-  onConfirm,
-  isClearing = false
-}) => {
+const ClearCartModal = ({ isOpen, onClose, onConfirm, isClearing = false }) => {
   const { t } = useTranslation();
 
   return (
@@ -28,7 +23,10 @@ const ClearCartModal = ({
       }
     >
       <p className="text-base text-text-secondary">
-        {t('are_you_sure_you_want_to_remove_all_item', 'Sepetinizdeki tüm ürünleri kaldırmak istediğinize emin misiniz? Bu işlem geri alınamaz.')}
+        {t(
+          'are_you_sure_you_want_to_remove_all_item',
+          'Sepetinizdeki tüm ürünleri kaldırmak istediğinize emin misiniz? Bu işlem geri alınamaz.',
+        )}
       </p>
     </Modal>
   );

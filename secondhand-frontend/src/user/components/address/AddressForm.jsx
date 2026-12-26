@@ -16,7 +16,7 @@ const defaultAddress = {
   postalCode: '',
   country: '',
   addressType: USER_ADDRESS_TYPES.HOME,
-  mainAddress: false
+  mainAddress: false,
 };
 
 const AddressForm = ({
@@ -26,7 +26,7 @@ const AddressForm = ({
   initialData = null,
   isEditing = false,
   loading = false,
-  error = null
+  error = null,
 }) => {
   const { t } = useTranslation();
   const [formData, setFormData] = useState(defaultAddress);
@@ -47,7 +47,7 @@ const AddressForm = ({
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
@@ -56,7 +56,7 @@ const AddressForm = ({
     setFormData((prev) => {
       const next = {
         ...prev,
-        [name]: value
+        [name]: value,
       };
       if (name === 'district') {
         next.state = value;
@@ -69,15 +69,8 @@ const AddressForm = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={
-        isEditing
-          ? t('update_address', 'Adresi Güncelle')
-          : t('add_new_address', 'Yeni Adres Ekle')
-      }
-      description={t(
-        'delivery_and_billing_details',
-        'Teslimat ve fatura detayları'
-      )}
+      title={isEditing ? t('update_address', 'Adresi Güncelle') : t('add_new_address', 'Yeni Adres Ekle')}
+      description={t('delivery_and_billing_details', 'Teslimat ve fatura detayları')}
       size="md"
       footer={
         <>
@@ -90,27 +83,21 @@ const AddressForm = ({
                 ? t('updating_progress', 'Güncelleniyor…')
                 : t('saving_progress', 'Kaydediliyor…')
               : isEditing
-              ? t('save_changes', 'Değişiklikleri Kaydet')
-              : t('save_address', 'Adresi Kaydet')}
+                ? t('save_changes', 'Değişiklikleri Kaydet')
+                : t('save_address', 'Adresi Kaydet')}
           </Button>
         </>
       }
     >
       <form id="address-form" className="space-y-5" onSubmit={handleSubmit}>
         <div>
-          <label
-            htmlFor="address-line"
-            className="mb-1.5 block text-sm font-semibold text-text-primary"
-          >
+          <label htmlFor="address-line" className="mb-1.5 block text-sm font-semibold text-text-primary">
             {t('address_line', 'Adres satırı')}
           </label>
           <input
             id="address-line"
             className={inputNormal}
-            placeholder={t(
-              'street_building_apartment',
-              'Sokak, bina, daire'
-            )}
+            placeholder={t('street_building_apartment', 'Sokak, bina, daire')}
             value={formData.addressLine}
             onChange={(e) => handleInputChange('addressLine', e.target.value)}
             required
@@ -119,19 +106,12 @@ const AddressForm = ({
         </div>
 
         <div>
-          <LocationFields
-            formData={formData}
-            errors={{}}
-            onInputChange={handleInputChangeEvent}
-          />
+          <LocationFields formData={formData} errors={{}} onInputChange={handleInputChangeEvent} />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label
-              htmlFor="address-postal"
-              className="mb-1.5 block text-sm font-semibold text-text-primary"
-            >
+            <label htmlFor="address-postal" className="mb-1.5 block text-sm font-semibold text-text-primary">
               {t('postal_code', 'Posta kodu')}
             </label>
             <input
@@ -144,10 +124,7 @@ const AddressForm = ({
             />
           </div>
           <div>
-            <label
-              htmlFor="address-country"
-              className="mb-1.5 block text-sm font-semibold text-text-primary"
-            >
+            <label htmlFor="address-country" className="mb-1.5 block text-sm font-semibold text-text-primary">
               {t('country', 'Ülke')}
             </label>
             <input
@@ -162,10 +139,7 @@ const AddressForm = ({
         </div>
 
         <div>
-          <label
-            htmlFor="address-type"
-            className="mb-1.5 block text-sm font-semibold text-text-primary"
-          >
+          <label htmlFor="address-type" className="mb-1.5 block text-sm font-semibold text-text-primary">
             {t('address_type', 'Adres türü')}
           </label>
           <select
@@ -188,14 +162,9 @@ const AddressForm = ({
             onChange={(e) => handleInputChange('mainAddress', e.target.checked)}
           />
           <span className="text-sm leading-snug text-text-secondary">
-            <span className="font-medium text-text-primary">
-              {t('main_address', 'Ana adres')}
-            </span>
+            <span className="font-medium text-text-primary">{t('main_address', 'Ana adres')}</span>
             <span className="mt-0.5 block text-sm text-text-tertiary">
-              {t(
-                'use_as_default_for_checkout_and_delivery',
-                'Ödeme ve teslimat için varsayılan olarak kullan'
-              )}
+              {t('use_as_default_for_checkout_and_delivery', 'Ödeme ve teslimat için varsayılan olarak kullan')}
             </span>
           </span>
         </label>

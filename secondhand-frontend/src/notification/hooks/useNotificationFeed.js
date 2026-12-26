@@ -12,35 +12,32 @@ import { MINUTE_MS } from '../../common/constants/time.js';
  * mark-as-read mutations in useInAppNotifications refresh them too.
  */
 export const useNotificationFeed = (view = NOTIFICATION_VIEWS.ALL) => {
- const { user } = useAuthState();
- const unreadOnly = view === NOTIFICATION_VIEWS.UNREAD;
+  const { user } = useAuthState();
+  const unreadOnly = view === NOTIFICATION_VIEWS.UNREAD;
 
- const query = useInfiniteQuery({
- queryKey: QUERY_KEYS.notifications.feed(user?.id, view),
- queryFn: ({ pageParam }) => notificationService.getNotifications(pageParam, NOTIFICATION_PAGE_SIZE, { unreadOnly }),
- initialPageParam: 0,
- getNextPageParam: (lastPage) => {
- const number = lastPage?.number ?? 0;
- const totalPages = lastPage?.totalPages ?? 0;
- return number + 1 < totalPages ? number + 1 : undefined;
- },
- enabled: Boolean(user?.id),
- staleTime: MINUTE_MS,
- });
+  const query = useInfiniteQuery({
+    queryKey: QUERY_KEYS.notifications.feed(user?.id, view),
+    queryFn: ({ pageParam }) => notificationService.getNotifications(pageParam, NOTIFICATION_PAGE_SIZE, { unreadOnly }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => {
+      const number = lastPage?.number ?? 0;
+      const totalPages = lastPage?.totalPages ?? 0;
+      return number + 1 < totalPages ? number + 1 : undefined;
+    },
+    enabled: Boolean(user?.id),
+    staleTime: MINUTE_MS,
+  });
 
- const notifications = useMemo(
- () => (query.data?.pages ?? []).flatMap((page) => page?.content ?? []),
- [query.data]
- );
+  const notifications = useMemo(() => (query.data?.pages ?? []).flatMap((page) => page?.content ?? []), [query.data]);
 
- return {
- notifications,
- totalElements: query.data?.pages?.[0]?.totalElements ?? 0,
- isLoading: query.isLoading,
- isError: query.isError,
- refetch: query.refetch,
- fetchNextPage: query.fetchNextPage,
- hasNextPage: Boolean(query.hasNextPage),
- isFetchingNextPage: query.isFetchingNextPage,
- };
+  return {
+    notifications,
+    totalElements: query.data?.pages?.[0]?.totalElements ?? 0,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
+    fetchNextPage: query.fetchNextPage,
+    hasNextPage: Boolean(query.hasNextPage),
+    isFetchingNextPage: query.isFetchingNextPage,
+  };
 };

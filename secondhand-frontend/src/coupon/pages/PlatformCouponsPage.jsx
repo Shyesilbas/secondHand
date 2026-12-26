@@ -20,7 +20,9 @@ const TABS = Object.freeze({ ACTIVE: 'active', PARTICIPATED: 'participated' });
 const sortActive = (list) => [...list].sort((a, b) => String(a.code).localeCompare(String(b.code)));
 
 const CouponCode = ({ children }) => (
-  <span className="inline-flex rounded-full bg-background-tertiary px-3 py-1 text-sm font-bold tracking-wide text-text-primary">{children}</span>
+  <span className="inline-flex rounded-full bg-background-tertiary px-3 py-1 text-sm font-bold tracking-wide text-text-primary">
+    {children}
+  </span>
 );
 
 /** A usable coupon: the discount leads, then what it is for, its code and the limits. */
@@ -31,14 +33,20 @@ const CouponRow = ({ coupon }) => {
       ? `${t('kupon_kalan_hakkin', 'Kalan hakkın')}: ${coupon.usageRemainingPerUser ?? '—'} / ${coupon.usageLimitPerUser}`
       : null,
     coupon.endsAt ? `${t('kupon_son_gun', 'Son kullanım')}: ${formatDateTime(coupon.endsAt)}` : t('s_re_s_n_r_yok'),
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <li className="flex flex-col gap-x-8 gap-y-3 py-6 sm:flex-row sm:items-center">
-      <p className="shrink-0 text-2xl font-bold tabular-nums tracking-tight text-text-price sm:w-40">{formatCouponDiscount(coupon)}</p>
+      <p className="shrink-0 text-2xl font-bold tabular-nums tracking-tight text-text-price sm:w-40">
+        {formatCouponDiscount(coupon)}
+      </p>
       <div className="min-w-0 flex-1">
         <h2 className="text-lg font-bold text-text-primary">{coupon.title?.trim() || coupon.code}</h2>
-        {coupon.description?.trim() && <p className="mt-0.5 line-clamp-2 text-sm text-text-secondary">{coupon.description.trim()}</p>}
+        {coupon.description?.trim() && (
+          <p className="mt-0.5 line-clamp-2 text-sm text-text-secondary">{coupon.description.trim()}</p>
+        )}
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
           <CouponCode>{coupon.code}</CouponCode>
           <span className="text-sm tabular-nums text-text-tertiary">{limits}</span>
@@ -58,15 +66,22 @@ const RedemptionRow = ({ row }) => {
   return (
     <li className="flex items-center justify-between gap-4 py-5 sm:gap-8">
       <div className="min-w-0">
-        <h2 className="text-base font-semibold text-text-primary sm:text-lg">{row.couponTitle?.trim() || row.couponCode}</h2>
+        <h2 className="text-base font-semibold text-text-primary sm:text-lg">
+          {row.couponTitle?.trim() || row.couponCode}
+        </h2>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-text-tertiary">
           <CouponCode>{row.couponCode}</CouponCode>
           {row.redeemedAt && <span className="tabular-nums">{formatLongDate(row.redeemedAt)}</span>}
           {row.orderId != null ? (
-            <Link to={ROUTES.MY_ORDER_DETAIL(encodeURIComponent(String(row.orderId)))} className="rounded-sm font-semibold text-text-link hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <Link
+              to={ROUTES.MY_ORDER_DETAIL(encodeURIComponent(String(row.orderId)))}
+              className="rounded-sm font-semibold text-text-link hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            >
               #{row.orderNumber || row.orderId}
             </Link>
-          ) : <span>{t('ba_l_sipari_yok')}</span>}
+          ) : (
+            <span>{t('ba_l_sipari_yok')}</span>
+          )}
         </div>
       </div>
       <p className="shrink-0 text-right text-lg font-bold tabular-nums tracking-tight text-text-primary">
@@ -83,14 +98,14 @@ const PlatformCouponsPage = () => {
   const activeQ = useQuery({
     queryKey: QUERY_KEYS.coupons.active,
     queryFn: () => couponService.active(),
-    select: d => Array.isArray(d) ? sortActive(d) : [],
-    staleTime: 30 * SECOND_MS
+    select: (d) => (Array.isArray(d) ? sortActive(d) : []),
+    staleTime: 30 * SECOND_MS,
   });
   const participationsQ = useQuery({
     queryKey: QUERY_KEYS.coupons.redemptions,
     queryFn: () => couponService.redemptions(),
-    select: d => Array.isArray(d) ? d : [],
-    staleTime: 30 * SECOND_MS
+    select: (d) => (Array.isArray(d) ? d : []),
+    staleTime: 30 * SECOND_MS,
   });
   const isActiveTab = tab === TABS.ACTIVE;
   const current = isActiveTab ? activeQ : participationsQ;
@@ -100,7 +115,11 @@ const PlatformCouponsPage = () => {
 
   let body;
   if (current.isLoading) {
-    body = <div aria-busy="true"><SkeletonList /></div>;
+    body = (
+      <div aria-busy="true">
+        <SkeletonList />
+      </div>
+    );
   } else if (current.error) {
     body = (
       <ErrorState
@@ -110,13 +129,20 @@ const PlatformCouponsPage = () => {
       />
     );
   } else if (list.length === 0) {
-    body = <EmptyState icon={Ticket} title={isActiveTab ? t('u_an_size_atanm_kullan_labilir_kupon_yok') : t('hen_z_bir_sipari_te_kupon_kullanmad_n_z')} />;
+    body = (
+      <EmptyState
+        icon={Ticket}
+        title={
+          isActiveTab ? t('u_an_size_atanm_kullan_labilir_kupon_yok') : t('hen_z_bir_sipari_te_kupon_kullanmad_n_z')
+        }
+      />
+    );
   } else {
     body = (
       <ul className="divide-y divide-border-light">
         {isActiveTab
-          ? list.map(c => <CouponRow key={c.id} coupon={c} />)
-          : list.map(row => <RedemptionRow key={row.redemptionId} row={row} />)}
+          ? list.map((c) => <CouponRow key={c.id} coupon={c} />)
+          : list.map((row) => <RedemptionRow key={row.redemptionId} row={row} />)}
       </ul>
     );
   }
@@ -143,8 +169,12 @@ const PlatformCouponsPage = () => {
 
         {totalSavings > 0 && (
           <section className="mt-8 rounded-lg border border-border-light bg-background-primary p-6 sm:p-8">
-            <p className="text-base font-semibold text-text-secondary">{t('kupon_toplam_tasarruf', 'Kuponlarla tasarrufun')}</p>
-            <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-text-primary">{formatCurrency(totalSavings)}</p>
+            <p className="text-base font-semibold text-text-secondary">
+              {t('kupon_toplam_tasarruf', 'Kuponlarla tasarrufun')}
+            </p>
+            <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-text-primary">
+              {formatCurrency(totalSavings)}
+            </p>
           </section>
         )}
 

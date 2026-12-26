@@ -3,10 +3,7 @@ import { theme } from './src/common/theme/theme.js';
 const cssRgb = (varName) => `rgb(var(${varName}) / <alpha-value>)`;
 
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     container: {
       center: true,
@@ -157,7 +154,7 @@ export default {
         'card-text-primary': cssRgb('--color-text-primary'),
         'card-text-secondary': cssRgb('--color-text-secondary'),
         'card-text-muted': cssRgb('--color-text-muted'),
-        'highlight': cssRgb('--color-accent-teal'),
+        highlight: cssRgb('--color-accent-teal'),
         'warning-bg': cssRgb('--color-status-warning-bg'),
         'warning-border': cssRgb('--color-status-warning-border'),
         'warning-text': cssRgb('--color-status-warning-text'),
@@ -198,4 +195,4 @@ export default {
     },
   },
   plugins: [],
-}
+};

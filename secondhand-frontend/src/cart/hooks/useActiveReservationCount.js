@@ -16,7 +16,7 @@ export const useActiveReservationCount = (listingId, options = {}) => {
         const inCart = typeof proof?.inCartCount === 'number' ? proof.inCartCount : 0;
         const viewers = typeof proof?.viewsLast24Hours === 'number' ? proof.viewsLast24Hours : 0;
         const favorites = typeof proof?.favoriteCount === 'number' ? proof.favoriteCount : 0;
-        const urgencyType = inCart > 0 ? 'CART' : (viewers > 0 ? 'VIEWERS' : null);
+        const urgencyType = inCart > 0 ? 'CART' : viewers > 0 ? 'VIEWERS' : null;
 
         return {
           cartReservations: inCart,
@@ -24,7 +24,7 @@ export const useActiveReservationCount = (listingId, options = {}) => {
           activeViewers: viewers,
           favoriteCount: favorites,
           count: Math.max(inCart, viewers),
-          urgencyType
+          urgencyType,
         };
       } catch {
         return { cartReservations: 0, inCartCount: 0, activeViewers: 0, favoriteCount: 0, count: 0, urgencyType: null };
@@ -44,6 +44,6 @@ export const useActiveReservationCount = (listingId, options = {}) => {
     favoriteCount: data?.favoriteCount || 0,
     urgencyType: data?.urgencyType || null,
     isLoading,
-    error
+    error,
   };
 };

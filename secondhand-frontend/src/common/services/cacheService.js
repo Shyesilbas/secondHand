@@ -1,62 +1,61 @@
 const readRaw = (key) => {
- try {
- return localStorage.getItem(key);
- } catch {
- return null;
- }
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
 };
 
 const writeRaw = (key, value) => {
- try {
- localStorage.setItem(key, value);
- return true;
- } catch {
- return false;
- }
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 const removeRaw = (key) => {
- try {
- localStorage.removeItem(key);
- return true;
- } catch {
- return false;
- }
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 const safeJsonParse = (value) => {
- try {
- return JSON.parse(value);
- } catch {
- return null;
- }
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
 };
 
 export const cacheService = {
- get: (key, { ttlMs } = {}) => {
- const raw = readRaw(key);
- if (!raw) return null;
+  get: (key, { ttlMs } = {}) => {
+    const raw = readRaw(key);
+    if (!raw) return null;
 
- const parsed = safeJsonParse(raw);
- if (!parsed || typeof parsed !== 'object') return null;
+    const parsed = safeJsonParse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
 
- const storedAt = parsed.t;
- const data = parsed.v;
+    const storedAt = parsed.t;
+    const data = parsed.v;
 
- if (ttlMs != null && Number.isFinite(ttlMs) && storedAt && Date.now() - storedAt > ttlMs) {
- removeRaw(key);
- return null;
- }
+    if (ttlMs != null && Number.isFinite(ttlMs) && storedAt && Date.now() - storedAt > ttlMs) {
+      removeRaw(key);
+      return null;
+    }
 
- return data ?? null;
- },
+    return data ?? null;
+  },
 
- set: (key, value) => {
- return writeRaw(key, JSON.stringify({ t: Date.now(), v: value }));
- },
+  set: (key, value) => {
+    return writeRaw(key, JSON.stringify({ t: Date.now(), v: value }));
+  },
 
- remove: (key) => {
- return removeRaw(key);
- },
+  remove: (key) => {
+    return removeRaw(key);
+  },
 };
-

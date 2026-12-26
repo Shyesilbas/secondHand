@@ -11,260 +11,271 @@ import { useOrderSearch } from './useOrderSearch.js';
 import { useOrderRefresh } from './useOrderRefresh.js';
 import { useCompleteOrder } from './useCompleteOrder.js';
 import {
- ORDER_ACTIONS,
- ORDER_DEFAULTS,
- ORDER_LIST_TABS,
- ORDER_TIME,
- ORDER_VIEW_MODES,
- getOrderTabStatuses,
+  ORDER_ACTIONS,
+  ORDER_DEFAULTS,
+  ORDER_LIST_TABS,
+  ORDER_TIME,
+  ORDER_VIEW_MODES,
+  getOrderTabStatuses,
 } from '../constants/orderUiConstants.js';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
-
 const useOrdersListQuery = ({ mode, page, size, sort, direction, deliveryMethod, statuses, orderNumber }) => {
- const { user } = useAuthState();
- const isSeller = mode === ORDER_VIEW_MODES.SELLER;
+  const { user } = useAuthState();
+  const isSeller = mode === ORDER_VIEW_MODES.SELLER;
 
- const queryKey = useMemo(() => {
- const listParams = { page, size, sort, direction, deliveryMethod, statuses, orderNumber };
- return isSeller
- ? QUERY_KEYS.sellerOrders.list(user?.id, listParams)
- : QUERY_KEYS.orders.my(user?.id, listParams);
- }, [isSeller, user?.id, page, size, sort, direction, deliveryMethod, statuses, orderNumber]);
+  const queryKey = useMemo(() => {
+    const listParams = { page, size, sort, direction, deliveryMethod, statuses, orderNumber };
+    return isSeller ? QUERY_KEYS.sellerOrders.list(user?.id, listParams) : QUERY_KEYS.orders.my(user?.id, listParams);
+  }, [isSeller, user?.id, page, size, sort, direction, deliveryMethod, statuses, orderNumber]);
 
- const queryFn = useCallback(() => {
- const filters = { statuses, orderNumber };
- return isSeller
- ? orderService.sellerOrders(page, size, sort, direction, deliveryMethod, filters)
- : orderService.myOrders(page, size, sort, direction, deliveryMethod, filters);
- }, [isSeller, page, size, sort, direction, deliveryMethod, statuses, orderNumber]);
+  const queryFn = useCallback(() => {
+    const filters = { statuses, orderNumber };
+    return isSeller
+      ? orderService.sellerOrders(page, size, sort, direction, deliveryMethod, filters)
+      : orderService.myOrders(page, size, sort, direction, deliveryMethod, filters);
+  }, [isSeller, page, size, sort, direction, deliveryMethod, statuses, orderNumber]);
 
- const { data, isLoading, error } = useQuery({
- queryKey,
- queryFn,
- enabled: !!user?.id,
- staleTime: ORDER_TIME.ORDERS_LIST_STALE_MS,
- gcTime: ORDER_TIME.ORDERS_QUERY_GC_MS,
- refetchOnMount: 'always',
- placeholderData: keepPreviousData,
- });
+  const { data, isLoading, error } = useQuery({
+    queryKey,
+    queryFn,
+    enabled: !!user?.id,
+    staleTime: ORDER_TIME.ORDERS_LIST_STALE_MS,
+    gcTime: ORDER_TIME.ORDERS_QUERY_GC_MS,
+    refetchOnMount: 'always',
+    placeholderData: keepPreviousData,
+  });
 
- const countsQuery = useQuery({
- queryKey: isSeller
- ? QUERY_KEYS.sellerOrders.statusCounts(user?.id, deliveryMethod)
- : QUERY_KEYS.orders.myStatusCounts(user?.id, deliveryMethod),
- queryFn: () => (isSeller
- ? orderService.sellerOrderStatusCounts(deliveryMethod)
- : orderService.myOrderStatusCounts(deliveryMethod)),
- enabled: !!user?.id,
- staleTime: ORDER_TIME.ORDERS_LIST_STALE_MS,
- });
+  const countsQuery = useQuery({
+    queryKey: isSeller
+      ? QUERY_KEYS.sellerOrders.statusCounts(user?.id, deliveryMethod)
+      : QUERY_KEYS.orders.myStatusCounts(user?.id, deliveryMethod),
+    queryFn: () =>
+      isSeller
+        ? orderService.sellerOrderStatusCounts(deliveryMethod)
+        : orderService.myOrderStatusCounts(deliveryMethod),
+    enabled: !!user?.id,
+    staleTime: ORDER_TIME.ORDERS_LIST_STALE_MS,
+  });
 
- const statusCounts = useMemo(() => {
- const counts = {};
- (countsQuery.data || []).forEach(({ status, count }) => {
- counts[status] = Number(count) || 0;
- });
- return counts;
- }, [countsQuery.data]);
+  const statusCounts = useMemo(() => {
+    const counts = {};
+    (countsQuery.data || []).forEach(({ status, count }) => {
+      counts[status] = Number(count) || 0;
+    });
+    return counts;
+  }, [countsQuery.data]);
 
- return {
- data,
- loading: isLoading,
- error,
- statusCounts,
- countsLoaded: countsQuery.isSuccess,
- countsError: countsQuery.isError,
- };
+  return {
+    data,
+    loading: isLoading,
+    error,
+    statusCounts,
+    countsLoaded: countsQuery.isSuccess,
+    countsError: countsQuery.isError,
+  };
 };
 
 export const usePendingEscrowAmount = (options = {}) => {
- const { t } = useTranslation();
- const { user } = useAuthState();
- const enabled = options.enabled !== false && !!user?.id;
+  const { t } = useTranslation();
+  const { user } = useAuthState();
+  const enabled = options.enabled !== false && !!user?.id;
 
- const { data, isLoading, error, refetch } = useQuery({
- queryKey: QUERY_KEYS.escrow.pending(user?.id),
- queryFn: async () => {
- const response = await orderService.getPendingEscrowAmount();
- return response.amount || 0;
- },
- enabled,
- staleTime: ORDER_TIME.PENDING_ESCROW_STALE_MS,
- gcTime: ORDER_TIME.ESCROW_QUERY_GC_MS,
- refetchInterval: ORDER_TIME.PENDING_ESCROW_REFRESH_MS,
- });
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: QUERY_KEYS.escrow.pending(user?.id),
+    queryFn: async () => {
+      const response = await orderService.getPendingEscrowAmount();
+      return response.amount || 0;
+    },
+    enabled,
+    staleTime: ORDER_TIME.PENDING_ESCROW_STALE_MS,
+    gcTime: ORDER_TIME.ESCROW_QUERY_GC_MS,
+    refetchInterval: ORDER_TIME.PENDING_ESCROW_REFRESH_MS,
+  });
 
- return {
- pendingEscrowAmount: data ?? 0,
- isLoading,
- error: error ? getErrorMessage(error, t('pending_escrow_failed', 'Emanetteki tutar yüklenemedi.')) : null,
- refetch,
- };
+  return {
+    pendingEscrowAmount: data ?? 0,
+    isLoading,
+    error: error ? getErrorMessage(error, t('pending_escrow_failed', 'Emanetteki tutar yüklenemedi.')) : null,
+    refetch,
+  };
 };
 
 export const useOrderFlow = ({
- viewMode = ORDER_VIEW_MODES.BUYER,
- initialPage = ORDER_DEFAULTS.INITIAL_PAGE,
- initialSize = ORDER_DEFAULTS.INITIAL_PAGE_SIZE,
- initialSortField = null,
- initialSortDirection = ORDER_DEFAULTS.SORT_DIRECTION,
+  viewMode = ORDER_VIEW_MODES.BUYER,
+  initialPage = ORDER_DEFAULTS.INITIAL_PAGE,
+  initialSize = ORDER_DEFAULTS.INITIAL_PAGE_SIZE,
+  initialSortField = null,
+  initialSortDirection = ORDER_DEFAULTS.SORT_DIRECTION,
 }) => {
- const { t } = useTranslation();
- const mode = viewMode === ORDER_VIEW_MODES.SELLER ? ORDER_VIEW_MODES.SELLER : ORDER_VIEW_MODES.BUYER;
- const isBuyer = mode === ORDER_VIEW_MODES.BUYER;
- const notification = useNotification();
- const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  const mode = viewMode === ORDER_VIEW_MODES.SELLER ? ORDER_VIEW_MODES.SELLER : ORDER_VIEW_MODES.BUYER;
+  const isBuyer = mode === ORDER_VIEW_MODES.BUYER;
+  const notification = useNotification();
+  const queryClient = useQueryClient();
 
- const [page, setPage] = useState(initialPage);
- const [size, setSize] = useState(initialSize);
- const [sortField, setSortField] = useState(initialSortField);
- const [sortDirection, setSortDirection] = useState(initialSortDirection);
- const [deliveryMethodFilter, setDeliveryMethod] = useState('ALL');
- const [activeTab, setActiveTabState] = useState(ORDER_LIST_TABS.ALL);
+  const [page, setPage] = useState(initialPage);
+  const [size, setSize] = useState(initialSize);
+  const [sortField, setSortField] = useState(initialSortField);
+  const [sortDirection, setSortDirection] = useState(initialSortDirection);
+  const [deliveryMethodFilter, setDeliveryMethod] = useState('ALL');
+  const [activeTab, setActiveTabState] = useState(ORDER_LIST_TABS.ALL);
 
- const [quickReviewTarget, setQuickReviewTarget] = useState(null);
+  const [quickReviewTarget, setQuickReviewTarget] = useState(null);
 
- const refresh = useOrderRefresh();
- const { completeOrder } = useCompleteOrder();
- const search = useOrderSearch();
- // A number search looks across every status, so the tab filter is ignored while it is active.
- const tabStatuses = useMemo(
- () => (search.isSearchMode ? [] : getOrderTabStatuses(activeTab, mode)),
- [activeTab, mode, search.isSearchMode]
- );
- const { data, loading, error, statusCounts, countsLoaded, countsError } = useOrdersListQuery({
- mode,
- page,
- size,
- sort: sortField,
- direction: sortDirection,
- deliveryMethod: deliveryMethodFilter,
- statuses: tabStatuses,
- orderNumber: search.orderNumber,
- });
- const escrow = usePendingEscrowAmount({ enabled: !isBuyer });
+  const refresh = useOrderRefresh();
+  const { completeOrder } = useCompleteOrder();
+  const search = useOrderSearch();
+  // A number search looks across every status, so the tab filter is ignored while it is active.
+  const tabStatuses = useMemo(
+    () => (search.isSearchMode ? [] : getOrderTabStatuses(activeTab, mode)),
+    [activeTab, mode, search.isSearchMode],
+  );
+  const { data, loading, error, statusCounts, countsLoaded, countsError } = useOrdersListQuery({
+    mode,
+    page,
+    size,
+    sort: sortField,
+    direction: sortDirection,
+    deliveryMethod: deliveryMethodFilter,
+    statuses: tabStatuses,
+    orderNumber: search.orderNumber,
+  });
+  const escrow = usePendingEscrowAmount({ enabled: !isBuyer });
 
- const setDeliveryMethodFilter = useCallback((method) => {
- setDeliveryMethod(method);
- setPage(0);
- }, []);
+  const setDeliveryMethodFilter = useCallback((method) => {
+    setDeliveryMethod(method);
+    setPage(0);
+  }, []);
 
- const setActiveTab = useCallback((tab) => {
- setActiveTabState(tab);
- setPage(0);
- }, []);
+  const setActiveTab = useCallback((tab) => {
+    setActiveTabState(tab);
+    setPage(0);
+  }, []);
 
- const orders = useMemo(() => data?.content || [], [data]);
+  const orders = useMemo(() => data?.content || [], [data]);
 
- /** Order count for a tab, summed from the per-status counts; null until counts load. */
- const getTabCount = useCallback((tab) => {
- if (!countsLoaded) return null;
- const statuses = getOrderTabStatuses(tab, mode);
- const keys = statuses.length ? statuses : Object.keys(statusCounts);
- return keys.reduce((sum, status) => sum + (statusCounts[status] || 0), 0);
- }, [countsLoaded, statusCounts, mode]);
+  /** Order count for a tab, summed from the per-status counts; null until counts load. */
+  const getTabCount = useCallback(
+    (tab) => {
+      if (!countsLoaded) return null;
+      const statuses = getOrderTabStatuses(tab, mode);
+      const keys = statuses.length ? statuses : Object.keys(statusCounts);
+      return keys.reduce((sum, status) => sum + (statusCounts[status] || 0), 0);
+    },
+    [countsLoaded, statusCounts, mode],
+  );
 
- // Buyer list: which delivered orders already carry a review (first reviewed item is the summary).
- const reviewableOrders = useMemo(
- () => (isBuyer ? orders.filter((o) => hasOrderAction(o, ORDER_ACTIONS.REVIEW)) : []),
- [isBuyer, orders]
- );
- const reviewableItemIds = useMemo(() => orderItemIds(reviewableOrders), [reviewableOrders]);
- const { reviews: listReviews } = useOrderItemReviews(reviewableItemIds);
- const reviewedOrderSummaries = useMemo(() => {
- const summaries = {};
- reviewableOrders.forEach((order) => {
- const review = (order.orderItems || [])
- .map((item) => listReviews[reviewItemKey(item?.id ?? item?.orderItemId)])
- .find(Boolean);
- if (review) summaries[order.id] = { rating: review.rating, comment: review.comment };
- });
- return summaries;
- }, [reviewableOrders, listReviews]);
+  // Buyer list: which delivered orders already carry a review (first reviewed item is the summary).
+  const reviewableOrders = useMemo(
+    () => (isBuyer ? orders.filter((o) => hasOrderAction(o, ORDER_ACTIONS.REVIEW)) : []),
+    [isBuyer, orders],
+  );
+  const reviewableItemIds = useMemo(() => orderItemIds(reviewableOrders), [reviewableOrders]);
+  const { reviews: listReviews } = useOrderItemReviews(reviewableItemIds);
+  const reviewedOrderSummaries = useMemo(() => {
+    const summaries = {};
+    reviewableOrders.forEach((order) => {
+      const review = (order.orderItems || [])
+        .map((item) => listReviews[reviewItemKey(item?.id ?? item?.orderItemId)])
+        .find(Boolean);
+      if (review) summaries[order.id] = { rating: review.rating, comment: review.comment };
+    });
+    return summaries;
+  }, [reviewableOrders, listReviews]);
 
- const pagination = useMemo(
- () => ({
- number: data?.pageable?.pageNumber ?? data?.number ?? page,
- size: data?.pageable?.pageSize ?? data?.size ?? size,
- totalPages: data?.totalPages ?? 0,
- totalElements: data?.totalElements ?? 0,
- first: data?.first ?? true,
- last: data?.last ?? false,
- }),
- [data, page, size]
- );
+  const pagination = useMemo(
+    () => ({
+      number: data?.pageable?.pageNumber ?? data?.number ?? page,
+      size: data?.pageable?.pageSize ?? data?.size ?? size,
+      totalPages: data?.totalPages ?? 0,
+      totalElements: data?.totalElements ?? 0,
+      first: data?.first ?? true,
+      last: data?.last ?? false,
+    }),
+    [data, page, size],
+  );
 
- const loadPage = useCallback((newPage) => setPage(newPage), []);
+  const loadPage = useCallback((newPage) => setPage(newPage), []);
 
- // A new order-number search starts from the first page.
- useEffect(() => {
- setPage(0);
- }, [search.orderNumber]);
+  // A new order-number search starts from the first page.
+  useEffect(() => {
+    setPage(0);
+  }, [search.orderNumber]);
 
- const fetchOrders = useCallback((newPage, newSize, newSort, newDirection) => {
- setPage(newPage);
- if (newSize !== undefined && newSize !== null) setSize(newSize);
- if (newSort !== undefined) setSortField(newSort);
- if (newDirection !== undefined) setSortDirection(newDirection);
- }, []);
+  const fetchOrders = useCallback((newPage, newSize, newSort, newDirection) => {
+    setPage(newPage);
+    if (newSize !== undefined && newSize !== null) setSize(newSize);
+    if (newSort !== undefined) setSortField(newSort);
+    if (newDirection !== undefined) setSortDirection(newDirection);
+  }, []);
 
- const closeQuickReview = useCallback(() => setQuickReviewTarget(null), []);
+  const closeQuickReview = useCallback(() => setQuickReviewTarget(null), []);
 
- const openQuickReviewForOrder = useCallback((order) => {
- const unrated = isBuyer && (order?.orderItems || []).find((item) => {
- const key = reviewItemKey(item?.id);
- return key && !listReviews[key];
- });
- if (unrated) setQuickReviewTarget({ orderItem: unrated, orderId: order.id });
- }, [isBuyer, listReviews]);
+  const openQuickReviewForOrder = useCallback(
+    (order) => {
+      const unrated =
+        isBuyer &&
+        (order?.orderItems || []).find((item) => {
+          const key = reviewItemKey(item?.id);
+          return key && !listReviews[key];
+        });
+      if (unrated) setQuickReviewTarget({ orderItem: unrated, orderId: order.id });
+    },
+    [isBuyer, listReviews],
+  );
 
- // `refresh` covers the order list, detail and item reviews; profile reviews and rating stats have their own key.
- const handleReviewSuccess = useCallback(() => {
- queryClient.invalidateQueries({ queryKey: QUERY_KEYS.reviews.all });
- refresh();
- }, [queryClient, refresh]);
+  // `refresh` covers the order list, detail and item reviews; profile reviews and rating stats have their own key.
+  const handleReviewSuccess = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.reviews.all });
+    refresh();
+  }, [queryClient, refresh]);
 
- const handleQuickReviewCreated = useCallback((payload) => {
- notification.showSuccess(
- t('order_msg_review_submitted_title', 'Değerlendirmeniz gönderildi'),
- payload?.comment?.trim() ? t('order_msg_review_submitted_with_comment', 'Teşekkürler, yorumunuz kaydedildi.') : t('order_msg_review_submitted_rating_only', 'Puanınız için teşekkürler.')
- );
- handleReviewSuccess();
- }, [handleReviewSuccess, notification, t]);
+  const handleQuickReviewCreated = useCallback(
+    (payload) => {
+      notification.showSuccess(
+        t('order_msg_review_submitted_title', 'Değerlendirmeniz gönderildi'),
+        payload?.comment?.trim()
+          ? t('order_msg_review_submitted_with_comment', 'Teşekkürler, yorumunuz kaydedildi.')
+          : t('order_msg_review_submitted_rating_only', 'Puanınız için teşekkürler.'),
+      );
+      handleReviewSuccess();
+    },
+    [handleReviewSuccess, notification, t],
+  );
 
- const refreshAll = useCallback(() => {
- refresh();
- if (!isBuyer) escrow.refetch();
- }, [refresh, escrow, isBuyer]);
+  const refreshAll = useCallback(() => {
+    refresh();
+    if (!isBuyer) escrow.refetch();
+  }, [refresh, escrow, isBuyer]);
 
- return {
- viewMode,
- orders,
- loading,
- error: error ? getErrorMessage(error, t('orders_load_failed', 'Siparişler yüklenemedi')) : null,
- pagination,
- deliveryMethodFilter,
- setDeliveryMethodFilter,
- sortField,
- sortDirection,
- loadPage,
- fetchOrders,
- refreshAll,
- search,
- tabs: { activeTab, setActiveTab, getTabCount, statusCounts, countsError },
- reviews: { reviewedOrderSummaries },
- reviewQuick: {
- isOpen: !!quickReviewTarget,
- target: quickReviewTarget,
- openForOrder: openQuickReviewForOrder,
- close: closeQuickReview,
- onReviewCreated: handleQuickReviewCreated,
- },
- actions: {
- handleReviewSuccess,
- completeOrder,
- },
- escrow,
- };
+  return {
+    viewMode,
+    orders,
+    loading,
+    error: error ? getErrorMessage(error, t('orders_load_failed', 'Siparişler yüklenemedi')) : null,
+    pagination,
+    deliveryMethodFilter,
+    setDeliveryMethodFilter,
+    sortField,
+    sortDirection,
+    loadPage,
+    fetchOrders,
+    refreshAll,
+    search,
+    tabs: { activeTab, setActiveTab, getTabCount, statusCounts, countsError },
+    reviews: { reviewedOrderSummaries },
+    reviewQuick: {
+      isOpen: !!quickReviewTarget,
+      target: quickReviewTarget,
+      openForOrder: openQuickReviewForOrder,
+      close: closeQuickReview,
+      onReviewCreated: handleQuickReviewCreated,
+    },
+    actions: {
+      handleReviewSuccess,
+      completeOrder,
+    },
+    escrow,
+  };
 };

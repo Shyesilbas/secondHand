@@ -5,7 +5,7 @@ import { Check } from 'lucide-react';
 // Plain stepper: finished steps can be revisited, later ones cannot be skipped to.
 const CheckoutProgressBar = ({ currentStep, steps, onStepChange }) => {
   const { t } = useTranslation();
-  const active = steps.find(s => s.id === currentStep) || steps[0];
+  const active = steps.find((s) => s.id === currentStep) || steps[0];
 
   return (
     <nav aria-label={t('checkout_progress', 'Ödeme ilerlemesi')}>
@@ -21,7 +21,11 @@ const CheckoutProgressBar = ({ currentStep, steps, onStepChange }) => {
                 disabled={!done}
                 aria-current={current ? 'step' : undefined}
                 className={`flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 text-sm transition-colors duration-150 ${
-                  current ? 'font-bold text-text-primary' : done ? 'font-medium text-text-primary hover:text-text-primary' : 'cursor-default text-text-muted'
+                  current
+                    ? 'font-bold text-text-primary'
+                    : done
+                      ? 'font-medium text-text-primary hover:text-text-primary'
+                      : 'cursor-default text-text-muted'
                 }`}
               >
                 <span
@@ -29,8 +33,8 @@ const CheckoutProgressBar = ({ currentStep, steps, onStepChange }) => {
                     done
                       ? 'bg-text-primary text-background-primary'
                       : current
-                      ? 'bg-text-primary text-background-page'
-                      : 'bg-background-tertiary text-text-tertiary'
+                        ? 'bg-text-primary text-background-page'
+                        : 'bg-background-tertiary text-text-tertiary'
                   }`}
                   aria-hidden
                 >
@@ -46,12 +50,16 @@ const CheckoutProgressBar = ({ currentStep, steps, onStepChange }) => {
       <div className="space-y-1.5 md:hidden">
         <div className="flex items-center justify-between text-sm">
           <span className="tabular-nums text-text-tertiary">
-            {t('checkout_step_of', { defaultValue: 'Adım {{current}}/{{total}}', current: currentStep, total: steps.length })}
+            {t('checkout_step_of', {
+              defaultValue: 'Adım {{current}}/{{total}}',
+              current: currentStep,
+              total: steps.length,
+            })}
           </span>
           <span className="truncate font-medium text-text-primary">{t(active.labelKey, active.label)}</span>
         </div>
         <div className="flex items-center gap-1.5" aria-hidden>
-          {steps.map(step => {
+          {steps.map((step) => {
             const done = currentStep > step.id;
             const current = currentStep === step.id;
             return (

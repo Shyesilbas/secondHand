@@ -14,7 +14,7 @@ import {
   Power,
   PowerOff,
   Sparkles,
-  Trash2
+  Trash2,
 } from 'lucide-react';
 import { Button, Modal } from '../../common/components/ui/index.js';
 import { PriceInput } from '../../common/components/ui/PriceInput.jsx';
@@ -32,10 +32,10 @@ const STATUS_META = {
   [LISTING_STATUS.ACTIVE]: { key: 'status_active', fallback: 'Yayında', dot: 'bg-status-success' },
   [LISTING_STATUS.INACTIVE]: { key: 'status_inactive', fallback: 'Pasif', dot: 'bg-text-muted' },
   [LISTING_STATUS.SOLD]: { key: 'status_sold', fallback: 'Satıldı', dot: 'bg-text-tertiary' },
-  [LISTING_STATUS.DRAFT]: { key: 'status_draft', fallback: 'Ödeme bekliyor', dot: 'bg-status-warning' }
+  [LISTING_STATUS.DRAFT]: { key: 'status_draft', fallback: 'Ödeme bekliyor', dot: 'bg-status-warning' },
 };
 
-const toQuantity = value => {
+const toQuantity = (value) => {
   const n = parseInt(value, 10);
   return Number.isFinite(n) ? n : null;
 };
@@ -47,11 +47,15 @@ const ActionRow = ({ icon: Icon, title, description, onClick, danger = false }) 
       onClick={onClick}
       className="group flex w-full items-center gap-4 rounded-md px-3 py-3 text-left transition-colors duration-150 hover:bg-background-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
     >
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${danger ? 'bg-status-error-bg text-status-error-text' : 'bg-background-tertiary text-text-secondary group-hover:bg-secondary-200'}`}>
+      <span
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${danger ? 'bg-status-error-bg text-status-error-text' : 'bg-background-tertiary text-text-secondary group-hover:bg-secondary-200'}`}
+      >
         <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`block text-base font-semibold ${danger ? 'text-status-error-text' : 'text-text-primary'}`}>{title}</span>
+        <span className={`block text-base font-semibold ${danger ? 'text-status-error-text' : 'text-text-primary'}`}>
+          {title}
+        </span>
         {description && <span className="block text-sm text-text-tertiary">{description}</span>}
       </span>
       {!danger && <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" strokeWidth={1.5} aria-hidden />}
@@ -77,7 +81,7 @@ const ListingQuickActionsModal = ({
   activeShowcase = null,
   onChanged,
   showSuccess,
-  showError
+  showError,
 }) => {
   const { t } = useTranslation();
   const [isShowcaseModalOpen, setIsShowcaseModalOpen] = useState(false);
@@ -118,13 +122,14 @@ const ListingQuickActionsModal = ({
   const isDirty = priceDirty || qtyDirty;
   const canSave = isDirty && !isSaving && (!priceDirty || priceValid) && (!qtyDirty || qtyValid);
 
-  const priceChangePct = priceDirty && priceValid && baseline.price > 0
-    ? Math.round(((priceVal - baseline.price) / baseline.price) * 100)
-    : null;
+  const priceChangePct =
+    priceDirty && priceValid && baseline.price > 0
+      ? Math.round(((priceVal - baseline.price) / baseline.price) * 100)
+      : null;
 
-  const discountedPrice = pct => Math.round(baseline.price * (1 - pct / 100));
+  const discountedPrice = (pct) => Math.round(baseline.price * (1 - pct / 100));
 
-  const changeQty = delta => {
+  const changeQty = (delta) => {
     const next = Math.max(MIN_QUANTITY, (qty ?? baseline.qty) + delta);
     setQtyText(String(next));
   };
@@ -156,7 +161,10 @@ const ListingQuickActionsModal = ({
       if (failed.length) {
         showError?.(t('update_failed', 'Güncelleme başarısız'), failed.join(' '));
       } else {
-        showSuccess?.(t('changes_saved', 'Değişiklikler kaydedildi'), t('listing_updated_desc', 'İlan bilgileri güncellendi.'));
+        showSuccess?.(
+          t('changes_saved', 'Değişiklikler kaydedildi'),
+          t('listing_updated_desc', 'İlan bilgileri güncellendi.'),
+        );
       }
     } finally {
       setIsSaving(false);
@@ -205,7 +213,11 @@ const ListingQuickActionsModal = ({
           <div className="flex items-center gap-4">
             <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary-200">
               {imageUrl ? (
-                <img src={fitCloudinaryUrl(imageUrl, { width: 160, height: 160 })} alt="" className="h-full w-full object-contain" />
+                <img
+                  src={fitCloudinaryUrl(imageUrl, { width: 160, height: 160 })}
+                  alt=""
+                  className="h-full w-full object-contain"
+                />
               ) : (
                 <Package className="h-5 w-5 text-text-muted" strokeWidth={1.5} aria-hidden />
               )}
@@ -217,13 +229,17 @@ const ListingQuickActionsModal = ({
                 <span>{statusMeta.key ? t(statusMeta.key, statusMeta.fallback) : statusMeta.fallback}</span>
                 {listing.listingNo && (
                   <>
-                    <span className="text-text-muted" aria-hidden>·</span>
+                    <span className="text-text-muted" aria-hidden>
+                      ·
+                    </span>
                     <span className="tabular-nums text-text-tertiary">#{listing.listingNo}</span>
                   </>
                 )}
                 {listingInShowcase && (
                   <>
-                    <span className="text-text-muted" aria-hidden>·</span>
+                    <span className="text-text-muted" aria-hidden>
+                      ·
+                    </span>
                     <span className="inline-flex items-center gap-1 text-accent-teal-800">
                       <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
                       {t('featured', 'Öne Çıkan')}
@@ -231,13 +247,17 @@ const ListingQuickActionsModal = ({
                   </>
                 )}
               </p>
-              <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-text-price">{formatCurrency(baseline.price, currency)}</p>
+              <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-text-price">
+                {formatCurrency(baseline.price, currency)}
+              </p>
             </div>
           </div>
 
           {canEditFields && (
             <section className="space-y-4">
-              <h3 className="text-base font-bold tracking-tight text-text-primary">{t('price_and_stock', 'Fiyat ve stok')}</h3>
+              <h3 className="text-base font-bold tracking-tight text-text-primary">
+                {t('price_and_stock', 'Fiyat ve stok')}
+              </h3>
               <div className={`grid grid-cols-1 gap-5 ${showQty ? 'sm:grid-cols-2' : ''}`}>
                 <div className="space-y-2">
                   <label htmlFor="quick-price" className="block text-sm font-semibold text-text-primary">
@@ -246,13 +266,17 @@ const ListingQuickActionsModal = ({
                   <PriceInput
                     id="quick-price"
                     value={priceVal}
-                    onChange={n => setPriceVal(n ?? 0)}
-                    onKeyDown={e => e.key === 'Enter' && handleSave()}
+                    onChange={(n) => setPriceVal(n ?? 0)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSave()}
                     aria-invalid={priceDirty && !priceValid}
                     className="h-11 rounded-md border-border bg-background-primary tabular-nums text-text-primary"
                   />
-                  <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('quick_discount', 'Hızlı indirim')}>
-                    {DISCOUNT_STEPS.map(pct => {
+                  <div
+                    className="flex flex-wrap items-center gap-1.5"
+                    role="group"
+                    aria-label={t('quick_discount', 'Hızlı indirim')}
+                  >
+                    {DISCOUNT_STEPS.map((pct) => {
                       const target = discountedPrice(pct);
                       const selected = priceVal === target;
                       return (
@@ -261,10 +285,11 @@ const ListingQuickActionsModal = ({
                           type="button"
                           onClick={() => setPriceVal(selected ? baseline.price : target)}
                           aria-pressed={selected}
-                          className={`h-9 rounded-full px-3.5 text-sm font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${selected
-                            ? 'bg-text-primary text-background-primary'
-                            : 'bg-background-tertiary text-text-secondary hover:bg-secondary-200 hover:text-text-primary'
-                            }`}
+                          className={`h-9 rounded-full px-3.5 text-sm font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                            selected
+                              ? 'bg-text-primary text-background-primary'
+                              : 'bg-background-tertiary text-text-secondary hover:bg-secondary-200 hover:text-text-primary'
+                          }`}
                         >
                           −%{pct}
                         </button>
@@ -278,7 +303,8 @@ const ListingQuickActionsModal = ({
                       <span className="font-medium text-text-primary">{formatCurrency(priceVal, currency)}</span>
                       {priceChangePct ? (
                         <span className={priceChangePct < 0 ? 'text-status-success-text' : 'text-text-tertiary'}>
-                          {' '}({priceChangePct > 0 ? '+' : '−'}%{Math.abs(priceChangePct)})
+                          {' '}
+                          ({priceChangePct > 0 ? '+' : '−'}%{Math.abs(priceChangePct)})
                         </span>
                       ) : null}
                     </p>
@@ -308,8 +334,8 @@ const ListingQuickActionsModal = ({
                         inputMode="numeric"
                         pattern="[0-9]*"
                         value={qtyText}
-                        onChange={e => setQtyText(e.target.value.replace(/\D/g, ''))}
-                        onKeyDown={e => e.key === 'Enter' && handleSave()}
+                        onChange={(e) => setQtyText(e.target.value.replace(/\D/g, ''))}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSave()}
                         aria-invalid={qtyDirty && !qtyValid}
                         className="h-11 w-full min-w-0 rounded-md border border-border bg-background-primary px-3 text-center text-sm font-semibold tabular-nums text-text-primary transition-colors hover:border-card-border-hover focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-border-focus"
                       />
@@ -347,9 +373,11 @@ const ListingQuickActionsModal = ({
                   <ActionRow
                     icon={Sparkles}
                     title={t('extend_showcase_title', 'Vitrin Süresini Uzat')}
-                    description={activeShowcase?.endDate
-                      ? `${t('expires', 'Bitiş')}: ${formatDate(activeShowcase.endDate)}`
-                      : t('showcase_duration', 'Vitrin Süresi')}
+                    description={
+                      activeShowcase?.endDate
+                        ? `${t('expires', 'Bitiş')}: ${formatDate(activeShowcase.endDate)}`
+                        : t('showcase_duration', 'Vitrin Süresi')
+                    }
                     onClick={() => setIsShowcaseModalOpen(true)}
                   />
                 )}

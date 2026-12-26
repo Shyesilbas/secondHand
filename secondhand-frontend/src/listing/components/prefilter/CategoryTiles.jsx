@@ -15,10 +15,16 @@ const CategoryTiles = ({ categories, onPick }) => (
           >
             <Icon className="h-6 w-6 shrink-0 text-text-secondary" strokeWidth={1.5} aria-hidden />
             <span className="min-w-0 flex-1">
-              <span className="block text-base font-semibold text-text-primary group-hover:underline">{category.label}</span>
+              <span className="block text-base font-semibold text-text-primary group-hover:underline">
+                {category.label}
+              </span>
               <span className="block text-sm text-text-tertiary">{category.description}</span>
             </span>
-            <ChevronRight className="h-5 w-5 shrink-0 text-text-tertiary transition-colors duration-150 group-hover:text-text-primary" strokeWidth={1.5} aria-hidden />
+            <ChevronRight
+              className="h-5 w-5 shrink-0 text-text-tertiary transition-colors duration-150 group-hover:text-text-primary"
+              strokeWidth={1.5}
+              aria-hidden
+            />
           </button>
         </li>
       );

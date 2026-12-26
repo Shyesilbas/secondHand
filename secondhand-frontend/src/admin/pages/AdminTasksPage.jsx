@@ -50,23 +50,39 @@ const AdminTasksPage = () => {
   const fail = (title, fallback) => (err) => showError(title, getErrorMessage(err, fallback));
 
   const claim = useAdminMutation((task) => adminApi.claimTask(task.id), {
-    onSuccess: () => showSuccess(t('admin_task_claimed_title', 'Görev üstlenildi'), t('admin_task_claimed', 'Kayıt artık sizin üzerinizde.')),
-    onError: fail(t('admin_task_claim_error_title', 'Üstlenilemedi'), t('admin_task_claim_error', 'Görev üstlenilemedi.')),
+    onSuccess: () =>
+      showSuccess(
+        t('admin_task_claimed_title', 'Görev üstlenildi'),
+        t('admin_task_claimed', 'Kayıt artık sizin üzerinizde.'),
+      ),
+    onError: fail(
+      t('admin_task_claim_error_title', 'Üstlenilemedi'),
+      t('admin_task_claim_error', 'Görev üstlenilemedi.'),
+    ),
   });
 
   const close = useAdminMutation(({ id, resolutionNote }) => adminApi.closeTask(id, { resolutionNote }), {
     onSuccess: () => {
       setClosingTask(null);
-      showSuccess(t('admin_task_closed_title', 'Görev kapatıldı'), t('admin_task_closed', 'Aylık istatistiğinize işlendi.'));
+      showSuccess(
+        t('admin_task_closed_title', 'Görev kapatıldı'),
+        t('admin_task_closed', 'Aylık istatistiğinize işlendi.'),
+      );
     },
-    onError: fail(t('admin_task_close_error_title', 'Kapatılamadı'), t('admin_task_close_error', 'Görev kapatılamadı.')),
+    onError: fail(
+      t('admin_task_close_error_title', 'Kapatılamadı'),
+      t('admin_task_close_error', 'Görev kapatılamadı.'),
+    ),
   });
 
   const create = useAdminMutation((payload) => adminApi.createTask(payload), {
     onSuccess: () => {
       setCreateOpen(false);
       setNewTask(EMPTY_TASK);
-      showSuccess(t('admin_task_created_title', 'Görev oluşturuldu'), t('admin_task_created', 'Uygun bir yöneticiye atanacak.'));
+      showSuccess(
+        t('admin_task_created_title', 'Görev oluşturuldu'),
+        t('admin_task_created', 'Uygun bir yöneticiye atanacak.'),
+      );
     },
   });
 
@@ -92,10 +108,16 @@ const AdminTasksPage = () => {
         title={t('admin_tasks_title', 'Görevler')}
         subtitle={t(
           'admin_tasks_subtitle',
-          'Şikayet, itiraz ve yardım talepleri müsait yöneticilere otomatik atanır. Kayıt bağlantılı görevler kaydın kendi sayfasındaki kararla kapanır.'
+          'Şikayet, itiraz ve yardım talepleri müsait yöneticilere otomatik atanır. Kayıt bağlantılı görevler kaydın kendi sayfasındaki kararla kapanır.',
         )}
         actions={
-          <Button size="sm" onClick={() => { create.reset(); setCreateOpen(true); }}>
+          <Button
+            size="sm"
+            onClick={() => {
+              create.reset();
+              setCreateOpen(true);
+            }}
+          >
             <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
             {t('admin_task_new', 'Yeni görev')}
           </Button>
@@ -107,13 +129,18 @@ const AdminTasksPage = () => {
           type="info"
           message={t(
             'admin_tasks_not_available_hint',
-            'Durumunuz müsait değil; size yeni görev atanmaz. Menünün altındaki durum seçiciden müsait olarak işaretleyebilirsiniz.'
+            'Durumunuz müsait değil; size yeni görev atanmaz. Menünün altındaki durum seçiciden müsait olarak işaretleyebilirsiniz.',
           )}
         />
       )}
 
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <Tabs items={viewTabs} activeKey={filters.view} onChange={(key) => setFilter({ view: key, status: '' })} ariaLabel={t('admin_tasks_view_aria', 'Görev görünümü')} />
+        <Tabs
+          items={viewTabs}
+          activeKey={filters.view}
+          onChange={(key) => setFilter({ view: key, status: '' })}
+          ariaLabel={t('admin_tasks_view_aria', 'Görev görünümü')}
+        />
         <div className="flex flex-wrap gap-2">
           <select
             value={filters.status}
@@ -121,11 +148,17 @@ const AdminTasksPage = () => {
             className={selectCompact}
             aria-label={t('admin_tasks_filter_status', 'Durum filtresi')}
           >
-            {enumOptions(t, 'taskStatus', mineView ? t('admin_tasks_all_open', 'Tüm açık görevler') : t('admin_all_statuses', 'Tüm durumlar'))
+            {enumOptions(
+              t,
+              'taskStatus',
+              mineView ? t('admin_tasks_all_open', 'Tüm açık görevler') : t('admin_all_statuses', 'Tüm durumlar'),
+            )
               .filter((o) => !mineView || o.value === '' || o.value === 'OPEN' || o.value === 'IN_PROGRESS')
               .map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
           </select>
           <select
             value={filters.taskType}
@@ -134,7 +167,9 @@ const AdminTasksPage = () => {
             aria-label={t('admin_tasks_filter_type', 'Tip filtresi')}
           >
             {enumOptions(t, 'taskType', t('admin_all_types', 'Tüm tipler')).map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
             ))}
           </select>
         </div>
@@ -151,7 +186,12 @@ const AdminTasksPage = () => {
             : t('admin_tasks_empty_desc', 'Seçili filtrelere uyan görev bulunamadı.')
         }
       >
-        <AdminTable columns={columns} page={filters.page} totalPages={tasks.data?.totalPages ?? 0} onPageChange={(p) => setFilter('page', p)}>
+        <AdminTable
+          columns={columns}
+          page={filters.page}
+          totalPages={tasks.data?.totalPages ?? 0}
+          onPageChange={(p) => setFilter('page', p)}
+        >
           {rows.map((task) => {
             const live = task.status === 'OPEN' || task.status === 'IN_PROGRESS';
             const mine = task.assignedAdminId === admin?.id;
@@ -162,15 +202,21 @@ const AdminTasksPage = () => {
             return (
               <tr key={task.id} className="transition-colors duration-150 hover:bg-background-secondary">
                 <AdminCell className="max-w-xs">
-                  <p className="truncate font-medium text-text-primary" title={task.title}>{task.title}</p>
+                  <p className="truncate font-medium text-text-primary" title={task.title}>
+                    {task.title}
+                  </p>
                   <p className="mt-0.5 text-sm text-text-tertiary">
                     <span className="tabular-nums">{task.taskNo}</span>
                     {' · '}
                     {enumLabel(t, 'taskType', task.taskType)}
-                    {task.priority === 'HIGH' || task.priority === 'URGENT' ? ` · ${enumLabel(t, 'priority', task.priority)}` : ''}
+                    {task.priority === 'HIGH' || task.priority === 'URGENT'
+                      ? ` · ${enumLabel(t, 'priority', task.priority)}`
+                      : ''}
                   </p>
                   {task.resolutionNote && (
-                    <p className="mt-0.5 truncate text-sm text-text-tertiary" title={task.resolutionNote}>{task.resolutionNote}</p>
+                    <p className="mt-0.5 truncate text-sm text-text-tertiary" title={task.resolutionNote}>
+                      {task.resolutionNote}
+                    </p>
                   )}
                 </AdminCell>
                 <AdminCell className="max-w-xs">
@@ -181,7 +227,9 @@ const AdminTasksPage = () => {
                         {task.reference.label ? `: ${task.reference.label}` : ''}
                       </p>
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm">
-                        {task.reference.state && <AdminStatusDot group={referenceGroup(task)} value={task.reference.state} />}
+                        {task.reference.state && (
+                          <AdminStatusDot group={referenceGroup(task)} value={task.reference.state} />
+                        )}
                         {task.reference.subjectUserId && (
                           <AdminUserLink id={task.reference.subjectUserId} label={task.reference.subjectUserEmail} />
                         )}
@@ -191,7 +239,9 @@ const AdminTasksPage = () => {
                     <span className="text-text-tertiary">-</span>
                   )}
                 </AdminCell>
-                <AdminCell><AdminStatusDot group="taskStatus" value={task.status} /></AdminCell>
+                <AdminCell>
+                  <AdminStatusDot group="taskStatus" value={task.status} />
+                </AdminCell>
                 <AdminCell>
                   {task.assignedAdminName ? (
                     <span className="whitespace-nowrap text-text-primary">
@@ -203,7 +253,9 @@ const AdminTasksPage = () => {
                 </AdminCell>
                 <AdminCell className="whitespace-nowrap tabular-nums">
                   {sla ? (
-                    <span className={`inline-flex items-center gap-1 ${sla.overdue ? 'text-status-error-text' : 'text-status-warning-text'}`}>
+                    <span
+                      className={`inline-flex items-center gap-1 ${sla.overdue ? 'text-status-error-text' : 'text-status-warning-text'}`}
+                    >
                       <Clock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
                       {sla.text}
                     </span>
@@ -214,12 +266,23 @@ const AdminTasksPage = () => {
                 <AdminCell align="right" className="whitespace-nowrap">
                   <div className="inline-flex items-center gap-1">
                     {live && (
-                      <Button variant="ghost" size="icon" onClick={() => setAssigningTask(task)} aria-label={t('admin_task_reassign', 'Yeniden ata')} title={t('admin_task_reassign', 'Yeniden ata')}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setAssigningTask(task)}
+                        aria-label={t('admin_task_reassign', 'Yeniden ata')}
+                        title={t('admin_task_reassign', 'Yeniden ata')}
+                      >
                         <UserPlus className="h-4 w-4" strokeWidth={1.5} />
                       </Button>
                     )}
                     {canClaim && (
-                      <Button variant="secondary" size="sm" disabled={claim.isPending} onClick={() => claim.mutate(task)}>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={claim.isPending}
+                        onClick={() => claim.mutate(task)}
+                      >
                         <UserCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                         {t('admin_task_claim', 'Üstlen')}
                       </Button>
@@ -230,7 +293,8 @@ const AdminTasksPage = () => {
                         <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                       </Link>
                     ) : (
-                      live && task.manuallyClosable && (
+                      live &&
+                      task.manuallyClosable && (
                         <Button size="sm" onClick={() => setClosingTask(task)}>
                           <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                           {t('admin_task_close', 'Kapat')}
@@ -283,7 +347,9 @@ const AdminTasksPage = () => {
                 className={inputNormal}
               >
                 {['GENERAL', 'LISTING_MODERATION', 'OUTBOX_RECOVERY'].map((v) => (
-                  <option key={v} value={v}>{enumLabel(t, 'taskType', v)}</option>
+                  <option key={v} value={v}>
+                    {enumLabel(t, 'taskType', v)}
+                  </option>
                 ))}
               </select>
             </div>
@@ -298,7 +364,9 @@ const AdminTasksPage = () => {
                 className={inputNormal}
               >
                 {enumOptions(t, 'priority').map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
                 ))}
               </select>
             </div>
@@ -330,7 +398,9 @@ const AdminTasksPage = () => {
               className={inputNormal}
             />
           </div>
-          {create.isError && <Alert message={getErrorMessage(create.error, t('admin_task_create_error', 'Görev oluşturulamadı.'))} />}
+          {create.isError && (
+            <Alert message={getErrorMessage(create.error, t('admin_task_create_error', 'Görev oluşturulamadı.'))} />
+          )}
         </div>
       </Modal>
 

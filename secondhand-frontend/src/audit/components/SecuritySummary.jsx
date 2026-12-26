@@ -1,14 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../common/components/ui/index.js';
 
-const SecuritySummary = ({
-  totalElements = 0,
-  auditLogs = [],
-}) => {
+const SecuritySummary = ({ totalElements = 0, auditLogs = [] }) => {
   const { t } = useTranslation();
 
   const failedAttempts = auditLogs.filter(
-    (log) => log.eventType === 'LOGIN_FAILURE' || log.eventStatus === 'FAILURE'
+    (log) => log.eventType === 'LOGIN_FAILURE' || log.eventStatus === 'FAILURE',
   ).length;
 
   return (
@@ -16,12 +13,8 @@ const SecuritySummary = ({
       {/* 1. Total Security Events */}
       <Card shadow={false}>
         <div>
-          <p className="text-sm font-medium text-text-tertiary">
-            {t('total_events', 'Toplam Olaylar')}
-          </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums text-text-primary">
-            {totalElements}
-          </p>
+          <p className="text-sm font-medium text-text-tertiary">{t('total_events', 'Toplam Olaylar')}</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-text-primary">{totalElements}</p>
           <p className="mt-1 text-sm text-text-secondary">
             {t('recorded_security_events', 'Kayıtlı hesap aktivitesi')}
           </p>
@@ -31,12 +24,11 @@ const SecuritySummary = ({
       {/* 2. Failed / Suspicious Attempts */}
       <Card shadow={false}>
         <div>
-          <p className="text-sm font-medium text-text-tertiary">
-            {t('failed_attempts', 'Başarısız Denemeler')}
-          </p>
+          <p className="text-sm font-medium text-text-tertiary">{t('failed_attempts', 'Başarısız Denemeler')}</p>
           <p
-            className={`mt-1 text-2xl font-semibold tabular-nums ${failedAttempts > 0 ? 'text-status-error-text' : 'text-text-primary'
-              }`}
+            className={`mt-1 text-2xl font-semibold tabular-nums ${
+              failedAttempts > 0 ? 'text-status-error-text' : 'text-text-primary'
+            }`}
           >
             {failedAttempts}
           </p>

@@ -1,14 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Globe,
-  Laptop,
-  Monitor,
-  Smartphone,
-  Tablet,
-  Filter,
-  X
-} from 'lucide-react';
+import { Globe, Laptop, Monitor, Smartphone, Tablet, Filter, X } from 'lucide-react';
 import { formatDateTime } from '../../common/formatters.js';
 
 const parseUserAgentDetails = (userAgent = '', t) => {
@@ -19,7 +11,7 @@ const parseUserAgentDetails = (userAgent = '', t) => {
       deviceLabel: tr('unknown_device', 'Bilinmeyen Cihaz'),
       osLabel: tr('unknown_os', 'Bilinmeyen İS'),
       browserLabel: tr('unknown_browser', 'Bilinmeyen Tarayıcı'),
-      shortBrowser: ''
+      shortBrowser: '',
     };
   }
 
@@ -85,7 +77,7 @@ const parseUserAgentDetails = (userAgent = '', t) => {
     deviceLabel: device,
     osLabel: os,
     browserLabel,
-    shortBrowser: browser
+    shortBrowser: browser,
   };
 };
 
@@ -102,11 +94,7 @@ const DeviceIcon = ({ type }) => {
   }
 };
 
-const SecurityDevices = ({
-  auditLogs = [],
-  activeUserAgentFilter = '',
-  onFilterByDevice
-}) => {
+const SecurityDevices = ({ auditLogs = [], activeUserAgentFilter = '', onFilterByDevice }) => {
   const { t } = useTranslation();
 
   const currentUA = typeof navigator !== 'undefined' ? navigator.userAgent : '';
@@ -126,7 +114,7 @@ const SecurityDevices = ({
         lastSeen: null,
         lastEventType: 'ACTIVE_SESSION',
         eventCount: 0,
-        isCurrentDevice: true
+        isCurrentDevice: true,
       });
     }
 
@@ -139,12 +127,13 @@ const SecurityDevices = ({
         Boolean(
           currentParsed &&
           parsed.deviceLabel === currentParsed.deviceLabel &&
-          parsed.browserLabel === currentParsed.browserLabel
+          parsed.browserLabel === currentParsed.browserLabel,
         );
 
-      const key = isSameAsCurrent && currentParsed
-        ? `${currentParsed.deviceLabel}|${currentParsed.browserLabel}`
-        : `${parsed.deviceLabel}|${parsed.browserLabel}|${log.ipAddress || ''}`;
+      const key =
+        isSameAsCurrent && currentParsed
+          ? `${currentParsed.deviceLabel}|${currentParsed.browserLabel}`
+          : `${parsed.deviceLabel}|${parsed.browserLabel}|${log.ipAddress || ''}`;
 
       const existing = map.get(key);
       if (!existing) {
@@ -156,17 +145,14 @@ const SecurityDevices = ({
           lastSeen: log.createdAt || null,
           lastEventType: log.eventType || null,
           eventCount: 1,
-          isCurrentDevice: isSameAsCurrent
+          isCurrentDevice: isSameAsCurrent,
         });
       } else {
         existing.eventCount += 1;
         if (!existing.ipAddress && log.ipAddress) {
           existing.ipAddress = log.ipAddress;
         }
-        if (
-          log.createdAt &&
-          (!existing.lastSeen || new Date(log.createdAt) > new Date(existing.lastSeen))
-        ) {
+        if (log.createdAt && (!existing.lastSeen || new Date(log.createdAt) > new Date(existing.lastSeen))) {
           existing.lastSeen = log.createdAt;
           existing.lastEventType = log.eventType;
           if (log.ipAddress) existing.ipAddress = log.ipAddress;
@@ -214,8 +200,7 @@ const SecurityDevices = ({
         {devices.map((device) => {
           const filterToken = device.shortBrowser || device.deviceLabel;
           const isFiltered =
-            Boolean(activeUserAgentFilter) &&
-            activeUserAgentFilter.toLowerCase() === filterToken.toLowerCase();
+            Boolean(activeUserAgentFilter) && activeUserAgentFilter.toLowerCase() === filterToken.toLowerCase();
 
           return (
             <div
@@ -233,9 +218,7 @@ const SecurityDevices = ({
                       {device.deviceLabel}
                       {device.osLabel ? ` · ${device.osLabel}` : ''}
                     </h3>
-                    <span className="text-sm text-text-tertiary">
-                      {device.browserLabel}
-                    </span>
+                    <span className="text-sm text-text-tertiary">{device.browserLabel}</span>
 
                     {device.isCurrentDevice ? (
                       <span className="inline-flex items-center gap-1.5 text-sm text-text-secondary">
@@ -269,8 +252,7 @@ const SecurityDevices = ({
                       <>
                         <span aria-hidden>·</span>
                         <span className="tabular-nums">
-                          {t('last_activity_label', 'Son işlem:')}{' '}
-                          {formatDateTime(device.lastSeen)}
+                          {t('last_activity_label', 'Son işlem:')} {formatDateTime(device.lastSeen)}
                         </span>
                       </>
                     )}
@@ -291,20 +273,15 @@ const SecurityDevices = ({
                 <div className="flex shrink-0 items-center sm:ml-4">
                   <button
                     type="button"
-                    onClick={() =>
-                      onFilterByDevice(isFiltered ? '' : filterToken)
-                    }
-                    className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 cursor-pointer ${isFiltered
+                    onClick={() => onFilterByDevice(isFiltered ? '' : filterToken)}
+                    className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 cursor-pointer ${
+                      isFiltered
                         ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800'
                         : 'border-border-light bg-background-primary text-text-secondary hover:border-border hover:text-text-primary'
-                      }`}
+                    }`}
                   >
                     <Filter className="h-3 w-3" strokeWidth={1.5} aria-hidden />
-                    <span>
-                      {isFiltered
-                        ? t('filtered', 'Filtrelendi')
-                        : t('view_device_logs', 'Hareketleri Gör')}
-                    </span>
+                    <span>{isFiltered ? t('filtered', 'Filtrelendi') : t('view_device_logs', 'Hareketleri Gör')}</span>
                   </button>
                 </div>
               )}
@@ -317,4 +294,3 @@ const SecurityDevices = ({
 };
 
 export default SecurityDevices;
-

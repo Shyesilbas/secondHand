@@ -9,7 +9,9 @@ export const recordRoute = (task) => {
   if (task.referenceType === 'SUPPORT_REQUEST') return ROUTES.ADMIN_SUPPORT_DETAIL(task.referenceId);
   if (task.referenceType === 'SANCTION_APPROVAL') {
     const no = task.reference?.label;
-    return no ? `${ROUTES.ADMIN_SANCTIONS}?query=${encodeURIComponent(no)}` : `${ROUTES.ADMIN_SANCTIONS}?status=PENDING_APPROVAL`;
+    return no
+      ? `${ROUTES.ADMIN_SANCTIONS}?query=${encodeURIComponent(no)}`
+      : `${ROUTES.ADMIN_SANCTIONS}?status=PENDING_APPROVAL`;
   }
   return null;
 };
