@@ -127,7 +127,7 @@ const AdminComplaintCasePage = () => {
               </AdminFieldGrid>
 
               {c.reportedMessage && (
-                <div className="rounded bg-background-secondary px-4 py-3">
+                <div className="border-l-2 border-border pl-4">
                   <p className="text-sm text-text-tertiary">
                     {t('admin_reported_message', 'Bildirilen mesaj')} · {c.reportedMessage.senderEmail || '-'} · {fmtDateTime(c.reportedMessage.sentAt)}
                     {c.reportedMessage.removedByModeration ? ` · ${t('admin_message_removed', 'moderasyonla kaldırıldı')}` : ''}
@@ -237,7 +237,7 @@ const AdminComplaintCasePage = () => {
                     [t('admin_ladder_upheld', 'Onaylı şikayet'), ladder.upheldComplaintCount],
                     [t('admin_ladder_temp_bans', 'Önceki geçici kısıtlama'), `${ladder.priorTempBanCount} / ${ladder.tempBansBeforePermBan}`],
                   ].map(([label, value]) => (
-                    <div key={label} className="rounded bg-background-secondary px-4 py-3">
+                    <div key={label}>
                       <p className="text-sm text-text-tertiary">{label}</p>
                       <p className="mt-1 text-lg font-semibold tabular-nums text-text-primary">{value}</p>
                     </div>

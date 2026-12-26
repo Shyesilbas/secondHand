@@ -7,8 +7,19 @@ import { useEscapeKey } from "../../common/hooks/useEscapeKey.js";
 import PriceLocationFields from "./filters/shared/PriceLocationFields.jsx";
 import FilterRenderer from "./filters/FilterRenderer.jsx";
 import { getListingConfig } from "../config/listingConfig.js";
+import { getDefaultFiltersForType } from "../hooks/utils/filterDefaults.js";
 import { LISTING_STATUSES } from "../types/index.js";
+import Tabs from '../../common/components/ui/Tabs.jsx';
+import { Chip } from '../../common/components/forms/FormPrimitives.jsx';
 import { buttonClasses } from '../../common/components/ui/Button.jsx';
+
+// Below `lg` a drawer over the page; from `lg` up a column that sticks under the header and, on the browse page, the
+// category bar.
+const PANEL = 'fixed left-0 top-0 z-50 flex h-dvh w-80 max-w-[calc(100vw-1.25rem)] flex-col border-r border-border-light bg-background-primary lg:sticky lg:z-30 lg:shrink-0';
+const PANEL_OFFSET = {
+  browse: 'lg:top-28 lg:h-below-categories',
+  mine: 'lg:top-16 lg:h-below-header',
+};
 
 /**
  * browse mode: local draft filters applied on "Apply Filters" click.
@@ -54,14 +65,17 @@ const FilterSidebar = ({
     onStatusChange?.(next);
   }, [selectedStatus, onStatusChange]);
   const handleReset = useCallback(() => {
-    setLocalFilters({});
+    setLocalFilters(getDefaultFiltersForType(selectedCategory));
     onReset();
-  }, [onReset]);
+  }, [onReset, selectedCategory]);
   const handleApplyFilters = useCallback(() => {
     if (mode === 'mine') return;
-    const { page: _ignoredPage, ...rest } = localFilters || {};
+    // Page and search term are not edited here; the URL holds their current values.
+    const { page: _page, title: _title, ...rest } = localFilters || {};
     onFiltersChange(rest);
-  }, [localFilters, mode, onFiltersChange]);
+    // Below `lg` the drawer covers the results it has just changed; from `lg` up it is docked beside them.
+    if (!window.matchMedia('(min-width: 1024px)').matches) onClose();
+  }, [localFilters, mode, onClose, onFiltersChange]);
   const listingConfig = getListingConfig(selectedCategory);
   const filterConfig = listingConfig?.filterConfig;
 
@@ -70,17 +84,14 @@ const FilterSidebar = ({
   if (enumsLoading) {
     return isOpen ? <>
       <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={onClose} />
-      <aside className="fixed left-0 top-0 z-50 flex h-dvh w-80 max-w-[calc(100vw-1.25rem)] flex-col gap-3 border-r border-border-light bg-background-primary p-4 lg:top-16 lg:bottom-0 lg:z-30 lg:h-auto lg:shadow-none" aria-busy="true" aria-label={t("loading_filters")}>
+      <aside className={`${PANEL} ${PANEL_OFFSET[mode]} gap-3 p-4`} aria-busy="true" aria-label={t("loading_filters")}>
         {['a', 'b', 'c', 'd'].map(k => <Skeleton key={k} className="h-10 w-full" />)}
       </aside>
     </> : null;
   }
   return <>
     {isOpen && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={onClose} />}
-    <aside className={`fixed left-0 top-0 z-50 flex h-dvh w-80 max-w-[calc(100vw-1.25rem)] flex-col border-r border-border-light bg-background-primary shadow-md lg:top-16 lg:bottom-0 lg:z-30 lg:h-auto lg:shadow-none
- transform transition-transform duration-300 ease-out
- ${isOpen ? 'translate-x-0' : '-translate-x-full'}
- `} aria-labelledby="listing-filters-title">
+    <aside className={`${PANEL} ${PANEL_OFFSET[mode]} shadow-md transition-[transform,visibility] duration-300 ease-out lg:shadow-none ${isOpen ? 'translate-x-0' : 'invisible -translate-x-full lg:hidden'}`} aria-labelledby="listing-filters-title">
       {/* Header */}
       <header className="flex-shrink-0 border-b border-border-light bg-background-primary px-4 py-4">
         <div className="flex items-center justify-between gap-2">
@@ -101,11 +112,17 @@ const FilterSidebar = ({
         <div className="flex flex-col gap-5">
           {mode === 'mine' ? (/* Mine mode: tabs for category/status */
             <div>
-              <div className="mb-3 flex gap-1 rounded border border-border bg-background-secondary p-1">
-                {['category', 'status'].map(tab => <button key={tab} type="button" onClick={() => setMineActiveTab(tab)} className={`flex-1 rounded-sm px-3 py-2 text-sm font-medium transition duration-150 ${mineActiveTab === tab ? 'bg-background-primary text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}>
-                  {tab === 'category' ? t('category', 'Kategori') : t('status', 'Durum')}
-                </button>)}
-              </div>
+              <Tabs
+                fullWidth
+                className="mb-3"
+                ariaLabel={t('filters')}
+                activeKey={mineActiveTab}
+                onChange={setMineActiveTab}
+                items={[
+                  { key: 'category', label: t('category', 'Kategori') },
+                  { key: 'status', label: t('status', 'Durum') },
+                ]}
+              />
               <div className="space-y-1">
                 {mineActiveTab === 'category' && <>
                   <OptionRow label={t("all_categories")} active={selectedCategory === null} onClick={() => handleCategoryChange(null)} />
@@ -120,34 +137,34 @@ const FilterSidebar = ({
             {/* Category — only when no category is pre-selected */}
             {showCategorySelector && <FilterSection title={t("category")} description={t("filter_category_desc", "Filtreleri özelleştirmek için bir ilan türü seçin")}>
               <div className="flex flex-wrap gap-1.5">
-                <CategoryChip label={t("all")} active={!selectedCategory} onClick={() => onCategoryChange(null)} />
+                <Chip selected={!selectedCategory} onClick={() => onCategoryChange(null)}>{t("all")}</Chip>
                 {(enums?.listingTypes || []).map(item => {
-                  const typeConfig = getListingConfig(item.value);
-                  return <CategoryChip key={item.value} label={getListingTypeLabel(item.value)} icon={typeConfig?.icon} active={selectedCategory === item.value} onClick={() => onCategoryChange(item.value)} />;
+                  const Icon = getListingConfig(item.value)?.icon;
+                  return <Chip key={item.value} selected={selectedCategory === item.value} onClick={() => onCategoryChange(item.value)}>
+                    {Icon && <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden />}
+                    {getListingTypeLabel(item.value)}
+                  </Chip>;
                 })}
               </div>
             </FilterSection>}
 
             {/* Active category label (when category is locked) */}
-            {selectedCategory && <div className="flex items-center justify-between rounded bg-background-secondary px-3 py-2.5">
-              <span className="text-sm font-semibold tracking-tight text-text-primary">
+            {selectedCategory && <div className="flex items-center justify-between gap-3">
+              <span className="text-base font-semibold text-text-primary">
                 {getListingTypeLabel(selectedCategory) || selectedCategory}
               </span>
-              <button type="button" onClick={() => onCategoryChange(null)} className="rounded px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-background-tertiary">{t("change")}</button>
+              <button type="button" onClick={() => onCategoryChange(null)} className="rounded text-sm font-medium text-text-link hover:underline">{t("change")}</button>
             </div>}
 
             <FilterSection title={t("budget_location")} description={t("filter_budget_desc", "Fiyat aralığı ve il / ilçe")}>
-              <PriceLocationFields filters={localFilters} onPriceChange={handleInputChange} onInputChange={handleInputChange} compact={true} />
+              <PriceLocationFields filters={localFilters} onPriceChange={handleInputChange} onInputChange={handleInputChange} />
             </FilterSection>
 
             {/* Category-specific filters */}
             {selectedCategory && filterConfig && <FilterSection title={getListingTypeLabel(selectedCategory) || t('category')} description={t('filter_category_finetune', 'Bu kategoriye özel filtreler')}>
-              <FilterRenderer config={filterConfig} filters={localFilters} onChange={handleInputChange} enums={enums} title="" />
+              <FilterRenderer config={filterConfig} filters={localFilters} onChange={handleInputChange} enums={enums} />
             </FilterSection>}
 
-            {selectedCategory && !filterConfig && <div className="rounded border border-dashed border-border-light bg-background-primary px-4 py-6 text-center">
-              <p className="text-sm font-medium text-text-muted">{t("no_extra_filters_for_this_category")}</p>
-            </div>}
           </>}
         </div>
       </div>
@@ -178,16 +195,7 @@ const OptionRow = ({
   label,
   active,
   onClick
-}) => <button type="button" onClick={onClick} className={`w-full rounded px-3 py-2.5 text-left text-sm font-medium transition-colors ${active ? 'bg-accent-teal-50 text-accent-teal-800' : 'text-text-secondary hover:bg-background-secondary hover:text-text-primary'}`}>
+}) => <button type="button" onClick={onClick} aria-pressed={active} className={`w-full rounded px-3 py-2.5 text-left text-sm font-medium transition-colors ${active ? 'bg-accent-teal-50 text-accent-teal-800' : 'text-text-secondary hover:bg-background-secondary hover:text-text-primary'}`}>
     {label}
-  </button>;
-const CategoryChip = ({
-  label,
-  icon: Icon,
-  active,
-  onClick
-}) => <button type="button" onClick={onClick} className={`inline-flex items-center gap-1.5 rounded border px-3 py-2 text-sm font-medium transition-colors ${active ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800' : 'border-border bg-background-primary text-text-secondary hover:bg-background-secondary'}`}>
-    {Icon && <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden />}
-    <span>{label}</span>
   </button>;
 export default FilterSidebar;

@@ -38,7 +38,7 @@ const Card = ({
 
   return (
     <Component
-      className={`rounded border ${borderClass} ${surfaceClass} ${paddingClass} ${shadowClass} ${interactiveClass} ${className}`.trim()}
+      className={`rounded-md border ${borderClass} ${surfaceClass} ${paddingClass} ${shadowClass} ${interactiveClass} ${className}`.trim()}
       {...rest}
     >
       {children}

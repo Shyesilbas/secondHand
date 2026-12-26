@@ -46,7 +46,7 @@ import { SECOND_MS, HOUR_MS, MINUTE_MS } from '../../../common/constants/time.js
 import { activeLocale } from '../../../common/utils/locale.js';
 
 // Same 7xl shell as every page: the list takes eight columns, the summary panel four (sticky on lg).
-const PANEL = 'rounded border border-border-light bg-background-primary shadow-sm';
+const PANEL = 'rounded-md border border-border-light bg-background-primary shadow-sm';
 
 const useOrdersCopy = () => {
     const { t } = useTranslation();
@@ -413,7 +413,7 @@ const OrderRow = React.memo(({ viewMode, order, enums, uiCopy, isReviewed, highl
                 }
             }}
             aria-label={`${title}, ${statusLabel}`}
-            className={`group flex cursor-pointer gap-4 rounded border bg-background-primary p-4 shadow-sm transition duration-150 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus sm:p-5 ${highlighted ? 'border-accent-teal ring-1 ring-accent-teal' : 'border-border-light hover:border-border'
+            className={`group flex cursor-pointer gap-4 rounded-md border bg-background-primary p-4 shadow-sm transition duration-150 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus sm:p-5 ${highlighted ? 'border-accent-teal ring-1 ring-accent-teal' : 'border-border-light hover:border-border'
                 }`}
         >
             <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded border border-border-light bg-background-secondary">
@@ -540,7 +540,6 @@ const OrdersListLayout = ({
                 title={uiCopy.searchEmptyTitle(search.orderNumber)}
                 description={uiCopy.searchEmptyBody}
                 primaryAction={{ label: uiCopy.clearSearch, onClick: search.clearSearch }}
-                className="py-16"
             />
         ) : hasActiveFilter ? (
             <EmptyState
@@ -548,7 +547,6 @@ const OrdersListLayout = ({
                 title={uiCopy.filteredEmptyTitle}
                 description={uiCopy.filteredEmptyBody}
                 primaryAction={{ label: uiCopy.clearFilters, onClick: clearFilters }}
-                className="py-16"
             />
         ) : (
             <EmptyState
@@ -558,7 +556,6 @@ const OrdersListLayout = ({
                     ? t('orders_ui_empty_buyer_body', 'Binlerce avantajlı ikinci el ilanı keşfedin ve ilk siparişinizi oluşturun.')
                     : t('orders_ui_empty_seller_body', 'Satışa çıkardığınız ürünler alıcı bulduğunda burada listelenecektir.')}
                 primaryAction={isBuyerView && emptyAction ? { label: uiCopy.startShopping, onClick: emptyAction } : undefined}
-                className="py-16"
             />
         );
     } else {

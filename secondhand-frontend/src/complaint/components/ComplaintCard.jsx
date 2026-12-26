@@ -39,11 +39,11 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
       : t('complaint_target_user', 'Kullanıcı');
 
   return (
-    <div className="flex h-full flex-col rounded border border-border bg-background-primary transition-colors duration-150 hover:border-border-focus">
+    <div className="flex h-full flex-col rounded-md border border-border-light bg-background-primary shadow-sm transition duration-150 hover:border-border hover:shadow-md">
       <button
         type="button"
         onClick={() => onOpen?.(complaint)}
-        className="flex flex-1 flex-col rounded px-6 pb-4 pt-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="flex flex-1 flex-col rounded-md px-6 pb-4 pt-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -57,10 +57,9 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
           </Badge>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Badge variant="neutral">{targetLabel}</Badge>
-          <Badge variant="neutral">{labelOf(COMPLAINT_REASON_LABELS, complaint.reason, t)}</Badge>
-        </div>
+        <p className="mt-4 text-sm text-text-secondary">
+          {targetLabel} · {labelOf(COMPLAINT_REASON_LABELS, complaint.reason, t)}
+        </p>
 
         {complaint.description && side === 'filed' && (
           <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-text-primary">{complaint.description}</p>
@@ -99,7 +98,7 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
               )}
             </div>
             {complaint.adminNotes && (
-              <p className="mt-3 rounded border border-border-light bg-background-secondary px-3 py-2 text-sm leading-relaxed text-text-secondary">
+              <p className="mt-3 text-sm leading-relaxed text-text-secondary">
                 {complaint.adminNotes}
               </p>
             )}

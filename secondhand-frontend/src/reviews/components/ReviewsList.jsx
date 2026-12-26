@@ -47,13 +47,12 @@ const ReviewsList = memo(({
       />
     );
   }
-
   return (
     <Card shadow={false}>
       {title && <h2 className="mb-1 text-lg font-semibold text-text-primary">{title}</h2>}
       <div className="divide-y divide-border-light">
         {reviews.map((review) => (
-          <ReviewCard key={review.id} review={review} variant="inline" perspective={perspective} showListing />
+          <ReviewCard key={review.id} review={review} perspective={perspective} showListing />
         ))}
         {loading && Array.from({ length: REVIEW_LIMITS.SKELETON_ROWS }).map((_, i) => <RowSkeleton key={i} />)}
       </div>

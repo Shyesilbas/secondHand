@@ -6,7 +6,7 @@ import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useMyShowcases } from '../hooks/useMyShowcases.js';
 import Modal from '../../common/components/ui/Modal.jsx';
 import Button, { buttonClasses } from '../../common/components/ui/Button.jsx';
-import Skeleton from '../../common/components/ui/Skeleton.jsx';
+import { Alert, Skeleton } from '../../common/components/ui/index.js';
 import { useEnums } from '../../common/hooks/useEnums.js';
 import { useListingData } from '../../listing/hooks/useListingData.js';
 import { usePlan } from '../../common/hooks/usePlan.js';
@@ -30,7 +30,6 @@ import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { formatCurrency } from '../../common/formatters.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import {
-  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -38,7 +37,6 @@ import {
   Package,
   Plus,
   RotateCw,
-  Wallet
 } from 'lucide-react';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
@@ -55,15 +53,7 @@ const STEPS = [
   { step: 3, label: 'Doğrulama', labelKey: 'step_verification', hint: 'E-posta adresinize gönderilen kodu girin', hintKey: 'step_verification_hint' }
 ];
 
-const ErrorLine = ({ children }) => (
-  <div
-    className="flex items-start gap-2 rounded border border-status-error-border bg-status-error-bg px-3.5 py-2.5 text-sm text-status-error-text"
-    role="alert"
-  >
-    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
-    <span>{children}</span>
-  </div>
-);
+const ErrorLine = ({ children }) => <Alert message={children} />;
 
 const ShowcaseModal = ({
   isOpen,
@@ -286,7 +276,7 @@ const ShowcaseModal = ({
   };
 
   const renderListingPreviewStrip = () => (
-    <div className="flex items-center justify-between gap-3 rounded bg-background-secondary p-3">
+    <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded bg-secondary-200">
           {resolvedImage ? (
@@ -312,7 +302,7 @@ const ShowcaseModal = ({
   );
 
   const renderStep1 = () => (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {renderListingPreviewStrip()}
 
       {/* Duration Presets */}
@@ -373,8 +363,7 @@ const ShowcaseModal = ({
         </div>
       </fieldset>
 
-      {/* Custom Days Stepper */}
-      <div className="flex items-center justify-between gap-4 rounded bg-background-secondary px-3.5 py-3">
+      <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <label
             htmlFor="showcase-days"
@@ -426,61 +415,51 @@ const ShowcaseModal = ({
       {isQuoteError && (
         <ErrorLine>{t('showcase_quote_failed', 'Vitrin fiyatı alınamadı. Lütfen tekrar deneyin.')}</ErrorLine>
       )}
-
-      {/* Step 1 Footer */}
-      <div className="flex flex-col items-stretch justify-between gap-3 border-t border-border-light pt-4 sm:flex-row sm:items-center">
-        <div>
-          <span className="block text-sm text-text-tertiary">{t('total_amount_to_pay', 'Toplam Ödenecek Tutar')}</span>
-          <div className="flex items-baseline gap-2">
-            <span className="text-xl font-semibold tabular-nums text-text-primary">
-              {totalCost != null ? formatCurrency(totalCost, 'TRY') : '—'}
-            </span>
-            <span className="text-sm text-text-tertiary">
-              ({days} {t('days_short', 'gün')} · {t('vat_included', 'KDV dahil')})
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            {t('cancel', 'İptal')}
-          </Button>
-          <Button onClick={() => setCurrentStep(2)} disabled={!selectedQuote}>
-            <span>{t('continue', 'Devam Et')}</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-          </Button>
-        </div>
-      </div>
     </div>
   );
 
+  const step1Footer = (
+    <>
+      <div className="sm:mr-auto">
+        <span className="block text-sm text-text-tertiary">{t('total_amount_to_pay', 'Toplam Ödenecek Tutar')}</span>
+        <span className="text-xl font-semibold tabular-nums text-text-primary">
+          {totalCost != null ? formatCurrency(totalCost, 'TRY') : '—'}
+        </span>
+      </div>
+      <Button onClick={() => setCurrentStep(2)} disabled={!selectedQuote}>
+        <span>{t('continue', 'Devam Et')}</span>
+        <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+      </Button>
+    </>
+  );
+
   const renderStep2 = () => (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {renderListingPreviewStrip()}
 
       {/* Price Breakdown */}
       <div>
         <h4 className="mb-2 text-sm font-medium text-text-primary">{t('fee_breakdown', 'Ücret Dökümü')}</h4>
-        <dl className="divide-y divide-border-light rounded border border-border-light px-4 text-sm">
-          <div className="flex justify-between gap-4 py-2.5">
+        <dl className="text-sm">
+          <div className="flex justify-between gap-4 py-1.5">
             <dt className="text-text-secondary">{t('selected_showcase_duration', 'Seçilen Vitrin Süresi')}</dt>
             <dd className="font-medium tabular-nums text-text-primary">{days} {t('days_short', 'gün')}</dd>
           </div>
           {selectedQuote && (
             <>
-              <div className="flex justify-between gap-4 py-2.5">
+              <div className="flex justify-between gap-4 py-1.5">
                 <dt className="text-text-secondary">{t('daily_unit_fee_excl_vat', 'Günlük Birim Ücret (KDV Hariç)')}</dt>
                 <dd className="tabular-nums text-text-primary">
                   {formatCurrency(selectedQuote.dailyCost, 'TRY')}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 py-2.5">
+              <div className="flex justify-between gap-4 py-1.5">
                 <dt className="text-text-secondary">{t('subtotal', 'Ara toplam')}</dt>
                 <dd className="tabular-nums text-text-primary">
                   {formatCurrency(selectedQuote.subtotal, 'TRY')}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 py-2.5">
+              <div className="flex justify-between gap-4 py-1.5">
                 <dt className="text-text-secondary">KDV (%{selectedQuote.taxPercentage})</dt>
                 <dd className="tabular-nums text-text-primary">
                   {formatCurrency(selectedQuote.taxAmount, 'TRY')}
@@ -488,7 +467,7 @@ const ShowcaseModal = ({
               </div>
             </>
           )}
-          <div className="flex items-baseline justify-between gap-4 py-3">
+          <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-border-light pt-3">
             <dt className="font-semibold text-text-primary">{t('grand_total', 'Genel Toplam')}</dt>
             <dd className="text-base font-semibold tabular-nums text-text-primary">
               {totalCost != null ? formatCurrency(totalCost, 'TRY') : '—'}
@@ -500,56 +479,26 @@ const ShowcaseModal = ({
       {/* E-Wallet Balance Card */}
       <div>
         <h4 className="mb-2 text-sm font-medium text-text-primary">{t('payment_method', 'Ödeme Yöntemi')}</h4>
-        <div className="rounded border border-border-light p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-background-secondary text-text-secondary">
-                <Wallet className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-text-primary">{t('ewallet_balance', 'E-Cüzdan Bakiyesi')}</span>
-                  <span className="inline-flex items-center gap-1 rounded-sm border border-border-light bg-background-primary px-1.5 py-0.5 text-xs font-medium text-text-secondary">
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${hasEnoughBalance ? 'bg-status-success' : 'bg-status-error'
-                        }`}
-                      aria-hidden
-                    />
-                    <span>{hasEnoughBalance ? t('sufficient', 'Yeterli') : t('insufficient_balance', 'Yetersiz Bakiye')}</span>
-                  </span>
-                </div>
-                <p className="mt-0.5 text-sm tabular-nums text-text-secondary">
-                  {t('current_label', 'Mevcut')}: <span className="font-medium text-text-primary">{formatCurrency(Number(eWallet?.balance ?? 0), 'TRY')}</span>
-                  {hasEnoughBalance && (
-                    <>
-                      {' · '}{t('after_transaction_remaining', 'İşlem sonrası kalan')}:{' '}
-                      <span className="font-medium text-text-primary">
-                        {formatCurrency(selectedQuote.balanceAfterPayment, 'TRY')}
-                      </span>
-                    </>
-                  )}
-                </p>
-              </div>
-            </div>
-
-            {!hasEnoughBalance && (
-              <Link
-                to={ROUTES.EWALLET}
-                onClick={onClose}
-                className={buttonClasses('secondary', 'sm')}
-              >
-                <span>{t('load_balance', 'Bakiye Yükle')}</span>
-              </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <div>
+            <p className="font-medium text-text-primary">{t('ewallet_balance', 'E-Cüzdan Bakiyesi')}</p>
+            <p className="mt-0.5 tabular-nums text-text-secondary">
+              {t('current_label', 'Mevcut')}: {formatCurrency(Number(eWallet?.balance ?? 0), 'TRY')}
+              {hasEnoughBalance && ` · ${t('after_transaction_remaining', 'İşlem sonrası kalan')}: ${formatCurrency(selectedQuote.balanceAfterPayment, 'TRY')}`}
+            </p>
+            {selectedQuote && !hasEnoughBalance && (
+              <p className="mt-1 text-status-error-text">
+                {t('insufficient_balance_needed', {
+                  defaultValue: 'Bu işlem için {{amount}} ek bakiyeye ihtiyacınız var.',
+                  amount: formatCurrency(selectedQuote.shortfall, 'TRY')
+                })}
+              </p>
             )}
           </div>
-
-          {selectedQuote && !hasEnoughBalance && (
-            <p className="mt-2.5 border-t border-border-light pt-2.5 text-sm text-status-error-text">
-              {t('insufficient_balance_needed', {
-                defaultValue: 'Bu işlem için {{amount}} ek bakiyeye ihtiyacınız var.',
-                amount: formatCurrency(selectedQuote.shortfall, 'TRY')
-              })}
-            </p>
+          {!hasEnoughBalance && (
+            <Link to={ROUTES.EWALLET} onClick={onClose} className={buttonClasses('secondary', 'sm')}>
+              {t('load_balance', 'Bakiye Yükle')}
+            </Link>
           )}
         </div>
       </div>
@@ -564,14 +513,15 @@ const ShowcaseModal = ({
       </div>
 
       {error && <ErrorLine>{error}</ErrorLine>}
+    </div>
+  );
 
-      {/* Step 2 Footer */}
-      <div className="flex items-center justify-between gap-3 border-t border-border-light pt-4">
-        <Button variant="secondary" onClick={() => backTo(1)} disabled={loading}>
+  const step2Footer = (
+    <>
+        <Button variant="secondary" className="sm:mr-auto" onClick={() => backTo(1)} disabled={loading}>
           <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           <span>{t('change_duration', 'Süreyi Değiştir')}</span>
         </Button>
-
         <Button
           onClick={handleRequestVerificationCode}
           disabled={loading || !hasEnoughBalance || !areAllAgreementsAccepted()}
@@ -581,14 +531,13 @@ const ShowcaseModal = ({
           </span>
           <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
         </Button>
-      </div>
-    </div>
+    </>
   );
 
   const renderStep3 = () => (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Compact Transaction Summary Bar */}
-      <div className="flex items-center justify-between gap-3 rounded bg-background-secondary px-3.5 py-2.5 text-sm">
+      <div className="flex items-center justify-between gap-3 text-sm">
         <span className="truncate font-medium text-text-primary">
           {resolvedTitle} · <span className="tabular-nums text-text-secondary">{days} {t('showcase_days', 'Gün Vitrin')}</span>
         </span>
@@ -607,7 +556,7 @@ const ShowcaseModal = ({
 
         <div className="mt-2.5 flex items-center justify-center gap-3 text-sm">
           {otpTtlActive && (
-            <span className="inline-flex items-center gap-1.5 rounded-sm border border-border-light bg-background-secondary px-2 py-0.5 font-medium tabular-nums text-text-secondary">
+            <span className="tabular-nums text-text-secondary">
               <span>{t('time_remaining_label', 'Kalan Süre')}: {otpTtlFormatted}</span>
             </span>
           )}
@@ -644,15 +593,15 @@ const ShowcaseModal = ({
         </div>
       )}
 
-      {error && <ErrorLine>{error}</ErrorLine>}
+    </div>
+  );
 
-      {/* Step 3 Footer */}
-      <div className="flex items-center justify-between gap-3 border-t border-border-light pt-4">
-        <Button variant="secondary" onClick={() => backTo(2)} disabled={loading}>
+  const step3Footer = (
+    <>
+        <Button variant="secondary" className="sm:mr-auto" onClick={() => backTo(2)} disabled={loading}>
           <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
           <span>{t('back', 'Geri')}</span>
         </Button>
-
         <Button
           onClick={handleFinalizePayment}
           disabled={loading || !otpFilled || otpTtlExpired}
@@ -663,8 +612,7 @@ const ShowcaseModal = ({
               : t('confirm_payment_with_amount', 'Ödemeyi Onayla ({{amount}})', { amount: formatCurrency(totalCost, 'TRY') })}
           </span>
         </Button>
-      </div>
-    </div>
+    </>
   );
 
   const title = isExtension ? t('extend_showcase_title', 'Vitrin Süresini Uzat') : t('promote_to_showcase_title', 'İlanı Vitrine Çıkar');
@@ -751,9 +699,9 @@ const ShowcaseModal = ({
         title={title}
         description={t(STEPS[currentStep - 1].hintKey, STEPS[currentStep - 1].hint)}
         size="lg"
+        footer={[step1Footer, step2Footer, step3Footer][currentStep - 1]}
       >
-        {/* Clean Stepper Bar */}
-        <ol className="mb-5 grid grid-cols-3 gap-2 border-b border-border-light pb-4">
+        <ol className="mb-6 grid grid-cols-3 gap-2">
           {STEPS.map((item) => {
             const isActive = currentStep === item.step;
             const isDone = currentStep > item.step;
@@ -818,7 +766,6 @@ const ShowcaseModal = ({
           days={successDays}
           pricePaid={successPricePaid}
           isExtension={isExtension}
-          listingImage={resolvedImage}
         />
       )}
       {showUpgradeModal && (

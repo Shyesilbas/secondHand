@@ -163,11 +163,11 @@ export const NotesSection = React.memo(({
 
   if (!selectedOrder.notes) {
     return isModifiable ? (
-      <div>
-        <Button variant="ghost" size="sm" onClick={handleStartEditNotes}>
+      <Card>
+        <Button variant="ghost" size="sm" onClick={handleStartEditNotes} className="-ml-3">
           {t('od_add_note', 'Not ekle')}
         </Button>
-      </div>
+      </Card>
     ) : null;
   }
 

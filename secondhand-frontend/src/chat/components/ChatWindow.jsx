@@ -118,7 +118,7 @@ const ChatWindow = ({
   return (
     <div
       style={{ height: '31rem' }}
-      className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-dropdown flex w-96 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded border border-border bg-background-primary shadow-md"
+      className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-dropdown flex w-96 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-md border border-border bg-background-primary shadow-md"
     >
       {content}
     </div>

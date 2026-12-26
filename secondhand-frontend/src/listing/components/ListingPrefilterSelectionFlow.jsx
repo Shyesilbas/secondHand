@@ -206,7 +206,7 @@ const ListingPrefilterSelectionFlow = ({ mode = 'browse', onComplete, onCancel }
               <button
                 type="button"
                 onClick={() => handleTypeSelect(type.value)}
-                className="group flex w-full items-center gap-4 rounded border border-border-light bg-background-primary p-4 text-left shadow-sm transition hover:border-border hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="group flex w-full items-center gap-4 rounded-md border border-border-light bg-background-primary p-4 text-left shadow-sm transition hover:border-border hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 {Icon && (
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-background-secondary text-text-secondary transition-colors duration-150 group-hover:bg-accent-teal-50 group-hover:text-accent-teal-800">
@@ -324,7 +324,7 @@ const ListingPrefilterSelectionFlow = ({ mode = 'browse', onComplete, onCancel }
       content = listBody;
     } else {
       content = (
-        <div className="rounded border border-border-light bg-background-primary p-5 shadow-sm">
+        <div className="rounded-md border border-border-light bg-background-primary p-5 shadow-sm">
           <SearchableDropdown
             options={options}
             selectedValues={selectedValue ? [selectedValue] : []}

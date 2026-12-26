@@ -7,6 +7,7 @@ import {InAppNotificationProvider} from './notification/InAppNotificationProvide
 import {ComparisonProvider} from './comparison/contexts/ComparisonProvider.jsx';
 import ErrorBoundary from './common/components/ErrorBoundary.jsx';
 import AppRoutes from './common/routes/AppRoutes';
+import ScrollManager from './common/routes/ScrollManager.jsx';
 import { MINUTE_MS } from './common/constants/time.js';
 
 const CompareFloatingBar = lazy(() => import('./comparison/components/CompareFloatingBar.jsx'));
@@ -29,6 +30,7 @@ function App() {
  <ErrorBoundary>
  <QueryClientProvider client={queryClient}>
  <Router>
+ <ScrollManager />
  <AuthProvider>
  <NotificationProvider>
  <InAppNotificationProvider>

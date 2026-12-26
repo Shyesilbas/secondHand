@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { memo, useMemo } from 'react';
 import ListingCard from './ListingCard.jsx';
 import { SkeletonGrid, EmptyState } from '../../common/components/ui/index.js';
-import { AlertCircle as ExclamationCircleIcon, Image as PhotoIcon } from 'lucide-react';
+import { Image as PhotoIcon } from 'lucide-react';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useShowcase } from '../../showcase/hooks/useShowcase.js';
 import { useMyShowcases } from '../../showcase/hooks/useMyShowcases.js';
@@ -10,7 +10,6 @@ import { LISTING_GRID_COLUMNS, LISTING_GRID_GAP } from './listingGridLayout.js';
 const ListingGrid = memo(({
     listings,
     isLoading,
-    error,
     onDeleted,
     isSelectable = false,
     selectedIds = new Set(),
@@ -46,16 +45,6 @@ const ListingGrid = memo(({
     }, [showcases, myShowcases]);
     if (isLoading) {
         return <SkeletonGrid count={10} columns={LISTING_GRID_COLUMNS} gap={LISTING_GRID_GAP} />;
-    }
-    if (error) {
-        return <div className="flex items-center justify-center min-h-80">
-            <div className="max-w-md w-full">
-                <EmptyState icon={ExclamationCircleIcon} title={t("listings_did_not_load")} description={error} primaryAction={{
-                    label: t('try_again', 'Tekrar Dene'),
-                    onClick: () => window.location.reload()
-                }} variant="error" className="w-full" />
-            </div>
-        </div>;
     }
     if (!listings || listings.length === 0) {
         return <div className="flex items-center justify-center min-h-80">

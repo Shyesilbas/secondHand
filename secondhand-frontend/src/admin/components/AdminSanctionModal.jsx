@@ -17,6 +17,7 @@ import {
 } from '../constants/sanctionTemplates.js';
 import { AdminComplaintLink, AdminOrderLink, AdminSupportLink } from './AdminEntityLink.jsx';
 import { HOUR_MS, DAY_MS } from '../../common/constants/time.js';
+import { ChoiceTile } from '../../common/components/forms/FormPrimitives.jsx';
 import { activeLocale } from '../../common/utils/locale.js';
 
 const label = 'mb-1.5 block text-sm font-medium text-text-primary';
@@ -39,7 +40,7 @@ const PolicyHint = ({ t, query, lighter, onApply }) => {
     : rec.actions.map((a) => enumLabel(t, 'restrictedAction', a)).join(', ');
   const period = rec.durationDays ? t('admin_restrict_days', '{{n}} gün', { n: rec.durationDays }) : t('admin_sanction_permanent', 'Süresiz');
   return (
-    <section className="rounded bg-background-secondary px-4 py-3 text-sm">
+    <section className="border-l-2 border-accent-teal pl-4 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-medium text-text-primary">{t('admin_policy_title', 'Politika önerisi')}</p>
@@ -206,16 +207,7 @@ const AdminSanctionModal = ({ open, user, links = {}, defaultAccountBlock = fals
               ['actions', t('admin_sanction_mode_actions', 'Belirli işlemleri kısıtla'), t('admin_sanction_mode_actions_desc', 'Seçilen işlemler süre sonunda kendiliğinden açılır.')],
               ['account', t('admin_sanction_mode_account', 'Hesabı kapat'), t('admin_sanction_mode_account_desc', 'Giriş ve tüm işlemler kapanır.')],
             ].map(([value, title, desc]) => (
-              <label
-                key={value}
-                className={`cursor-pointer rounded border px-3 py-2.5 text-sm transition-colors duration-150 ${
-                  mode === value ? 'border-accent-teal ring-1 ring-accent-teal' : 'border-border-light hover:border-border'
-                }`}
-              >
-                <input type="radio" name="sanction-mode" value={value} checked={mode === value} onChange={() => changeMode(value)} className="sr-only" />
-                <span className="block font-medium text-text-primary">{title}</span>
-                <span className="block text-text-tertiary">{desc}</span>
-              </label>
+              <ChoiceTile key={value} name="sanction-mode" checked={mode === value} onSelect={() => changeMode(value)} title={title} description={desc} />
             ))}
           </div>
         </fieldset>
@@ -240,26 +232,24 @@ const AdminSanctionModal = ({ open, user, links = {}, defaultAccountBlock = fals
         )}
 
         <div>
-          <div>
-            <label htmlFor="sanction-duration" className={label}>{t('admin_restrict_duration', 'Süre')}</label>
-            <select id="sanction-duration" value={duration} onChange={(e) => setDuration(e.target.value)} className={inputNormal}>
-              {accountBlock && <option value="permanent">{t('admin_sanction_permanent', 'Süresiz')}</option>}
-              {durationOptions.map((d) => (
-                <option key={d} value={String(d)}>{t('admin_restrict_days', '{{n}} gün', { n: d })}</option>
-              ))}
-              <option value="custom">{t('admin_restrict_custom', 'Bitiş tarihi seç')}</option>
-            </select>
-            {duration === 'custom' && (
-              <input
-                type="datetime-local"
-                value={customEnd}
-                onChange={(e) => setCustomEnd(e.target.value)}
-                className={`${inputNormal} mt-2`}
-                aria-label={t('admin_restrict_end', 'Bitiş')}
-              />
-            )}
-            {endInvalid && <p className="mt-1 text-xs text-status-error-text">{t('admin_restrict_end_required', 'Gelecekte bir bitiş tarihi seçin.')}</p>}
-          </div>
+          <label htmlFor="sanction-duration" className={label}>{t('admin_restrict_duration', 'Süre')}</label>
+          <select id="sanction-duration" value={duration} onChange={(e) => setDuration(e.target.value)} className={inputNormal}>
+            {accountBlock && <option value="permanent">{t('admin_sanction_permanent', 'Süresiz')}</option>}
+            {durationOptions.map((d) => (
+              <option key={d} value={String(d)}>{t('admin_restrict_days', '{{n}} gün', { n: d })}</option>
+            ))}
+            <option value="custom">{t('admin_restrict_custom', 'Bitiş tarihi seç')}</option>
+          </select>
+          {duration === 'custom' && (
+            <input
+              type="datetime-local"
+              value={customEnd}
+              onChange={(e) => setCustomEnd(e.target.value)}
+              className={`${inputNormal} mt-2`}
+              aria-label={t('admin_restrict_end', 'Bitiş')}
+            />
+          )}
+          {endInvalid && <p className="mt-1 text-xs text-status-error-text">{t('admin_restrict_end_required', 'Gelecekte bir bitiş tarihi seçin.')}</p>}
         </div>
 
         <div>

@@ -83,7 +83,7 @@ const AdminOrderDetailPage = () => {
                       </div>
                     </div>
                     {escrow && (
-                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded bg-background-secondary px-3 py-2 text-sm text-text-secondary">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-secondary">
                         <span>{t('admin_escrow', 'Güvence')}</span>
                         <AdminStatusDot group="paymentStatus" value={escrow.status} />
                         <span className="tabular-nums">{fmtMoney(escrow.amount, o.currency)}</span>

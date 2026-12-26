@@ -48,11 +48,7 @@ const AddressCard = ({ address, onEdit, onDelete, onSelectAsMain }) => {
   const postalCountryParts = [address.postalCode, address.country].filter(Boolean);
 
   return (
-    <div
-      className={`flex flex-col justify-between rounded bg-background-secondary p-4 ${
-        address.mainAddress ? 'border border-accent-teal ring-1 ring-accent-teal' : ''
-      }`}
-    >
+    <div className="py-5 first:pt-0 last:pb-0">
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
@@ -107,7 +103,7 @@ const AddressCard = ({ address, onEdit, onDelete, onSelectAsMain }) => {
       </div>
 
       {!address.mainAddress && (
-        <div className="mt-3 flex justify-end">
+        <div className="mt-2">
           <button
             type="button"
             onClick={() => onSelectAsMain(address.id)}

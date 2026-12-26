@@ -46,24 +46,20 @@ const PaymentAgreementsSection = ({
     return (
       <div className="flex items-center gap-2 py-1 text-sm text-text-tertiary">
         <LoadingIndicator size="h-4 w-4" />
-        <span>{t('loading_payment_agreements', 'Ödeme Sözleşmeleri Yükleniyor...')}...</span>
+        <span>{t('loading_payment_agreements', 'Ödeme Sözleşmeleri Yükleniyor...')}</span>
       </div>
     );
   }
 
   return (
-    <div className="space-y-2">
+    <div className="divide-y divide-border-light">
       {agreements.map((agreement) => {
         const isChecked = acceptedAgreements.has(agreement.agreementId);
         const agreementName = agreementLabel(t, agreement.agreementType);
         return (
           <div
             key={agreement.agreementId}
-            className={`flex items-center gap-3 rounded border px-4 py-3 text-sm transition-colors duration-150 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-border-focus ${
-              isChecked
-                ? 'border-accent-teal bg-background-primary ring-1 ring-accent-teal'
-                : 'border-transparent bg-background-secondary'
-            }`}
+            className="flex items-center gap-3 rounded py-3 text-sm has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-border-focus"
           >
             {/* The label covers the row, so a click anywhere but "Read" toggles the checkbox. */}
             <label htmlFor={`agreement-${agreement.agreementId}`} className="flex min-w-0 flex-1 cursor-pointer select-none items-center gap-3">

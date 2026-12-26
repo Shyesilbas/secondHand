@@ -2,41 +2,22 @@ import { useTranslation } from "react-i18next";
 import { useMemo } from 'react';
 import { Line } from 'react-chartjs-2';
 import { formatCurrency, formatCurrencyCompact } from '../../common/formatters.js';
-import { Clock, DollarSign, Minus, TrendingDown, TrendingUp, ArrowLeftRight } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler } from 'chart.js';
 import { computeHistoryStats, computePercentageChange, formatHistoryDateLabel, getHistoryCurrency, sortPriceHistoryAsc, sortPriceHistoryDesc } from '../utils/priceHistoryUtils.js';
-import Skeleton from '../../common/components/ui/Skeleton.jsx';
-import { Card } from '../../common/components/ui/index.js';
+import { EmptyState, ErrorState, Skeleton } from '../../common/components/ui/index.js';
 import { resolveChartColors } from '../../common/theme/themeTokens.js';
 import { useColorScheme } from '../../common/hooks/useColorScheme.js';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler);
 
-const StatItem = ({
-  title,
-  value,
-  subtext,
-  icon: Icon
-}) => (
-  <div className="rounded border border-border-light bg-background-primary p-3.5 hover:border-card-border-hover transition-colors">
-    <div className="flex items-center gap-2">
-      <Icon className="w-4 h-4 text-text-tertiary shrink-0" strokeWidth={1.5} />
-      <p className="text-xs font-medium text-text-secondary">{title}</p>
-    </div>
-    <div className="mt-1.5 min-w-0">
-      {typeof value === 'string' || typeof value === 'number' ? (
-        <p className="text-base sm:text-lg font-semibold tabular-nums text-text-primary tracking-tight">
-          {value}
-        </p>
-      ) : (
-        value
-      )}
-      {subtext && (
-        <p className="text-xs text-text-tertiary mt-1 tabular-nums">
-          {subtext}
-        </p>
-      )}
-    </div>
+const StatItem = ({ title, value, subtext }) => (
+  <div className="min-w-0">
+    <dt className="text-sm text-text-tertiary">{title}</dt>
+    <dd className="mt-1 text-base font-semibold tabular-nums text-text-primary">
+      {value}
+      {subtext && <span className="mt-0.5 block text-sm font-normal text-text-tertiary">{subtext}</span>}
+    </dd>
   </div>
 );
 
@@ -196,32 +177,17 @@ const PriceHistoryTab = ({
     const diff = Number(stats?.diff);
     const hasPct = Number.isFinite(pct);
     const hasDiff = Number.isFinite(diff);
-    const trend = hasPct ? (pct > 0 ? 'up' : pct < 0 ? 'down' : 'neutral') : 'neutral';
-    const changeIcon = hasPct ? (pct > 0 ? TrendingUp : pct < 0 ? TrendingDown : Minus) : Minus;
     const changeValue = hasPct ? `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%` : '—';
     const changeSubtext = hasDiff
       ? `${diff > 0 ? '+' : diff < 0 ? '-' : ''}${formatCurrency(Math.abs(diff), currencyCode)}`
       : null;
 
-    let rangeValue = '—';
-    if (stats?.min != null && stats?.max != null) {
-      if (stats.min === stats.max) {
-        rangeValue = formatCurrency(stats.min, currencyCode);
-      } else {
-        rangeValue = (
-          <div className="flex flex-col gap-0.5 text-xs sm:text-sm font-semibold tabular-nums text-text-primary tracking-tight">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xs font-medium text-text-muted">{t('min', 'Min')}</span>
-              <span className="text-sm font-semibold tabular-nums text-text-primary">{formatCurrency(stats.min, currencyCode)}</span>
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xs font-medium text-text-muted">{t('max', 'Max')}</span>
-              <span className="text-sm font-semibold tabular-nums text-text-primary">{formatCurrency(stats.max, currencyCode)}</span>
-            </div>
-          </div>
-        );
-      }
-    }
+    const hasRange = stats?.min != null && stats?.max != null;
+    const rangeValue = !hasRange
+      ? '—'
+      : stats.min === stats.max
+        ? formatCurrency(stats.min, currencyCode)
+        : `${formatCurrency(stats.min, currencyCode)} – ${formatCurrency(stats.max, currencyCode)}`;
 
     const rangeSubtext = stats?.changesCount != null
       ? (stats.changesCount === 1 ? t('one_change', '1 değişiklik') : t('multiple_changes', '{{count}} değişiklik', { count: stats.changesCount }))
@@ -230,131 +196,77 @@ const PriceHistoryTab = ({
     return [{
       title: t('current_price', 'Güncel Fiyat'),
       value: formatCurrency(stats?.current, currencyCode),
-      subtext: null,
-      icon: DollarSign,
-      trend: 'neutral'
+      subtext: null
     }, {
       title: t('initial_price', 'Başlangıç Fiyatı'),
       value: formatCurrency(stats?.initial, currencyCode),
-      subtext: t('starting_point', 'Başlangıç noktası'),
-      icon: Clock,
-      trend: 'neutral'
+      subtext: t('starting_point', 'Başlangıç noktası')
     }, {
       title: t('total_change', 'Toplam Değişim'),
       value: changeValue,
-      subtext: changeSubtext,
-      icon: changeIcon,
-      trend
+      subtext: changeSubtext
     }, {
       title: t('range', 'Aralık'),
       value: rangeValue,
-      subtext: rangeSubtext,
-      icon: ArrowLeftRight,
-      trend: 'neutral'
+      subtext: rangeSubtext
     }];
   }, [currencyCode, stats, t]);
 
   if (error) {
-    return (
-      <Card border="light" shadow={false} className="text-center">
-        <TrendingUp className="mx-auto mb-3 block h-5 w-5 shrink-0 text-status-error-text" strokeWidth={1.5} aria-hidden />
-        <p className="text-sm font-semibold text-text-primary">{t("unable_to_load_price_history")}</p>
-        <p className="text-sm text-text-tertiary mt-1">{t("please_try_again_later")}</p>
-      </Card>
-    );
+    return <ErrorState title={t('unable_to_load_price_history')} description={t('please_try_again_later')} />;
   }
 
   if (loading) {
     return (
-      <Card shadow={false} className="space-y-3" aria-busy="true" aria-label={t("analyzing_price_trends")}>
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-40 w-full" />
-      </Card>
+      <div className="space-y-4" aria-busy="true" aria-label={t('analyzing_price_trends')}>
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-56 w-full" />
+      </div>
     );
   }
 
   if (!priceHistory || priceHistory.length === 0) {
-    return (
-      <div className="rounded border border-border-light bg-background-primary p-10 text-center">
-        <Clock className="mx-auto mb-3 block h-5 w-5 shrink-0 text-primary" strokeWidth={1.5} aria-hidden />
-        <p className="text-sm font-semibold text-text-primary">{t("no_price_history_yet")}</p>
-        <p className="text-sm text-text-tertiary mt-1">{t("this_listing_hasn_t_had_any_price_change")}</p>
-      </div>
-    );
+    return <EmptyState icon={Clock} title={t('no_price_history_yet')} description={t('this_listing_hasn_t_had_any_price_change')} />;
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div className="space-y-8">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
         {statItems.map(s => <StatItem key={s.title} {...s} />)}
+      </dl>
+
+      <div className="h-56">
+        <Line key={colorScheme} data={chartData} options={chartOptions} />
       </div>
 
-      <Card padding="none" border="light" shadow={false} className="overflow-hidden">
-        <div className="px-4 py-3 border-b border-border-light bg-background-secondary">
-          <h3 className="text-sm font-medium text-text-primary">{t("price_evolution")}</h3>
-        </div>
-        <div className="p-4 sm:p-5">
-          <div className="h-56">
-            <Line key={colorScheme} data={chartData} options={chartOptions} />
-          </div>
-        </div>
-      </Card>
-
-      <Card padding="none" border="light" shadow={false} className="overflow-hidden">
-        <div className="px-4 py-3 border-b border-border-light bg-background-secondary">
-          <h3 className="text-sm font-medium text-text-primary">{t("price_history")}</h3>
-        </div>
-        <div className="divide-y divide-border-light">
+      <section>
+        <h3 className="mb-1 text-sm font-semibold text-text-primary">{t('price_history')}</h3>
+        <ul className="divide-y divide-border-light">
           {historyDesc.map((entry, idx) => {
             const pct = entry?.percentageChange ?? computePercentageChange(entry?.oldPrice, entry?.newPrice);
             const pctValue = Number(pct);
-            const hasPct = Number.isFinite(pctValue);
-            const isUp = hasPct ? pctValue > 0 : false;
-            const isDown = hasPct ? pctValue < 0 : false;
+            const hasPct = pct != null && Number.isFinite(pctValue);
+            const tone = !hasPct || pctValue === 0 ? 'text-text-tertiary' : pctValue > 0 ? 'text-status-error-text' : 'text-status-success-text';
             const entryCurrency = getHistoryCurrency(entry, currencyCode) || currencyCode;
-            const badgeClass = isUp
-              ? 'bg-background-secondary text-status-error-text border-border'
-              : isDown
-                ? 'bg-background-secondary text-text-primary border-border'
-                : 'bg-background-secondary text-text-secondary border-border-light';
-            const dotClass = isUp ? 'bg-status-error' : isDown ? 'bg-status-success' : 'bg-primary';
             return (
-              <div key={entry.id ?? idx} className="px-4 py-3 hover:bg-background-secondary transition-colors">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className={`w-2 h-2 rounded-full ${dotClass} shrink-0`} />
-                      <p className="text-sm font-medium text-text-primary truncate">{formatHistoryDateLabel(entry?.changeDate)}</p>
-                    </div>
-                    {entry?.oldPrice != null && (
-                      <p className="text-xs text-text-tertiary mt-1 tabular-nums truncate">
-                        {t("previous")}: {formatCurrency(entry?.oldPrice, entryCurrency)}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <p className="text-sm font-semibold text-text-primary tabular-nums">{formatCurrency(entry?.newPrice, entryCurrency)}</p>
-                    <div className="mt-1.5 flex justify-end">
-                      {hasPct ? (
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-semibold border ${badgeClass} tabular-nums`}>
-                          {isUp ? <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.5} /> : isDown ? <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.5} /> : <Minus className="w-3.5 h-3.5" strokeWidth={1.5} />}
-                          {Math.abs(pctValue).toFixed(1)}%
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-semibold border bg-background-secondary text-text-secondary border-border-light">
-                          <Minus className="w-3.5 h-3.5" strokeWidth={1.5} />
-                          —
-                        </span>
-                      )}
-                    </div>
-                  </div>
+              <li key={entry.id ?? idx} className="flex items-baseline justify-between gap-4 py-3 text-sm">
+                <div className="min-w-0">
+                  <p className="text-text-primary">{formatHistoryDateLabel(entry?.changeDate)}</p>
+                  {entry?.oldPrice != null && (
+                    <p className="mt-0.5 tabular-nums text-text-tertiary">
+                      {t('previous')}: {formatCurrency(entry.oldPrice, entryCurrency)}
+                    </p>
+                  )}
                 </div>
-              </div>
+                <div className="shrink-0 text-right tabular-nums">
+                  <p className="font-semibold text-text-primary">{formatCurrency(entry?.newPrice, entryCurrency)}</p>
+                  <p className={`mt-0.5 ${tone}`}>{hasPct ? `${pctValue > 0 ? '+' : ''}${pctValue.toFixed(1)}%` : '—'}</p>
+                </div>
+              </li>
             );
           })}
-        </div>
-      </Card>
+        </ul>
+      </section>
     </div>
   );
 };

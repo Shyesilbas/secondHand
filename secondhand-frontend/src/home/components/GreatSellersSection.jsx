@@ -12,7 +12,7 @@ import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 import { MINUTE_MS } from '../../common/constants/time.js';
 
 const GRID = 'grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4';
-const CARD = 'rounded border border-border-light bg-background-primary p-5 shadow-sm';
+const CARD = 'rounded-md border border-border-light bg-background-primary p-5 shadow-sm';
 const LIMIT = 12;
 
 const SellerCard = ({ s }) => {

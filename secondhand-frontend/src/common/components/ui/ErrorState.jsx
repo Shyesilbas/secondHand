@@ -15,7 +15,6 @@ const ErrorState = ({
   description,
   onRetry,
   size = 'default',
-  bordered = true,
   className = ''
 }) => {
   const { t } = useTranslation();
@@ -38,7 +37,6 @@ const ErrorState = ({
       {t('try_again', 'Tekrar Dene')}
     </Button>
   );
-  const surface = bordered ? 'rounded border border-border-light bg-background-primary shadow-sm' : '';
   const icon = (
     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-status-error-bg text-status-error-text">
       <CloudOff className="h-5 w-5" strokeWidth={1.5} aria-hidden />
@@ -47,7 +45,7 @@ const ErrorState = ({
 
   if (size === 'compact') {
     return (
-      <div role="alert" className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center ${surface} ${className}`}>
+      <div role="alert" className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center ${className}`}>
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {icon}
           <div className="min-w-0">
@@ -61,7 +59,7 @@ const ErrorState = ({
   }
 
   return (
-    <div role="alert" className={`flex flex-col items-center px-6 py-10 text-center ${surface} ${className}`}>
+    <div role="alert" className={`flex flex-col items-center px-6 py-10 text-center ${className}`}>
       {icon}
       <p className="mt-3 text-base font-semibold text-text-primary">{heading}</p>
       {body && <p className="mt-1 max-w-md text-sm text-text-secondary">{body}</p>}

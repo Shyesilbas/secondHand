@@ -13,59 +13,27 @@ import { parseError } from '../../common/errorHandler.js';
 import { ListingQuickEdit } from '../components/ListingQuickEdit.jsx';
 import { PriceInput } from '../../common/components/ui/PriceInput.jsx';
 import { formatCurrency, parsePrice } from '../../common/formatters.js';
-import { AlertTriangle, ChevronDown, ListChecks, Pencil, Plus, RefreshCcw, X } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ListChecks, Plus, RefreshCcw } from 'lucide-react';
 import Button, { buttonClasses } from '../../common/components/ui/Button.jsx';
+import Card from '../../common/components/ui/Card.jsx';
+import { inputNormal } from '../../common/components/forms/inputStyles.js';
 import MyListingsBulkBar from '../components/MyListingsBulkBar.jsx';
 import MyListingsStatusModal from '../components/MyListingsStatusModal.jsx';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
-const LowStockCard = ({
-  listing,
-  onRefresh,
-  showSuccess,
-  showError
-}) => {
+const LowStockRow = ({ listing, onRefresh, showSuccess, showError }) => {
   const { t } = useTranslation();
   return (
-    <div
-      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded p-3 bg-background-primary border border-border-light hover:border-border transition-colors"
-      onClick={e => e.stopPropagation()}
-    >
-      <div className="flex items-center gap-3 min-w-0 flex-1">
-        {listing.imageUrl ? (
-          <img
-            src={listing.imageUrl}
-            alt={listing.title || ''}
-            className="w-9 h-9 rounded object-cover border border-border-light shrink-0"
-          />
-        ) : (
-          <div className="shrink-0 w-9 h-9 bg-background-secondary text-text-secondary border border-border-light rounded flex items-center justify-center font-semibold text-xs">
-            {listing.title?.charAt(0)?.toUpperCase() || 'L'}
-          </div>
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 min-w-0">
-            <h4 className="text-sm font-medium text-text-primary truncate">{listing.title}</h4>
-          </div>
-          <p className="text-xs text-text-tertiary tabular-nums truncate">{listing.listingNo}</p>
+    <li className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="h-10 w-10 shrink-0 overflow-hidden rounded bg-secondary-200">
+          {listing.imageUrl && <img src={listing.imageUrl} alt="" className="h-full w-full object-cover" />}
         </div>
-      </div>
-
-      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-end gap-2 shrink-0">
-        <ListingQuickEdit
-          listing={listing}
-          onChanged={onRefresh}
-          showSuccess={showSuccess}
-          showError={showError}
-        />
-        <Link
-          to={ROUTES.EDIT_LISTING(listing.id)}
-          className="shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-3 text-sm font-medium text-text-secondary bg-background-secondary hover:bg-secondary-200 hover:text-text-primary border border-border-light rounded transition-colors"
-        >
-          <Pencil className="w-3.5 h-3.5" strokeWidth={1.5} />
-          <span>{t("edit")}</span>
+        <Link to={ROUTES.EDIT_LISTING(listing.id)} title={t('edit')} className="min-w-0 truncate rounded text-sm font-medium text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+          {listing.title}
         </Link>
       </div>
-    </div>
+      <ListingQuickEdit listing={listing} onChanged={onRefresh} showSuccess={showSuccess} showError={showError} />
+    </li>
   );
 };
 const MyListingsPage = () => {
@@ -80,10 +48,7 @@ const MyListingsPage = () => {
     showError
   } = useNotification();
   const queryClient = useQueryClient();
-  const engine = useListingEngine({
-    initialListingType: null,
-    mode: 'mine'
-  });
+  const engine = useListingEngine({ mode: 'mine' });
   const lowStock = engine.alerts?.lowStock;
   const [bulkMode, setBulkMode] = useState(null);
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -109,7 +74,7 @@ const MyListingsPage = () => {
     [selection, selectionScope]
   );
   const selectedIdSet = useMemo(() => new Set(selectedItems.keys()), [selectedItems]);
-  const visibleListings = useMemo(() => engine.filteredListings ?? [], [engine.filteredListings]);
+  const visibleListings = useMemo(() => engine.listings ?? [], [engine.listings]);
   const updateSelection = useCallback(change => setSelection(prev => {
     const items = new Map(prev.scope === selectionScope ? prev.items : []);
     change(items);
@@ -211,127 +176,67 @@ const MyListingsPage = () => {
   const topSlot = useMemo(() => {
     const hasLowStock = lowStock && lowStock.count > 0;
     if (!hasLowStock) return null;
-    const stockText = `${lowStock.count} listing${lowStock.count === 1 ? '' : 's'}`;
+    const isQuantity = bulkMode === 'quantity';
     return (
-      <div className="space-y-3">
-        <div className="bg-background-primary rounded border border-border-light overflow-hidden">
-          <div
-            className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 cursor-pointer hover:bg-background-secondary transition-colors"
-            onClick={lowStock.toggle}
-          >
-            <div className="flex items-center gap-2.5">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-status-warning" strokeWidth={1.5} aria-hidden />
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <h3 className="text-sm font-semibold text-text-primary">{t("inventory_alert")}</h3>
-                <span className="text-sm text-text-secondary font-medium tabular-nums">
-                  {stockText} {t("needs_attention")}
-                </span>
-              </div>
-            </div>
+      <Card as="section" padding="none">
+        <button
+          type="button"
+          onClick={lowStock.toggle}
+          aria-expanded={lowStock.isOpen}
+          className="flex w-full items-center gap-3 rounded-md px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        >
+          <AlertTriangle className="h-5 w-5 shrink-0 text-status-warning" strokeWidth={1.5} aria-hidden />
+          <span className="flex-1 text-sm font-medium text-text-primary">
+            {t('low_stock_summary', '{{count}} ilanın stoğu azalıyor', { count: lowStock.count })}
+          </span>
+          <ChevronDown className={`h-4 w-4 shrink-0 text-text-tertiary transition-transform duration-150 ${lowStock.isOpen ? 'rotate-180' : ''}`} strokeWidth={1.5} aria-hidden />
+        </button>
 
-            <div className="flex items-center gap-2 ml-auto">
-              {lowStock.isOpen && !bulkMode && (
-                <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
-                  <button
-                    type="button"
-                    onClick={() => setBulkMode('quantity')}
-                    className="inline-flex items-center justify-center rounded text-sm font-medium transition-colors bg-background-secondary text-text-primary hover:bg-secondary-200 border border-border-light h-8 px-3"
-                  >
-                    {t("batch_stock")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setBulkMode('price')}
-                    className="inline-flex items-center justify-center rounded text-sm font-medium transition-colors bg-background-secondary text-text-primary hover:bg-secondary-200 border border-border-light h-8 px-3"
-                  >
-                    {t("batch_prices")}
-                  </button>
-                </div>
-              )}
-              <ChevronDown className={`w-4 h-4 text-text-muted transition-transform ${lowStock.isOpen ? 'rotate-180' : ''}`} strokeWidth={1.5} />
-            </div>
-          </div>
-
-          {lowStock.isOpen && (
-            <div className="p-3.5 bg-background-secondary border-t border-border-light">
-              {!bulkMode ? (
-                <div className={`grid grid-cols-1 ${lowStock.listings.length > 1 ? 'xl:grid-cols-2' : ''} gap-2.5`}>
+        {lowStock.isOpen && (
+          <div className="px-5 pb-4">
+            {!bulkMode ? (
+              <>
+                <ul className="divide-y divide-border-light">
                   {lowStock.listings.slice(0, 4).map(listing => (
-                    <LowStockCard
-                      key={listing.id}
-                      listing={listing}
-                      onRefresh={engine.refresh}
-                      showSuccess={showSuccess}
-                      showError={showError}
-                    />
+                    <LowStockRow key={listing.id} listing={listing} onRefresh={engine.refresh} showSuccess={showSuccess} showError={showError} />
                   ))}
+                </ul>
+                <div className="mt-2 flex flex-wrap gap-1">
+                  <Button variant="ghost" size="sm" onClick={() => setBulkMode('quantity')}>{t("batch_stock")}</Button>
+                  <Button variant="ghost" size="sm" onClick={() => setBulkMode('price')}>{t("batch_prices")}</Button>
                 </div>
-              ) : (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 p-2.5 bg-background-primary rounded border border-border-light">
-                    <div className="flex items-center gap-2">
-                      {bulkMode === 'quantity' ? (
-                        <input
-                          type="number"
-                          min={1}
-                          value={bulkValue}
-                          onChange={e => setBulkValue(e.target.value)}
-                          placeholder={t("qty")}
-                          className="w-24 h-8 px-2.5 text-sm tabular-nums bg-background-secondary border border-border-light rounded outline-none focus:border-primary"
-                        />
-                      ) : (
-                        <PriceInput
-                          value={parsePrice(bulkValue)}
-                          onChange={n => setBulkValue(n != null ? String(n) : '')}
-                          placeholder={t("price")}
-                          compact
-                          className="w-32 h-8 bg-background-secondary text-sm tabular-nums"
-                        />
-                      )}
-                      <button
-                        type="button"
-                        onClick={applyBulk}
-                        disabled={saving}
-                        className="inline-flex items-center justify-center gap-1.5 rounded text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-primary text-text-inverse hover:bg-primary-hover h-8 px-3"
-                      >
-                        {t("apply")}
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={clearBulk}
-                      className="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-background-secondary transition-colors"
-                    >
-                      <X className="w-4 h-4" strokeWidth={1.5} />
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto">
-                    {listings.map(listing => (
-                      <label
-                        key={listing.id}
-                        className={`flex items-center gap-2.5 p-2.5 rounded border transition-colors cursor-pointer ${selectedIds.has(listing.id) ? 'bg-background-tertiary border-primary' : 'bg-background-primary border-border-light hover:border-border'}`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedIds.has(listing.id)}
-                          onChange={() => toggleSelect(listing.id)}
-                          className="w-4 h-4 rounded-sm border-border-light text-primary shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-text-primary truncate">{listing.title}</p>
-                          <p className="text-xs text-text-secondary tabular-nums">
-                            {t("current")} {bulkMode === 'quantity' ? `${listing.quantity} pcs` : formatCurrency(listing.price, listing.currency)}
-                          </p>
-                        </div>
+              </>
+            ) : (
+              <>
+                <ul className="divide-y divide-border-light">
+                  {listings.map(listing => (
+                    <li key={listing.id}>
+                      <label className="flex cursor-pointer items-center gap-3 py-2.5 text-sm">
+                        <input type="checkbox" checked={selectedIds.has(listing.id)} onChange={() => toggleSelect(listing.id)} className="h-4 w-4 shrink-0 accent-accent-teal" />
+                        <span className="min-w-0 flex-1 truncate text-text-primary">{listing.title}</span>
+                        <span className="shrink-0 tabular-nums text-text-tertiary">
+                          {isQuantity ? t('stock_count', '{{count}} adet', { count: listing.quantity }) : formatCurrency(listing.price, listing.currency)}
+                        </span>
                       </label>
-                    ))}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <div className="w-36">
+                    {isQuantity ? (
+                      <input type="number" min={1} value={bulkValue} onChange={e => setBulkValue(e.target.value)} placeholder={t("qty")} aria-label={t("qty")} className={`${inputNormal} tabular-nums`} />
+                    ) : (
+                      <PriceInput value={parsePrice(bulkValue)} onChange={n => setBulkValue(n != null ? String(n) : '')} placeholder={t("price")} aria-label={t("price")} className="tabular-nums" />
+                    )}
                   </div>
+                  <Button size="sm" onClick={applyBulk} disabled={saving}>{t("apply")}</Button>
+                  <Button variant="ghost" size="sm" onClick={clearBulk}>{t("cancel")}</Button>
                 </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+              </>
+            )}
+          </div>
+        )}
+      </Card>
     );
   }, [lowStock, bulkMode, bulkValue, selectedIds, saving, applyBulk, clearBulk, listings, toggleSelect, engine.refresh, showSuccess, showError, t]);
   return <div className={`min-h-screen bg-background-page ${selectMode ? 'pb-32' : ''}`}>

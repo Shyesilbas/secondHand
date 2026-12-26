@@ -1,14 +1,16 @@
 import PageContainer from '@/common/components/layout/PageContainer';
 import { useTranslation } from "react-i18next";
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, ShoppingCart } from 'lucide-react';
 import { useCart } from '../hooks/useCart.js';
 import { useCheckout } from '../hooks/useCheckout.js';
+import { useCheckoutReservation } from '../hooks/useCheckoutReservation.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import CheckoutProgressBar from '../components/checkout/CheckoutProgressBar.jsx';
 import CheckoutStep from '../components/checkout/CheckoutStep.jsx';
+import ReservationNotice from '../components/checkout/ReservationNotice.jsx';
 import { useFeeSchedule } from '../../fees/hooks/useFeeSchedule.js';
 import { countShippingOrders } from '../utils/shipping.js';
 import CheckoutOrderSummary from '../components/checkout/CheckoutOrderSummary.jsx';
@@ -17,19 +19,14 @@ import { offerService } from '../../offer/services/offerService.js';
 import { listingService } from '../../listing/services/listingService.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { CART_CHECKOUT_DEFAULTS, CART_CHECKOUT_STEPS } from '../cartConstants.js';
-import { orderService } from '../../order/services/orderService.js';
 import { formatCurrency } from '../../common/formatters.js';
 import { getCheckoutCurrency, getPricedTotal } from '../utils/pricedLines.js';
-import logger from '../../common/utils/logger.js';
 import Alert from '../../common/components/ui/Alert.jsx';
 import Button from '../../common/components/ui/Button.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 import { SECOND_MS, MINUTE_MS } from '../../common/constants/time.js';
-import { STORAGE_KEYS } from '../../common/constants/storageKeys.js';
-
-const TIMER_WARNING_SECONDS = 180;
 
 const CheckoutPage = () => {
   const { t } = useTranslation();
@@ -47,67 +44,8 @@ const CheckoutPage = () => {
   const [appliedCouponCode] = useState(initialCoupon);
   const [isOrderSummaryExpanded, setIsOrderSummaryExpanded] = useState(false);
 
-  // Seconds left on the stock reservation; null until the backend (or this tab's earlier visit) has given an expiry.
-  const [timeLeft, setTimeLeft] = useState(() => {
-    try {
-      const savedExpiry = sessionStorage.getItem(STORAGE_KEYS.CHECKOUT_EXPIRY);
-      if (savedExpiry) {
-        const remaining = Math.max(0, Math.floor((parseInt(savedExpiry, 10) - Date.now()) / 1000));
-        if (remaining > 0) return remaining;
-      }
-    } catch (err) {
-      logger.debug('SessionStorage read skipped', err);
-    }
-    return null;
-  });
-
-  // The reservation gates checkout: if the backend refuses it (e.g. stock ran out) the user must not continue.
-  const [reservationError, setReservationError] = useState(null);
-  const reserveStock = useCallback(() => {
-    setReservationError(null);
-    orderService.initiateCheckoutReservation().then(res => {
-      const remaining = res?.data?.remainingTtlSeconds ?? res?.remainingTtlSeconds;
-      if (typeof remaining === 'number' && remaining > 0) {
-        setTimeLeft(remaining);
-        try {
-          sessionStorage.setItem(STORAGE_KEYS.CHECKOUT_EXPIRY, String(Date.now() + remaining * 1000));
-        } catch (err) {
-          logger.debug('SessionStorage write skipped', err);
-        }
-      }
-    }).catch(err => {
-      logger.warn('Could not initiate stock reservation:', err);
-      setReservationError(getErrorMessage(err, t('checkout_reservation_failed', 'Sepetinizdeki ürünler rezerve edilemedi. Bazı ürünlerin stoğu tükenmiş olabilir.')));
-    });
-  }, [t]);
-
-  useEffect(() => {
-    reserveStock();
-  }, [reserveStock]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(prev => {
-        if (prev === null) return null;
-        if (prev <= 1) {
-          try {
-            sessionStorage.removeItem(STORAGE_KEYS.CHECKOUT_EXPIRY);
-          } catch (err) {
-            logger.debug('SessionStorage remove skipped', err);
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const formatTimer = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-  };
+  // The hold gates checkout: if the backend refuses it (e.g. stock ran out) the user must not continue.
+  const reservation = useCheckoutReservation();
 
   const cartKey = useMemo(() => {
     const base = cartItems.map(i => `${i.id}:${i.quantity}`).join('|');
@@ -234,7 +172,6 @@ const CheckoutPage = () => {
 
   /* ── Main checkout experience ────────────────────────────── */
 
-  const reservationExpired = timeLeft !== null && timeLeft <= 0;
   const summary = (
     <CheckoutOrderSummary cartItems={displayCartItems} pricing={pricing} shippingFee={checkout.shippingFee} deliveryMethod={checkout.deliveryMethod} freeShippingThreshold={feeSchedule?.freeShippingThreshold} />
   );
@@ -258,21 +195,8 @@ const CheckoutPage = () => {
             <div className="min-w-0 flex-1">
               <CheckoutProgressBar currentStep={currentStep} steps={steps} onStepChange={handleStepChange} />
             </div>
-
-            <p
-              className={`shrink-0 text-sm tabular-nums font-medium ${
-                reservationExpired
-                  ? 'text-status-error-text'
-                  : timeLeft !== null && timeLeft < TIMER_WARNING_SECONDS
-                  ? 'text-status-warning-text'
-                  : 'text-text-secondary'
-              }`}
-              title={t('cart_items_reserved_for_you', 'Sepetindeki ürünler senin için geçici olarak ayrıldı.')}
-            >
-              <span className="sr-only">{t('checkout_reservation', 'Ürünler ayrıldı, kalan süre')}</span>
-              {timeLeft === null ? '--:--' : formatTimer(timeLeft)}
-            </p>
           </div>
+          {reservation.secondsLeft > 0 && <ReservationNotice secondsLeft={reservation.secondsLeft} />}
         </PageContainer>
       </header>
 
@@ -298,19 +222,30 @@ const CheckoutPage = () => {
       <PageContainer className="py-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
           <div className="lg:col-span-8">
-            {reservationError ? (
+            {reservation.error ? (
               <Alert
                 type="error"
-                message={reservationError}
+                message={reservation.error}
                 action={
                   <div className="flex gap-2">
                     <Button variant="secondary" size="sm" onClick={() => navigate(ROUTES.SHOPPING_CART)}>{t('back_to_cart', 'Sepete dön')}</Button>
-                    <Button size="sm" onClick={reserveStock}>{t('try_again', 'Tekrar Dene')}</Button>
+                    <Button size="sm" onClick={reservation.reserve}>{t('try_again', 'Tekrar Dene')}</Button>
                   </div>
                 }
               />
             ) : (
               <div className="space-y-4">
+                {reservation.secondsLeft === 0 && (
+                  <Alert
+                    type="warning"
+                    message={t('checkout_reservation_ended', 'Ayırma süresi doldu; ürünler artık senin için ayrılı değil. Ödemeden önce yeniden ayır.')}
+                    action={(
+                      <Button variant="secondary" size="sm" onClick={reservation.reserve} disabled={reservation.isReserving}>
+                        {t('checkout_reserve_again', 'Yeniden ayır')}
+                      </Button>
+                    )}
+                  />
+                )}
                 {pricingFailed && (
                   <Alert type="warning" message={t('checkout_pricing_preview_failed', 'Fiyat bilgisi yüklenemedi. Gösterilen toplam yaklaşık bir değerdir.')} action={<Button variant="secondary" size="sm" onClick={() => refetchPricing()}>{t('try_again', 'Tekrar Dene')}</Button>} />
                 )}

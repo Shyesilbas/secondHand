@@ -47,12 +47,12 @@ const ActiveCouponsModal = ({
           description={t("no_active_coupons_desc", "Şu anda sepetinize uygulanabilecek aktif kampanya kuponu bulunmuyor.")}
         />
       ) : (
-        <ul className="space-y-2">
+        <ul className="divide-y divide-border-light">
           {sorted.map(c => (
-            <li key={c.id} className="flex flex-col justify-between gap-3 rounded bg-background-secondary p-4 sm:flex-row sm:items-center">
+            <li key={c.id} className="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-background-primary px-2 py-0.5 font-mono text-sm font-semibold text-text-primary">{c.code}</span>
+                  <span className="text-sm font-semibold text-text-primary">{c.code}</span>
                   <span className="text-sm font-medium text-text-price">
                     {formatCouponKindLabel(c.discountKind)}: {formatCouponDiscount(c)}
                   </span>

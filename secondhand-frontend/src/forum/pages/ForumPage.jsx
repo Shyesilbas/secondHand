@@ -178,7 +178,6 @@ const ForumPage = () => {
               {forum.threadsError ? (
                 <ErrorState
                   size="compact"
-                  bordered={false}
                   title={t('forum_load_threads_failed', 'Konular yüklenemedi')}
                   description={forum.threadsError}
                   onRetry={forum.refetchThreads}
@@ -194,7 +193,6 @@ const ForumPage = () => {
                 <EmptyState
                   icon={MessageCircle}
                   size="compact"
-                  className="border-0 py-12"
                   title={
                     isLikedTab
                       ? t('forum_no_liked_threads', 'Beğenilen konu yok')

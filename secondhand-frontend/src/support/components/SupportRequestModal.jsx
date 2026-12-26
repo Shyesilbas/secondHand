@@ -137,7 +137,7 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
           <p className="text-text-secondary">
             {t('support_already_open', 'Bu kayıt için açık bir talebiniz var. Yönetici yanıtladığında bildirim alacaksınız.')}
           </p>
-          <div className="rounded bg-background-secondary px-4 py-3">
+          <div className="border-l-2 border-border pl-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium tabular-nums text-text-primary">{openRequest.requestNo}</span>
               <SupportStatusDot status={openRequest.status} />
@@ -161,9 +161,9 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
                   </span>
                 )}
               </legend>
-              <div className="max-h-48 divide-y divide-border-light overflow-y-auto rounded border border-border">
+              <div className="divide-y divide-border-light">
                 {items.map((item) => (
-                  <label key={item.id} className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-background-secondary">
+                  <label key={item.id} className="flex cursor-pointer items-center gap-3 py-2.5">
                     <input
                       type="checkbox"
                       checked={selected.includes(item.id)}

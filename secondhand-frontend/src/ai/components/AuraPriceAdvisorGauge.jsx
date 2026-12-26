@@ -1,4 +1,3 @@
-import { Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '../../common/formatters.js';
 
@@ -31,12 +30,11 @@ export default function AuraPriceAdvisorGauge({
   const isHigh = status.toLowerCase().includes('high') || status.toLowerCase().includes('yüksek') || status.toLowerCase().includes('pahalı');
 
   return (
-    <div className="my-3 rounded border border-border bg-background-secondary p-4 shadow-sm">
+    <div className="rounded border border-border-light p-4">
       <div className="flex items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
-          <Tag className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
+        <div>
           <div>
-            <span className="text-xs font-semibold text-text-primary block">
+            <span className="block text-sm font-semibold text-text-primary">
               {t('market_price_evaluation', 'Piyasa Fiyat Değerlendirmesi')}
             </span>
             <span className="text-xs text-text-tertiary">
@@ -45,7 +43,6 @@ export default function AuraPriceAdvisorGauge({
           </div>
         </div>
 
-        {/* Status: a 6px dot plus text, not a filled pill (DESIGN.md line 55) */}
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary">
           <span
             className={`h-1.5 w-1.5 rounded-full ${isGoodDeal
@@ -55,20 +52,17 @@ export default function AuraPriceAdvisorGauge({
                 : 'bg-text-tertiary'
               }`}
           />
-          <span>{status}</span>
+          <span>{isGoodDeal ? t('price_status_good', 'Uygun fiyat') : isHigh ? t('price_status_high', 'Yüksek fiyat') : t('price_status_fair', 'Piyasa fiyatı')}</span>
         </span>
       </div>
 
       {/* Progress Bar Container */}
       <div className="relative pt-4 pb-2 px-1">
         {/* Track Bar */}
-        <div className="h-2 w-full bg-background-tertiary rounded-full overflow-hidden relative border border-border-light">
-          <div
-            className="h-full bg-status-success rounded-full opacity-80"
-          />
+        <div className="relative h-2 w-full overflow-hidden rounded-full bg-background-tertiary">
           {/* Indicator Dot on the bar */}
           <div
-            className="absolute top-0 bottom-0 w-2.5 -ml-1 bg-primary rounded-full transition-colors duration-150"
+            className="absolute top-0 bottom-0 w-2.5 -ml-1 bg-accent-teal rounded-full"
             style={{ left: `${currentPct}%` }}
           />
         </div>

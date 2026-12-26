@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
-import { Star } from 'lucide-react';
-import { Card, EmptyState } from '../../common/components/ui/index.js';
 import ReviewCard from './ReviewCard.jsx';
 import RatingSummary from './RatingSummary.jsx';
 
 // Reviews shown before "show all"; the list grows in the page instead of scrolling inside the card.
 const INITIAL_VISIBLE_REVIEWS = 4;
 
+/** Rating summary and reviews of a listing; the page's section supplies the heading and the surface. */
 const ListingReviewsSection = ({ listing }) => {
   const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
@@ -18,18 +17,14 @@ const ListingReviewsSection = ({ listing }) => {
   const visibleReviews = showAll ? reviews : reviews.slice(0, INITIAL_VISIBLE_REVIEWS);
 
   return (
-    <Card as="section" shadow={false} aria-labelledby="listing-reviews-title">
-      <h2 id="listing-reviews-title" className="mb-5 text-lg font-semibold text-text-primary">
-        {t('product_reviews', 'Ürün Değerlendirmeleri')}
-      </h2>
-
+    <>
       {hasStats && <RatingSummary stats={stats} />}
 
       {reviews.length > 0 ? (
         <>
           <div className={`divide-y divide-border-light ${hasStats ? 'mt-6 border-t border-border-light' : ''}`}>
             {visibleReviews.map((review) => (
-              <ReviewCard key={review.id} review={review} variant="inline" />
+              <ReviewCard key={review.id} review={review} />
             ))}
           </div>
           {reviews.length > INITIAL_VISIBLE_REVIEWS && (
@@ -46,13 +41,9 @@ const ListingReviewsSection = ({ listing }) => {
           )}
         </>
       ) : (
-        <EmptyState
-          icon={Star}
-          title={t('no_reviews_for_this_product_yet', 'Bu ürün için henüz değerlendirme yok')}
-          className="border-0"
-        />
+        <p className="text-sm text-text-tertiary">{t('no_reviews_for_this_product_yet', 'Bu ürün için henüz değerlendirme yok')}</p>
       )}
-    </Card>
+    </>
   );
 };
 

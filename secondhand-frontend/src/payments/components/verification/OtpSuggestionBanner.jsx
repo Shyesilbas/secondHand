@@ -39,7 +39,7 @@ const EmailBody = ({ content }) => {
       referrerPolicy="no-referrer"
       onLoad={fitHeight}
       style={{ height, colorScheme }}
-      className="block w-full rounded border border-border-light bg-background-primary"
+      className="block w-full rounded bg-background-primary"
     />
   );
 };
@@ -70,7 +70,7 @@ const OtpSuggestionBanner = ({ suggestedCode, sourceEmail, onApply, appliedCode 
   const isApplied = appliedCode === code;
 
   return (
-    <div className="rounded border border-border-light bg-background-primary shadow-sm">
+    <div className="rounded bg-background-secondary text-left">
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
         <Mail className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
         <div className="min-w-0 flex-1">
@@ -93,12 +93,12 @@ const OtpSuggestionBanner = ({ suggestedCode, sourceEmail, onApply, appliedCode 
       </div>
 
       {content && (
-        <div className="border-t border-border-light">
+        <div>
           <button
             type="button"
             onClick={() => setEmailOpen(open => !open)}
             aria-expanded={emailOpen}
-            className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm text-text-secondary transition-colors duration-150 hover:text-text-primary"
+            className="flex w-full items-center justify-between gap-2 px-4 pb-3 pt-0.5 text-left text-sm text-text-secondary transition-colors duration-150 hover:text-text-primary"
           >
             <span className="truncate">
               {emailOpen ? t('hide_email', 'E-postayı gizle') : t('show_email', 'E-postayı göster')}

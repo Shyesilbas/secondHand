@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import FilterSidebar from './FilterSidebar.jsx';
 import ListingsNavigation from './ListingsNavigation.jsx';
@@ -8,7 +7,6 @@ const ListingsModuleLayout = ({
  mode = 'browse',
  engine,
  getListingTypeLabel,
- onListingChanged,
  title,
  extraActions,
  topSlot,
@@ -17,15 +15,11 @@ const ListingsModuleLayout = ({
  onToggleSelect = null,
 }) => {
  const { t } = useTranslation();
- const handleListingChanged = useCallback(() => {
- onListingChanged?.();
- engine?.refresh?.();
- }, [engine, onListingChanged]);
 
  if (!engine) return null;
 
  return (
- <div className="min-h-screen bg-background-page relative">
+ <div className="min-h-screen bg-background-page lg:flex lg:items-start">
  <FilterSidebar
  mode={mode}
  isOpen={engine.showFilterSidebar}
@@ -39,7 +33,7 @@ const ListingsModuleLayout = ({
  onStatusChange={engine.mine?.setStatus}
  />
 
- <div className={`flex flex-col min-w-0 transition-[margin] duration-300 ${engine.showFilterSidebar ? 'lg:ml-80' : ''}`}>
+ <div className="flex min-w-0 flex-1 flex-col">
  <ListingsNavigation
  totalElements={engine.totalElements}
  selectedCategory={engine.selectedCategory}
@@ -48,16 +42,16 @@ const ListingsModuleLayout = ({
  hasActiveFilters={engine.hasActiveFilters}
  onToggleFilterSidebar={engine.toggleFilterSidebar}
  engineSearch={engine.search}
- filteredListings={engine.filteredListings}
+ showTotal={!engine.isLoading && !engine.error}
  title={title || (mode === 'mine' ? t('my_listings', 'İlanlarım') : t('browse_listings', 'İlanlara Gözat'))}
  extraActions={extraActions}
  topSlot={topSlot}
  >
- {({ filteredListings, searchTerm, searchMode }) => (
  <ListingsContent
  isLoading={engine.isLoading}
- filteredListings={filteredListings}
+ listings={engine.listings}
  error={engine.error}
+ onRetry={engine.refresh}
  totalPages={engine.totalPages}
  currentPage={engine.currentPage}
  onPageChange={engine.handlePageChange}
@@ -67,15 +61,12 @@ const ListingsModuleLayout = ({
  onResetFilters={engine.resetFilters}
  updateFilters={engine.updateFilters}
  hasActiveFilters={engine.hasActiveFilters}
- searchTerm={searchTerm}
- searchMode={searchMode}
- onListingChanged={handleListingChanged}
+ onListingChanged={engine.refresh}
  isSelectable={isSelectable}
  selectedIds={selectedIds}
  onToggleSelect={onToggleSelect}
  sortable={mode !== 'mine'}
  />
- )}
  </ListingsNavigation>
  </div>
  </div>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ImageOff, X } from 'lucide-react';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed.js';
 import { formatCurrency } from '../../common/formatters.js';
+import { optimizeCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
 import { ROUTES } from '../../common/constants/routes.js';
 
 // Horizontal strip of listings this browser opened recently (localStorage). Renders nothing when empty.
@@ -16,7 +17,7 @@ const RecentlyViewedSection = ({ currentListingId = null, className = '' }) => {
   return (
     <section className={className} aria-labelledby="recently-viewed-title">
       <div className="mb-3 flex items-center justify-between gap-4">
-        <h2 id="recently-viewed-title" className="text-base font-semibold text-text-primary">
+        <h2 id="recently-viewed-title" className="text-lg font-semibold text-text-primary">
           {t('recently_viewed_listings', 'Son İncelediğiniz İlanlar')}
         </h2>
         <button
@@ -33,11 +34,11 @@ const RecentlyViewedSection = ({ currentListingId = null, className = '' }) => {
           <li key={item.id} className="relative w-40 shrink-0 snap-start sm:w-44">
             <Link
               to={ROUTES.LISTING_DETAIL(item.id)}
-              className="group block overflow-hidden rounded border border-border-light bg-background-primary shadow-sm transition duration-150 hover:border-border hover:shadow-md"
+              className="group block overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm transition duration-150 hover:border-border hover:shadow-md"
             >
               <div className="flex h-28 items-center justify-center bg-background-tertiary">
                 {item.coverImage ? (
-                  <img src={item.coverImage} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img src={optimizeCloudinaryUrl(item.coverImage, { width: 400 })} alt="" loading="lazy" className="h-full w-full object-cover" />
                 ) : (
                   <ImageOff className="h-5 w-5 text-text-muted" strokeWidth={1.5} aria-hidden />
                 )}

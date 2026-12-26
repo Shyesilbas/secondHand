@@ -117,7 +117,6 @@ const AgreementsPage = () => {
             titleAs="h2"
             title={t('no_required_agreements', 'Gerekli sözleşme yok')}
             description={t('this_section_has_no_required_agreements_', 'Bu bölüm için gerekli sözleşme bulunmuyor.')}
-            className="shadow-sm"
           />
         ) : (
           <AgreementsList

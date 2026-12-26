@@ -21,7 +21,7 @@ const Toast = ({
  return () => clearTimeout(timer);
  }, [autoClose, autoCloseDelay, onClose]);
  if (!visible) return null;
- return <div className="flex items-start gap-3 min-w-72 max-w-sm p-4 bg-background-primary rounded border border-border shadow-sm" role="alert">
+ return <div className="flex items-start gap-3 min-w-72 max-w-sm p-4 bg-background-primary rounded-md border border-border shadow-sm" role="alert">
  <CheckCircleIcon className="h-5 w-5 shrink-0 text-status-success" strokeWidth={1.5} aria-hidden />
  <div className="flex-1 min-w-0">
  {title && <p className="text-sm font-semibold text-text-primary">{title}</p>}

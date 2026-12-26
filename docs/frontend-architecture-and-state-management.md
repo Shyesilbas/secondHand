@@ -41,12 +41,16 @@ Uygulamadaki tüm rotalar erişim izinlerine göre üç temel guard bileşeni il
 
 İlk açılışta yalnızca ana sayfa (`HomePage`) iner. Diğer sayfalar, admin paneli ve büyük modal'lar ayrı chunk'tır (`React.lazy`); `LazyOutlet` sayfa inerken layout'u ekranda tutar. Sözlükler de dil başına ayrı chunk'tır, ziyaretçi yalnızca ekrandaki dili indirir (`src/i18n.js`). Bundle raporu: `ANALYZE=1 npm run build` (`stats.html`).
 
+**Sayfa kaydırması (`ScrollManager`):** Yeni bir path en üstten açılır; Geri, İleri ve sayfa yenileme, o geçmiş kaydının bırakıldığı konuma döner. Yalnızca query parametresi değiştiğinde (filtre, sekme, sayfa) kaydırmaya karışmaz.
+
 ---
 
 ## 3. Sunucu Durumu Yönetimi: TanStack React Query v5
 
 Frontend mimarisinde sunucu verileri (server-state) ile arayüz durumları (UI-state) kesin sınırlarla ayrılmıştır:
 - **Kural:** Sunucudan dönen veriler hiçbir zaman yerel `useState` veya React Context içine kopyalanmaz. Tüm sunucu etkileşimi React Query üzerinden yürütülür.
+
+- **Liste state'i URL'dedir:** İlan listelerinde kategori, filtre, sıralama, arama ve sayfa yalnızca adreste tutulur (`filterUrlParams.js`, `useListingFilters`). Böylece Geri tuşu, yenileme ve paylaşılan link aynı listeyi açar. Parametreler: [`listing/README.md`](../secondhand-frontend/src/listing/README.md).
 
 ### 3.1. Query Key Disiplini
 Tüm key'ler tek dosyada üretilir: `secondhand-frontend/src/common/constants/queryKeys.js` (`QUERY_KEYS`); admin paneli kendi `ADMIN_QUERY_KEYS` dosyasını kullanır. Her entity'nin bir `all` kökü vardır; liste ve detay key'leri bu kökten türer, bu yüzden `QUERY_KEYS.listings.all` invalidate edildiğinde altındaki her şey yenilenir. Elle yazılmış key dizisi ESLint hatasıdır, çünkü yanlış yazılan bir key sessizce hiçbir query ile eşleşmez. Hangi modülün hangi key'i okuduğu modül README'sindeki "React Query Keys" tablosundadır.
@@ -104,13 +108,13 @@ Login, register, OAuth complete, forgot/reset password ve refresh endpoint'lerin
 
 `localStorage` (`user` key'i) sayfa yenilendiğinde oturum state'ini hızlı göstermek için kullanıcı nesnesini saklar. `tokenStorage.setUser` bir whitelist değil, blacklist uygular: `password`, `accessToken`, `refreshToken`, `token` alanlarını ve adında `password`, `token`, `secret` veya `key` geçen her alanı siler; geri kalan tüm alanlar saklanır. Yeni hassas alan eklerken bu isim kuralına uyun.
 
-Tarayıcıda kullanılan tüm storage key'leri `src/common/constants/storageKeys.js` (`STORAGE_KEYS`) içindedir; elle yazılmış key ESLint hatasıdır.
+Tarayıcıda kullanılan tüm storage key'leri `src/common/constants/storageKeys.js` (`STORAGE_KEYS`) içindedir; elle yazılmış key ESLint hatasıdır. Kişiye ait içerik saklayan key'ler (örneğin yarım kalan ilan formu, `listingDraft`) kullanıcı id'si içerir; aynı tarayıcıda oturum açan başka bir hesap bu veriyi görmez.
 
 ---
 
 ## 6. Tasarım Sistemi
 
-Kurallar (radius tavanı, token'lar, emoji yasağı, dört veri durumu) tek yerde tutulur: `restrained-ui-design-standard` skill'i ve `src/common/theme/theme.js`. Bu doküman onları tekrar etmez.
+Kurallar (iç içe kutu yok, token'lar, emoji yasağı, dört veri durumu) tek yerde tutulur: `restrained-ui-design-standard` skill'i ve `src/common/theme/theme.js`. Bu doküman onları tekrar etmez.
 
 ---
 

@@ -117,8 +117,8 @@ const ChatPage = ({ embedded = false }) => {
     <div
       className={
         embedded
-          ? 'flex h-full min-h-0 w-full flex-col overflow-hidden rounded border border-border-light bg-background-primary shadow-sm'
-          : 'flex min-h-0 flex-1 flex-col overflow-hidden rounded border border-border-light bg-background-primary shadow-sm'
+          ? 'flex h-full min-h-0 w-full flex-col overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm'
+          : 'flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm'
       }
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:grid lg:grid-cols-12">
@@ -177,7 +177,6 @@ const ChatPage = ({ embedded = false }) => {
                   'choose_a_chat_from_the_sidebar_to_start_',
                   'Mesajlaşmaya başlamak için kenar çubuğundan bir sohbet seçin. Görüşmeleriniz burada görünecek.'
                 )}
-                className="border-0"
               />
             </div>
           )}

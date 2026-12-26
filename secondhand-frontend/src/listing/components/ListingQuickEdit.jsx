@@ -1,109 +1,89 @@
 import { useTranslation } from "react-i18next";
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { listingService } from '../services/listingService.js';
 import { PriceInput } from '../../common/components/ui/PriceInput.jsx';
-import { Check, Loader2 } from 'lucide-react';
+import Button from '../../common/components/ui/Button.jsx';
+import { inputNormal } from '../../common/components/forms/inputStyles.js';
 import { NON_PURCHASABLE_TYPES } from '../types/index.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
-export const ListingQuickEdit = ({
-  listing,
-  onChanged,
-  showSuccess,
-  showError,
-  compact = false
-}) => {
+/** Stock and price of one listing with a single save; only the changed fields are sent. */
+export const ListingQuickEdit = ({ listing, onChanged, showSuccess, showError }) => {
   const { t } = useTranslation();
+  const qtyId = useId();
+  const priceId = useId();
   const [qty, setQty] = useState(String(listing.quantity ?? 0));
-  const [priceVal, setPriceVal] = useState(listing.price ?? 0);
-  const [savingQty, setSavingQty] = useState(false);
-  const [savingPrice, setSavingPrice] = useState(false);
+  const [price, setPrice] = useState(listing.price ?? 0);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setQty(String(listing.quantity ?? 0));
   }, [listing.quantity]);
 
   useEffect(() => {
-    setPriceVal(listing.price ?? 0);
+    setPrice(listing.price ?? 0);
   }, [listing.price]);
 
   const showQty = !NON_PURCHASABLE_TYPES.includes(listing?.type);
+  const nextQty = parseInt(qty, 10);
+  const nextPrice = Number(price);
+  const qtyChanged = showQty && String(qty) !== String(listing.quantity ?? 0);
+  const priceChanged = nextPrice !== Number(listing.price ?? 0);
+  const valid = (!qtyChanged || (Number.isFinite(nextQty) && nextQty >= 1)) && (!priceChanged || (Number.isFinite(nextPrice) && nextPrice >= 0));
+  const canSave = !saving && valid && (qtyChanged || priceChanged);
 
-  const save = useCallback(async (field, value) => {
-    const num = field === 'quantity' ? parseInt(value, 10) : typeof value === 'number' ? value : parseFloat(String(value).replace(',', '.'));
-    if (!Number.isFinite(num) || field === 'quantity' && num < 1 || field === 'price' && num < 0) return;
-    field === 'quantity' ? setSavingQty(true) : setSavingPrice(true);
+  const save = useCallback(async () => {
+    if (!canSave) return;
+    setSaving(true);
     try {
-      if (field === 'quantity') await listingService.updateQuantity(listing.id, num);
-      else await listingService.updatePrice(listing.id, num);
-      showSuccess(t('updated_title', 'Güncellendi'), field === 'quantity' ? t('listing_stock_updated', 'Stok adedi güncellendi.') : t('listing_price_updated', 'Fiyat güncellendi.'));
-      onChanged?.();
+      if (qtyChanged) await listingService.updateQuantity(listing.id, nextQty);
+      if (priceChanged) await listingService.updatePrice(listing.id, nextPrice);
+      showSuccess(
+        t('updated_title', 'Güncellendi'),
+        qtyChanged ? t('listing_stock_updated', 'Stok adedi güncellendi.') : t('listing_price_updated', 'Fiyat güncellendi.')
+      );
     } catch (e) {
       showError(t('update_failed_title', 'Güncellenemedi'), getErrorMessage(e, t('listing_update_failed', 'İlan güncellenemedi.')));
     } finally {
-      setSavingQty(false);
-      setSavingPrice(false);
+      // Refetch after a failure too: the stock may already be saved when the price is refused.
+      onChanged?.();
+      setSaving(false);
     }
-  }, [listing.id, onChanged, showSuccess, showError, t]);
+  }, [canSave, qtyChanged, priceChanged, nextQty, nextPrice, listing.id, onChanged, showSuccess, showError, t]);
 
-  const btnCls = `inline-flex items-center justify-center ${compact ? 'w-6 h-6' : 'w-7 h-7'} rounded-sm text-status-success-text bg-background-secondary hover:bg-secondary-200 hover:text-text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0`;
+  const onEnter = e => e.key === 'Enter' && save();
 
   return (
-    <div
-      className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0"
-      onClick={e => e.stopPropagation()}
-    >
+    <div className="flex items-center gap-2">
       {showQty && (
-        <div className="inline-flex items-center gap-1.5 bg-background-secondary px-2 py-1 rounded border border-border-light h-9">
-          <span className="text-xs font-medium text-text-muted select-none shrink-0">
-            {t("qty")}
-          </span>
+        <div className="w-20">
+          <label htmlFor={qtyId} className="sr-only">{t('qty')}</label>
           <input
+            id={qtyId}
             type="number"
             min={1}
             value={qty}
             onChange={e => setQty(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && save('quantity', qty)}
-            className="w-14 px-1.5 py-0.5 text-xs tabular-nums font-semibold text-text-primary text-center bg-background-primary rounded-sm border border-border-light outline-none focus:border-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            onKeyDown={onEnter}
+            title={t('qty')}
+            className={`${inputNormal} tabular-nums`}
           />
-          <button
-            type="button"
-            onClick={() => save('quantity', qty)}
-            disabled={savingQty || String(qty) === String(listing.quantity)}
-            className={btnCls}
-            title={t("save_quantity")}
-          >
-            {savingQty ? <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} /> : <Check className="w-3.5 h-3.5" strokeWidth={1.5} />}
-          </button>
         </div>
       )}
-
-      <div className="inline-flex items-center gap-1.5 bg-background-secondary px-2 py-1 rounded border border-border-light h-9">
-        <span className="text-xs font-medium text-text-muted select-none shrink-0">
-          {t("price")}
-        </span>
-        <div className="relative flex items-center">
-          <PriceInput
-            value={priceVal}
-            onChange={n => setPriceVal(p => n != null ? n : p)}
-            onKeyDown={e => e.key === 'Enter' && save('price', priceVal)}
-            compact={compact}
-            className="w-28 pl-2 pr-9 py-0.5 text-xs tabular-nums font-semibold text-text-primary bg-background-primary rounded-sm border border-border-light focus:ring-0 focus:border-primary"
-          />
-          <span className="absolute right-2 text-xs font-medium text-text-muted pointer-events-none select-none">
-            {listing.currency || 'TRY'}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => save('price', priceVal)}
-          disabled={savingPrice || priceVal === listing.price}
-          className={btnCls}
-          title={t("save_price")}
-        >
-          {savingPrice ? <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} /> : <Check className="w-3.5 h-3.5" strokeWidth={1.5} />}
-        </button>
+      <div className="w-32">
+        <label htmlFor={priceId} className="sr-only">{t('price')}</label>
+        <PriceInput
+          id={priceId}
+          value={price}
+          onChange={n => setPrice(p => (n != null ? n : p))}
+          onKeyDown={onEnter}
+          title={`${t('price')} (${listing.currency || 'TRY'})`}
+          className="tabular-nums"
+        />
       </div>
+      <Button size="sm" onClick={save} disabled={!canSave}>
+        {saving ? t('saving', 'Kaydediliyor...') : t('save', 'Kaydet')}
+      </Button>
     </div>
   );
 };

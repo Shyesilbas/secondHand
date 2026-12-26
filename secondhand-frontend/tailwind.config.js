@@ -179,9 +179,17 @@ export default {
         slower: theme.transitions.slower,
       },
       zIndex: theme.zIndex,
+      // Entrances for dialogs, sheets and floating bars; use with motion-safe:.
+      keyframes: {
+        'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+        'sheet-in': { from: { opacity: '0', transform: 'translateY(16px)' }, to: { opacity: '1', transform: 'none' } },
+      },
+      animation: { 'fade-in': 'fade-in 150ms ease-out', 'sheet-in': 'sheet-in 220ms cubic-bezier(0.16, 1, 0.3, 1)' },
       // Named ratios for image frames and the icon stroke from restrained-ui-design-standard, so pages need no arbitrary values.
       aspectRatio: { '4/3': '4 / 3', '3/4': '3 / 4', '16/10': '16 / 10', '16/11': '16 / 11' },
       strokeWidth: { 1.5: '1.5' },
+      // Columns that stick below the header (4rem), or below the header and the category bar (another 3rem).
+      height: { 'below-header': 'calc(100dvh - 4rem)', 'below-categories': 'calc(100dvh - 7rem)' },
       // Listing grids fill by card width (about 216-240px), so columns follow the space left by the filter sidebar.
       gridTemplateColumns: { listing: 'repeat(auto-fill, minmax(13.5rem, 1fr))' },
       fontFamily: theme.typography.fontFamily,

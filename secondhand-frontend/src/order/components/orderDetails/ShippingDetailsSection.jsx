@@ -85,7 +85,7 @@ export const ShippingDetailsSection = React.memo(({
             <div>
               <p className="text-sm text-text-tertiary">{t('tracking_number', 'Takip Numarası')}</p>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <span className="break-all rounded-sm bg-background-secondary px-2 py-1 font-mono text-xs tabular-nums text-text-primary">
+                <span className="break-all text-sm font-medium tabular-nums text-text-primary">
                   {shipping.trackingNumber}
                 </span>
                 {useInternalLinks ? (
@@ -131,7 +131,7 @@ export const ShippingDetailsSection = React.memo(({
           )}
 
           {!shipping.trackingNumber && shipping.status === 'PENDING' && (
-            <div className="flex items-start gap-2.5 rounded bg-background-secondary p-3">
+            <div className="flex items-start gap-2.5">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
               <p className="text-sm text-text-secondary">
                 {internalTracking?.isSellerView
@@ -144,7 +144,7 @@ export const ShippingDetailsSection = React.memo(({
       </div>
 
       {hasDeliveryAddress ? (
-        <div className="mt-4 border-t border-border-light pt-4">
+        <div className="mt-4">
           <p className="text-sm text-text-tertiary">{t('teslimat_adresi', 'Teslimat adresi')}</p>
           {addrLine1 ? <p className="mt-1 text-sm font-medium text-text-primary">{addrLine1}</p> : null}
           {addrLine2 ? (

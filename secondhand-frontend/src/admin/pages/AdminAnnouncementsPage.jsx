@@ -340,11 +340,12 @@ const AdminAnnouncementsPage = () => {
             </p>
 
             {lastCommissionCount !== null && (
-              <Alert variant="info">
-                {t('admin_commission_last_result', 'Son tetiklemede {{count}} kullanıcı kuyruğa alındı.', {
+              <Alert
+                type="success"
+                message={t('admin_commission_last_result', 'Son tetiklemede {{count}} kullanıcı kuyruğa alındı.', {
                   count: lastCommissionCount,
-                })}
-              </Alert>
+                  })}
+              />
             )}
           </div>
 
@@ -364,6 +365,21 @@ const AdminAnnouncementsPage = () => {
         onClose={broadcastMutation.isPending ? undefined : () => setConfirmBroadcastOpen(false)}
         title={t('admin_broadcast_confirm_title', 'Sistem Bildirimini Onayla')}
         size="sm"
+        footer={
+          <>
+            <Button
+              variant="secondary"
+
+              onClick={() => setConfirmBroadcastOpen(false)}
+              disabled={broadcastMutation.isPending}
+            >
+              {t('cancel', 'Vazgeç')}
+            </Button>
+            <Button variant="primary" onClick={sendBroadcast} disabled={broadcastMutation.isPending}>
+              {broadcastMutation.isPending ? t('sending', 'Gönderiliyor...') : t('admin_broadcast_submit', 'Tüm Kullanıcılara Yayınla')}
+            </Button>
+          </>
+        }
       >
         <div className="space-y-4">
           <p className="text-sm text-text-secondary">
@@ -372,22 +388,9 @@ const AdminAnnouncementsPage = () => {
               'Bu bildirim tüm kullanıcılara gönderilecek ve geri alınamaz. Devam etmek istiyor musunuz?'
             )}
           </p>
-          <div className="rounded-md bg-background-secondary p-3 space-y-1">
+          <div className="space-y-1 border-l-2 border-border pl-4">
             <p className="text-sm font-medium text-text-primary">{title.trim()}</p>
             <p className="text-sm text-text-secondary">{message.trim()}</p>
-          </div>
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border-light">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setConfirmBroadcastOpen(false)}
-              disabled={broadcastMutation.isPending}
-            >
-              {t('cancel', 'Vazgeç')}
-            </Button>
-            <Button variant="primary" size="sm" onClick={sendBroadcast} disabled={broadcastMutation.isPending}>
-              {broadcastMutation.isPending ? t('sending', 'Gönderiliyor...') : t('admin_broadcast_submit', 'Tüm Kullanıcılara Yayınla')}
-            </Button>
           </div>
         </div>
       </Modal>
@@ -397,6 +400,26 @@ const AdminAnnouncementsPage = () => {
         onClose={commissionMutation.isPending ? undefined : () => setConfirmCommissionOpen(false)}
         title={t('admin_commission_confirm_title', 'Komisyon Duyurusunu Onayla')}
         size="sm"
+        footer={
+          <>
+            <Button
+              variant="secondary"
+
+              onClick={() => setConfirmCommissionOpen(false)}
+              disabled={commissionMutation.isPending}
+            >
+              {t('cancel', 'Vazgeç')}
+            </Button>
+            <Button
+              variant="primary"
+
+              onClick={() => commissionMutation.mutate()}
+              disabled={commissionMutation.isPending}
+            >
+              {commissionMutation.isPending ? t('sending', 'Gönderiliyor...') : t('confirm', 'Onayla')}
+            </Button>
+          </>
+        }
       >
         <div className="space-y-4">
           <p className="text-sm text-text-secondary">
@@ -405,24 +428,6 @@ const AdminAnnouncementsPage = () => {
               'Aktif kullanıcılara tek seferlik komisyon ve ücret tablosu e-postası gönderilecek. Devam etmek istiyor musunuz?'
             )}
           </p>
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border-light">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setConfirmCommissionOpen(false)}
-              disabled={commissionMutation.isPending}
-            >
-              {t('cancel', 'Vazgeç')}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => commissionMutation.mutate()}
-              disabled={commissionMutation.isPending}
-            >
-              {commissionMutation.isPending ? t('sending', 'Gönderiliyor...') : t('confirm', 'Onayla')}
-            </Button>
-          </div>
         </div>
       </Modal>
     </div>

@@ -116,7 +116,7 @@ const FavoritesPage = () => {
 
         {activeTab === FAVORITES_PAGE_TABS.FAVORITES && (
           isLoading ? (
-            <ListingGrid listings={[]} isLoading error={null} />
+            <ListingGrid listings={[]} isLoading />
           ) : error ? (
             <ErrorState
               title={t('favorites_load_failed', 'Favoriler yüklenemedi')}
@@ -137,7 +137,7 @@ const FavoritesPage = () => {
             />
           ) : (
             <>
-              <ListingGrid listings={favoritedListings} isLoading={false} error={null} />
+              <ListingGrid listings={favoritedListings} isLoading={false} />
               {pagination.totalPages > 1 && (
                 <Card padding="none" className="mt-6 overflow-hidden">
                   <Pagination

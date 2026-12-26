@@ -2,7 +2,7 @@ import Pagination from '../../common/components/ui/Pagination.jsx';
 
 // Table shell used by every admin list: white card, light header row, dividers, pagination below.
 const AdminTable = ({ columns, children, page, totalPages, onPageChange }) => (
-  <div className="overflow-hidden rounded border border-border-light bg-background-primary shadow-sm">
+  <div className="overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm">
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
         <thead>

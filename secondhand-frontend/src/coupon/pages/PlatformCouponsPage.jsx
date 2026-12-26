@@ -1,9 +1,10 @@
 import PageContainer from '@/common/components/layout/PageContainer';
+import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import { useTranslation } from "react-i18next";
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ExternalLink, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ExternalLink, RefreshCw, Ticket } from 'lucide-react';
 import { ROUTES } from '../../common/constants/routes.js';
 import { formatCurrency, formatDateTime } from '../../common/formatters.js';
 import { couponService } from '../../cart/services/couponService.js';
@@ -51,7 +52,7 @@ const PlatformCouponsPage = () => {
     const loading = tab === TABS.ACTIVE ? activeQ.isLoading : participationsQ.isLoading;
     const error = tab === TABS.ACTIVE ? activeQ.error : participationsQ.error;
     const ordersHref = orderId => orderId != null ? `${ROUTES.MY_ORDERS}?orderId=${encodeURIComponent(String(orderId))}` : null;
-    const tableShell = 'rounded border border-border-light bg-background-primary shadow-sm overflow-hidden';
+    const tableShell = 'rounded-md border border-border-light bg-background-primary shadow-sm overflow-hidden';
     return <div>
         <PageContainer className="py-8">
             <div className="mb-4">
@@ -103,12 +104,12 @@ const PlatformCouponsPage = () => {
                 />
             )}
 
-            {!loading && !error && tab === TABS.ACTIVE && activeList.length === 0 && <div className="rounded border border-dashed border-border-light bg-background-primary px-6 py-12 text-center text-sm text-text-secondary">{t("u_an_size_atanm_kullan_labilir_kupon_yok")}</div>}
+            {!loading && !error && tab === TABS.ACTIVE && activeList.length === 0 && <EmptyState icon={Ticket} title={t("u_an_size_atanm_kullan_labilir_kupon_yok")} />}
 
-            {!loading && !error && tab === TABS.PARTICIPATED && participationsList.length === 0 && <div className="rounded border border-dashed border-border-light bg-background-primary px-6 py-12 text-center text-sm text-text-secondary">{t("hen_z_bir_sipari_te_kupon_kullanmad_n_z")}</div>}
+            {!loading && !error && tab === TABS.PARTICIPATED && participationsList.length === 0 && <EmptyState icon={Ticket} title={t("hen_z_bir_sipari_te_kupon_kullanmad_n_z")} />}
 
             {!loading && !error && tab === TABS.ACTIVE && activeList.length > 0 && <ul className="space-y-3">
-                {activeList.map(c => <li key={c.id} className="flex flex-col gap-4 rounded border border-border-light bg-background-primary p-5 shadow-sm sm:flex-row sm:items-center">
+                {activeList.map(c => <li key={c.id} className="flex flex-col gap-4 rounded-md border border-border-light bg-background-primary p-5 shadow-sm sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                             <span className="text-lg font-semibold tabular-nums text-text-price">{formatCouponDiscount(c)}</span>

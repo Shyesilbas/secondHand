@@ -64,3 +64,33 @@ export const OptionToggle = ({ name, checked, onChange, label, description, chil
     </span>
   </label>
 );
+
+/** One radio choice with a title and an optional explanation; the tile itself is the control. */
+export const ChoiceTile = ({ name, checked, onSelect, title, description, disabled = false }) => (
+  <label
+    className={`flex items-start gap-3 rounded border p-3.5 text-sm transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus ${
+      checked ? 'border-accent-teal bg-accent-teal-50 ring-1 ring-accent-teal' : 'border-border'
+    } ${disabled ? 'opacity-60' : `cursor-pointer ${checked ? '' : 'hover:border-card-border-hover'}`}`}
+  >
+    <input type="radio" name={name} checked={checked} disabled={disabled} onChange={onSelect} className="mt-0.5 h-4 w-4 shrink-0 accent-accent-teal focus:outline-none" />
+    <span className="min-w-0">
+      <span className="block font-medium text-text-primary">{title}</span>
+      {description && <span className="mt-0.5 block text-text-secondary">{description}</span>}
+    </span>
+  </label>
+);
+
+/** Toggle chip for short options: presets, types, scopes. */
+export const Chip = ({ selected, onClick, disabled = false, children }) => (
+  <button
+    type="button"
+    aria-pressed={selected}
+    disabled={disabled}
+    onClick={onClick}
+    className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 ${
+      selected ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800' : 'border-border text-text-secondary hover:border-card-border-hover hover:text-text-primary'
+    }`}
+  >
+    {children}
+  </button>
+);

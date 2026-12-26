@@ -7,13 +7,16 @@ import { useNotification } from '../../../notification/NotificationContext.jsx';
 import UnifiedSearchBar from '../search/UnifiedSearchBar.jsx';
 import HeaderAuthActions from './header/HeaderAuthActions.jsx';
 import HeaderGuestActions from './header/HeaderGuestActions.jsx';
+import HeaderMobileMenu from './header/HeaderMobileMenu.jsx';
+import { HEADER_ATTENTION_DOT_CLASS, headerIconTriggerClass } from './header/HeaderIconButton.jsx';
+import { useOrderAttention } from './header/useOrderAttention.js';
 import LanguageSwitcher from './header/LanguageSwitcher.jsx';
 import ThemeToggle from './header/ThemeToggle.jsx';
 import CategorySubHeader from './header/CategorySubHeader.jsx';
 import { useDropdownManager } from '../../hooks/useDropdownManager.js';
 import { useClickOutside } from '../../hooks/useClickOutside.js';
 import { useBadgeCounts } from '../../hooks/useBadgeCounts.js';
-import { AlertTriangle, Plus } from 'lucide-react';
+import { AlertTriangle, Menu, Plus, X } from 'lucide-react';
 import BrandMark from './BrandMark.jsx';
 import { buttonClasses } from '../ui/Button.jsx';
 
@@ -65,6 +68,9 @@ const Header = () => {
     userId: user?.id
   });
 
+  const attention = useOrderAttention(orderCount);
+  const MenuIcon = mobileMenuOpen ? X : Menu;
+
   const handleLogout = async () => {
     notification.showConfirmation(
       t('sign_out', 'Çıkış Yap'),
@@ -97,7 +103,7 @@ const Header = () => {
       {/* Fixed height and one light bottom border so scroll never flickers or shifts content. */}
       <header className="sticky top-0 z-dropdown w-full border-b border-border-light bg-background-primary">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between gap-4">
+          <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
             {/* Brand + Desktop Nav */}
             <div className="flex items-center gap-3">
               <BrandMark />
@@ -125,17 +131,17 @@ const Header = () => {
 
             {/* Right Actions */}
             <div className="flex items-center gap-1">
-              <ThemeToggle />
-              <LanguageSwitcher />
+              <div className="hidden items-center gap-1 lg:flex">
+                <ThemeToggle />
+                <LanguageSwitcher />
+              </div>
               {isAuthenticated ? (
                 <HeaderAuthActions
                   user={user}
                   emailCount={emailCount}
                   chatCount={chatCount}
                   cartCount={cartCount}
-                  orderCount={orderCount}
-                  mobileMenuOpen={mobileMenuOpen}
-                  onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
+                  attention={attention}
                   paymentsMenuOpen={paymentsMenuOpen}
                   listingsMenuOpen={listingsMenuOpen}
                   profileMenuOpen={profileMenuOpen}
@@ -154,6 +160,16 @@ const Header = () => {
               ) : (
                 <HeaderGuestActions />
               )}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-expanded={mobileMenuOpen}
+                aria-label={mobileMenuOpen ? t('close_menu', 'Menüyü kapat') : t('open_menu', 'Menüyü aç')}
+                className={`lg:hidden ${headerIconTriggerClass(mobileMenuOpen)}`}
+              >
+                <MenuIcon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
+                {attention.needsAttention && !mobileMenuOpen && <span className={HEADER_ATTENTION_DOT_CLASS} aria-hidden />}
+              </button>
             </div>
           </div>
         </div>
@@ -165,35 +181,16 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Mobile Nav Drawer Row */}
-        {isAuthenticated && mobileMenuOpen && (
-          <nav
-            aria-label={t('primary_navigation', 'Ana gezinme')}
-            className="border-t border-border-light bg-background-primary lg:hidden"
-          >
-            <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-6">
-              <Link
-                to={ROUTES.LISTINGS_PREFILTER}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`${buttonClasses('secondary', 'md')} flex-1`}
-              >
-                {t('categories', 'Kategoriler')}
-              </Link>
-              <Link
-                to={ROUTES.LISTINGS_PREFILTER_CREATE}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`${buttonClasses('primary', 'md')} flex-1`}
-              >
-                <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                {t('sell', 'Sat')}
-              </Link>
-            </div>
-          </nav>
+        {mobileMenuOpen && (
+          <HeaderMobileMenu
+            isAuthenticated={isAuthenticated}
+            statuses={attention.statuses}
+            onClose={() => setMobileMenuOpen(false)}
+          />
         )}
-
-        {/* Direct Category Navigation SubHeader Bar */}
-        <CategorySubHeader />
       </header>
+
+      <CategorySubHeader />
     </>
   );
 };

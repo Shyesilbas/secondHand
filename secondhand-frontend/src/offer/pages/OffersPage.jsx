@@ -117,12 +117,11 @@ const OffersPage = () => {
   if (active.isLoading) {
     body = <RowsSkeleton />;
   } else if (error) {
-    body = <ErrorState bordered={false} title={t('offers_load_failed', 'Teklifler yüklenemedi.')} description={error} onRetry={() => active.refetch()} />;
+    body = <ErrorState title={t('offers_load_failed', 'Teklifler yüklenemedi.')} description={error} onRetry={() => active.refetch()} />;
   } else if (items.length === 0) {
     body = (
       <EmptyState
         icon={Handshake}
-        className="border-0"
         title={t(activeTab === OFFER_TABS.MADE ? 'offers_empty_made' : 'offers_empty_received')}
         description={t('when_you_send_or_receive_offers_they_wil')}
         primaryAction={activeTab === OFFER_TABS.MADE ? { label: t('browse_all_listings'), onClick: () => navigate(ROUTES.LISTINGS) } : undefined}
@@ -131,7 +130,6 @@ const OffersPage = () => {
   } else if (visible.length === 0) {
     body = (
       <EmptyState
-        className="border-0"
         title={t('no_offers_match_your_filters')}
         description={t('offers_filter_page_hint', 'Filtreler bu sayfadaki teklifleri daraltır.')}
         primaryAction={{ label: t('clear_filters'), onClick: clearFilters }}
@@ -216,7 +214,7 @@ const OffersPage = () => {
           </div>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded border border-border-light bg-background-primary shadow-sm">
+        <div className="mt-4 overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm">
           {body}
         </div>
 

@@ -12,12 +12,12 @@ import logger from '../../../common/utils/logger.js';
 
 // One review tile (delivery or payment): label row with an optional action, then the details.
 const ReviewTile = ({ title, action, children }) => (
-  <div className="flex flex-col rounded bg-background-secondary p-4">
+  <div className="flex flex-col">
     <div className="flex min-h-6 items-center justify-between gap-3">
       <p className="text-sm font-medium text-text-secondary">{title}</p>
       {action}
     </div>
-    <div className="mt-3 space-y-0.5 text-sm text-text-primary">{children}</div>
+    <div className="mt-2 space-y-0.5 text-sm text-text-primary">{children}</div>
   </div>
 );
 

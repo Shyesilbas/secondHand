@@ -249,10 +249,9 @@ const CheckoutAddressStep = ({
           action={hasAddresses ? addAddressButton : null}
         >
           {!hasAddresses ? (
-            <div className="rounded bg-background-secondary p-6 text-center">
-              <p className="text-sm font-medium text-text-primary">{t('no_saved_addresses', 'Kayıtlı adres yok.')}</p>
-              <p className="mt-1 text-sm text-text-secondary">{t('checkout_add_first_address', 'Siparişi tamamlamak için bir adres ekle.')}</p>
-              <Button size="sm" className="mt-4" onClick={() => setIsAddAddressModalOpen(true)}>
+            <div>
+              <p className="text-sm text-text-secondary">{t('checkout_add_first_address', 'Siparişi tamamlamak için bir adres ekle.')}</p>
+              <Button size="sm" className="mt-3" onClick={() => setIsAddAddressModalOpen(true)}>
                 <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                 <span>{t('add_address', 'Adres Ekle')}</span>
               </Button>

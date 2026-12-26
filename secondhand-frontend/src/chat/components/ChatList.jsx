@@ -116,7 +116,6 @@ const ChatList = ({
                 ? { label: t('browse_listings', 'İlanlara Gözat'), onClick: onBrowseListings }
                 : undefined
             }
-            className="border-0 py-12"
           />
         ) : filteredChatRooms.length === 0 ? (
           <EmptyState

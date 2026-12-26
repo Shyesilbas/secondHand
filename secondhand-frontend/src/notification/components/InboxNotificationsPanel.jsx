@@ -55,7 +55,7 @@ const InboxNotificationsPanel = () => {
   } else if (isError) {
     content = (
       <div className="p-4">
-        <ErrorState size="compact" bordered={false} title={t('notifications_load_failed', 'Bildirimler yüklenemedi')} onRetry={refetch} />
+        <ErrorState size="compact" title={t('notifications_load_failed', 'Bildirimler yüklenemedi')} onRetry={refetch} />
       </div>
     );
   } else if (notifications.length === 0) {
@@ -125,7 +125,7 @@ const InboxNotificationsPanel = () => {
       </header>
 
       <div
-        className="min-h-0 flex-1 overflow-y-auto rounded border border-border-light bg-background-primary shadow-sm"
+        className="min-h-0 flex-1 overflow-y-auto rounded-md border border-border-light bg-background-primary shadow-sm"
         aria-busy={isLoading}
       >
         {content}

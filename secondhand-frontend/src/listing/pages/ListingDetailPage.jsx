@@ -12,12 +12,15 @@ import { listingStatusLabel } from '../../ai/utils/auraListingContext.js';
 import { trackView } from '../services/listingAddonService.js';
 import { getOrCreateSessionId } from '../../common/utils/sessionId.js';
 import { getListingFavoriteCount } from '../../favorites/favorites.js';
-import { ArrowLeft, BarChart3, ChevronRight, Sparkles } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Sparkles } from 'lucide-react';
 import Button, { buttonClasses } from '../../common/components/ui/Button.jsx';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import Alert from '../../common/components/ui/Alert.jsx';
+import { useLoginPrompt } from '../../auth/hooks/useLoginPrompt.js';
+import { useRestrictionFlags } from '../../complaint/hooks/useComplaints.js';
 import { useCart } from '../../cart/hooks/useCart.js';
+import { useNotification } from '../../notification/NotificationContext.jsx';
 import { formatCurrency } from '../../common/formatters.js';
 import AuraSummary from '../../common/components/AuraSummary.jsx';
 import ContactSellerButton from '../../chat/components/ContactSellerButton.jsx';
@@ -49,7 +52,7 @@ const discountPercent = (original, sale) => {
 
 /* ── Sub-components ──────────────────────────────────────── */
 
-const CARD = 'rounded border border-border-light bg-background-primary shadow-sm';
+const CARD = 'rounded-md border border-border-light bg-background-primary shadow-sm';
 
 // Mirrors the final geometry: gallery + sections on the left, buy box + seller card on the right.
 const DetailSkeleton = () => (
@@ -73,13 +76,15 @@ const DetailSkeleton = () => (
   </div>
 );
 
-const DetailError = ({ error }) => {
+// `error` is set when the request failed and can be retried; without it the listing does not exist any more.
+const DetailError = ({ error, onRetry }) => {
   const { t } = useTranslation();
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background-page p-4">
       <ErrorState
-        title={t("listing_unavailable", "İlan Kullanılamıyor")}
+        title={error ? t("listing_load_failed", "İlan yüklenemedi.") : t("listing_unavailable", "İlan Kullanılamıyor")}
         description={error || t("listing_unavailable_desc", "Bu ilan yayından kaldırılmış, satılmış veya silinmiş olabilir.")}
+        onRetry={onRetry}
         className="w-full max-w-md"
       />
       <Link to={ROUTES.LISTINGS} className={buttonClasses('secondary', 'sm')}>
@@ -91,7 +96,7 @@ const DetailError = ({ error }) => {
 };
 
 const DetailSection = ({ id, title, action, children }) => (
-  <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 p-5">
+  <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-32 p-5">
     <div className="mb-4 flex items-center justify-between gap-4">
       <h2 id={`${id}-title`} className="text-lg font-semibold text-text-primary">{title}</h2>
       {action}
@@ -113,8 +118,11 @@ const ListingDetailPage = () => {
   const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
   const [isInsightsOpen, setIsInsightsOpen] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const { showError } = useNotification();
   const [copiedLink, setCopiedLink] = useState(false);
-  const viewTrackedRef = useRef(false);
+  const trackedListingRef = useRef(null);
+  const promptLogin = useLoginPrompt();
+  const { canCheckout, canMakeOffers } = useRestrictionFlags();
 
   const { cartReservations, activeViewers } = useActiveReservationCount(listing?.id, {
     enablePolling: true,
@@ -143,16 +151,15 @@ const ListingDetailPage = () => {
 
   /* Track view */
   useEffect(() => {
-    if (listing && !viewTrackedRef.current && !isOwner) {
-      viewTrackedRef.current = true;
+    if (listing && trackedListingRef.current !== listing.id && !isOwner) {
+      trackedListingRef.current = listing.id;
       trackView(listing.id, getOrCreateSessionId(), navigator.userAgent);
     }
   }, [listing, isOwner]);
 
-  /* Collapse the description and scroll to top when navigating to another listing */
+  /* Collapse the description when navigating to another listing */
   useEffect(() => {
     setIsDescriptionExpanded(false);
-    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [id]);
 
   /* SEO */
@@ -178,7 +185,7 @@ const ListingDetailPage = () => {
         "@type": "Offer",
         "price": displayPrice?.toString(),
         "priceCurrency": listing.currency || "TRY",
-        "availability": listing.status === 'ACTIVE' ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+        "availability": listing.status === LISTING_STATUS.ACTIVE && Number(listing.quantity ?? 1) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
       }
     });
     return () => {
@@ -197,35 +204,40 @@ const ListingDetailPage = () => {
           url
         });
         return;
-      } catch {
-        // Share cancelled or not supported, fallback to clipboard
+      } catch (err) {
+        if (err?.name === 'AbortError') return; // The user closed the share sheet
       }
     }
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(url);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2200);
+      try {
+        await navigator.clipboard.writeText(url);
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2200);
+      } catch {
+        showError(null, t('copy_link_failed', 'Bağlantı kopyalanamadı.'), { toast: true });
+      }
     }
-  }, [listing?.title, t]);
+  }, [listing?.title, showError, t]);
 
   /* ── Render ──────────────────────────────────────────── */
 
   if (isLoading) return <DetailSkeleton />;
   if (notFound) return <DetailError />;
-  if (error) return <DetailError error={error} />;
+  if (error) return <DetailError error={error} onRetry={fetchListing} />;
   if (!listing) return null;
 
   const DetailsComponent = listingTypeRegistry[listing.type]?.detailsComponent;
   const isPurchasableType = !NON_PURCHASABLE_TYPES.includes(listing.type);
   const isActive = listing.status === LISTING_STATUS.ACTIVE;
-  const canPurchase = !isOwner && isPurchasableType && isActive;
   const typeLabel = t(`category_${String(listing.type).toLowerCase()}`, getListingTypeOptions().find(o => o.value === listing.type)?.label ?? listing.type);
   const locationLabel = [listing.district, listing.city].filter(Boolean).join(', ') || t('location_not_specified', 'Konum belirtilmedi');
   const shouldClampDescription = listing.description?.length > DESCRIPTION_CLAMP_CHARS;
 
   const stockCount = Number(listing.quantity);
   const hasStockInfo = listing.quantity != null && Number.isFinite(stockCount);
-  const stock = !hasStockInfo
+  const canPurchase = !isOwner && isPurchasableType && isActive && !(hasStockInfo && stockCount === 0);
+  // Vehicles and real estate are single items sold by contact, so a unit count says nothing there.
+  const stock = !hasStockInfo || !isPurchasableType
     ? null
     : stockCount === 0
       ? { dot: 'bg-text-muted', label: t('out_of_stock', 'Tükendi') }
@@ -238,13 +250,19 @@ const ListingDetailPage = () => {
     activeViewers > 0 && t('social_viewed_24h', { defaultValue: 'Son 24 saatte {{count}} kişi inceledi', count: activeViewers })
   ].filter(Boolean);
 
-  const handleCartClick = () => (itemIsInCart ? navigate(ROUTES.SHOPPING_CART) : addToCart(listing.id));
+  const hasReviews = Number(listing.reviewStats?.totalReviews ?? 0) > 0;
+
+  const handleCartClick = () => {
+    if (!isAuthenticated) promptLogin();
+    else if (itemIsInCart) navigate(ROUTES.SHOPPING_CART);
+    else addToCart(listing.id);
+  };
   const openAura = () => navigate(ROUTES.AURA_CHAT, { state: { listing } });
-  const openOffer = () => setIsOfferModalOpen(true);
+  const openOffer = () => (isAuthenticated ? setIsOfferModalOpen(true) : promptLogin());
   const showMobileBar = !isOwner;
 
   return (
-    <div className={`min-h-screen bg-background-page text-text-primary ${showMobileBar ? 'pb-28 lg:pb-16' : 'pb-16'}`}>
+    <div className="min-h-screen bg-background-page text-text-primary">
       {isOfferModalOpen && (
         <Suspense fallback={null}>
           <MakeOfferModal isOpen={isOfferModalOpen} onClose={() => setIsOfferModalOpen(false)} listing={listing} />
@@ -258,26 +276,21 @@ const ListingDetailPage = () => {
             listing={listing}
             displayPrice={displayPrice}
             isOwner={isOwner}
+            onListingPage
           />
         </Suspense>
       )}
 
-      <PageContainer className="pt-4">
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <nav className="flex min-w-0 items-center gap-1.5 text-sm text-text-tertiary" aria-label={t('breadcrumb', 'Sayfa yolu')}>
-            <Link to={ROUTES.LISTINGS} className="shrink-0 hover:text-text-primary transition-colors">
-              {t("all_listings", "Tüm ilanlar")}
-            </Link>
-            <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" strokeWidth={1.5} aria-hidden />
-            <Link to={`${ROUTES.LISTINGS}?category=${listing.type}`} className="shrink-0 text-text-secondary transition-colors hover:text-text-primary">{typeLabel}</Link>
-            <ChevronRight className="hidden h-4 w-4 shrink-0 text-text-muted md:block" strokeWidth={1.5} aria-hidden />
-            <span className="hidden truncate text-text-secondary md:inline" aria-current="page">{listing.title}</span>
-          </nav>
-          <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setIsInsightsOpen(true)}>
-            <BarChart3 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            <span>{t("market_insights", "Piyasa İçgörüleri")}</span>
-          </Button>
-        </div>
+      <PageContainer className="pb-16 pt-4">
+        <nav className="mb-4 flex min-w-0 items-center gap-1.5 text-sm text-text-tertiary" aria-label={t('breadcrumb', 'Sayfa yolu')}>
+          <Link to={ROUTES.LISTINGS} className="shrink-0 hover:text-text-primary transition-colors">
+            {t("all_listings", "Tüm ilanlar")}
+          </Link>
+          <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" strokeWidth={1.5} aria-hidden />
+          <Link to={`${ROUTES.LISTINGS}?category=${listing.type}`} className="shrink-0 text-text-secondary transition-colors hover:text-text-primary">{typeLabel}</Link>
+          <ChevronRight className="hidden h-4 w-4 shrink-0 text-text-muted md:block" strokeWidth={1.5} aria-hidden />
+          <span className="hidden truncate text-text-secondary md:inline" aria-current="page">{listing.title}</span>
+        </nav>
 
         {!isActive && (
           <div className="mb-4">
@@ -298,7 +311,7 @@ const ListingDetailPage = () => {
             <ListingGallery key={listing.id} images={images} title={listing.title} />
           </div>
 
-          <aside className="space-y-4 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start lg:sticky lg:top-28">
+          <aside className="space-y-4 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start lg:sticky lg:top-32">
             <ListingBuyBox
               listing={listing}
               locationLabel={locationLabel}
@@ -311,6 +324,7 @@ const ListingDetailPage = () => {
               cartReservations={cartReservations}
               cart={{ onClick: handleCartClick, isAdding: isAddingToCart, isInCart: itemIsInCart }}
               onMakeOffer={openOffer}
+              onShowInsights={() => setIsInsightsOpen(true)}
               onShare={handleShare}
               copiedLink={copiedLink}
               onChanged={fetchListing}
@@ -318,11 +332,11 @@ const ListingDetailPage = () => {
             <ListingSellerCard listing={listing} isOwner={isOwner} />
           </aside>
 
-          <div className="space-y-6 lg:col-span-7 lg:row-start-2">
+          <div className="lg:col-span-7 lg:row-start-2">
             <div className={`${CARD} divide-y divide-border-light`}>
               {DetailsComponent && (
                 <DetailSection id="specs" title={t("specifications", "Özellikler")}>
-                  <DetailsComponent listing={listing} flat={true} />
+                  <DetailsComponent key={listing.id} listing={listing} />
                 </DetailSection>
               )}
 
@@ -347,7 +361,7 @@ const ListingDetailPage = () => {
 
               <DetailSection
                 id="aura"
-                title={t('aura_listing_analysis', 'Aura analizi')}
+                title={hasReviews ? t('aura_listing_analysis', 'Aura analizi') : t('aura_listing_question', 'Bu ilanı Aura ile değerlendir')}
                 action={
                   <Button variant="secondary" size="sm" onClick={openAura}>
                     <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden />
@@ -355,15 +369,17 @@ const ListingDetailPage = () => {
                   </Button>
                 }
               >
-                <AuraSummary type="listing" id={listing.id} listing={listing} textClassName="text-base" />
+                {hasReviews
+                  ? <AuraSummary type="listing" id={listing.id} textClassName="text-base" />
+                  : <p className="text-sm text-text-secondary">{t('aura_listing_question_desc', 'Fiyatını, durumunu ve benzer ilanları sorabilirsin.')}</p>}
               </DetailSection>
-            </div>
 
-            {isPurchasableType && (
-              <div id="reviews" className="scroll-mt-24">
-                <ListingReviewsSection listing={listing} />
-              </div>
-            )}
+              {isPurchasableType && (
+                <DetailSection id="reviews" title={t('product_reviews', 'Ürün Değerlendirmeleri')}>
+                  <ListingReviewsSection listing={listing} />
+                </DetailSection>
+              )}
+            </div>
           </div>
         </div>
 
@@ -373,8 +389,9 @@ const ListingDetailPage = () => {
         </div>
       </PageContainer>
 
+      {/* Sticky, not fixed: at the end of the page it rests above the footer instead of covering it. */}
       {showMobileBar && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background-primary px-4 py-3 lg:hidden">
+        <div className="sticky bottom-0 z-40 border-t border-border bg-background-primary px-4 py-3 lg:hidden">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="whitespace-nowrap text-base font-semibold leading-tight tabular-nums text-text-price">
@@ -388,16 +405,15 @@ const ListingDetailPage = () => {
             </div>
             {canPurchase ? (
               <div className="flex shrink-0 items-center gap-2">
-                <ContactSellerButton listing={listing} variant="secondary" iconOnly className="h-11 w-11" />
-                <Button variant="secondary" className="h-11 !px-3" onClick={openOffer}>
+                <Button variant="secondary" className="h-11 !px-3" onClick={openOffer} disabled={!canMakeOffers}>
                   {t('make_offer', 'Teklif Ver')}
                 </Button>
-                <Button className="h-11 !px-3" onClick={handleCartClick} disabled={isAddingToCart}>
+                <Button className="h-11 !px-3" onClick={handleCartClick} disabled={isAddingToCart || !canCheckout}>
                   {isAddingToCart ? t("adding_to_cart", "Ekleniyor...") : itemIsInCart ? t("go_to_cart_short", "Sepete git") : t("add_to_cart", "Sepete Ekle")}
                 </Button>
               </div>
             ) : (
-              <ContactSellerButton listing={listing} variant="primary" className="h-11 shrink-0" />
+              <ContactSellerButton listing={listing} variant="primary" label={t('send_message', 'Mesaj gönder')} className="h-11 shrink-0" />
             )}
           </div>
         </div>

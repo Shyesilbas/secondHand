@@ -21,7 +21,7 @@ import useAddresses from '../../user/hooks/useAddresses.js';
 import { ArrowRight, Check, FileText, Mail, Package, Pencil, Phone, X } from 'lucide-react';
 import Modal from '../../common/components/ui/Modal.jsx';
 import Button, { buttonClasses } from '../../common/components/ui/Button.jsx';
-import { Badge, Card, EmptyState, ErrorState } from '../../common/components/ui/index.js';
+import { Badge, EmptyState, ErrorState } from '../../common/components/ui/index.js';
 import { inputNormal } from '../../common/components/forms/inputStyles.js';
 import MeetupHandoverSection from './orderDetails/MeetupHandoverSection.jsx';
 import OrderStepper from './orderDetails/OrderStepper.jsx';
@@ -31,11 +31,11 @@ import { useOrderDetails } from '../hooks/useOrderDetails.js';
 import { orderItemIds, useOrderItemReviews } from '../hooks/useOrderItemReviews.js';
 import { OrderDetailsSkeleton } from './orderDetails/OrderDetailsSkeleton.jsx';
 
-// Cards inside the white dialog: light edge only, no shadow (shadows are for cards on the page canvas).
-const OrderCard = React.memo(({ children, className = '' }) => (
-  <Card shadow={false} className={className}>{children}</Card>
+// The dialog is the only surface: its sections are separated by a line and space, not by cards.
+const OrderSection = React.memo(({ children, className = '' }) => (
+  <section className={`py-6 first:pt-0 last:pb-0 ${className}`}>{children}</section>
 ));
-OrderCard.displayName = 'OrderCard';
+OrderSection.displayName = 'OrderSection';
 
 const OrderDetailsModal = React.memo(({
   isOpen,
@@ -163,7 +163,7 @@ const OrderDetailsModal = React.memo(({
   const lastUpdatePrefix = t('last_update', 'Son güncelleme:').replace(/:+\s*$/, '');
 
   const header = (
-    <header className="flex items-start justify-between gap-4 border-b border-border-light px-5 py-4">
+    <header className="flex items-start justify-between gap-4 px-5 pb-3 pt-4">
       <div className="min-w-0 flex-1 space-y-2">
         {!isSellerView && isEditingName ? (
           <div className="flex min-w-0 items-center gap-1.5">
@@ -310,21 +310,19 @@ const OrderDetailsModal = React.memo(({
           <OrderDetailsSkeleton />
         ) : error ? (
           <ErrorState
-            bordered={false}
             title={t('od_load_failed', 'Sipariş detayları yüklenemedi')}
             description={error}
             onRetry={refetch}
           />
         ) : selectedOrder ? (
           <div className="space-y-6">
-            {/* Stepper (Horizontal Progress Tracker) */}
-            <div className="rounded bg-background-secondary p-4">
+            <div>
               <OrderStepper
                 currentStatus={selectedOrder.status}
                 deliveryMethod={selectedOrder.deliveryMethod}
                 statusLabel={orderStatusLabel}
               />
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border-light pt-3 text-sm tabular-nums text-text-tertiary">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm tabular-nums text-text-tertiary">
                 <span>
                   {lastUpdatePrefix}: {lastUpdateStatusLabel}
                   {lastUpdate.updatedAt ? ` · ${formatDateTime(lastUpdate.updatedAt)}` : ''}
@@ -338,20 +336,20 @@ const OrderDetailsModal = React.memo(({
             </div>
 
             {/* Two Column Layout */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-x-10 gap-y-6 border-t border-border-light pt-6 lg:grid-cols-12">
               {/* Left Column: Summary, items, shipping details */}
-              <div className="space-y-6 lg:col-span-7">
+              <div className="divide-y divide-border-light lg:col-span-7">
                 {selectedOrder.deliveryMethod === 'SAFE_MEETUP' && (
                   <MeetupHandoverSection
                     order={selectedOrder}
                     isSeller={isSellerView}
                     onActionSuccess={onReviewSuccess}
-                    CardComponent={OrderCard}
+                    CardComponent={OrderSection}
                   />
                 )}
 
                 <OrderItemsSection
-                  CardComponent={OrderCard}
+                  CardComponent={OrderSection}
                   items={orderItems}
                   order={selectedOrder}
                   isSellerView={isSellerView}
@@ -366,7 +364,7 @@ const OrderDetailsModal = React.memo(({
                   <ShippingDetailsSection
                     shipping={selectedOrder.shipping}
                     deliveryAddress={selectedOrder.shippingAddress}
-                    CardComponent={OrderCard}
+                    CardComponent={OrderSection}
                     internalTracking={{ orderId: selectedOrder.id, isSellerView, onBeforeNavigate: onClose }}
                   />
                 )}
@@ -377,7 +375,7 @@ const OrderDetailsModal = React.memo(({
                     carriers={enums.carriers || []}
                     isProcessing={isProcessing}
                     onShip={handleShipOrder}
-                    CardComponent={OrderCard}
+                    CardComponent={OrderSection}
                   />
                 )}
 
@@ -385,7 +383,7 @@ const OrderDetailsModal = React.memo(({
                 {!isSellerView && (
                   <>
                     <AddressSection
-                      CardComponent={OrderCard}
+                      CardComponent={OrderSection}
                       isEditingAddress={isEditingAddress}
                       addressesLoading={addressesLoading}
                       addresses={addresses}
@@ -401,7 +399,7 @@ const OrderDetailsModal = React.memo(({
                       isModifiable={isModifiable}
                     />
                     <NotesSection
-                      CardComponent={OrderCard}
+                      CardComponent={OrderSection}
                       isEditingNotes={isEditingNotes}
                       orderNotes={orderNotes}
                       setOrderNotes={setOrderNotes}
@@ -417,10 +415,10 @@ const OrderDetailsModal = React.memo(({
               </div>
 
               {/* Right Column: Payment & Partner info */}
-              <div className="space-y-6 lg:col-span-5">
+              <div className="divide-y divide-border-light border-t border-border-light pt-6 lg:col-span-5 lg:border-t-0 lg:pt-0">
                 {/* Buyer details for seller view */}
                 {isSellerView && (
-                  <OrderCard>
+                  <OrderSection>
                     <h3 className="mb-4 text-base font-semibold text-text-primary">{t('buyer', 'Alıcı')}</h3>
                     <div className="min-w-0 space-y-1.5">
                       <p className="truncate text-sm font-medium text-text-primary">
@@ -441,12 +439,12 @@ const OrderDetailsModal = React.memo(({
                         </p>
                       )}
                     </div>
-                  </OrderCard>
+                  </OrderSection>
                 )}
 
                 {/* Payment Details */}
                 <OrderPaymentSummary
-                  CardComponent={OrderCard}
+                  CardComponent={OrderSection}
                   isSellerView={isSellerView}
                   selectedOrder={selectedOrder}
                   enums={enums}
@@ -461,7 +459,6 @@ const OrderDetailsModal = React.memo(({
           <EmptyState
             icon={Package}
             size="compact"
-            className="border-0"
             title={t('od_no_order', 'Sipariş seçilmedi')}
           />
         )}

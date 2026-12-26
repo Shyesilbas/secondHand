@@ -67,7 +67,7 @@ const HeaderProfileMenu = ({
           ) : null}
         </div>
         <ChevronDown
-          className={`h-4 w-4 text-text-tertiary transition-transform duration-150 group-hover:text-text-secondary ${
+          className={`hidden h-4 w-4 text-text-tertiary transition-transform duration-150 group-hover:text-text-secondary sm:block ${
             isOpen ? 'rotate-180' : ''
           }`}
           strokeWidth={1.5}

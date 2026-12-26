@@ -36,7 +36,6 @@ const BlockedUsersList = ({ isActive = true }) => {
       />
     );
   }
-
   return (
     <ul className="divide-y divide-border-light">
       {blocked.map((u) => (

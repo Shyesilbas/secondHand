@@ -248,10 +248,10 @@ const FilterStatus = ({
   const { enums } = useEnums();
 
   const activeCount = typeof getActiveFilterCount === 'function' ? getActiveFilterCount(filters) : computeActiveFilterCount(filters);
-  const hasResults = Number(totalElements) > 0;
+  const canSort = Number(totalElements) > 1;
   const hasActive = (typeof hasActiveFilters === 'boolean' ? hasActiveFilters : activeCount > 0) && activeCount > 0;
   const activeTags = GROUPED_FILTERS.map(group => mapGroupToTag(group, filters, enums)).filter(tag => tag !== null);
-  const showSort = sortable && hasResults;
+  const showSort = sortable && canSort;
   if (!hasActive && !showSort && !trailing) return null;
 
   const currentSortBy = filters.sortBy || LISTING_DEFAULTS.SORT_BY;

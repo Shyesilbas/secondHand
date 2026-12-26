@@ -142,7 +142,6 @@ const OrderShipmentPage = () => {
                 description={t('shipping_details_appear_after_the_seller', 'Kargo detayları satıcı ürünü gönderdikten sonra görünür.')}
               />
             )}
-
             {order.shipping?.trackingNumber ? (
               <div className="flex flex-wrap items-center gap-3">
                 <Button variant="secondary" size="sm" onClick={copyTracking}>

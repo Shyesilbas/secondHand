@@ -17,7 +17,7 @@ import AdminSanctionModal from '../components/AdminSanctionModal.jsx';
 import AdminSanctionList from '../components/AdminSanctionList.jsx';
 
 const StatTile = ({ label, value, sub, to }) => (
-  <Link to={to} className="block rounded border border-border-light bg-background-primary px-4 py-3 shadow-sm transition hover:border-border hover:shadow-md">
+  <Link to={to} className="block rounded-md border border-border-light bg-background-primary px-4 py-3 shadow-sm transition hover:border-border hover:shadow-md">
     <p className="text-sm text-text-tertiary">{label}</p>
     <p className="mt-1 text-lg font-semibold tabular-nums text-text-primary">{value}</p>
     {sub && <p className="text-sm tabular-nums text-text-tertiary">{sub}</p>}

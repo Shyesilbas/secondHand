@@ -8,9 +8,9 @@ const SIZES = {
 
 const TONES = {
   // Light surfaces: ink wordmark, accent on the second half.
-  default: { base: 'text-text-primary', accent: 'text-accent-teal' },
+  default: { base: 'text-text-primary', accent: 'text-accent-teal', focus: 'focus-visible:ring-border-focus focus-visible:ring-offset-2' },
   // Dark surfaces (footer): white wordmark, the lighter teal keeps contrast on bg-primary.
-  inverse: { base: 'text-white', accent: 'text-accent-teal-400' },
+  inverse: { base: 'text-white', accent: 'text-accent-teal-400', focus: 'focus-visible:ring-secondary-300' },
 };
 
 /**
@@ -31,7 +31,7 @@ const BrandMark = ({ size = 'md', tone = 'default', asLink = true, className = '
     <Link
       to={ROUTES.HOME}
       aria-label="secondHand"
-      className={`inline-flex shrink-0 items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 ${className}`.trim()}
+      className={`inline-flex shrink-0 items-center rounded focus-visible:outline-none focus-visible:ring-2 ${palette.focus} ${className}`.trim()}
     >
       {content}
     </Link>

@@ -176,8 +176,18 @@ const AdminAccountsPage = () => {
         onClose={createMutation.isPending ? undefined : () => setCreateOpen(false)}
         title={t('admin_acc_create_title', 'Yeni Yönetici Hesabı Oluştur')}
         size="md"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setCreateOpen(false)} disabled={createMutation.isPending}>
+              {t('cancel', 'Vazgeç')}
+            </Button>
+            <Button type="submit" form="admin-create-form" disabled={createMutation.isPending}>
+              {createMutation.isPending ? t('saving', 'Oluşturuluyor...') : t('admin_acc_create_submit', 'Yönetici Oluştur')}
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleCreateSubmit} className="space-y-4">
+        <form id="admin-create-form" onSubmit={handleCreateSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-text-primary mb-1">
@@ -263,15 +273,6 @@ const AdminAccountsPage = () => {
               placeholder={t('admin_acc_reason_placeholder', 'Örn: Moderasyon ekibine yeni katılım')}
               className={inputNormal}
             />
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border-light">
-            <Button type="button" variant="secondary" size="sm" onClick={() => setCreateOpen(false)} disabled={createMutation.isPending}>
-              {t('cancel', 'Vazgeç')}
-            </Button>
-            <Button type="submit" variant="primary" size="sm" disabled={createMutation.isPending}>
-              {createMutation.isPending ? t('saving', 'Oluşturuluyor...') : t('admin_acc_create_submit', 'Yönetici Oluştur')}
-            </Button>
           </div>
         </form>
       </Modal>

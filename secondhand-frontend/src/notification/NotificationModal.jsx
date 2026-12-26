@@ -34,7 +34,7 @@ const NotificationModal = ({
  }, [isOpen, autoClose, autoCloseDelay, onClose]);
  const close = () => onClose?.();
  const [Icon, iconColor] = TYPE_ICON[type] || TYPE_ICON.info;
- const header = <header className="flex items-start gap-3 border-b border-border-light px-5 py-4">
+ const header = <header className="flex items-start gap-3 px-5 pb-1 pt-5">
  <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${iconColor}`} strokeWidth={1.5} aria-hidden />
  <h2 className="flex-1 text-base font-semibold text-text-primary">{title}</h2>
  {showCloseButton && <button type="button" onClick={close} aria-label={t("close")} className="rounded p-1 text-text-tertiary transition-colors hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
@@ -51,7 +51,7 @@ const NotificationModal = ({
  {message && <p className="text-sm leading-relaxed text-text-secondary">{message}</p>}
  {details && <details className="mt-3">
  <summary className="cursor-pointer text-sm font-medium text-text-primary hover:underline">{t("show_details")}</summary>
- <pre className="mt-2 whitespace-pre-wrap rounded border border-border-light bg-background-secondary p-3 text-xs text-text-secondary">
+ <pre className="mt-2 whitespace-pre-wrap rounded bg-background-secondary p-3 text-xs text-text-secondary">
  {typeof details === 'object' ? JSON.stringify(details, null, 2) : details}
  </pre>
  </details>}

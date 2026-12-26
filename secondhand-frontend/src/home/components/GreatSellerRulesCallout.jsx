@@ -28,7 +28,7 @@ const GreatSellerRulesCallout = ({
 }) => {
  const { t } = useTranslation();
  const rules = getRules(t);
- return <div className={`rounded border border-border-light bg-background-primary p-5 shadow-sm sm:p-6 ${className}`}>
+ return <div className={`rounded-md border border-border-light bg-background-primary p-5 shadow-sm sm:p-6 ${className}`}>
  <div className="mb-6">
  <div>
  <h3 className="text-base font-semibold text-text-primary">{t("platform_recognition_standards")}</h3>
@@ -41,9 +41,7 @@ const GreatSellerRulesCallout = ({
  const Icon = rule.icon;
  return <div key={rule.key}>
  <div className="mb-2 flex items-center gap-3">
- <div className="rounded bg-background-secondary p-2 text-text-secondary">
- <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden />
- </div>
+ <Icon className="h-5 w-5 shrink-0 text-accent-teal" strokeWidth={1.5} aria-hidden />
  <p className="text-sm font-semibold text-text-primary">{rule.title}</p>
  </div>
  <p className="text-sm text-text-secondary">{rule.body}</p>
@@ -51,7 +49,7 @@ const GreatSellerRulesCallout = ({
  })}
  </div>
 
- <div className="mt-6 border-t border-border-light pt-4">
+ <div className="mt-6">
  <p className="text-sm text-text-tertiary">{t("sellers_who_meet_all_four_criteria_simul")}</p>
  </div>
  </div>;

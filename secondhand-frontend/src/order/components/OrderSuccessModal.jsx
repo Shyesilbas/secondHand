@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import { buttonClasses } from '../../common/components/ui/Button.jsx';
-import { CheckCircle2, Package, Copy, Check, MapPin, Truck, ShieldCheck, FileText } from 'lucide-react';
+import { CheckCircle2, Package, Copy, Check, MapPin, Truck, ShieldCheck } from 'lucide-react';
 import { ROUTES } from '../../common/constants/routes.js';
 import { formatCurrency, formatDateTime } from '../../common/formatters.js';
 import { useRequiredAgreements } from '../../agreements/hooks/useAgreements.js';
@@ -60,11 +60,9 @@ const OrderSuccessModal = ({
     : t('order_success_cargo_body', 'Ödemeniz alındı ve güvenli havuza aktarıldı. Satıcı ürününüzü kargoya vermek üzere hazırlıyor.');
 
   return (
-    <div className="w-full overflow-hidden rounded border border-border-light bg-background-primary shadow-sm">
-      <div className="border-b border-border-light p-6 text-center sm:p-8">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-status-success-border bg-status-success-bg text-status-success-text">
-          <CheckCircle2 className="h-6 w-6" strokeWidth={1.75} aria-hidden />
-        </div>
+    <div className="w-full overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm">
+      <div className="px-6 pt-8 text-center sm:px-8 sm:pt-10">
+        <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-status-success" strokeWidth={1.25} aria-hidden />
         <h1 className="text-2xl font-semibold text-text-primary">{heading}</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-text-secondary">{description}</p>
         {sellerOrderCount > 1 && (
@@ -77,7 +75,7 @@ const OrderSuccessModal = ({
         )}
 
         {orderNumber && (
-          <div className="mt-5 inline-flex items-center gap-2 rounded border border-border px-3 py-1.5 text-sm">
+          <div className="mt-4 inline-flex items-center gap-2 text-sm">
             <span className="text-text-secondary">{t('order_success_number', 'Sipariş no')}</span>
             <span className="tabular-nums text-text-primary">#{orderNumber}</span>
             <button
@@ -178,7 +176,7 @@ const OrderSuccessModal = ({
                 return (
                   <li key={item?.id ?? idx} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded border border-border-light bg-background-secondary">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded bg-secondary-200">
                         {image ? (
                           <img src={image} alt="" className="h-full w-full object-cover" />
                         ) : (
@@ -209,44 +207,23 @@ const OrderSuccessModal = ({
 
         {agreements.length > 0 && (
           <section className="border-t border-border-light pt-6">
-            <p className="mb-2.5 text-xs font-medium text-text-tertiary">
+            <p className="mb-2 text-sm text-text-tertiary">
               {t('od_accepted_agreements', 'Onaylanan sözleşmeler')}
             </p>
-            <div className="space-y-2">
-              {agreements.map((agreement) => {
-                const agreementName = agreementLabel(t, agreement.agreementType);
-                return (
-                  <div
-                    key={agreement.agreementId}
-                    className="flex items-start justify-between gap-3 rounded border border-border bg-background-secondary px-3 py-2.5 text-sm"
+            <ul className="space-y-1.5">
+              {agreements.map((agreement) => (
+                <li key={agreement.agreementId} className="flex items-start gap-2 text-sm">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-status-success" strokeWidth={1.5} aria-hidden />
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAgreement(agreement)}
+                    className="rounded-sm text-left text-text-link underline-offset-2 transition-colors duration-150 hover:text-text-linkHover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                   >
-                    <div className="flex min-w-0 items-start gap-2">
-                      <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-primary text-text-inverse">
-                        <Check className="h-3 w-3" strokeWidth={2} aria-hidden />
-                      </span>
-                      <div className="min-w-0 leading-relaxed text-text-secondary">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedAgreement(agreement)}
-                          className="mr-1 cursor-pointer text-left font-medium text-text-primary underline hover:text-primary"
-                        >
-                          {agreementName}
-                        </button>
-                        <span>{t('od_agreement_accepted_suffix', 'metnini okudum, onayladım.')}</span>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedAgreement(agreement)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs font-medium text-text-tertiary transition-colors hover:bg-background-primary hover:text-text-primary"
-                    >
-                      <FileText className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-                      <span>{t('read', 'Oku')}</span>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+                    {agreementLabel(t, agreement.agreementType)}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

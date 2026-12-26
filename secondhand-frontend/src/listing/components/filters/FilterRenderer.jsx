@@ -1,15 +1,15 @@
 import { useTranslation } from "react-i18next";
 import EnumDropdown from '../../../common/components/ui/EnumDropdown.jsx';
 import FilterChipGroup from './FilterChipGroup.jsx';
-import { Calendar, Hash, Type } from 'lucide-react';
+import { Chip } from '../../../common/components/forms/FormPrimitives.jsx';
+import { inputNormal } from '../../../common/components/forms/inputStyles.js';
 import { getMinKey, getMaxKey } from '../../filters/filterRangeKeys.js';
 import { detailLabel } from '../../config/listingFormCopy.js';
 const FilterRenderer = ({
  config,
  filters,
  onChange,
- enums,
- title
+ enums
 }) => {
  const {
  t
@@ -38,11 +38,11 @@ const FilterRenderer = ({
  const minKey = getMinKey(field.key);
  const maxKey = getMaxKey(field.key);
  return <div key={field.key} className="space-y-2 min-w-0">
- <label className="text-xs font-semibold text-text-secondary">{detailLabel(field.label)}</label>
+ <label className="text-sm font-medium text-text-secondary">{detailLabel(field.label)}</label>
  <div className="flex items-center gap-2 min-w-0">
- <input type="number" min={field.min} max={field.max} step={field.step} value={filters[minKey] ?? ''} onChange={e => handleNumericChange(minKey, e.target.value)} placeholder={t("min")} className="min-w-0 flex-1 w-0 px-3 py-2 text-sm bg-background-secondary border border-border-light rounded focus:ring-2 focus:ring-border-focus focus:border-secondary-400 transition" />
+ <input type="number" min={field.min} max={field.max} step={field.step} value={filters[minKey] ?? ''} onChange={e => handleNumericChange(minKey, e.target.value)} placeholder={t("min")} className={`${inputNormal} min-w-0`} />
  <span className="flex-shrink-0 text-secondary-300 text-sm font-medium">–</span>
- <input type="number" min={field.min} max={field.max} step={field.step} value={filters[maxKey] ?? ''} onChange={e => handleNumericChange(maxKey, e.target.value)} placeholder={t("max")} className="min-w-0 flex-1 w-0 px-3 py-2 text-sm bg-background-secondary border border-border-light rounded focus:ring-2 focus:ring-border-focus focus:border-secondary-400 transition" />
+ <input type="number" min={field.min} max={field.max} step={field.step} value={filters[maxKey] ?? ''} onChange={e => handleNumericChange(maxKey, e.target.value)} placeholder={t("max")} className={`${inputNormal} min-w-0`} />
  </div>
  </div>;
  }
@@ -51,35 +51,26 @@ const FilterRenderer = ({
  const minDateKey = getMinKey(field.key);
  const maxDateKey = getMaxKey(field.key);
  return <div key={field.key} className="space-y-2">
- <label className="text-xs font-semibold text-text-secondary">{detailLabel(field.label)}</label>
+ <label className="text-sm font-medium text-text-secondary">{detailLabel(field.label)}</label>
  <div className="grid grid-cols-2 gap-2">
- <div className="relative">
- <input type="date" value={filters[minDateKey] ?? ''} onChange={e => onChange(minDateKey, e.target.value)} className="w-full pl-8 pr-2 py-2 text-sm bg-background-secondary border border-border-light rounded focus:ring-2 focus:ring-border-focus focus:border-secondary-400" />
- <Calendar className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-2.5" strokeWidth={1.5} />
- </div>
- <div className="relative">
- <input type="date" value={filters[maxDateKey] ?? ''} onChange={e => onChange(maxDateKey, e.target.value)} className="w-full pl-8 pr-2 py-2 text-sm bg-background-secondary border border-border-light rounded focus:ring-2 focus:ring-border-focus focus:border-secondary-400" />
- <Calendar className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-2.5" strokeWidth={1.5} />
- </div>
+ <input type="date" value={filters[minDateKey] ?? ''} onChange={e => onChange(minDateKey, e.target.value)} className={inputNormal} />
+ <input type="date" value={filters[maxDateKey] ?? ''} onChange={e => onChange(maxDateKey, e.target.value)} className={inputNormal} />
  </div>
  </div>;
  }
  case 'text':
  return <div key={field.key} className="space-y-1.5">
- <label className="text-xs font-semibold text-text-secondary">{detailLabel(field.label)}</label>
- <div className="relative">
- <input type="text" value={filters[field.key] ?? ''} onChange={e => onChange(field.key, e.target.value)} placeholder={field.placeholder} className="w-full pl-9 pr-3 py-2 text-sm bg-background-secondary border border-border-light rounded focus:ring-2 focus:ring-border-focus focus:border-secondary-400" />
- <Type className="w-3.5 h-3.5 text-text-muted absolute left-3 top-2.5" strokeWidth={1.5} />
- </div>
+ <label className="text-sm font-medium text-text-secondary">{detailLabel(field.label)}</label>
+ <input type="text" value={filters[field.key] ?? ''} onChange={e => onChange(field.key, e.target.value)} placeholder={field.placeholder} className={inputNormal} />
  </div>;
  case 'boolean':
  {
  const val = filters[field.key];
  return <div key={field.key} className="space-y-1.5 min-w-0">
- <label className="text-xs font-semibold text-text-secondary block">
+ <label className="text-sm font-medium text-text-secondary block">
  {detailLabel(field.label)}
  </label>
- <div className="flex w-full gap-1 rounded border border-border bg-background-secondary p-0.5">
+ <div className="flex flex-wrap gap-2">
  {[{
  label: t('filter_any', 'Tümü'),
  value: null
@@ -90,10 +81,7 @@ const FilterRenderer = ({
  label: t('no', 'Hayır'),
  value: false
  }].map(opt => {
- const isActive = val === opt.value;
- return <button key={opt.label} type="button" onClick={() => onChange(field.key, opt.value)} className={`flex-1 rounded-sm py-1.5 text-sm font-medium transition duration-150 ${isActive ? 'bg-background-primary text-text-primary shadow-sm' : 'text-text-tertiary hover:text-text-secondary hover:bg-background-secondary'}`}>
- {opt.label}
- </button>;
+ return <Chip key={opt.label} selected={(val ?? null) === opt.value} onClick={() => onChange(field.key, opt.value)}>{opt.label}</Chip>;
  })}
  </div>
  </div>;
@@ -103,10 +91,6 @@ const FilterRenderer = ({
  }
  };
  return <div className="space-y-1">
- {title ? <div className="flex items-center gap-2 py-2">
- <Hash className="w-4 h-4 text-text-tertiary" strokeWidth={1.5} />
- <h3 className="text-sm font-medium text-text-primary tracking-tight">{title}</h3>
- </div> : null}
  <div className="space-y-2">
  {fields.map(field => {
  if (typeof field.visibleWhen === 'function' && !field.visibleWhen(filters, enums)) {

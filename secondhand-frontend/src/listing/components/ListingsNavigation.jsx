@@ -9,7 +9,7 @@ const ListingsNavigation = ({
     hasActiveFilters,
     onToggleFilterSidebar,
     engineSearch,
-    filteredListings,
+    showTotal = true,
     title,
     extraActions = null,
     topSlot = null,
@@ -19,11 +19,7 @@ const ListingsNavigation = ({
         t
     } = useTranslation();
     const term = engineSearch?.term || '';
-    const mode = engineSearch?.mode || 'none';
-    const isTitle = mode === 'title';
-    const isListingNo = mode === 'listingNo';
-    const listingNoLoading = Boolean(engineSearch?.listingNo?.loading);
-    const listingNoError = engineSearch?.listingNo?.error || '';
+    const lookupError = engineSearch?.lookupError;
     const clear = engineSearch?.clear;
     return <>
         <div>
@@ -32,10 +28,12 @@ const ListingsNavigation = ({
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div className="min-w-0">
                         <h1 className="text-2xl font-semibold text-text-primary">{title}</h1>
-                        <p className="mt-1 text-sm text-text-secondary">
+                        <p className="mt-1 text-sm text-text-secondary" role="status">
                             {getListingTypeLabel(selectedCategory || filters?.listingType) || t('all_categories', 'Tüm Kategoriler')}
-                            <span className="mx-1.5 text-text-tertiary" aria-hidden>·</span>
-                            <span className="tabular-nums text-text-tertiary">{formatNumber(totalElements)} {t("results")}</span>
+                            {showTotal ? <>
+                                <span className="mx-1.5 text-text-tertiary" aria-hidden>·</span>
+                                <span className="tabular-nums text-text-tertiary">{formatNumber(totalElements)} {t("results")}</span>
+                            </> : null}
                         </p>
                     </div>
                     {extraActions ? <div className="flex flex-wrap items-center gap-2">{extraActions}</div> : null}
@@ -60,19 +58,13 @@ const ListingsNavigation = ({
                     </div>
                 </div>
 
-                {term ? <p className="mt-2 text-sm text-text-secondary" role="status" aria-live="polite">
-                    {isListingNo && listingNoLoading ? t("searching_listing_number") : isListingNo && listingNoError ? <span className="text-status-error-text">{listingNoError}</span> : <>{t("found")} <span className="font-medium tabular-nums text-text-primary">{filteredListings.length}</span> {t("results")}{isTitle ? t("in_all_pages", " tüm sayfalarda") : ''}</>}
-                </p> : null}
+                {lookupError ? <p className="mt-2 text-sm text-status-error-text" role="alert">{lookupError}</p> : null}
 
                 {topSlot ? <div className="mt-4">{topSlot}</div> : null}
             </div>
         </div>
 
-        {typeof children === 'function' ? children({
-            searchTerm: term,
-            searchMode: mode,
-            filteredListings
-        }) : children}
+        {children}
     </>;
 };
 export default ListingsNavigation;

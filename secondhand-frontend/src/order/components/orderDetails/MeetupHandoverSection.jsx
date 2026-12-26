@@ -255,7 +255,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess, CardComponent
               {t('buyer_code_entry_title', 'Alıcı Doğrulama Kodu Girişi')}
             </span>
             {order.verificationLockedUntil && lockCountdown > 0 ? (
-              <div className="rounded bg-background-primary py-4 text-center" role="status">
+              <div className="py-2 text-center" role="status">
                 <p className="text-sm font-medium text-status-error-text">
                   {t('verification_temporarily_locked', 'Doğrulama geçici olarak kilitlendi')}
                 </p>

@@ -124,60 +124,46 @@ const LocationFields = ({
 
   return (
     <div className="space-y-5">
-      {/* Saved Address Quick Pick Banner / Chips */}
+      {/* Saved addresses fill the fields below with one tap. */}
       {addresses.length > 0 && (
-        <div className="rounded border border-border-light bg-background-secondary p-3.5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 shrink-0 text-text-secondary" strokeWidth={1.5} aria-hidden />
-              <div>
-                <p className="text-sm font-semibold text-text-primary">
-                  {t("saved_addresses", "Kayıtlı Adreslerinizden Seçin")}
-                </p>
-                <p className="text-sm text-text-secondary">
-                  {t("saved_addresses_hint", "Konum bilgilerini otomatik doldurmak için tıklayın.")}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {addresses.map(addr => {
-                const isSelected = selectedAddressId === addr.id ||
-                  (formData.cityKey === addr.cityKey && formData.districtKey === addr.districtKey);
-                const label = addr.addressType === 'HOME'
-                  ? t("address_home", "Ev")
-                  : addr.addressType === 'WORK'
-                    ? t("address_work", "İş")
-                    : t("address_other", "Diğer");
-                return (
-                  <button
-                    key={addr.id}
-                    type="button"
-                    onClick={() => handleSelectSavedAddress(addr)}
-                    className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-sm transition-colors ${isSelected
-                        ? 'border border-primary bg-primary font-semibold text-text-inverse'
-                        : 'border border-border-light bg-background-primary font-medium text-text-primary hover:border-card-border-hover'
-                      }`}
-                  >
-                    {addr.addressType === 'HOME' ? (
-                      <Home className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
-                    ) : addr.addressType === 'WORK' ? (
-                      <Building2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
-                    ) : (
-                      <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
-                    )}
-                    <span>{label}</span>
-                    {addr.city && <span className="opacity-80">({addr.city})</span>}
-                    {addr.mainAddress && (
-                      <span className={`ml-0.5 rounded-sm px-1 py-0.5 text-xs font-semibold ${isSelected ? 'bg-background-secondary text-text-primary' : 'bg-background-tertiary text-text-secondary'
-                        }`}>
-                        {t("default", "Varsayılan")}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+        <div>
+          <p className="mb-2 text-sm font-medium text-text-primary">{t('saved_addresses', 'Kayıtlı Adreslerinizden Seçin')}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {addresses.map(addr => {
+              const isSelected = selectedAddressId === addr.id ||
+                (formData.cityKey === addr.cityKey && formData.districtKey === addr.districtKey);
+              const label = addr.addressType === 'HOME'
+                ? t("address_home", "Ev")
+                : addr.addressType === 'WORK'
+                  ? t("address_work", "İş")
+                  : t("address_other", "Diğer");
+              return (
+                <button
+                  key={addr.id}
+                  type="button"
+                  onClick={() => handleSelectSavedAddress(addr)}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors ${isSelected
+                      ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800'
+                      : 'border-border text-text-primary hover:border-card-border-hover'
+                    }`}
+                >
+                  {addr.addressType === 'HOME' ? (
+                    <Home className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                  ) : addr.addressType === 'WORK' ? (
+                    <Building2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                  ) : (
+                    <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                  )}
+                  <span>{label}</span>
+                  {addr.city && <span className="opacity-80">({addr.city})</span>}
+                  {addr.mainAddress && (
+                    <span className="text-xs font-normal text-text-tertiary">
+                      {t("default", "Varsayılan")}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

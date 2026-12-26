@@ -27,5 +27,4 @@ const AdminQueryState = ({ query, isEmpty, emptyTitle, emptyDescription, emptyIc
   }
   return children;
 };
-
 export default AdminQueryState;

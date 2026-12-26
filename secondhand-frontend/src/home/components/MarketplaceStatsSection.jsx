@@ -76,7 +76,7 @@ const MarketplaceStatsSection = () => {
         {metrics.map((metric) => {
           const Icon = metric.icon;
           return (
-            <div key={metric.label} className="rounded border border-border-light bg-background-primary p-5 shadow-sm">
+            <div key={metric.label} className="rounded-md border border-border-light bg-background-primary p-5 shadow-sm">
               <dt className="flex items-center gap-2 text-sm text-text-tertiary">
                 <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
                 {metric.label}

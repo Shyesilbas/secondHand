@@ -27,5 +27,5 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 
 ## 3. Module Rules
 - **Accepted offer:** the backend holds the quantity for the buyer until the payment deadline (`app.offer.accepted-payment-hours`); accept fails if the stock is gone. `OfferTrackingCard` shows the time left (`expiresAt`) and the buyer pays through `/checkout?offerId={id}`. Other buyers can still buy the remaining stock.
-- **Client checks:** quantity at least 1 and total price above 0 (`OFFER_DEFAULTS`). There is no upper price limit and a counter-offer may repeat the price; every other rule belongs to the backend.
-- **Preset prices** in `MakeOfferModal` are suggestions only; the typed total is what gets sent.
+- **Client checks:** quantity between 1 and the listing's stock (the field is hidden when only one unit is left) and total price above 0 (`OFFER_DEFAULTS`). There is no upper price limit and a counter-offer may repeat the price; every other rule belongs to the backend.
+- **Preset prices** in `MakeOfferModal` start from the campaign price when there is one and are suggestions only; the typed total is what gets sent.

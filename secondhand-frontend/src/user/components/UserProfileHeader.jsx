@@ -78,7 +78,7 @@ const GreatSellerProgress = ({ greatSeller }) => {
 };
 
 export const UserProfileHeaderSkeleton = () => (
- <div className="rounded border border-border-light bg-background-primary p-5 sm:p-6 shadow-sm" aria-hidden>
+ <div className="rounded-md border border-border-light bg-background-primary p-5 sm:p-6 shadow-sm" aria-hidden>
  <div className="flex items-start gap-4">
  <Skeleton className="h-20 w-20 shrink-0 rounded-full" />
  <div className="flex-1 space-y-2.5 pt-1">
@@ -103,7 +103,7 @@ const UserProfileHeader = ({ user, isOwnProfile, reviewStats, greatSeller, activ
  const isGreatSeller = Boolean(greatSeller?.eligible);
 
  return (
- <section className="rounded border border-border-light bg-background-primary p-5 sm:p-6 shadow-sm" aria-label={fullName}>
+ <section className="rounded-md border border-border-light bg-background-primary p-5 sm:p-6 shadow-sm" aria-label={fullName}>
  <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
  <div className="flex min-w-0 items-start gap-4">
  <span className="flex h-20 w-20 shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-background-tertiary text-2xl font-semibold text-text-primary">
@@ -176,7 +176,7 @@ const UserProfileHeader = ({ user, isOwnProfile, reviewStats, greatSeller, activ
  >
  <Ban className="h-4 w-4" strokeWidth={1.5} aria-hidden />
  </Button>
- <ComplaintButton targetUserId={user.id} targetUserName={fullName} targetUser={user} variant="ghost" />
+ <ComplaintButton targetUserId={user.id} targetUserName={fullName} targetUser={user} />
  </>
  )}
  </div>

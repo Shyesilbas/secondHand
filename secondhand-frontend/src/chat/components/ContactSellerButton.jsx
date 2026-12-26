@@ -15,7 +15,6 @@ const ContactSellerButton = ({
  className = '',
  isDirectChat = false,
  variant = 'primary',
- iconOnly = false,
  label,
  size = 'md'
 }) => {
@@ -56,8 +55,8 @@ const ContactSellerButton = ({
  }
  const messagingOff = listing.canSendMessage === false;
  let disabledTitle = null;
- if (!canSendMessages) disabledTitle = 'Hesabınızdaki kısıtlama nedeniyle mesaj gönderemezsiniz';
- else if (messagingOff) disabledTitle = isDirectChat ? 'Bu kullanıcı mesaj almıyor.' : 'Bu ilan için mesajlaşma kapatıldı.';
+ if (!canSendMessages) disabledTitle = t('restricted_message', 'Hesabındaki kısıtlama nedeniyle mesaj gönderemezsin.');
+ else if (messagingOff) disabledTitle = isDirectChat ? t('user_messages_off', 'Bu kullanıcı mesaj almıyor.') : t('listing_messages_off', 'Satıcı bu ilan için mesajları kapattı.');
  const handleContactSeller = async () => {
  if (!isAuthenticated) {
  promptLogin();
@@ -77,8 +76,8 @@ const ContactSellerButton = ({
  }
  };
  return <>
- <button type="button" onClick={handleContactSeller} className={`${buttonClasses(variant, size)} disabled:cursor-not-allowed disabled:opacity-50 ${iconOnly ? '!px-0 w-10' : ''} ${className}`} disabled={Boolean(disabledTitle)} title={disabledTitle || t("contact_seller")} aria-label={iconOnly ? t("contact_seller") : undefined}>
- <ChatBubbleLeftRightIcon className="h-4 w-4" strokeWidth={1.5} aria-hidden />{iconOnly ? null : label || t("contact_seller")}</button>
+ <button type="button" onClick={handleContactSeller} className={`${buttonClasses(variant, size)} disabled:cursor-not-allowed disabled:opacity-50 ${className}`} disabled={Boolean(disabledTitle)} title={disabledTitle || t("contact_seller")}>
+ <ChatBubbleLeftRightIcon className="h-4 w-4" strokeWidth={1.5} aria-hidden />{label || t("contact_seller")}</button>
 
  {isChatOpen && <ChatWindow isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} selectedChatRoom={selectedChatRoom} messages={messages} onSendMessage={sendMessage} onDeleteMessage={deleteMessage} onDeleteConversation={deleteConversation} onConversationDeleted={() => setIsChatOpen(false)} isLoadingMessages={isLoadingMessages} fetchNextPage={fetchNextPage} hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} isConnected={isConnected} />}
  </>;

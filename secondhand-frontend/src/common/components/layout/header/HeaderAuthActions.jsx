@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import HeaderInboxMenu from './HeaderInboxMenu.jsx';
-import HeaderIconButton, { headerIconTriggerClass } from './HeaderIconButton.jsx';
+import HeaderIconButton from './HeaderIconButton.jsx';
 import HeaderPaymentsMenu from './HeaderPaymentsMenu.jsx';
 import HeaderListingsMenu from './HeaderListingsMenu.jsx';
 import HeaderProfileMenu from './HeaderProfileMenu.jsx';
-import { Heart, Menu, ShoppingBag, X } from 'lucide-react';
+import { Heart, ShoppingBag } from 'lucide-react';
 import { ROUTES } from '../../../constants/routes.js';
 
 const HeaderAuthActions = ({
@@ -12,9 +12,7 @@ const HeaderAuthActions = ({
   emailCount,
   chatCount,
   cartCount,
-  orderCount,
-  mobileMenuOpen,
-  onToggleMobileMenu,
+  attention,
   paymentsMenuOpen,
   listingsMenuOpen,
   profileMenuOpen,
@@ -45,10 +43,13 @@ const HeaderAuthActions = ({
           />
         </div>
 
-        <HeaderIconButton to={ROUTES.FAVORITES} icon={Heart} title={t('favorites', 'Favoriler')} />
+        {/* Below `lg` favorites, payments and orders move to HeaderMobileMenu; the row has no room for them. */}
+        <div className="hidden lg:block">
+          <HeaderIconButton to={ROUTES.FAVORITES} icon={Heart} title={t('favorites', 'Favoriler')} />
+        </div>
         <HeaderIconButton to={ROUTES.SHOPPING_CART} icon={ShoppingBag} badge={cartCount} title={t('cart', 'Sepet')} />
 
-        <div className="relative" ref={paymentsMenuRef}>
+        <div className="relative hidden lg:block" ref={paymentsMenuRef}>
           <HeaderPaymentsMenu
             isOpen={paymentsMenuOpen}
             onToggle={onTogglePaymentsMenu}
@@ -56,17 +57,17 @@ const HeaderAuthActions = ({
           />
         </div>
 
-        <div className="relative" ref={listingsMenuRef}>
+        <div className="relative hidden lg:block" ref={listingsMenuRef}>
           <HeaderListingsMenu
             isOpen={listingsMenuOpen}
-            orderCount={orderCount}
+            attention={attention}
             onToggle={onToggleListingsMenu}
             onClose={closeAllDropdowns}
           />
         </div>
       </div>
 
-      <div className="mx-1.5 hidden h-5 w-px bg-border-light sm:block" aria-hidden />
+      <div className="mx-1.5 hidden h-5 w-px bg-border-light lg:block" aria-hidden />
 
       <div className="relative" ref={profileMenuRef}>
         <HeaderProfileMenu
@@ -77,20 +78,6 @@ const HeaderAuthActions = ({
           onLogout={onLogout}
         />
       </div>
-
-      <button
-        type="button"
-        onClick={onToggleMobileMenu}
-        aria-expanded={mobileMenuOpen}
-        aria-label={mobileMenuOpen ? t('close_menu', 'Menüyü kapat') : t('open_menu', 'Menüyü aç')}
-        className={`lg:hidden ${headerIconTriggerClass(mobileMenuOpen)}`}
-      >
-        {mobileMenuOpen ? (
-          <X className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-        ) : (
-          <Menu className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-        )}
-      </button>
     </>
   );
 };

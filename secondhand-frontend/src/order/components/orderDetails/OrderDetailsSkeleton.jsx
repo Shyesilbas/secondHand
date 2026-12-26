@@ -1,10 +1,9 @@
-import { Card, Skeleton } from '../../../common/components/ui/index.js';
+import { Skeleton } from '../../../common/components/ui/index.js';
 
 export const OrderDetailsSkeleton = () => {
   return (
     <div className="space-y-6">
-      {/* Top Stepper Banner */}
-      <div className="space-y-3 rounded bg-background-secondary p-4">
+      <div className="space-y-3">
         <div className="grid grid-cols-5 gap-2 py-1">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="flex flex-col items-center gap-2">
@@ -13,18 +12,14 @@ export const OrderDetailsSkeleton = () => {
             </div>
           ))}
         </div>
-        <div className="flex items-center justify-between border-t border-border-light pt-3">
+        <div className="flex items-center justify-between">
           <Skeleton className="h-4 w-48" />
           <Skeleton className="h-4 w-24" />
         </div>
       </div>
-
-      {/* Two Column Layout: 7 / 5 grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left Column */}
-        <div className="space-y-6 lg:col-span-7">
-          {/* Items Card */}
-          <Card shadow={false} className="space-y-4">
+      <div className="grid grid-cols-1 gap-x-10 gap-y-6 border-t border-border-light pt-6 lg:grid-cols-12">
+        <div className="divide-y divide-border-light lg:col-span-7">
+          <div className="py-6 first:pt-0 last:pb-0 space-y-4">
             <div className="flex items-center justify-between">
               <Skeleton className="h-5 w-32" />
               <Skeleton className="h-4 w-12" />
@@ -41,10 +36,8 @@ export const OrderDetailsSkeleton = () => {
                 </div>
               ))}
             </div>
-          </Card>
-
-          {/* Shipping / Address Card */}
-          <Card shadow={false} className="space-y-3">
+          </div>
+          <div className="py-6 first:pt-0 last:pb-0 space-y-3">
             <Skeleton className="h-5 w-28" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
@@ -56,13 +49,10 @@ export const OrderDetailsSkeleton = () => {
                 <Skeleton className="h-4 w-2/3" />
               </div>
             </div>
-          </Card>
+          </div>
         </div>
-
-        {/* Right Column */}
-        <div className="space-y-6 lg:col-span-5">
-          {/* Payment Card */}
-          <Card shadow={false} className="space-y-4">
+        <div className="lg:col-span-5">
+          <div className="py-6 first:pt-0 last:pb-0 space-y-4">
             <Skeleton className="h-5 w-28" />
             <div className="space-y-3">
               <div className="flex justify-between">
@@ -82,7 +72,7 @@ export const OrderDetailsSkeleton = () => {
                 <Skeleton className="h-6 w-1/3" />
               </div>
             </div>
-          </Card>
+          </div>
         </div>
       </div>
     </div>

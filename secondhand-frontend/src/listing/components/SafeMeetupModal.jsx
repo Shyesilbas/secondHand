@@ -37,9 +37,7 @@ const SafeMeetupModal = ({ isOpen, onClose }) => {
       <ol className="space-y-5">
         {STEPS.map(({ key, Icon, title, body }, idx) => (
           <li key={key} className="flex gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-border text-text-secondary">
-              <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            </span>
+            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent-teal" strokeWidth={1.5} aria-hidden />
             <div className="min-w-0">
               <p className="text-sm font-medium text-text-primary">
                 <span className="tabular-nums text-text-tertiary">{idx + 1}. </span>

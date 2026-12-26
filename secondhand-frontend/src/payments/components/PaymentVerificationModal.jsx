@@ -28,9 +28,9 @@ const EWalletPaymentMethod = ({ eWallet, feeQuote }) => {
  const { t } = useTranslation();
  if (!eWallet) {
  return (
- <div className="rounded bg-background-secondary py-6 text-center">
+ <div className="text-sm">
  <p className="mb-1 text-sm font-medium text-text-primary">{t("ewallet_not_found")}</p>
- <p className="text-sm text-text-tertiary max-w-xs mx-auto">{t("you_need_to_create_an_ewallet_first_to_u")}</p>
+ <p className="text-sm text-text-tertiary ">{t("you_need_to_create_an_ewallet_first_to_u")}</p>
  </div>
  );
  }
@@ -38,7 +38,7 @@ const EWalletPaymentMethod = ({ eWallet, feeQuote }) => {
  const hasSufficientBalance = feeQuote?.sufficientBalance === true;
 
  return (
- <div className="flex items-center justify-between rounded bg-background-secondary p-4">
+ <div className="flex items-center justify-between gap-4">
  <div>
  <p className="text-sm font-medium text-text-primary">{t("ewallet")}</p>
  <p className="text-sm text-text-tertiary">{t("digital_wallet")}</p>
@@ -198,11 +198,11 @@ const PaymentVerificationModal = ({
  <Button variant="secondary" onClick={handleClose}>{t("cancel")}</Button>
  {isReview ? (
  <Button onClick={handleStart} disabled={!canStartPayment || isProcessing}>
- {isProcessing ? t('processing', 'İşleniyor…') + '...' : t('confirm_and_proceed', 'Onayla ve devam et')}
+ {isProcessing ? t('processing', 'İşleniyor…') : t('confirm_and_proceed', 'Onayla ve devam et')}
  </Button>
  ) : (
  <Button onClick={handleVerify} disabled={isProcessing || (verificationCode || '').length !== OTP_CODE_LENGTH || otpTtlExpired}>
- {isProcessing ? t('verifying', 'Doğrulanıyor…') + '...' : t('verify_and_pay_fee', 'Doğrula ve ücreti öde')}
+ {isProcessing ? t('verifying', 'Doğrulanıyor…') : t('verify_and_pay_fee', 'Doğrula ve ücreti öde')}
  </Button>
  )}
  </>
@@ -254,7 +254,7 @@ const PaymentVerificationModal = ({
  disabled={isResendingCode}
  className="text-sm rounded-sm text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
  >
- {isResendingCode ? t('sending_code', 'Kod Gönderiliyor…') + '...' : t('resend_verification_code', 'Kodu tekrar gönder')}
+ {isResendingCode ? t('sending_code', 'Kod Gönderiliyor…') : t('resend_verification_code', 'Kodu tekrar gönder')}
  </button>
  {otpTtlActive && (
  <span className={`text-sm tabular-nums ${otpTtlExpired ? 'text-status-warning-text' : 'text-text-tertiary'}`}>

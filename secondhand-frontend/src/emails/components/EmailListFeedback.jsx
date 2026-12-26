@@ -28,7 +28,6 @@ export const EmailsPageFeedback = ({ error, emails, filterType, searchTerm, onRe
     return (
       <ErrorState
         size="compact"
-        bordered={false}
         title={t('email_msg_load_error_title', 'E-postalar yüklenemedi')}
         description={error}
         onRetry={onRetry}
@@ -50,7 +49,6 @@ export const EmailsPageFeedback = ({ error, emails, filterType, searchTerm, onRe
         size="compact"
         title={t('email_msg_no_emails_title', 'E-posta bulunamadı')}
         description={description}
-        className="border-0 py-12"
         primaryAction={
           hasSearch && onClearSearch
             ? { label: t('clear_search', 'Aramayı temizle'), onClick: onClearSearch }

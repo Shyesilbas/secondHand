@@ -22,7 +22,7 @@ const AgreementsSection = ({
         </p>
       </div>
 
-      <div className="space-y-2">
+      <div className="divide-y divide-border-light">
         {agreements.map((agreement) => {
           const isChecked = acceptedAgreements.has(agreement.agreementId);
           const inputId = `agreement-${agreement.agreementId}`;
@@ -30,10 +30,7 @@ const AgreementsSection = ({
           return (
             <div
               key={agreement.agreementId}
-              className={`flex items-center justify-between gap-3 rounded border px-3 py-2.5 transition-colors duration-150 ${isChecked
-                  ? 'border-accent-teal bg-accent-teal-50'
-                  : 'border-border-light bg-background-primary hover:border-border'
-                }`}
+              className="flex items-center justify-between gap-3 py-2"
             >
               <label htmlFor={inputId} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
                 <input
@@ -41,9 +38,9 @@ const AgreementsSection = ({
                   id={inputId}
                   checked={isChecked}
                   onChange={() => onToggle(agreement.agreementId)}
-                  className="h-4 w-4 shrink-0 cursor-pointer rounded-sm border-border focus:ring-2 focus:ring-border-focus"
+                  className="h-4 w-4 shrink-0 cursor-pointer rounded-sm border-border accent-accent-teal focus:ring-2 focus:ring-border-focus"
                 />
-                <span className={`truncate text-sm font-medium ${isChecked ? 'text-accent-teal-800' : 'text-text-primary'}`}>
+                <span className="min-w-0 text-sm font-medium text-text-primary">
                   {label}
                 </span>
               </label>

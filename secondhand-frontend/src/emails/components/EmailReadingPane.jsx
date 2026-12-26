@@ -52,7 +52,6 @@ const EmailReadingPane = ({
               'nothing_is_selected_choose_a_message_in_',
               'Hiçbir şey seçilmedi. Listeden bir mesaj seçin.'
             )}
-            className="border-0"
           />
         </div>
       )}

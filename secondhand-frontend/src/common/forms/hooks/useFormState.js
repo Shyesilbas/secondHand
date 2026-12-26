@@ -4,13 +4,14 @@ import { validationRegistry } from '../../../listing/validation/ValidationRegist
 export const useFormState = (config) => {
  const { 
  initialData, 
+ initialStep = 1,
  totalSteps = 3, 
  validateStep, 
  validateAll,
  listingType,
  } = config;
 
- const [currentStep, setCurrentStep] = useState(1);
+ const [currentStep, setCurrentStep] = useState(() => Math.min(Math.max(1, initialStep), totalSteps));
  const [formData, setFormData] = useState(initialData);
  const [errors, setErrors] = useState({});
 

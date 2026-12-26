@@ -93,7 +93,6 @@ export const ThreadDetail = ({
         icon={MessageCircle}
         title={t('forum_select_thread_title', 'Bir konu seçin')}
         description={t('forum_select_thread_desc', 'Detayları ve yorumları görmek için soldaki listeden bir konu seçin.')}
-        className="py-16 shadow-sm"
       />
     );
   }
@@ -265,7 +264,6 @@ export const ThreadDetail = ({
           <div className="px-6 pb-4">
             <ErrorState
               size="compact"
-              bordered={false}
               title={t('forum_load_comments_failed', 'Yorumlar yüklenemedi')}
               description={commentsError}
               onRetry={onRetryComments}

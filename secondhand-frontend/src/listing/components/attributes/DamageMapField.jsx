@@ -40,9 +40,9 @@ const DamageMapField = ({ definition, value, onChange, label }) => {
 					)}
 				</div>
 			</div>
-			<div className="divide-y divide-border-light rounded border border-border-light">
+			<div className="divide-y divide-border-light">
 				{parts.map((part) => (
-					<div key={part.value} className="flex flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+					<div key={part.value} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between">
 						<span className="text-sm text-text-secondary">{part.label}</span>
 						<div className="flex flex-wrap gap-1" role="radiogroup" aria-label={part.label}>
 							{choices.map((choice) => {

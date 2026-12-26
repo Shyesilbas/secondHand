@@ -50,7 +50,7 @@ Environment variables are configured in `.env` (copy from `.env.example`).
   - No JWT credentials or passwords are ever saved to `localStorage` or `sessionStorage`.
 - **Real-Time Communication:** `@stomp/stompjs` over WebSocket via `src/common/hooks/useStompConnection.js` (reconnection backoff), used by chat rooms (`/topic/chat/{roomId}`) and notifications.
 - **Languages:** Turkish (default) and English, loaded one file per visitor (`src/i18n.js`); rules in [`src/locales/README.md`](src/locales/README.md).
-- **Design Standard:** Apple/Spotify-tier restrained design standard: zero emojis, neutral surfaces, subtle hairline borders, and strict `rounded-md` radius ceiling.
+- **Design Standard:** One surface, then space: no box inside a box, hierarchy from type and spacing, one accent color, no emoji. Rules and tokens: the skill above.
 - **User Feedback:** Global alerts and notifications use `NotificationContext` (`useNotification`); browser native `alert()` or `confirm()` calls are strictly forbidden.
 
 ## Directory Structure

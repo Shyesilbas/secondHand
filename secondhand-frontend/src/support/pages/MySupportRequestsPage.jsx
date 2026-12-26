@@ -91,7 +91,7 @@ const MySupportRequestsPage = () => {
                   <p className="mt-3 whitespace-pre-wrap text-sm text-text-primary">{r.message}</p>
 
                   {r.adminResponse && (
-                    <div className="mt-4 rounded bg-background-secondary px-4 py-3">
+                    <div className="mt-4 border-l-2 border-accent-teal pl-4">
                       <p className="text-sm font-medium text-text-primary">{t('support_my_answer', 'Destek ekibinin yanıtı')}</p>
                       <p className="mt-1 whitespace-pre-wrap text-sm text-text-secondary">{r.adminResponse}</p>
                       {r.resolvedAt && <p className="mt-1 text-sm tabular-nums text-text-tertiary">{formatDateTime(r.resolvedAt)}</p>}

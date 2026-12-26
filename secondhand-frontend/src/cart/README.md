@@ -39,9 +39,9 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 
 ### 15-Minute Stock Reservation Synchronization
 - When entering `/checkout`, the backend reserves physical stock in Redis for 900 seconds (`reserve_stock_with_ttl.lua`).
-- `CheckoutPage` stores the expiration timestamp in `sessionStorage` (`STORAGE_KEYS.CHECKOUT_EXPIRY`); its own interval drives the countdown. Until the first answer the timer shows `--:--`, never an assumed duration.
-- On page refresh, the timer recalculates remaining time from `sessionStorage` rather than restarting from 15:00.
-- At 00:00 checkout is blocked on the page; the held stock is released by the Redis key TTL. The cart itself holds no reservation, so its rows carry no timer.
+- `useCheckoutReservation` owns the hold: it keeps the expiry time in state and in `sessionStorage` (`STORAGE_KEYS.CHECKOUT_EXPIRY`) and compares it with the clock, so a refresh or a throttled background tab shows the true remaining time. Until the backend answers there is no countdown, never an assumed duration.
+- `ReservationNotice` says in words what the countdown means and, in the last three minutes, what happens when it ends. A checkout with only an accepted offer shows none: the offer holds that stock itself.
+- At zero the page shows a warning with a "reserve again" action. Paying is not blocked, because checkout reserves the stock itself and refuses the order when it cannot. The buyer can take an ended hold again unless another buyer asked for the units first; `INVENTORY_INSUFFICIENT_STOCK` has its own message for that. The cart itself holds no reservation, so its rows carry no timer.
 
 ### Multi-Seller Split Order Recipient
 - Backend `/api/v1/checkout` automatically splits cart items by seller into separate orders.

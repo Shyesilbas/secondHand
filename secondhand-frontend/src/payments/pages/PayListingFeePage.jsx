@@ -14,7 +14,7 @@ import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import DraftListingsList from '../components/DraftListingsList.jsx';
 import PaymentPanel from '../components/PaymentPanel.jsx';
 import PaymentVerificationModal from '../components/PaymentVerificationModal.jsx';
-import LoadingIndicator from "../../common/components/ui/LoadingIndicator.jsx";
+import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import { useEWallet } from '../../ewallet/hooks/useEWallet.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { PAYMENT_TYPES } from '../paymentSchema.js';
@@ -95,40 +95,15 @@ const PayListingFeePage = () => {
                 <div className="mb-5">
                     <PageHeader
                         back={<BackButton onClick={() => navigate(-1)} />}
-                        eyebrow={t("checkout_marketplace")}
                         title={t("listing_fee_payment")}
                         subtitle={t("complete_a_secure_payment_to_publish_you")}
-                        bottomBorder
-                        actions={(
-                            <div className="flex items-center gap-2 bg-background-primary border border-border p-2.5 rounded self-start md:self-auto">
-                                <div className="flex items-center gap-2 px-3 py-1 rounded bg-background-tertiary text-text-primary font-semibold text-xs">
-                                    <span className="flex h-5 w-5 items-center justify-center rounded bg-primary text-text-inverse text-xs">1</span>
-                                    <span>{t("select", "Seç")}</span>
-                                </div>
-                                <svg className="w-4 h-4 text-secondary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                                </svg>
-                                <div className="flex items-center gap-2 px-3 py-1 rounded bg-background-tertiary text-text-secondary font-medium text-xs">
-                                    <span className="flex h-5 w-5 items-center justify-center rounded bg-secondary-400 text-white text-xs">2</span>
-                                    <span>{t("pay_fee", "İlan ücretini öde")}</span>
-                                </div>
-                                <svg className="w-4 h-4 text-secondary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                                </svg>
-                                <div className="flex items-center gap-2 px-3 py-1 rounded bg-background-tertiary text-text-secondary font-medium text-xs">
-                                    <span className="flex h-5 w-5 items-center justify-center rounded bg-secondary-400 text-white text-xs">3</span>
-                                    <span>{t("published", "Yayında")}</span>
-                                </div>
-                            </div>
-                        )}
                     />
                 </div>
 
                 {/* Loading State */}
                 {isLoading && (
-                    <div className="flex flex-col items-center justify-center py-20 bg-background-primary rounded border border-border">
-                        <LoadingIndicator />
-                        <p className="mt-4 text-sm font-semibold text-text-secondary animate-pulse">{t("loading_listings")}...</p>
+                    <div className="space-y-3" aria-busy="true" aria-label={t("loading_listings")}>
+                        {['a', 'b', 'c'].map(key => <Skeleton key={key} className="h-24 w-full" />)}
                     </div>
                 )}
 
@@ -142,24 +117,11 @@ const PayListingFeePage = () => {
                 {/* Main Content / Empty State */}
                 {!isLoading && (
                     draftListings.length === 0 && !selectedListing ? (
-                        <div className="rounded border border-border-light bg-background-primary px-8 py-16 text-center shadow-sm">
-                            <EmptyState
-                                title={t("no_draft_listings")}
-                                description={
-                                    <div className="space-y-4">
-                                        <p className="text-text-tertiary">
-                                            {t("no_draft_listings_found_you_can_create_a")}{' '}
-                                            <button
-                                                onClick={() => navigate(ROUTES.CREATE_LISTING)}
-                                                className="font-semibold text-text-primary hover:text-text-primary underline decoration-secondary-300 underline-offset-4"
-                                            >
-                                                {t("clicking_here")}
-                                            </button>.
-                                        </p>
-                                    </div>
-                                }
-                            />
-                        </div>
+                        <EmptyState
+                            title={t("no_draft_listings")}
+                            description={t('no_draft_listings_hint', 'Ücreti ödenmemiş taslak ilanın yok. Yeni bir ilan oluşturduğunda burada görünür.')}
+                            primaryAction={{ label: t('create_listing', 'İlan ver'), onClick: () => navigate(ROUTES.CREATE_LISTING) }}
+                        />
                     ) : (
                         <div>
                             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">

@@ -27,7 +27,7 @@ const StatTile = ({ label, value, active, attention, onClick }) => (
     type="button"
     onClick={onClick}
     aria-pressed={active}
-    className={`rounded border bg-background-primary px-4 py-3 text-left shadow-sm transition hover:border-border hover:shadow-md ${
+    className={`rounded-md border bg-background-primary px-4 py-3 text-left shadow-sm transition hover:border-border hover:shadow-md ${
       active ? 'border-accent-teal ring-1 ring-accent-teal' : 'border-border-light'
     }`}
   >

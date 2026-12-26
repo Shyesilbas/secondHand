@@ -142,7 +142,7 @@ const PaymentsPage = () => {
  </div>
 
  {/* Transactions */}
- <div className="mt-4 overflow-hidden rounded border border-border-light bg-background-primary shadow-sm">
+ <div className="mt-4 overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm">
  <PaymentHistory payments={payments} onShowReceipt={showReceipt} hasActiveFilters={hasActiveFilters} onClearFilters={resetAll} isLoading={isLoading} error={error} onRetry={refetch} />
  </div>
 

@@ -99,7 +99,7 @@ const ComplaintModal = ({
  <p className="mb-4 text-sm text-text-secondary">
  {t("you_are_reporting")}{' '}<span className="font-medium text-text-primary">{listingId && listingTitle ? listingTitle : targetUserName}</span>
  </p>
- {reportedMessage && <blockquote className="mb-4 rounded border border-border-light bg-background-secondary px-3 py-2 text-sm text-text-secondary">
+ {reportedMessage && <blockquote className="mb-4 border-l-2 border-border pl-3 text-sm text-text-secondary">
  <span className="mb-1 block text-xs text-text-tertiary">{t('reported_message', 'Şikayet edilen mesaj')}</span>
  <span className="break-words">{reportedMessage.deletedBySender ? <span className="italic">{t('message_deleted_by_sender', 'Bu mesaj gönderen tarafından silindi.')}</span> : reportedMessage.content}</span>
  </blockquote>}

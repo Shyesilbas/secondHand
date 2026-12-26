@@ -182,12 +182,7 @@ const AddressList = memo(({ isActive }) => {
       />
 
       {loading ? (
-        <div
-          className="grid grid-cols-1 gap-3 md:grid-cols-2"
-          aria-busy="true"
-          aria-label={t('loading_addresses', 'Adresler yükleniyor...')}
-        >
-          <SkeletonList />
+        <div aria-busy="true" aria-label={t('loading_addresses', 'Adresler yükleniyor...')}>
           <SkeletonList />
         </div>
       ) : error ? (
@@ -209,7 +204,7 @@ const AddressList = memo(({ isActive }) => {
           }}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="divide-y divide-border-light">
           {addresses.map((address) => (
             <AddressCard
               key={address.id}

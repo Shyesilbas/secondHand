@@ -67,7 +67,7 @@ const OrderSummary = ({
           </div>
 
           {appliedCouponCode ? (
-            <div className="flex items-center justify-between gap-2 rounded bg-background-secondary px-3 py-2">
+            <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-sm font-medium text-status-success-text">
                 <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                 {appliedCouponCode}

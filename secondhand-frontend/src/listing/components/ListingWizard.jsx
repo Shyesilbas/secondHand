@@ -18,7 +18,6 @@ const ListingWizard = ({
   onSubmit,
   onSaveDraft,
   isLoading = false,
-  canSubmit = true,
   renderStep,
   children,
   headerExtra = null,
@@ -135,7 +134,7 @@ const ListingWizard = ({
           </nav>
 
           <div className="min-w-0 lg:col-span-9">
-            <section className="rounded border border-border-light bg-background-primary shadow-sm">
+            <section className="rounded-md border border-border-light bg-background-primary shadow-sm">
               <header className="flex flex-col gap-3 border-b border-border-light px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold text-text-primary">{current?.title || title}</h2>
@@ -157,13 +156,13 @@ const ListingWizard = ({
 
                   <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
                     {onSaveDraft && isLastStep && (
-                      <Button variant="secondary" onClick={onSaveDraft} disabled={isLoading || !canSubmit} className="w-full sm:w-auto">
+                      <Button variant="secondary" onClick={onSaveDraft} disabled={isLoading} className="w-full sm:w-auto">
                         {t('save_draft', 'Taslağı Kaydet')}
                       </Button>
                     )}
                     <Button
                       onClick={handlePrimary}
-                      disabled={isLoading || !canSubmit || Boolean(isLastStep && lastStepAction?.disabled)}
+                      disabled={isLoading || Boolean(isLastStep && lastStepAction?.disabled)}
                       className="w-full sm:w-auto"
                     >
                       {isLoading && isLastStep ? (

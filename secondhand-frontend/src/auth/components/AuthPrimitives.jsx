@@ -117,6 +117,6 @@ export const GoogleButton = () => {
 /** Centered card for auth screens that live inside the main layout (verify account, change password). */
 export const AuthCard = ({ children }) => (
   <div className="flex items-start justify-center bg-background-secondary px-4 py-12 sm:py-16">
-    <div className="w-full max-w-md rounded border border-border-light bg-background-primary p-6 sm:p-8 shadow-sm">{children}</div>
+    <div className="w-full max-w-md rounded-md border border-border-light bg-background-primary p-6 sm:p-8 shadow-sm">{children}</div>
   </div>
 );

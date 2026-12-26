@@ -27,7 +27,7 @@ const MakeOfferModal = ({
  const {
  t
  } = useTranslation();
- const notification = useNotification();
+ const { showSuccess } = useNotification();
  const [quantity, setQuantity] = useState(OFFER_DEFAULTS.MIN_QUANTITY);
  const [totalPrice, setTotalPrice] = useState('');
  const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,7 +42,10 @@ const MakeOfferModal = ({
  }, [isOpen]);
  const listingTitle = listing?.title || t('listing', 'İlan');
  const currency = listing?.currency || OFFER_DEFAULTS.FALLBACK_CURRENCY;
- const listingUnitPrice = listing?.price != null ? Number(listing.price) : null;
+ const stock = listing?.quantity != null ? Number(listing.quantity) : null;
+ // Suggestions start from what the buyer would pay now; 5% off the list price can be above a campaign price.
+ const currentPrice = listing?.campaignId && listing?.campaignPrice != null ? Math.min(Number(listing.campaignPrice), Number(listing.price)) : listing?.price;
+ const listingUnitPrice = currentPrice != null ? Number(currentPrice) : null;
  const qtyNum = useMemo(() => {
  const q = Number(quantity);
  return Number.isFinite(q) && q >= OFFER_DEFAULTS.MIN_QUANTITY ? q : OFFER_DEFAULTS.MIN_QUANTITY;
@@ -56,13 +59,13 @@ const MakeOfferModal = ({
  return [{
  key: 'pct5',
  discountPct: 5,
- title: t('offer_preset_title', { defaultValue: 'Liste fiyatından %{{pct}} düşük', pct: 5 }),
+ title: t('offer_preset_title', { defaultValue: 'İlan fiyatından %{{pct}} düşük', pct: 5 }),
  hint: t('offer_preset_balanced', 'Dengeli'),
  amount: roundMoney(listTotal * 0.95)
  }, {
  key: 'pct10',
  discountPct: 10,
- title: t('offer_preset_title', { defaultValue: 'Liste fiyatından %{{pct}} düşük', pct: 10 }),
+ title: t('offer_preset_title', { defaultValue: 'İlan fiyatından %{{pct}} düşük', pct: 10 }),
  hint: t('offer_preset_firm', 'Daha iddialı'),
  amount: roundMoney(listTotal * 0.9)
  }].filter(r => r.amount != null && r.amount > 0);
@@ -99,6 +102,10 @@ const MakeOfferModal = ({
  setError(t('offer_msg_invalid_quantity', 'Adet en az 1 olmalıdır.'));
  return;
  }
+ if (stock != null && q > stock) {
+ setError(t('offer_msg_quantity_exceeds_stock', { defaultValue: 'En fazla {{count}} adet için teklif verebilirsin.', count: stock }));
+ return;
+ }
  if (!Number.isFinite(total) || total <= OFFER_DEFAULTS.MIN_TOTAL_PRICE_EXCLUSIVE) {
  setError(t('offer_msg_invalid_total_price', 'Toplam fiyat 0’dan büyük olmalıdır.'));
  return;
@@ -110,12 +117,10 @@ const MakeOfferModal = ({
  quantity: q,
  totalPrice: total
  });
- notification?.showSuccess(null, t('offer_msg_offer_sent', 'Teklifiniz gönderildi.'));
+ showSuccess(null, t('offer_msg_offer_sent', 'Teklifiniz gönderildi.'));
  onClose?.();
  } catch (err) {
- const msg = getErrorMessage(err, t('offer_msg_send_failed', 'Teklif gönderilemedi.'));
- setError(msg);
- notification?.showError(null, msg);
+ setError(getErrorMessage(err, t('offer_msg_send_failed', 'Teklif gönderilemedi.')));
  } finally {
  setIsSubmitting(false);
  }
@@ -126,11 +131,11 @@ const MakeOfferModal = ({
  </>}>
  <p className="mb-4 line-clamp-2 text-sm text-text-secondary">{listingTitle}</p>
  <form id="make-offer-form" onSubmit={handleSubmit} noValidate className="space-y-5">
- <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
- <div>
+ <div className={`grid grid-cols-1 gap-4 ${stock === 1 ? '' : 'sm:grid-cols-2'}`}>
+ {stock !== 1 && <div>
  <label htmlFor="offer-qty" className="mb-1.5 block text-sm font-medium text-text-primary">{t("quantity")}</label>
- <input id="offer-qty" type="number" min={1} value={quantity} onChange={handleQuantityChange} className={`${error ? inputError : inputNormal} h-10 tabular-nums`} />
- </div>
+ <input id="offer-qty" type="number" min={1} max={stock ?? undefined} value={quantity} onChange={handleQuantityChange} className={`${error ? inputError : inputNormal} h-10 tabular-nums`} />
+ </div>}
  <div>
  <label htmlFor="offer-total" className="mb-1.5 block text-sm font-medium text-text-primary">{t("total_offer_price")}</label>
  <input id="offer-total" type="number" min={0} step="0.01" value={totalPrice} onChange={handleTotalChange} placeholder={t("enter_amount")} className={`${error ? inputError : inputNormal} h-10 tabular-nums`} />
@@ -138,10 +143,7 @@ const MakeOfferModal = ({
  </div>
 
  {recommendedOffers.length > 0 ? <fieldset>
- <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
- <legend className="text-sm font-medium text-text-primary">{t("recommended_offer")}</legend>
- {listTotal != null ? <span className="text-xs tabular-nums text-text-tertiary">{t("list_total")} ({qtyNum}{t("unit")}){' '}{formatCurrency(listTotal, currency)}</span> : null}
- </div>
+ <legend className="mb-2 text-sm font-medium text-text-primary">{t("recommended_offer")}</legend>
  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
  {recommendedOffers.map(rec => {
  const active = selectedPreset === rec.key;
@@ -151,22 +153,23 @@ const MakeOfferModal = ({
  <span className="mt-1 text-lg font-semibold tabular-nums text-text-price">{formatCurrency(rec.amount, currency)}</span>
  <span className="mt-1 text-xs text-text-tertiary">
  {rec.hint}
- {saveVsList != null && saveVsList > 0 ? <span className="tabular-nums"> · {t("save")}{formatCurrency(saveVsList, currency)}</span> : null}
+ {saveVsList != null && saveVsList > 0 ? <span className="tabular-nums"> · {t('offer_saves', { defaultValue: '{{amount}} tasarruf', amount: formatCurrency(saveVsList, currency) })}</span> : null}
  </span>
  </button>;
  })}
  </div>
- <p className="mt-2 text-sm text-text-tertiary">{t("each_option_fills_your_offer_with_a_tota")}</p>
  </fieldset> : listingUnitPrice == null ? <p className="text-sm text-status-warning-text">{t("list_price_unavailable_enter_your_total_")}</p> : null}
 
- <p className="border-t border-border-light pt-4 text-sm text-text-secondary">{t("offering_for")}<span className="font-medium tabular-nums text-text-primary">{qtyNum}</span>{t("item_s")}{previewTotal != null && <>
- {' '}{t("your_total")}<span className="font-medium tabular-nums text-text-primary">{formatCurrency(previewTotal, currency)}</span>
- </>}
- {listingUnitPrice != null && <>
- {' '}{t("unit_on_listing")}{' '}
- <span className="font-medium tabular-nums text-text-primary">{formatCurrency(listingUnitPrice, currency)}</span>
- </>}
- </p>
+ {listTotal != null && <dl className="space-y-2 border-t border-border-light pt-4 text-sm tabular-nums">
+ <div className="flex justify-between gap-4">
+ <dt className="text-text-secondary">{t('offer_listing_total', { defaultValue: 'İlan fiyatı ({{count}} adet)', count: qtyNum })}</dt>
+ <dd className="text-text-primary">{formatCurrency(listTotal, currency)}</dd>
+ </div>
+ <div className="flex justify-between gap-4 font-semibold text-text-primary">
+ <dt>{t('offer_your_total', 'Teklifin')}</dt>
+ <dd>{previewTotal != null ? formatCurrency(previewTotal, currency) : '-'}</dd>
+ </div>
+ </dl>}
 
  <FieldError error={error} />
  </form>

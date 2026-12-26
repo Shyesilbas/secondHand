@@ -11,7 +11,7 @@ const HeaderGuestActions = () => {
       <Link to={ROUTES.LOGIN} className={buttonClasses('ghost', 'sm')}>
         {t('common.login', 'Giriş Yap')}
       </Link>
-      <Link to={ROUTES.REGISTER} className={buttonClasses('primary', 'sm')}>
+      <Link to={ROUTES.REGISTER} className={`hidden sm:inline-flex ${buttonClasses('primary', 'sm')}`}>
         {t('common.register', 'Kayıt Ol')}
       </Link>
     </div>

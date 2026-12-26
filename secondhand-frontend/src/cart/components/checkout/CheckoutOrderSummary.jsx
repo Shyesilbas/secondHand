@@ -17,7 +17,7 @@ const CheckoutOrderSummary = ({ cartItems = [], pricing, shippingFee = 0, delive
 
   return (
     <aside className="lg:sticky lg:top-36">
-      <div className="overflow-hidden rounded border border-border-light bg-background-primary shadow-sm">
+      <div className="overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm">
         <div className="flex items-baseline justify-between px-5 pb-2 pt-5">
           <h2 className="text-sm font-semibold text-text-primary">{t('order_summary', 'Sipariş özeti')}</h2>
           <span className="text-sm tabular-nums text-text-tertiary">

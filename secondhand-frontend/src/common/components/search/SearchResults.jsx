@@ -241,7 +241,6 @@ const SearchResults = ({
           }
           description={t('search_try_different_keywords', 'Farklı anahtar kelimeler deneyin.')}
           size="compact"
-          className="border-0 bg-transparent shadow-none"
         />
       </div>
     );

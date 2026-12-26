@@ -26,11 +26,11 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 | `QUERY_KEYS.catalog.attributes(vertical, typeId)` | `catalogAttributeQuery.js` |
 | `QUERY_KEYS.exchangeRate(currency, selected)` | `ExchangeRatesTab.jsx` |
 | `QUERY_KEYS.listingStatistics` | `useListingStatistics.js` |
-| `QUERY_KEYS.listings.byNo(searchUpper)` | `useListingSearch.js` |
+| `QUERY_KEYS.listings.byNo(activeTerm)` | `useListingSearch.js` |
 | `QUERY_KEYS.listings.detail(listingId)` | `useListingData.js` |
 | `QUERY_KEYS.listings.edit(id)` | `EditListingPage.jsx` |
-| `QUERY_KEYS.listings.filtered({ ...filterHook.cleanedFilters, userId: user?.id || null })` | `useListingEngine.js` |
-| `QUERY_KEYS.listings.mine(user?.id, { page: filterHook.cleanedFilters?.page ?? 0, size: filterHook.cleanedFilters?.size ?? LISTING_DEFAULTS.FILTER_PAGE_SIZE, listingType: filterHook.cleanedFilters?.listingType || null, title: filterHook.cleanedFilters?.title || null, status: filterHook.mineStatus || null, })` | `useListingEngine.js` |
+| `QUERY_KEYS.listings.filtered({ ...cleanedFilters, userId: user?.id || null })` | `useListingEngine.js` |
+| `QUERY_KEYS.listings.mine(user?.id, { page: cleanedFilters.page, size: cleanedFilters.size, listingType: cleanedFilters.listingType || null, title: cleanedFilters.title || null, status: mineStatus || null, })` | `useListingEngine.js` |
 | `QUERY_KEYS.listings.priceHistory(listingId)` | `usePriceHistory.js` |
 | `QUERY_KEYS.listings.similar(currentListing)` | `SimilarListings.jsx` |
 
@@ -39,7 +39,16 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 | `QUERY_KEYS.listings.all` | `EditListingPage.jsx` |
 | `QUERY_KEYS.listings.mineAll` | `MyListingsPage.jsx` |
 
-## 3. Form & Dynamic Attribute Engine
+## 3. Listing Pages: State in the URL
+
+- `listing/filters/filterUrlParams.js` turns the address into filters and back; `useListingFilters` reads from it and changes it by navigating. There is no copy in component state, so Back, refresh and a shared link reopen the same list.
+- Parameters: `category`, `q`, `page` (1-based), `sort` (`price-asc`), `status` (My Listings only) and one parameter per filter under its filter key; a multi-select repeats its parameter. Defaults are left out; a default the user cleared stays as an empty parameter. A new field in `filterConfigs.js` works without extra code.
+- Filter, sort, category and page changes add a history entry; typing in the search box replaces it. Sorting and filtering keep the search term; changing or resetting the category filters clears it.
+- **Listing number:** a term of 8 capital letters or digits is looked up by number as well as by title, because the two cannot be told apart. A hit replaces the list, a miss leaves the title results.
+- The filter drawer applies on "Apply" and closes below `lg`, where it covers the results; from `lg` up it is docked.
+- A failed list request shows `ErrorState` with a retry and hides the result count, never the empty state.
+
+## 4. Form & Dynamic Attribute Engine
 
 ### Polymorphic Form Architecture
 - Form fields assemble from the selected vertical's config in `listing/config/` (`vehicleConfig`, `electronicsConfig`, `realEstateConfig`, `booksConfig`, `clothingConfig`, `sportsConfig`), looked up through `listingTypeConfig` (`listingConfig.js`).
@@ -58,7 +67,13 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 ### Publishing Flow & Fee Settlement
 - `GenericListingForm` submits with intent `DRAFT` or `PUBLISH`; a draft returns to `/my-listings`.
 - Publishing a fee-bearing type continues to `/payments/listing-fee?listingId=<id>` (`ROUTES.PAY_LISTING_FEE`); other types are published at once (see listing fee scope below).
-- An unfinished form is kept under `STORAGE_KEYS.listingDraft(type)` until it is submitted.
+- **Unfinished form:** `listing/utils/listingDraft.js` keeps the form, its step and its category answers per account and type (`STORAGE_KEYS.listingDraft`) for 30 days, until it is submitted or discarded. `CreateListingPage` restores it when the seller returns with the same category answers (refresh, Back) and offers "start over"; with other answers it asks first, because the new form would save over it.
+
+### Listing Detail Page
+- `ListingDetailPage` has one surface for specs, description, Aura and reviews, and one for `ListingBuyBox`; actions a guest cannot do open the login prompt (`useLoginPrompt`).
+- `GenericListingDetails` shows every group of `detailsSchema` under its heading and leaves out fields without a value.
+- A listing with quantity 0 offers no cart or offer action. Vehicles and real estate show no unit count.
+- `useRecentlyViewed` always changes the stored list, and every user of the hook in the tab follows it.
 
 ### My Listings Bulk Status
 - `MyListingsPage` select mode puts `ListingCard` in `isSelectable` mode; `MyListingsBulkBar` offers select all for the visible page and the batch status actions.

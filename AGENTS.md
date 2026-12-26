@@ -9,7 +9,7 @@ C2C second-hand marketplace: Spring Boot 3.5 / Java 17 backend (PostgreSQL 15, R
 - **Verify:** `./scripts/verify.sh [--no-lint]` runs the zero-emoji scan, `python3 scripts/check_docs.py` (0 issues), `python3 scripts/check_api_endpoints.py` (0 warnings), `python3 scripts/check_i18n.py` (0 issues) and frontend lint.
 
 ## Skills (`.agents/skills/`, symlinked as `.claude/skills`)
-Load the matching skill before modifying code.
+Load the matching skill before a non-trivial change; a typo, a copy tweak or a one-line fix does not need one.
 
 | Touching | Skill |
 |---|---|
@@ -27,7 +27,7 @@ Load the matching skill before modifying code.
 - **Frontend:** React Query 5 only; server state never copied into local state. Query keys, storage keys and durations come from `src/common/constants/` (ESLint enforces the first two). Session tokens in `HttpOnly`, `SameSite` cookies, never `localStorage`.
 - **High-risk modules (map below):** no guessed behavior, no silent fallbacks, fail fast with error codes. Every money/stock fix ships with a unit test that fails without the fix.
 - **Docs:** `docs/` is Turkish prose with English technical terms; module READMEs, runbooks, skills and code are English. One home per fact: module rules in the module hub, cross-module flows in `docs/`, everything else links. Prefer constant/property names over copied literals. **New or changed business rules, columns and API shapes update the hub README and matching `docs/*.md` in the same change.**
-- **Never read:** `node_modules/`, `dist/`, `.vite/`, `.turbo/`, `target/`, `.mvn/`, `.idea/`, `.vscode/`, `.git/`. For large files (seed JSON, SQL dumps, logs) use `head -n 20` or targeted `grep -m 5`.
+- **Do not read** (except one targeted file when debugging a dependency or a build output): `node_modules/`, `dist/`, `.vite/`, `.turbo/`, `target/`, `.mvn/`, `.idea/`, `.vscode/`, `.git/`. For large files (seed JSON, SQL dumps, logs) use `head -n 20` or targeted `grep -m 5`.
 
 ## Project Map & Risk Tiers
 | Group | Modules | Risk |

@@ -13,7 +13,7 @@ import {
 } from '../complaintConstants.js';
 
 const SectionTitle = ({ children }) => (
-  <h4 className="mb-2 text-xs font-medium text-text-tertiary">{children}</h4>
+  <h4 className="mb-2 text-sm text-text-tertiary">{children}</h4>
 );
 
 /**
@@ -49,7 +49,7 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
           <section>
             <SectionTitle>{t('complaint_reported_message', 'Şikayet edilen mesaj')}</SectionTitle>
             {complaint.reportedMessageContent ? (
-              <blockquote className="whitespace-pre-wrap break-words rounded border border-border-light bg-background-secondary px-4 py-3 text-base leading-relaxed text-text-primary">
+              <blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-4 text-base leading-relaxed text-text-primary">
                 {complaint.reportedMessageContent}
               </blockquote>
             ) : (
@@ -89,7 +89,7 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
             <SectionTitle>{t('complaint_evidence_images_short', 'Kanıt görselleri')}</SectionTitle>
             <div className="grid grid-cols-3 gap-2">
               {complaint.evidenceImageUrls.map((url) => (
-                <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded border border-border-light">
+                <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded">
                   <img src={url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
                 </a>
               ))}
@@ -121,7 +121,7 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
                 <p><span className="text-text-tertiary">{t('resolved')}: </span><span className="tabular-nums">{formatDate(complaint.resolvedAt)}</span></p>
               )}
               {complaint.adminNotes && (
-                <p className="rounded border border-border-light bg-background-secondary px-3 py-2 leading-relaxed text-text-secondary">{complaint.adminNotes}</p>
+                <p className="leading-relaxed text-text-secondary">{complaint.adminNotes}</p>
               )}
             </div>
           </section>

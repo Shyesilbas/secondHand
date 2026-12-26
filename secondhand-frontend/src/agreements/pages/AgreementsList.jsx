@@ -126,7 +126,6 @@ const AgreementsList = ({
           size="compact"
           titleAs="h2"
           title={t('no_agreements_match_this_filter', 'Bu filtreye uygun sözleşme bulunamadı.')}
-          className="shadow-sm"
         />
       ) : (
         <Card padding="none" className="overflow-hidden">

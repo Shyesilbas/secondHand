@@ -51,7 +51,6 @@ const AccountHubRecentOrders = ({
       ) : ordersError ? (
         <ErrorState
           size="compact"
-          bordered={false}
           title={t('orders_load_failed')}
           onRetry={() => refetchOrders()}
         />
@@ -60,7 +59,7 @@ const AccountHubRecentOrders = ({
           icon={ShoppingBag}
           title={t('your_shopping_bag_is_waiting')}
           description={t('explore_our_second_hand_listings_to_find')}
-          className="flex-1 border-0 py-8"
+          className="flex-1"
         >
           <Link to={ROUTES.LISTINGS} className={buttonClasses('secondary', 'sm')}>
             {t('explore_listings')}

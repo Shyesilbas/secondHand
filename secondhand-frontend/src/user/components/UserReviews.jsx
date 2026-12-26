@@ -7,7 +7,7 @@ import Alert from '../../common/components/ui/Alert.jsx';
 import Card from '../../common/components/ui/Card.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import Pagination from '../../common/components/ui/Pagination.jsx';
-import Skeleton from '../../common/components/ui/Skeleton.jsx';
+import { SkeletonList } from '../../common/components/ui/Skeleton.jsx';
 import ReviewCard from '../../reviews/components/ReviewCard.jsx';
 import AuraSummary from '../../common/components/AuraSummary.jsx';
 import { RatingStarsDisplay } from '../../reviews/components/RatingStarsDisplay.jsx';
@@ -276,11 +276,7 @@ const UserReviews = ({
 
         <div className="relative" aria-busy={initialListLoading}>
           {initialListLoading ? (
-            <ul className="space-y-3">
-              {[0, 1, 2, 3].map((i) => (
-                <li key={i}><Skeleton className="h-32 w-full" /></li>
-              ))}
-            </ul>
+            <SkeletonList />
           ) : receivedReviewsError ? (
             <Alert type="error" message={`${t("couldn_t_load_reviews", "Değerlendirmeler yüklenemedi")}: ${receivedReviewsError}`} />
           ) : receivedReviews.length === 0 && !filterActive ? (
@@ -294,7 +290,7 @@ const UserReviews = ({
             />
           ) : (
             <>
-              <ul className={`space-y-3 ${!filterActive && pagingLoading ? 'opacity-50 transition-opacity duration-150' : ''}`}>
+              <ul className={`divide-y divide-border-light ${!filterActive && pagingLoading ? 'opacity-50 transition-opacity duration-150' : ''}`}>
                 {displayReviews.length === 0 && filterActive ? (
                   <li>
                     <EmptyState
@@ -306,7 +302,7 @@ const UserReviews = ({
                 ) : (
                   displayReviews.map((review) => (
                     <li key={review.id}>
-                      <ReviewCard review={review} variant="profile" />
+                      <ReviewCard review={review} showListing />
                     </li>
                   ))
                 )}

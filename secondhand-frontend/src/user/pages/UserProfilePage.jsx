@@ -125,19 +125,13 @@ const UserProfilePage = () => {
  return (
  <div className="bg-background-page">
  <PageContainer className="py-10">
- <div className="mx-auto max-w-md rounded border border-border-light bg-background-primary p-6 text-center shadow-sm">
- <Ban className="mx-auto h-8 w-8 text-text-tertiary" strokeWidth={1.5} aria-hidden />
- <p className="mt-3 text-base font-medium text-text-primary">
- {t('user_blocked_you', 'Bu kullanıcı sizi engelledi.')}
- </p>
- <div className="mt-4">
+ <EmptyState icon={Ban} title={t('user_blocked_you', 'Bu kullanıcı sizi engelledi.')}>
  {blockStatus.blockedByMe ? (
  <Button variant="secondary" disabled={unblockUser.isPending} onClick={() => unblockUser.mutate(userId)}>{t('unblock', 'Engeli Kaldır')}</Button>
  ) : (
  <Button variant="secondary" disabled={blockUser.isPending} onClick={() => blockUser.mutate(userId)}>{t('block_this_user', 'Bu Kullanıcıyı Engelle')}</Button>
  )}
- </div>
- </div>
+ </EmptyState>
  </PageContainer>
  </div>
  );
@@ -181,19 +175,13 @@ const UserProfilePage = () => {
 
  <div className="mt-8">
  {isBlocked ? (
- <div className="rounded border border-border-light bg-background-primary p-8 text-center shadow-sm">
- <Ban className="mx-auto h-8 w-8 text-text-tertiary" strokeWidth={1.5} aria-hidden />
- <p className="mt-3 text-base font-medium text-text-primary">
- {blockedMe ? t('user_blocked_you', 'Bu kullanıcı sizi engelledi.') : t('you_blocked_user', 'Bu kullanıcıyı engellediniz.')}
- </p>
- <div className="mt-4">
+ <EmptyState icon={Ban} title={blockedMe ? t('user_blocked_you', 'Bu kullanıcı sizi engelledi.') : t('you_blocked_user', 'Bu kullanıcıyı engellediniz.')}>
  {blockedByMe ? (
  <Button variant="secondary" disabled={unblockUser.isPending} onClick={() => unblockUser.mutate(userId)}>{t('unblock', 'Engeli Kaldır')}</Button>
  ) : (
  <Button variant="secondary" disabled={blockUser.isPending} onClick={() => blockUser.mutate(userId)}>{t('block_this_user', 'Bu Kullanıcıyı Engelle')}</Button>
  )}
- </div>
- </div>
+ </EmptyState>
  ) : (
  <>
  <ProfileTabs activeTab={activeTab} onChange={setActiveTab} counts={tabCounts} />
@@ -264,7 +252,7 @@ const UserProfilePage = () => {
  {listsLoading ? (
  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
  {LIST_SKELETON_KEYS.map(k => (
- <div key={k} className="space-y-3 rounded border border-border-light bg-background-primary p-4 shadow-sm">
+ <div key={k} className="space-y-3 rounded-md border border-border-light bg-background-primary p-4 shadow-sm">
  <Skeleton className="aspect-4/3 w-full" />
  <Skeleton className="h-4 w-3/4" />
  <Skeleton className="h-4 w-1/2" />

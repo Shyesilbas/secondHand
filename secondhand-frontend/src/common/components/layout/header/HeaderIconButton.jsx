@@ -12,6 +12,10 @@ export const headerIconTriggerClass = (active = false) =>
 export const HEADER_COUNT_BADGE_CLASS =
   'absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border border-background-primary bg-primary px-1 text-xs font-medium leading-none tabular-nums text-text-inverse';
 
+// Red dot for an icon whose menu holds something waiting for the user.
+export const HEADER_ATTENTION_DOT_CLASS =
+  'absolute right-1.5 top-1.5 h-2 w-2 rounded-full border border-background-primary bg-status-error';
+
 const HeaderIconButton = ({ to, icon: Icon, badge = 0, onClick, title }) => {
   const { pathname } = useLocation();
   const isActive = pathname === to;

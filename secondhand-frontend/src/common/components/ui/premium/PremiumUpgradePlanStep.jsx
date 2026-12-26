@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { AGREEMENT_TYPE_LABELS } from '../../../../agreements/agreements.js';
 import { formatCurrency } from '../../../formatters.js';
-import Card from '../Card.jsx';
 
 const getAgreementLabel = (agreement, t) => {
   const type = agreement?.agreementType;
@@ -31,8 +30,8 @@ const PremiumUpgradePlanStep = ({
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-4 py-1">
-      <Card surface="secondary" padding="compact" shadow={false} className="flex items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-4">
         <div>
           <span className="text-sm font-semibold text-text-primary">
             {t('premium_plan_title', 'PRO Üyelik Planı')}
@@ -50,10 +49,10 @@ const PremiumUpgradePlanStep = ({
             / {t('per_month', 'ay')}
           </span>
         </div>
-      </Card>
+      </div>
 
-      <Card padding="none" className="overflow-hidden">
-        <div className="grid grid-cols-12 bg-background-secondary px-4 py-2.5 text-sm font-medium">
+      <div>
+        <div className="grid grid-cols-12 border-b border-border-light pb-2 text-sm font-medium">
           <div className="col-span-5 text-text-secondary">{t('privileges', 'Ayrıcalık')}</div>
           <div className="col-span-3 text-text-muted">{t('standard', 'Standart')}</div>
           <div className="col-span-4 text-text-primary">{t('pro_membership', 'PRO Plan')}</div>
@@ -63,7 +62,7 @@ const PremiumUpgradePlanStep = ({
           {features.map((feature) => (
             <div
               key={feature.label}
-              className="grid grid-cols-12 items-center px-4 py-3"
+              className="grid grid-cols-12 items-center py-3"
             >
               <div className="col-span-5 pr-2 font-medium text-text-primary">{feature.label}</div>
               <div className="col-span-3 tabular-nums text-text-muted">{feature.free}</div>
@@ -74,7 +73,7 @@ const PremiumUpgradePlanStep = ({
             </div>
           ))}
         </div>
-      </Card>
+      </div>
 
       <div className="space-y-2">
         {agreements && agreements.length > 0 ? (

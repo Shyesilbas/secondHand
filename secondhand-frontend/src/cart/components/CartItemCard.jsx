@@ -236,7 +236,7 @@ const CartItemCard = ({
 
           {/* Notes if present */}
           {item.notes && (
-            <div className="mt-3 rounded bg-background-secondary p-2.5 text-sm text-text-secondary">
+            <div className="mt-3 text-sm text-text-secondary">
               <span className="mr-1 font-semibold text-text-primary">{t('note', 'Not:')}</span>
               {item.notes}
             </div>

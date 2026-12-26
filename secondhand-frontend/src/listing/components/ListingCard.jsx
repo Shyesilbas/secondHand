@@ -77,11 +77,11 @@ const ListingCard = ({
   };
 
   return <div
-    className={`group relative flex h-full flex-col overflow-hidden rounded border bg-background-primary shadow-sm transition duration-150 hover:shadow-md
+    className={`group relative flex h-full flex-col overflow-hidden rounded-md border bg-background-primary shadow-sm transition duration-150 hover:shadow-md
  ${isSelected || isInCompare ? 'border-accent-teal ring-1 ring-accent-teal' : 'border-border-light hover:border-border'}
  `}>
     {/* Select mode: the whole card toggles selection; the check mirrors the state for sighted users. */}
-    {isSelectable && <button type="button" aria-pressed={isSelected} aria-label={listing.title || listing.listingNo} className="absolute inset-0 z-40 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus" onClick={e => {
+    {isSelectable && <button type="button" aria-pressed={isSelected} aria-label={listing.title || listing.listingNo} className="absolute inset-0 z-40 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus" onClick={e => {
       stop(e);
       onSelectToggle?.(listing.id);
     }}>
@@ -147,7 +147,7 @@ const ListingCard = ({
       <button type="button" onClick={e => {
         stop(e);
         setShowInfo(true);
-      }} className="absolute bottom-2 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded border border-border bg-background-primary px-3 py-1.5 text-xs font-medium text-text-primary shadow-sm opacity-0 transition-opacity duration-150 hover:border-card-border-hover focus-visible:opacity-100 group-hover:opacity-100 motion-reduce:transition-none md:flex">
+      }} className="absolute bottom-2 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-background-primary px-3 py-1.5 text-xs font-medium text-text-primary shadow-sm opacity-0 transition-opacity duration-150 hover:border-card-border-hover focus-visible:opacity-100 group-hover:opacity-100 motion-reduce:transition-none md:flex">
         <Eye className="h-3.5 w-3.5 text-text-secondary" strokeWidth={1.5} aria-hidden />{t("quick_view")}</button>
     </div>
 
@@ -230,7 +230,7 @@ const ListingCard = ({
 
     {showInfo && (
       <Suspense fallback={null}>
-        <ListingInfoModal isOpen={showInfo} onClose={() => setShowInfo(false)} listing={listing} displayPrice={displayPrice} isOwner={isOwner} isInShowcase={isInShowcase} />
+        <ListingInfoModal isOpen={showInfo} onClose={() => setShowInfo(false)} listing={listing} displayPrice={displayPrice} isOwner={isOwner} />
       </Suspense>
     )}
 

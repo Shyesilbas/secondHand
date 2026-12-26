@@ -170,7 +170,6 @@ const MessageList = memo(({
             size="compact"
             title={t('no_messages_yet', 'Henüz mesaj yok')}
             description={t('send_the_first_message', 'İlk mesajı gönderin!')}
-            className="border-0 bg-transparent"
           />
         </div>
       ) : (

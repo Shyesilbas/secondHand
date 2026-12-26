@@ -126,7 +126,7 @@ const PaymentHistory = ({ payments, onShowReceipt, hasActiveFilters, onClearFilt
 
   if (isLoading) return <HistorySkeleton />;
   if (error) {
-    return <ErrorState bordered={false} title={t('payments_load_failed')} description={error} onRetry={onRetry} />;
+    return <ErrorState title={t('payments_load_failed')} description={error} onRetry={onRetry} />;
   }
   if (!payments?.length) {
     return (
@@ -135,7 +135,6 @@ const PaymentHistory = ({ payments, onShowReceipt, hasActiveFilters, onClearFilt
         title={t("no_activity_found")}
         description={hasActiveFilters ? t("no_transactions_match_filters") : t("transaction_history_empty")}
         primaryAction={hasActiveFilters ? { label: t("reset_filters"), onClick: onClearFilters } : undefined}
-        className="border-0"
       />
     );
   }

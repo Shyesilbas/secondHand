@@ -63,7 +63,7 @@ const FeesPage = () => {
         {schedule && (
           <div className="grid gap-6 md:grid-cols-2">
             <Card>
-              <h2 className="text-lg font-semibold text-text-primary">{t('fees_commission_title', 'Satış komisyonu')}</h2>
+              <h2 className={H2}>{t('fees_commission_title', 'Satış komisyonu')}</h2>
               <p className="mt-1 text-sm text-text-tertiary">
                 {t('fees_commission_desc', 'Araç ve emlak dışındaki ilanlarda ilan ücreti alınmaz; satıştan, ürün tutarına göre komisyon kesilir.')}
               </p>
@@ -83,7 +83,7 @@ const FeesPage = () => {
             </Card>
 
             <Card>
-              <h2 className="text-lg font-semibold text-text-primary">{t('fees_listing_title', 'İlan oluşturma ücreti')}</h2>
+              <h2 className={H2}>{t('fees_listing_title', 'İlan oluşturma ücreti')}</h2>
               <p className="mt-1 text-sm text-text-tertiary">
                 {t('fees_listing_desc', 'Yalnızca şu ilan türleri için alınır; bu ilanlardan satış komisyonu kesilmez:')}
                 {' '}
@@ -108,7 +108,7 @@ const FeesPage = () => {
             </Card>
 
             <Card>
-              <h2 className="text-lg font-semibold text-text-primary">{t('fees_shipping_title', 'Kargo ücreti')}</h2>
+              <h2 className={H2}>{t('fees_shipping_title', 'Kargo ücreti')}</h2>
               <p className="mt-1 text-sm text-text-tertiary">
                 {t('fees_shipping_desc', 'Kargo ile teslim edilen siparişlerde alıcıdan sipariş başına bir kez alınır; elden teslimde alınmaz. Sipariş tamamen iptal edilirse iade edilir.')}
               </p>
@@ -123,7 +123,7 @@ const FeesPage = () => {
             </Card>
 
             <Card>
-              <h2 className="text-lg font-semibold text-text-primary">{t('showcase', 'Vitrin')}</h2>
+              <h2 className={H2}>{t('showcase', 'Vitrin')}</h2>
               <p className="mt-1 text-sm text-text-tertiary">
                 {t('fees_showcase_desc', 'Vitrin fiyatları değişmedi.')}
               </p>
@@ -142,8 +142,8 @@ const FeesPage = () => {
         )}
 
         {schedule && (
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            <Card>
+          <div className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-2">
+            <section>
               <h2 className={H2}>{t('fees_how_title', 'Komisyon nasıl hesaplanır?')}</h2>
               <ul className="mt-3 list-disc space-y-2 pl-5">
                 <li className={NOTE}>{t('fees_how_item', 'Komisyon siparişin tamamına değil, her ürün kalemine ayrı uygulanır; oran kalemin tutarına göre seçilir.')}</li>
@@ -153,9 +153,9 @@ const FeesPage = () => {
                 <li className={NOTE}>{t('fees_how_refund', 'İptal veya iade edilen kalemde komisyon alınmaz.')}</li>
                 <li className={NOTE}>{t('fees_how_date', 'Komisyon yalnızca belirtilen tarihten sonra oluşturulan siparişlere uygulanır; önceki siparişler etkilenmez.')}</li>
               </ul>
-            </Card>
+            </section>
 
-            <Card>
+            <section>
               <h2 className={H2}>{t('fees_example_title', 'Örnek hesaplamalar')}</h2>
               <div className="mt-3 divide-y divide-border-light">
                 {[500, 2500, 12000].map((amount) => {
@@ -187,9 +187,9 @@ const FeesPage = () => {
                   );
                 })}
               </div>
-            </Card>
+            </section>
 
-            <Card>
+            <section>
               <h2 className={H2}>{t('fees_who_title', 'Kim neyi öder?')}</h2>
               <div className="mt-3 divide-y divide-border-light">
                 <div className="py-3">
@@ -201,16 +201,16 @@ const FeesPage = () => {
                   <p className={NOTE}>{t('fees_who_buyer_desc', 'Ürün bedeli ve kargo ile teslimde her satıcı siparişi için kargo ücreti (ücretsiz kargo eşiğinin altındaysa). Alıcıdan komisyon alınmaz; elden teslimde kargo ücreti yoktur.')}</p>
                 </div>
               </div>
-            </Card>
+            </section>
 
-            <Card>
+            <section>
               <h2 className={H2}>{t('fees_cancel_title', 'İptal, iade ve kupon')}</h2>
               <ul className="mt-3 list-disc space-y-2 pl-5">
                 <li className={NOTE}>{t('fees_cancel_shipping', 'Sipariş tüm kalemleriyle iptal edilirse kargo ücreti alıcıya iade edilir. Tek kalem iptalinde kargo ücreti iade edilmez.')}</li>
                 <li className={NOTE}>{t('fees_cancel_listing', 'Ödenmiş ilan oluşturma ve vitrin ücretleri, ilan satılmasa da iade edilmez.')}</li>
                 <li className={NOTE}>{t('fees_coupon_platform', 'Platform kuponlarının indirimi platform tarafından karşılanır ve satıcının brüt tutarına eklenir; satıcı bu nedenle zarar etmez.')}</li>
               </ul>
-            </Card>
+            </section>
           </div>
         )}
       </PageContainer>

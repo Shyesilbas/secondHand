@@ -4,6 +4,16 @@ import { useAuthState } from '../../auth/AuthContext.jsx';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 import { MINUTE_MS, HOUR_MS } from '../../common/constants/time.js';
 
+/** Every agreement with its text; also used by the footer to open one document on demand. */
+export const agreementsQuery = {
+ queryKey: QUERY_KEYS.agreements.list,
+ queryFn: agreementService.getAllAgreements,
+ staleTime: HOUR_MS,
+ gcTime: 2 * HOUR_MS,
+ retry: 1,
+ retryDelay: 1000,
+};
+
 export const useAgreements = (options = {}) => {
  const {
  data: agreements = [],
@@ -11,13 +21,8 @@ export const useAgreements = (options = {}) => {
  error,
  refetch
  } = useQuery({
- queryKey: QUERY_KEYS.agreements.list,
- queryFn: agreementService.getAllAgreements,
+ ...agreementsQuery,
  enabled: options.enabled ?? true,
- staleTime: HOUR_MS,
- gcTime: 2 * HOUR_MS,
- retry: 1,
- retryDelay: 1000,
  });
 
  return {

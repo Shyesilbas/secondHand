@@ -186,7 +186,7 @@ const SecurityDevices = ({
   return (
     <section
       aria-label={t('recognized_devices', 'Cihazlar ve Oturumlar')}
-      className="mb-6 overflow-hidden rounded border border-border-light bg-background-primary shadow-sm"
+      className="mb-6 overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-light px-5 py-4">
         <div className="flex items-center gap-2.5">

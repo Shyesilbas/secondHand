@@ -14,5 +14,11 @@ export const LISTING_TYPE_META = Object.freeze({
  [LISTING_TYPES.SPORTS]: { label: 'Sports', icon: Dumbbell, description: 'Sports equipment and accessories' },
 });
 
+/** Category in the listing pages' URL (`category`, or `type` in older links); null when missing or unknown. */
+export const readListingCategory = (params) => {
+ const raw = String(params.get('category') || params.get('type') || '').trim().toUpperCase();
+ return Object.hasOwn(LISTING_TYPES, raw) ? raw : null;
+};
+
 export const getListingTypeOptions = () =>
  Object.entries(LISTING_TYPE_META).map(([value, meta]) => ({ value, ...meta }));

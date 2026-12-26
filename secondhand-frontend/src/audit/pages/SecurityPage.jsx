@@ -122,7 +122,7 @@ const SecurityPage = () => {
         />
 
         {/* Main Activity Feed Container */}
-        <div className="overflow-hidden rounded border border-border-light bg-background-primary shadow-sm">
+        <div className="overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm">
           {/* Card Controls Header */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-light px-5 py-4">
             <div className="flex items-center gap-2.5">
@@ -148,15 +148,15 @@ const SecurityPage = () => {
           </div>
 
           {/* Collapsible Filter Panel */}
-          <SecurityFilters
-            filters={filters}
-            hasActiveFilters={hasActiveFilters}
-            showFilters={showFilters}
-            setShowFilters={setShowFilters}
-            updateFilter={updateFilter}
-            clearFilters={clearFilters}
-            auditEnums={auditEnums}
-          />
+          {showFilters && (
+            <SecurityFilters
+              filters={filters}
+              hasActiveFilters={hasActiveFilters}
+              updateFilter={updateFilter}
+              clearFilters={clearFilters}
+              auditEnums={auditEnums}
+            />
+          )}
 
           {/* Activity Events List */}
           <SecurityActivityList

@@ -90,12 +90,12 @@ export const DashboardSkeleton = () => (
         </div>
       ))}
     </MetricGrid>
-    <div className="rounded border border-border-light bg-background-primary p-5 shadow-sm">
+    <div className="rounded-md border border-border-light bg-background-primary p-5 shadow-sm">
       <Skeleton className="h-64 w-full" />
     </div>
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <div className="rounded border border-border-light bg-background-primary p-5 shadow-sm"><Skeleton className="h-48 w-full" /></div>
-      <div className="rounded border border-border-light bg-background-primary p-5 shadow-sm"><Skeleton className="h-48 w-full" /></div>
+      <div className="rounded-md border border-border-light bg-background-primary p-5 shadow-sm"><Skeleton className="h-48 w-full" /></div>
+      <div className="rounded-md border border-border-light bg-background-primary p-5 shadow-sm"><Skeleton className="h-48 w-full" /></div>
     </div>
   </div>
 );

@@ -33,7 +33,6 @@ const EmptyCartView = ({
         }}
         className="shadow-sm"
       />
-
       {showFavoritesSection ? (
         <section>
           <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">

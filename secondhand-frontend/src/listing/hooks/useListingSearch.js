@@ -1,82 +1,63 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useDebouncedValue } from '../../common/hooks/useDebouncedValue.js';
 import { listingService } from '../services/listingService.js';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 
+const SEARCH_DEBOUNCE_MS = 400;
+// A listing number is 8 random characters (backend ListingNoGenerator), so words like IPHONE14 look the same.
+const LISTING_NO_PATTERN = /^[A-Z0-9]{8}$/;
+
 /**
- * Handles title-based search (client-side) and listingNo search (API call)
+ * Search box of the listing pages. The typed term goes to the URL (`q`) once typing pauses and filters titles on
+ * the server. A term shaped like a listing number is also looked up by number: a hit replaces the list, a miss
+ * leaves the title results in place.
  */
-export const useListingSearch = ({ listings, mode, filters, urlSearchQuery = '', updateFilters }) => {
- const { t } = useTranslation();
- const initialQuery = String(urlSearchQuery || '').trim();
- const [searchTerm, setSearchTerm] = useState(initialQuery);
- const prevUrlSearchRef = useRef(initialQuery);
+export const useListingSearch = ({ mode, activeTerm, updateFilters }) => {
+  const { t } = useTranslation();
+  const [searchTerm, setSearchTerm] = useState(activeTerm);
+  const syncedTermRef = useRef(activeTerm);
 
- useEffect(() => {
- const q = String(urlSearchQuery || '').trim();
- if (prevUrlSearchRef.current === q) return;
- prevUrlSearchRef.current = q;
- setSearchTerm(q);
- }, [urlSearchQuery]);
+  // URL -> input: Back/Forward and the header search. Terms this hook wrote itself are skipped, so typing on is kept.
+  useEffect(() => {
+    if (syncedTermRef.current === activeTerm) return;
+    syncedTermRef.current = activeTerm;
+    setSearchTerm(activeTerm);
+  }, [activeTerm]);
 
- const searchTrimmed = useMemo(() => String(searchTerm || '').trim(), [searchTerm]);
- const searchUpper = useMemo(() => searchTrimmed.toUpperCase(), [searchTrimmed]);
- 
- const isListingNoSearch = useMemo(() => {
- if (mode === 'mine') return false;
- return /^[A-Z0-9]{8}$/.test(searchTrimmed) && searchTrimmed === searchUpper;
- }, [mode, searchTrimmed, searchUpper]);
+  // Input -> URL. Replaces the entry: one Back press leaves the search instead of undoing it letter by letter.
+  const debouncedTerm = useDebouncedValue(searchTerm.trim(), SEARCH_DEBOUNCE_MS);
+  const lastDebouncedRef = useRef(debouncedTerm);
+  useEffect(() => {
+    if (lastDebouncedRef.current === debouncedTerm) return;
+    lastDebouncedRef.current = debouncedTerm;
+    if (debouncedTerm === activeTerm) return;
+    syncedTermRef.current = debouncedTerm;
+    updateFilters({ title: debouncedTerm || null }, { replace: true });
+  }, [activeTerm, debouncedTerm, updateFilters]);
 
- const searchMode = useMemo(() => {
- if (!searchTrimmed) return 'none';
- if (mode === 'mine') return 'title';
- return isListingNoSearch ? 'listingNo' : 'title';
- }, [isListingNoSearch, mode, searchTrimmed]);
+  const clearSearch = useCallback(() => {
+    setSearchTerm('');
+    updateFilters({ title: null }, { replace: true });
+  }, [updateFilters]);
 
- // Title search filters on the server; push the debounced term only when it changes so initial mount preserves URL page.
- const debouncedTitle = useDebouncedValue(searchMode === 'title' ? searchTrimmed : '', 400);
- const prevDebouncedTitleRef = useRef(debouncedTitle);
- useEffect(() => {
- if (prevDebouncedTitleRef.current === debouncedTitle) return;
- prevDebouncedTitleRef.current = debouncedTitle;
- updateFilters?.({ title: debouncedTitle || null });
- }, [debouncedTitle, updateFilters]);
+  const maybeListingNo = mode !== 'mine' && LISTING_NO_PATTERN.test(activeTerm);
+  const { data: listingByNo, isLoading, error, refetch } = useQuery({
+    queryKey: QUERY_KEYS.listings.byNo(activeTerm),
+    queryFn: () => listingService.getListingByNo(activeTerm),
+    enabled: maybeListingNo,
+    retry: false,
+  });
+  const lookupFailed = maybeListingNo && error && error.response?.status !== 404;
 
- const { data: listingNoData, isFetching: listingNoLoading, error: listingNoQueryError } = useQuery({
- queryKey: QUERY_KEYS.listings.byNo(searchUpper),
- queryFn: () => listingService.getListingByNo(searchUpper),
- enabled: searchMode === 'listingNo',
- retry: false,
- });
- const listingNoResult = searchMode === 'listingNo' ? listingNoData || null : null;
- const listingNoError = searchMode !== 'listingNo' || !listingNoQueryError ? ''
- : listingNoQueryError?.response?.status === 404 ? t('listing_no_not_found', 'Bu numarayla ilan bulunamadı.') : t('search_failed', 'Arama tamamlanamadı. Lütfen tekrar deneyin.');
-
- const filteredListings = useMemo(() => {
- if (searchMode === 'listingNo') {
- return listingNoResult ? [listingNoResult] : [];
- }
- return listings || [];
- }, [listingNoResult, listings, searchMode]);
-
- const clearSearch = useCallback(() => {
- if (!searchTerm && !filters?.title) return;
- setSearchTerm('');
- prevDebouncedTitleRef.current = '';
- updateFilters?.({ title: null });
- }, [filters?.title, searchTerm, updateFilters]);
-
- return {
- searchTerm,
- setSearchTerm,
- searchMode,
- filteredListings,
- clearSearch,
- listingNo: {
- loading: listingNoLoading,
- error: listingNoError,
- },
- };
+  return {
+    searchTerm,
+    setSearchTerm,
+    clearSearch,
+    listingByNo: maybeListingNo ? listingByNo || null : null,
+    refetchByNo: refetch,
+    lookingUp: isLoading,
+    lookupError: lookupFailed ? t('search_failed', 'Arama tamamlanamadı. Lütfen tekrar deneyin.') : null,
+  };
 };

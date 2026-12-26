@@ -39,18 +39,34 @@ const ListingBuyBox = ({
   cartReservations,
   cart,
   onMakeOffer,
+  onShowInsights,
   onShare,
   copiedLink,
   onChanged
 }) => {
   const { t } = useTranslation();
   const dateLocale = activeLocale();
-  const { canMakeOffers, canCheckout } = useRestrictionFlags();
+  const { canMakeOffers, canCheckout, canSendMessages } = useRestrictionFlags();
   const [isSafetyOpen, setIsSafetyOpen] = useState(false);
   const viewCount = listing.viewCount ?? listing.viewStats?.totalViews ?? 0;
 
+  const purchaseNote = !canCheckout && !canMakeOffers
+    ? t('restricted_buy_and_offer', 'Hesabındaki kısıtlama nedeniyle satın alma yapamaz ve teklif veremezsin.')
+    : !canCheckout
+      ? t('restricted_buy', 'Hesabındaki kısıtlama nedeniyle satın alma yapamazsın.')
+      : !canMakeOffers
+        ? t('restricted_offer', 'Hesabındaki kısıtlama nedeniyle teklif veremezsin.')
+        : null;
+  const messageNote = !canSendMessages
+    ? t('restricted_message', 'Hesabındaki kısıtlama nedeniyle mesaj gönderemezsin.')
+    : listing.canSendMessage === false
+      ? t('listing_messages_off', 'Satıcı bu ilan için mesajları kapattı.')
+      : null;
+  // A disabled button does not explain itself, least of all on touch.
+  const disabledNotes = [canPurchase && purchaseNote, messageNote].filter(Boolean);
+
   return (
-    <section className="rounded border border-border-light bg-background-primary p-5 shadow-sm" aria-label={t('listing_summary', 'İlan özeti')}>
+    <section className="rounded-md border border-border-light bg-background-primary p-5 shadow-sm" aria-label={t('listing_summary', 'İlan özeti')}>
       <h1 className="text-xl font-semibold leading-snug text-text-primary sm:text-2xl">{listing.title}</h1>
 
       <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-tertiary">
@@ -109,8 +125,16 @@ const ListingBuyBox = ({
         </div>
       </div>
 
+      <button
+        type="button"
+        onClick={onShowInsights}
+        className="mt-1 rounded text-sm text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      >
+        {t('price_history_and_currency', 'Fiyat geçmişi ve döviz karşılığı')}
+      </button>
+
       {(stock || socialProof.length > 0) && (
-        <ul className="mt-2 space-y-1 text-sm text-text-secondary">
+        <ul className="mt-3 space-y-1 text-sm text-text-secondary">
           {stock && (
             <li className="flex items-center gap-2 tabular-nums">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${stock.dot}`} aria-hidden />
@@ -128,7 +152,7 @@ const ListingBuyBox = ({
 
       {isOwner ? (
         <div className="mt-5 space-y-3">
-          <div className="grid grid-cols-3 divide-x divide-border-light rounded border border-border-light">
+          <div className="grid grid-cols-3 divide-x divide-border-light border-y border-border-light">
             <OwnerStat label={t('views', 'görüntülenme')} value={viewCount} />
             <OwnerStat label={t('favorites', 'Favoriler')} value={favoriteCount} />
             <OwnerStat label={t('in_carts', 'Sepette')} value={cartReservations} />
@@ -139,7 +163,7 @@ const ListingBuyBox = ({
         <div className="mt-5 space-y-2">
           {canPurchase ? (
             <>
-              <Button className="w-full" onClick={cart.onClick} disabled={cart.isAdding || !canCheckout} title={canCheckout ? undefined : 'Hesabınızdaki kısıtlama nedeniyle satın alma yapamazsınız'}>
+              <Button className="w-full" onClick={cart.onClick} disabled={cart.isAdding || !canCheckout}>
                 {cart.isInCart && !cart.isAdding && <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden />}
                 <span>
                   {cart.isAdding
@@ -150,7 +174,7 @@ const ListingBuyBox = ({
                 </span>
               </Button>
               <div className="grid grid-cols-2 gap-2">
-                <Button variant="secondary" onClick={onMakeOffer} disabled={!canMakeOffers} title={canMakeOffers ? undefined : 'Hesabınızdaki kısıtlama nedeniyle teklif veremezsiniz'}>
+                <Button variant="secondary" onClick={onMakeOffer} disabled={!canMakeOffers}>
                   {t('make_an_offer', 'Teklif Ver')}
                 </Button>
                 <ContactSellerButton listing={listing} variant="secondary" label={t('send_message', 'Mesaj gönder')} />
@@ -159,6 +183,7 @@ const ListingBuyBox = ({
           ) : (
             <ContactSellerButton listing={listing} variant="primary" className="w-full" />
           )}
+          {disabledNotes.map(note => <p key={note} className="text-sm text-status-warning-text">{note}</p>)}
         </div>
       )}
 
@@ -186,7 +211,6 @@ const ListingBuyBox = ({
             targetUserName={listing.sellerName || ''}
             listingId={listing.id}
             listingTitle={listing.title}
-            variant="ghost"
           />
         </div>
       )}

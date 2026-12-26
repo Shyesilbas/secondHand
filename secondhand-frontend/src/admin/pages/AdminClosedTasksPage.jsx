@@ -16,7 +16,7 @@ import { adminLinkClass } from '../components/AdminEntityLink.jsx';
 const DEFAULTS = { taskType: '', page: 0 };
 
 const Stat = ({ label, value }) => (
-  <div className="rounded border border-border-light bg-background-primary p-4 shadow-sm">
+  <div className="rounded-md border border-border-light bg-background-primary p-4 shadow-sm">
     <p className="text-sm text-text-tertiary">{label}</p>
     <p className="mt-1 text-2xl font-semibold tabular-nums text-text-primary">{value}</p>
   </div>
@@ -56,7 +56,7 @@ const AdminClosedTasksPage = () => {
       </div>
 
       {months.data?.length > 0 && (
-        <div className="rounded border border-border-light bg-background-primary p-4 shadow-sm">
+        <div className="rounded-md border border-border-light bg-background-primary p-4 shadow-sm">
           <p className="mb-3 text-sm text-text-tertiary">{t('admin_acc_monthly_desc', 'Son 6 ayda kapatılan görev sayıları')}</p>
           <div className="grid grid-cols-6 items-end gap-2">
             {months.data.map((m) => (

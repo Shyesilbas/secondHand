@@ -116,12 +116,12 @@ const SearchableDropdown = ({
         if (selectedValues.length <= maxDisplayItems) {
             return selectedValues.map(v => options.find(o => getOptionValue(o) === v)).map((o, idx) => o ? getOptionLabel(o) : selectedValues[idx]).join(', ');
         }
-        return `${selectedValues.length} selected`;
+        return t('dropdown_selected_count', { count: selectedValues.length, defaultValue: '{{count}} seçim' });
     };
-    const dropdownContent = <div ref={usePortal ? portalRef : undefined} className="bg-background-primary rounded border border-border shadow-md overflow-hidden" style={usePortal ? portalStyle : {}}>
-        <div className="p-3 border-b border-border-light relative bg-background-secondary">
-            <Search className="absolute left-6 top-1/2 transform -translate-y-1/2 text-text-muted w-4 h-4" strokeWidth={1.5} />
-            <input ref={searchInputRef} type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder={searchPlaceholder || t('dropdown_search', 'Ara...')} className="w-full pl-10 pr-4 py-2.5 bg-background-primary border border-border rounded focus:outline-none focus:ring-2 focus:ring-border-focus focus:border-secondary-400 text-sm transition tracking-tight hover:border-card-border-hover" />
+    const dropdownContent = <div ref={usePortal ? portalRef : undefined} className="bg-background-primary rounded-md border border-border shadow-md overflow-hidden" style={usePortal ? portalStyle : {}}>
+        <div className="relative border-b border-border-light">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-text-muted w-4 h-4" strokeWidth={1.5} />
+            <input ref={searchInputRef} type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder={searchPlaceholder || t('dropdown_search', 'Ara...')} className="w-full bg-transparent py-3 pl-10 pr-4 text-sm text-text-primary placeholder:text-text-muted focus:outline-none" />
         </div>
 
         <div className="max-h-60 overflow-y-auto p-1.5 overscroll-contain">
@@ -136,28 +136,26 @@ const SearchableDropdown = ({
                 })}
         </div>
 
-        {multiple && selectedValues.length > 0 && <div className="px-4 py-3 border-t border-border-light bg-background-secondary text-xs text-text-tertiary flex items-center justify-between font-medium tracking-tight">
-            <span>{selectedValues.length}{t("selected")}</span>
+        {multiple && selectedValues.length > 0 && <div className="px-4 py-3 border-t border-border-light text-sm text-text-tertiary flex items-center justify-between font-medium tracking-tight">
+            <span>{t('dropdown_selected_count', { count: selectedValues.length, defaultValue: '{{count}} seçim' })}</span>
             <button type="button" onClick={handleClearAll} className="text-text-secondary hover:text-text-primary hover:underline transition-colors">{t("clear_all")}</button>
         </div>}
     </div>;
     return <div className={`relative ${className}`} ref={dropdownRef}>
         {label && <label className="mb-1.5 block text-sm font-medium text-text-primary">{label}</label>}
 
-        <button ref={buttonRef} type="button" onClick={toggleDropdown} disabled={disabled} aria-disabled={disabled} className={`flex w-full items-center justify-between gap-2 rounded border bg-background-primary px-3 py-2 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${disabled ? 'cursor-not-allowed border-border bg-background-secondary' : isOpen ? 'border-border-focus ring-2 ring-border-focus' : 'border-border hover:border-card-border-hover'}`}>
-            <span className={`truncate text-sm ${selectedValues.length ? 'text-text-primary font-medium' : 'text-text-muted'}`}>
-                {getDisplayText()}
-            </span>
-            <div className="flex items-center gap-2">
-                {multiple && selectedValues.length > 0 && <button type="button" onClick={e => {
-                    e.stopPropagation();
-                    handleClearAll();
-                }} disabled={disabled} className="text-text-muted hover:text-status-error-text transition-colors p-1 hover:bg-background-secondary rounded-full" title={t("clear_all")}>
-                    <X className="w-4 h-4" strokeWidth={1.5} />
-                </button>}
-                <ChevronDown className={`w-4 h-4 text-text-muted transition-transform duration-200 ${!disabled && isOpen ? 'rotate-180 text-text-secondary' : ''}`} strokeWidth={1.5} />
-            </div>
-        </button>
+        {/* The clear button sits beside the trigger, not inside it: a button cannot contain a button. */}
+        <div className="relative">
+            <button ref={buttonRef} type="button" onClick={toggleDropdown} disabled={disabled} aria-expanded={isOpen} className={`flex w-full items-center justify-between gap-2 rounded border bg-background-primary px-3 py-2 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${disabled ? 'cursor-not-allowed border-border bg-background-secondary' : isOpen ? 'border-border-focus ring-2 ring-border-focus' : 'border-border hover:border-card-border-hover'}`}>
+                <span className={`truncate text-sm ${selectedValues.length ? 'text-text-primary font-medium' : 'text-text-muted'} ${multiple && selectedValues.length ? 'pr-8' : ''}`}>
+                    {getDisplayText()}
+                </span>
+                <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform duration-200 ${!disabled && isOpen ? 'rotate-180 text-text-secondary' : ''}`} strokeWidth={1.5} />
+            </button>
+            {multiple && selectedValues.length > 0 && !disabled && <button type="button" onClick={handleClearAll} aria-label={t("clear_all")} className="absolute right-8 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-text-muted transition-colors hover:text-status-error-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+                <X className="h-4 w-4" strokeWidth={1.5} />
+            </button>}
+        </div>
 
         {isOpen && !disabled && (usePortal
             ? portalReady && createPortal(dropdownContent, document.body)

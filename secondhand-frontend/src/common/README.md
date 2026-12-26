@@ -16,6 +16,9 @@ Core foundation for the frontend application: HTTP networking, authentication in
 | Constants | `constants/queryKeys.js`, `storageKeys.js`, `time.js`, `routes.js`, `apiEndpoints.js`, `appPages.js` |
 | Hooks | `useStompConnection`, `useEnums`, `useLocationOptions`, `useBadgeCounts`, `usePlan`, `useDebouncedValue`, `useClickOutside`, `useEscapeKey` |
 | Text and format | `utils/locale.js`, `utils/dateFormat.js`, `formatters.js`, `utils/phoneFormatter.js`, `utils/errorUtils.js` |
+| Header | `Header.jsx`; below `lg` only inbox, cart, profile and the menu button stay in the row, and `HeaderMobileMenu` holds the rest (orders, favorites, payments, theme, language). `useOrderAttention` marks the menu button when an order waits for the user |
+| Category bar | `CategorySubHeader.jsx`: links on the home, listings and listing detail pages, with the current category marked. From `lg` up it stays under the header, so anything sticky on those pages starts at `top-28` (`h-below-categories`); elsewhere at `top-16` (`h-below-header`). Below `lg` it scrolls away |
+| Footer | `Footer.jsx`: links by topic plus the legal documents, whose texts are requested on the first click (`agreementsQuery`). Fees are only linked; the amounts live on `/fees` |
 | Layout and UI | `MainLayout`, `AuthLayout`, `PageContainer`, `BrandMark` (the only logo); primitives in `components/ui`, form styles in `components/forms` |
 
 ## 2. Route Map & Entry Points
@@ -29,6 +32,8 @@ All routes live in `common/routes/AppRoutes.jsx` with paths from `common/constan
 | `AdminRoute` | Reads the separate admin session (`useAdminAuth`); without it, goes to `/admin/login` (with `state.from`). |
 | `MainLayout` / `AuthLayout` | App shell for feature pages / auth screens (login, register, OAuth callbacks, forgot password). |
 | `LazyOutlet` | Outlet with its own `Suspense` (`RouteLoader`), so the layout stays while a page chunk loads. |
+
+**Scroll:** `ScrollManager` opens a new path at the top and returns Back, Forward and a refresh to where that history entry was left (`STORAGE_KEYS.SCROLL_POSITIONS`). When only the search parameters change, scrolling is up to the page. Pages do not scroll to the top on mount themselves.
 
 ## 3. Rules
 

@@ -160,10 +160,8 @@ export const useAuraChat = ({
  : { message: payload }
  );
  const answer = response?.answer || response?.message || (response?.success === false ? response?.error : null) || t('aura_default_error_response', 'Üzgünüm, şu an bu soruya yanıt verilemedi. Lütfen tekrar deneyiniz.');
- const dataSources = Array.isArray(response?.dataSources) ? response.dataSources : undefined;
  const suggestedListings = Array.isArray(response?.suggestedListings) ? response.suggestedListings : undefined;
  const meta = {};
- if (dataSources?.length) meta.dataSources = dataSources;
  if (suggestedListings?.length) meta.suggestedListings = suggestedListings;
  const hasMeta = Object.keys(meta).length > 0;
 

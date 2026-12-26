@@ -37,8 +37,23 @@ const AdminActionReasonModal = ({
   };
 
   return (
-    <Modal isOpen={open} onClose={isPending ? undefined : onClose} title={title} size="md">
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <Modal
+      isOpen={open}
+      onClose={isPending ? undefined : onClose}
+      title={title}
+      size="md"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={isPending}>
+            {t('cancel', 'Vazgeç')}
+          </Button>
+          <Button type="submit" form="admin-action-reason-form" variant={confirmVariant} disabled={isPending}>
+            {isPending ? t('saving', 'İşleniyor...') : confirmLabel || t('confirm', 'Onayla')}
+          </Button>
+        </>
+      }
+    >
+      <form id="admin-action-reason-form" onSubmit={handleSubmit} className="space-y-4">
         {description && <p className="text-sm text-text-secondary">{description}</p>}
 
         <div>
@@ -62,15 +77,6 @@ const AdminActionReasonModal = ({
               {t('admin_reason_min_error', 'Lütfen en az 3 karakterlik bir gerekçe girin.')}
             </p>
           )}
-        </div>
-
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-border-light">
-          <Button type="button" variant="secondary" size="sm" onClick={onClose} disabled={isPending}>
-            {t('cancel', 'Vazgeç')}
-          </Button>
-          <Button type="submit" variant={confirmVariant} size="sm" disabled={isPending}>
-            {isPending ? t('saving', 'İşleniyor...') : confirmLabel || t('confirm', 'Onayla')}
-          </Button>
         </div>
       </form>
     </Modal>

@@ -65,7 +65,7 @@ export const electronicsConfig = {
  { label: 'Year', key: 'year', visibleWhen: hasValue('year') },
  { label: 'Condition', key: 'condition', enumKey: 'electronicConditions' },
  { label: 'Origin', key: 'origin', visibleWhen: hasValue('origin') },
- { label: 'Warranty Proof', key: 'warrantyProof', format: (_listing, v) => formatBoolean(v) },
+ { label: 'Warranty Proof', key: 'warrantyProof' },
  ],
  },
  {
@@ -83,13 +83,13 @@ export const electronicsConfig = {
  { label: 'Screen Size', key: 'screenSize', format: (_listing, v) => (v ? `${v}"` : null), visibleWhen: hasValue('screenSize') },
  { label: 'Battery Capacity', key: 'batteryCapacityMah', format: (_listing, v) => (v ? `${v} mAh` : null), visibleWhen: hasValue('batteryCapacityMah') },
  { label: 'Camera', key: 'cameraMegapixels', format: (_listing, v) => (v ? `${v} MP` : null), visibleWhen: hasValue('cameraMegapixels') },
- { label: '5G', key: 'supports5g', format: (_listing, v) => formatBoolean(v), visibleWhen: hasValue('supports5g') },
- { label: 'Dual SIM', key: 'dualSim', format: (_listing, v) => formatBoolean(v), visibleWhen: hasValue('dualSim') },
- { label: 'NFC', key: 'hasNfc', format: (_listing, v) => formatBoolean(v), visibleWhen: hasValue('hasNfc') },
+ { label: '5G', key: 'supports5g', visibleWhen: hasValue('supports5g') },
+ { label: 'Dual SIM', key: 'dualSim', visibleWhen: hasValue('dualSim') },
+ { label: 'NFC', key: 'hasNfc', visibleWhen: hasValue('hasNfc') },
  { label: 'Connection Type', key: 'connectionType', enumKey: 'electronicConnectionTypes', visibleWhen: hasValue('connectionType') },
- { label: 'Wireless', key: 'wireless', format: (_listing, v) => formatBoolean(v), visibleWhen: hasValue('wireless') },
- { label: 'Noise Cancelling', key: 'noiseCancelling', format: (_listing, v) => formatBoolean(v), visibleWhen: hasValue('noiseCancelling') },
- { label: 'Microphone', key: 'hasMicrophone', format: (_listing, v) => formatBoolean(v), visibleWhen: hasValue('hasMicrophone') },
+ { label: 'Wireless', key: 'wireless', visibleWhen: hasValue('wireless') },
+ { label: 'Noise Cancelling', key: 'noiseCancelling', visibleWhen: hasValue('noiseCancelling') },
+ { label: 'Microphone', key: 'hasMicrophone', visibleWhen: hasValue('hasMicrophone') },
  { label: 'Battery Life', key: 'batteryLifeHours', format: (_listing, v) => (v ? `${v} hours` : null), visibleWhen: hasValue('batteryLifeHours') },
  ],
  },
@@ -257,9 +257,3 @@ export const electronicsConfig = {
  ],
  defaultFilters: { minYear: 2000, maxYear: new Date().getFullYear() },
 };
-
-function formatBoolean(v) {
- if (v === true) return 'Yes';
- if (v === false) return 'No';
- return '-';
-}

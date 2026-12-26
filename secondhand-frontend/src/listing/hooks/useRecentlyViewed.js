@@ -1,8 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { STORAGE_KEYS } from '../../common/constants/storageKeys.js';
 import { logger } from '../../common/utils/logger.js';
 
 const MAX_RECENTLY_VIEWED = 10;
+// `storage` events only reach other tabs; this one tells the other users of the hook in this tab.
+const CHANGE_EVENT = 'recentlyViewedChanged';
 
 /**
  * Helper to safely parse local storage JSON
@@ -17,90 +19,50 @@ const getStoredListings = () => {
  }
 };
 
-/**
- * Custom Hook for managing Recently Viewed Listings in localStorage
- */
+// Every change starts from storage, never from a component's copy, which may be older than another one's change.
+const updateStoredListings = (change) => {
+  try {
+    localStorage.setItem(STORAGE_KEYS.RECENTLY_VIEWED, JSON.stringify(change(getStoredListings())));
+  } catch (err) {
+    logger.error('Error writing recently viewed listings to localStorage:', err);
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+};
+
+/** Listings this browser opened recently, newest first, kept in localStorage. */
 export const useRecentlyViewed = () => {
- const [recentlyViewed, setRecentlyViewed] = useState(getStoredListings);
+  const [recentlyViewed, setRecentlyViewed] = useState(getStoredListings);
 
- // Sync state across browser tabs/windows
- useEffect(() => {
- const handleStorageChange = (e) => {
- if (e.key === STORAGE_KEYS.RECENTLY_VIEWED) {
- setRecentlyViewed(getStoredListings());
- }
- };
+  useEffect(() => {
+    const refresh = () => setRecentlyViewed(getStoredListings());
+    const handleStorageChange = (e) => {
+      if (e.key === STORAGE_KEYS.RECENTLY_VIEWED || e.key === null) refresh();
+    };
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener(CHANGE_EVENT, refresh);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener(CHANGE_EVENT, refresh);
+    };
+  }, []);
 
- window.addEventListener('storage', handleStorageChange);
- return () => window.removeEventListener('storage', handleStorageChange);
- }, []);
+  const addRecentlyViewed = useCallback((listing) => {
+    if (!listing?.id) return;
+    const item = {
+      id: listing.id,
+      title: listing.title || '',
+      price: listing.price,
+      currency: listing.currency || 'TRY',
+      coverImage: listing.imageUrl || listing.imageUrls?.[0] || null,
+    };
+    updateStoredListings((items) => [item, ...items.filter((other) => other.id !== item.id)].slice(0, MAX_RECENTLY_VIEWED));
+  }, []);
 
- /**
- * Adds or bumps a listing to the front of the recently viewed list
- */
- const addRecentlyViewed = useCallback((listing) => {
- if (!listing || !listing.id) return;
+  const removeRecentlyViewed = useCallback((id) => {
+    updateStoredListings((items) => items.filter((item) => item.id !== id));
+  }, []);
 
- // Extract minimal fields to keep localStorage lightweight
- const itemToAdd = {
- id: listing.id,
- title: listing.title || '',
- price: listing.price,
- currency: listing.currency || 'TRY',
- city: listing.city || '',
- category: listing.category || listing.listingType || '',
- coverImage: listing.imageUrl || listing.images?.[0] || listing.coverImage || null,
- viewedAt: Date.now(),
- };
+  const clearRecentlyViewed = useCallback(() => updateStoredListings(() => []), []);
 
- setRecentlyViewed((prev) => {
- // Remove any existing entry with the same ID
- const filtered = prev.filter((item) => item.id !== listing.id);
-
- // Prepend new item and slice to MAX_RECENTLY_VIEWED (10)
- const updated = [itemToAdd, ...filtered].slice(0, MAX_RECENTLY_VIEWED);
-
- try {
- localStorage.setItem(STORAGE_KEYS.RECENTLY_VIEWED, JSON.stringify(updated));
- } catch (err) {
- logger.error('Error writing recently viewed listings to localStorage:', err);
- }
-
- return updated;
- });
- }, []);
-
- /**
- * Removes a single listing from recently viewed
- */
- const removeRecentlyViewed = useCallback((id) => {
- setRecentlyViewed((prev) => {
- const updated = prev.filter((item) => item.id !== id);
- try {
- localStorage.setItem(STORAGE_KEYS.RECENTLY_VIEWED, JSON.stringify(updated));
- } catch (err) {
- logger.error('Error removing item from recently viewed in localStorage:', err);
- }
- return updated;
- });
- }, []);
-
- /**
- * Clears all recently viewed listings
- */
- const clearRecentlyViewed = useCallback(() => {
- setRecentlyViewed([]);
- try {
- localStorage.removeItem(STORAGE_KEYS.RECENTLY_VIEWED);
- } catch (err) {
- logger.error('Error clearing recently viewed in localStorage:', err);
- }
- }, []);
-
- return {
- recentlyViewed,
- addRecentlyViewed,
- removeRecentlyViewed,
- clearRecentlyViewed,
- };
+  return { recentlyViewed, addRecentlyViewed, removeRecentlyViewed, clearRecentlyViewed };
 };

@@ -39,7 +39,7 @@ const PaymentPanel = ({
 
  {selectedListing ? (
  <div className="space-y-4">
- <div className="space-y-2 rounded bg-background-secondary p-4">
+ <div className="space-y-2 border-b border-border-light pb-4">
  <div className="flex items-center justify-between gap-2 text-sm text-text-tertiary">
  <span>{t("chosen_listing")}</span>
  <span className="tabular-nums">
@@ -94,7 +94,7 @@ const PaymentPanel = ({
  {isProcessingPayment ? (
  <>
  <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} aria-hidden />
- <span>{t("processing")}...</span>
+ <span>{t("processing")}</span>
  </>
  ) : (
  <>
