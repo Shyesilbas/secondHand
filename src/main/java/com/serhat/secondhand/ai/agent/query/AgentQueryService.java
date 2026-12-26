@@ -101,7 +101,7 @@ public class AgentQueryService {
             return AgentQueryResponse.error(aiResponse.error(), collectedSources);
         } catch (BusinessException e) {
             geminiAiService.releaseAuraSlotForUser(userId, reservedOn);
-            return AgentQueryResponse.error("Failed to get response: " + e.getMessage(), dataSources);
+            return AgentQueryResponse.error(e.getMessage(), dataSources);
         } catch (RuntimeException e) {
             geminiAiService.releaseAuraSlotForUser(userId, reservedOn);
             return AgentQueryResponse.error("Failed to get response. Please try again shortly.", dataSources);

@@ -7,6 +7,7 @@ import com.serhat.secondhand.core.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.Map;
 
@@ -24,6 +26,8 @@ public class GeminiClient {
 
     /** Read timeout for {@link #generateStrictJson}; moderation must not hold the worker for long. */
     static final int STRICT_READ_TIMEOUT_MS = 15000;
+    /** Read timeout for text calls; two attempts of {@link #generateText} fit in the client's own 45 s limit. */
+    static final int READ_TIMEOUT_MS = 15000;
     private static final String API_KEY_HEADER = "x-goog-api-key";
     private static final String MEMORY_FALLBACK_TEXT = "Cevap hazır";
 
@@ -59,7 +63,7 @@ public class GeminiClient {
 
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(5000);
-        factory.setReadTimeout(30000);
+        factory.setReadTimeout(READ_TIMEOUT_MS);
         this.restTemplate = new RestTemplate(factory);
 
         SimpleClientHttpRequestFactory strictFactory = new SimpleClientHttpRequestFactory();
@@ -118,10 +122,23 @@ public class GeminiClient {
     }
 
     public String generateText(String message) {
-        return generateTextWithModel(model, null, message, false, null, resolvedTokenCap(maxOutputTokens));
+        return generateText(null, message);
     }
 
+    /** Someone waits for this answer, so one timed out call is repeated once; other failures are not. */
     public String generateText(String systemInstruction, String message) {
+        try {
+            return generateAnswer(systemInstruction, message);
+        } catch (BusinessException e) {
+            if (!AiErrorCodes.AI_TIMEOUT.getCode().equals(e.getErrorCode())) {
+                throw e;
+            }
+            log.warn("Gemini model {} timed out, trying once more", model);
+            return generateAnswer(systemInstruction, message);
+        }
+    }
+
+    private String generateAnswer(String systemInstruction, String message) {
         return generateTextWithModel(model, systemInstruction, message, false, null, resolvedTokenCap(maxOutputTokens));
     }
 
@@ -206,7 +223,12 @@ public class GeminiClient {
         } catch (BusinessException e) {
             throw e;
         } catch (Exception e) {
-            log.error("Unexpected error calling Gemini API with model {}: {}", modelName, e.getClass().getSimpleName());
+            Throwable cause = NestedExceptionUtils.getMostSpecificCause(e);
+            log.error("Unexpected error calling Gemini API with model {}: {} caused by {}: {}",
+                    modelName, e.getClass().getSimpleName(), cause.getClass().getSimpleName(), cause.getMessage());
+            if (cause instanceof SocketTimeoutException) {
+                throw new BusinessException(AiErrorCodes.AI_TIMEOUT);
+            }
             throw new BusinessException(AiErrorCodes.AI_UNEXPECTED_ERROR);
         }
     }

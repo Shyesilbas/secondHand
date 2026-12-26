@@ -67,11 +67,11 @@ public class ShowcaseService implements IShowcaseService {
 
     @Override
     @org.springframework.cache.annotation.CacheEvict(value = "showcase:active:public", allEntries = true)
-    public Result<Showcase> createShowcase(Long userId, ShowcasePaymentRequest request) {
+    public Result<ShowcaseDto> createShowcase(Long userId, ShowcasePaymentRequest request) {
         log.info("Creating showcase for user ID: {} and listing ID: {}", userId, request.listingId());
 
         // 1. Validate Days
-        Result<Showcase> daysError = validateShowcaseDays(request.days());
+        Result<ShowcaseDto> daysError = validateShowcaseDays(request.days());
         if (daysError != null) return daysError;
 
         // 2. Resolve User & Listing
@@ -89,7 +89,7 @@ public class ShowcaseService implements IShowcaseService {
                 .orElseGet(() -> Result.error("Listing not found", ListingErrorCodes.LISTING_NOT_FOUND.toString()));
     }
 
-    private Result<Showcase> createShowcaseInternal(ShowcasePaymentRequest request, User user, Listing listing,
+    private Result<ShowcaseDto> createShowcaseInternal(ShowcasePaymentRequest request, User user, Listing listing,
             Long userId) {
         boolean alreadyShowcased = showcaseRepository.existsByListingIdAndEndDateAfter(listing.getId(), LocalDateTime.now());
         Result<Void> eligibility = showcaseValidator.validateCanShowcase(listing, userId, alreadyShowcased);
@@ -118,7 +118,8 @@ public class ShowcaseService implements IShowcaseService {
                 startDate, endDate);
         Showcase saved = showcaseRepository.save(showcase);
         showcaseRedisManagerService.registerActiveShowcase(saved.getId(), listing.getId(), endDate);
-        return Result.success(saved);
+        // Map inside @Transactional while the Hibernate session is open so lazy listing associations initialize safely.
+        return Result.success(showcaseMapper.toDto(saved));
     }
 
     @Override

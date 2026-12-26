@@ -186,6 +186,7 @@ Varsayılan kural "her şey kimlik ister"dir. Bir endpoint'i açmak için contro
 
 - [`PublicEndpointRegistry`](../src/main/java/com/serhat/secondhand/core/security/PublicEndpointRegistry.java) açılışta tüm controller route'larını (HTTP metodu + path pattern) tarar.
 - [`PublicRouteRequestMatcher`](../src/main/java/com/serhat/secondhand/core/security/PublicRouteRequestMatcher.java) isteği, Spring MVC'nin seçeceği route'a göre değerlendirir (önce en özgül pattern, sonra metot). Bu sayede public `GET /api/v1/listings/{id}`, korumalı `GET /api/v1/listings/my` ya da `PUT /api/v1/listings/{id}` route'larını açmaz. Eşit özgüllükte biri public biri korumalıysa istek korumalı kalır.
+- `AuthenticationFilter`, yalnızca public handler'ı olan sabit yollarda token okumayı atlar. Aynı yolda korumalı bir metot da varsa (public `GET` ve korumalı `POST /api/v1/forums/threads` gibi) token okunur; yoksa giriş yapmış kullanıcı da 401 alırdı.
 - Aynı matcher hem `permitAll` hem CSRF muafiyeti için kullanılır.
 - Controller'ı olmayan altyapı yolları ayrıca açıktır: `/oauth2/**`, `/login/oauth2/**`, `/swagger-ui/**`, `/v3/api-docs/**`, `/ws/**`, `/actuator/health/**`, `/actuator/info`. `/actuator/prometheus` bilerek bu listede değildir.
 

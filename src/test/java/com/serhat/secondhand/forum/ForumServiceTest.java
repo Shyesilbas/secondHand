@@ -94,7 +94,7 @@ class ForumServiceTest {
             assertThat(arg.getTitle()).isEqualTo("Shipping Fee");
             return saved;
         });
-        when(threadMapper.toDto(saved)).thenReturn(dto);
+        when(threadMapper.toDto(saved, 5L, null)).thenReturn(dto);
 
         Result<ForumThreadDto> result = forumService.publishThread(5L, req);
 

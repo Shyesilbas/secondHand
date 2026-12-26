@@ -158,7 +158,7 @@ public class GeminiAiService {
     // Business rule messages (daily limit) are meant for the user; anything else stays in the log.
     private static String clientErrorMessage(Exception e) {
         if (e instanceof BusinessException) {
-            return "Failed to get response: " + e.getMessage();
+            return e.getMessage();
         }
         return "Failed to get response. Please try again shortly.";
     }

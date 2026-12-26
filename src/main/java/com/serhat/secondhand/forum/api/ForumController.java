@@ -1,6 +1,7 @@
 package com.serhat.secondhand.forum.api;
 
 import com.serhat.secondhand.core.result.ResultResponses;
+import com.serhat.secondhand.core.security.PublicEndpoint;
 import com.serhat.secondhand.forum.application.ForumService;
 import com.serhat.secondhand.forum.dto.ForumCommentDto;
 import com.serhat.secondhand.forum.dto.ForumThreadDto;
@@ -28,6 +29,7 @@ public class ForumController {
 
     private final ForumService forumService;
 
+    @PublicEndpoint
     @GetMapping("/threads")
     public Page<ForumThreadDto> listThreads(
             @RequestParam(required = false) ForumCategory category,
@@ -42,6 +44,7 @@ public class ForumController {
         return forumService.listThreads(category, status, q, p, viewerId);
     }
 
+    @PublicEndpoint
     @GetMapping("/threads/{thread-id}")
     public ResponseEntity<ForumThreadDto> getThread(
             @PathVariable("thread-id") Long threadId,
@@ -94,6 +97,7 @@ public class ForumController {
         return ResultResponses.ok(forumService.reactToThread(currentUser.getId(), threadId, req));
     }
 
+    @PublicEndpoint
     @GetMapping("/threads/{thread-id}/comments")
     public Page<ForumCommentDto> listComments(
             @PathVariable("thread-id") Long threadId,

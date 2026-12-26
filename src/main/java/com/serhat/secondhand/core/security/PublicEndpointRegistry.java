@@ -28,8 +28,8 @@ import java.util.Set;
  *       and permits it only when that route is public, so a protected handler is never opened by a
  *       public pattern on the same path (e.g. {@code GET /api/v1/listings/my} next to the public
  *       {@code GET /api/v1/listings/{id}}).</li>
- *   <li>{@link #getPublicEndpoints()}: literal paths without pattern syntax, used by
- *       {@code AuthenticationFilter} to skip JWT parsing.</li>
+ *   <li>{@link #getPublicEndpoints()}: literal paths without pattern syntax whose every handler
+ *       is public, used by {@code AuthenticationFilter} to skip JWT parsing.</li>
  * </ul>
  * The cache is populated once via {@link ApplicationReadyEvent}, so subsequent calls are O(1)
  * and safe for use inside per-request filter chains.
@@ -67,7 +67,7 @@ public class PublicEndpointRegistry {
     // ── Public API ───────────────────────────────────────────────────────────
 
     /**
-     * Returns the literal (pattern-free) paths of public endpoints.
+     * Returns the literal (pattern-free) paths that have only public endpoints.
      * Falls back to a live scan if called before {@link ApplicationReadyEvent}.
      */
     public Set<String> getPublicEndpoints() {
@@ -95,6 +95,7 @@ public class PublicEndpointRegistry {
 
     private Snapshot compute() {
         Set<String> directPaths = new HashSet<>();
+        Set<String> protectedPaths = new HashSet<>();
         Set<Route> routes = new HashSet<>();
         Map<RequestMappingInfo, HandlerMethod> handlerMethods =
                 requestMappingHandlerMapping.getHandlerMethods();
@@ -107,9 +108,7 @@ public class PublicEndpointRegistry {
                     handlerMethod.getBeanType(), PublicEndpoint.class) != null;
             boolean isPublicMethod = handlerMethod.hasMethodAnnotation(PublicEndpoint.class);
             boolean isPublic = isPublicClass || isPublicMethod;
-            if (isPublic) {
-                directPaths.addAll(mappingInfo.getDirectPaths());
-            }
+            (isPublic ? directPaths : protectedPaths).addAll(mappingInfo.getDirectPaths());
 
             Set<RequestMethod> methods = mappingInfo.getMethodsCondition().getMethods();
             for (String pattern : mappingInfo.getPatternValues()) {
@@ -122,6 +121,9 @@ public class PublicEndpointRegistry {
                 }
             }
         }
+
+        // GET and POST may share a path; the protected one still needs its token parsed.
+        directPaths.removeAll(protectedPaths);
 
         log.debug("Discovered {} controller routes", routes.size());
         return new Snapshot(Collections.unmodifiableSet(directPaths), Collections.unmodifiableSet(routes));

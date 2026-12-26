@@ -8,16 +8,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class ForumCommentMapper {
 
-    public ForumCommentDto toDto(ForumComment comment) {
-        return toDto(comment, null);
-    }
-
-    public ForumCommentDto toDto(ForumComment comment, ForumReactionType viewerReaction) {
+    /** {@code viewerUserId} is null for a guest; an anonymous author's id is only sent back to that author. */
+    public ForumCommentDto toDto(ForumComment comment, Long viewerUserId, ForumReactionType viewerReaction) {
         if (comment == null) return null;
         return new ForumCommentDto(
                 comment.getId(),
                 comment.getThreadId(),
-                comment.getUserId(),
+                comment.getAuthorVisibility().authorIdFor(comment.getUserId(), viewerUserId),
                 comment.getAuthorVisibility(),
                 comment.getAuthorDisplayName(),
                 comment.getParentCommentId(),

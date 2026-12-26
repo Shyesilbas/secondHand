@@ -13,11 +13,8 @@ public class ForumThreadMapper {
 
     private final StringListJsonConverter converter = new StringListJsonConverter();
 
-    public ForumThreadDto toDto(ForumThread thread) {
-        return toDto(thread, null);
-    }
-
-    public ForumThreadDto toDto(ForumThread thread, ForumReactionType viewerReaction) {
+    /** {@code viewerUserId} is null for a guest; an anonymous author's id is only sent back to that author. */
+    public ForumThreadDto toDto(ForumThread thread, Long viewerUserId, ForumReactionType viewerReaction) {
         if (thread == null) return null;
         List<String> keywords = converter.convertToEntityAttribute(thread.getKeywordsJson());
         return new ForumThreadDto(
@@ -26,7 +23,7 @@ public class ForumThreadMapper {
                 thread.getDescription(),
                 thread.getCategory(),
                 thread.getStatus(),
-                thread.getUserId(),
+                thread.getAuthorVisibility().authorIdFor(thread.getUserId(), viewerUserId),
                 thread.getAuthorVisibility(),
                 thread.getAuthorDisplayName(),
                 thread.getTotalLikes(),

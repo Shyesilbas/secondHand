@@ -3,7 +3,6 @@ package com.serhat.secondhand.showcase.api;
 import com.serhat.secondhand.core.config.ShowcaseConfig;
 import com.serhat.secondhand.core.result.ResultResponses;
 import com.serhat.secondhand.core.security.PublicEndpoint;
-import com.serhat.secondhand.showcase.ShowcaseMapper;
 import com.serhat.secondhand.showcase.application.IShowcaseService;
 import com.serhat.secondhand.showcase.dto.ShowcaseDto;
 import com.serhat.secondhand.showcase.dto.ShowcasePaymentRequest;
@@ -33,7 +32,6 @@ import java.util.UUID;
 public class ShowcaseController {
 
     private final IShowcaseService showcaseService;
-    private final ShowcaseMapper showcaseMapper;
     private final ShowcaseConfig showcaseConfig;
 
     @PostMapping
@@ -44,9 +42,9 @@ public class ShowcaseController {
         log.info("Request to create showcase for user: {} and listing {}",
                 currentUser.getId(), request.listingId());
 
-        var showcase = ResultResponses.unwrap(showcaseService.createShowcase(currentUser.getId(), request));
+        var showcaseDto = ResultResponses.unwrap(showcaseService.createShowcase(currentUser.getId(), request));
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(showcaseMapper.toDto(showcase));
+                .body(showcaseDto);
     }
 
     @PublicEndpoint

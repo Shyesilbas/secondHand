@@ -61,11 +61,11 @@ public class ForumService {
         Page<ForumThread> page = threadRepository.search(category, status, normalizeQuery(q), pageable);
         List<ForumThread> content = page.getContent();
         if (viewerUserId == null || content.isEmpty()) {
-            return page.map(t -> threadMapper.toDto(t, null));
+            return page.map(t -> threadMapper.toDto(t, null, null));
         }
         List<Long> ids = content.stream().map(ForumThread::getId).toList();
         Map<Long, ForumReactionType> viewerByThread = viewerReactionsForThreads(ids, viewerUserId);
-        return page.map(t -> threadMapper.toDto(t, viewerByThread.get(t.getId())));
+        return page.map(t -> threadMapper.toDto(t, viewerUserId, viewerByThread.get(t.getId())));
     }
 
     @Transactional(readOnly = true)
@@ -79,7 +79,7 @@ public class ForumService {
                                 .map(ForumThreadReaction::getReaction)
                                 .orElse(null);
                     }
-                    return Result.success(threadMapper.toDto(t, viewer));
+                    return Result.success(threadMapper.toDto(t, viewerUserId, viewer));
                 })
                 .orElseGet(() -> Result.error(ForumErrorCodes.THREAD_NOT_FOUND));
     }
@@ -99,7 +99,7 @@ public class ForumService {
                 .keywordsJson(threadMapper.toKeywordsJson(keywords))
                 .build();
         ForumThread saved = threadRepository.save(thread);
-        return Result.success(threadMapper.toDto(saved));
+        return Result.success(threadMapper.toDto(saved, userId, null));
     }
 
     public Result<ForumThreadDto> modifyThreadContent(Long userId, Long threadId, UpdateForumThreadRequest req) {
@@ -115,7 +115,7 @@ public class ForumService {
         List<String> keywords = keywordEngine.extractKeywords(thread.getTitle(), thread.getDescription());
         thread.setKeywordsJson(threadMapper.toKeywordsJson(keywords));
         ForumThread saved = threadRepository.save(thread);
-        return Result.success(threadMapper.toDto(saved));
+        return Result.success(threadMapper.toDto(saved, userId, null));
     }
 
     public Result<ForumThreadDto> changeThreadStatus(Long userId, Long threadId, ChangeForumThreadStatusRequest req) {
@@ -127,7 +127,7 @@ public class ForumService {
         if (ownerCheck.isError()) return Result.error(ownerCheck.getMessage(), ownerCheck.getErrorCode());
         thread.setStatus(req.status());
         ForumThread saved = threadRepository.save(thread);
-        return Result.success(threadMapper.toDto(saved));
+        return Result.success(threadMapper.toDto(saved, userId, null));
     }
 
     public Result<Void> deleteThread(Long userId, Long threadId) {
@@ -158,11 +158,11 @@ public class ForumService {
         Page<ForumComment> page = commentRepository.findByThreadId(threadId, pageable);
         List<ForumComment> content = page.getContent();
         if (viewerUserId == null || content.isEmpty()) {
-            return page.map(c -> commentMapper.toDto(c, null));
+            return page.map(c -> commentMapper.toDto(c, null, null));
         }
         List<Long> ids = content.stream().map(ForumComment::getId).toList();
         Map<Long, ForumReactionType> viewerByComment = viewerReactionsForComments(ids, viewerUserId);
-        return page.map(c -> commentMapper.toDto(c, viewerByComment.get(c.getId())));
+        return page.map(c -> commentMapper.toDto(c, viewerUserId, viewerByComment.get(c.getId())));
     }
 
     public Result<ForumCommentDto> addCommentToThread(Long userId, Long threadId, CreateForumCommentRequest req) {
@@ -189,7 +189,7 @@ public class ForumService {
                 .content(req.content().trim())
                 .build();
         ForumComment saved = commentRepository.save(comment);
-        return Result.success(commentMapper.toDto(saved));
+        return Result.success(commentMapper.toDto(saved, userId, null));
     }
 
     public Result<ForumThreadDto> reactToThread(Long userId, Long threadId, ForumReactionRequest req) {
@@ -222,7 +222,7 @@ public class ForumService {
             applyThreadCounters(thread, delta);
 
             ForumThread saved = threadRepository.save(thread);
-            return Result.success(threadMapper.toDto(saved, newReaction));
+            return Result.success(threadMapper.toDto(saved, userId, newReaction));
         });
     }
 
@@ -243,7 +243,7 @@ public class ForumService {
             applyCommentCounters(comment, delta);
 
             ForumComment saved = commentRepository.save(comment);
-            return Result.success(commentMapper.toDto(saved, newReaction));
+            return Result.success(commentMapper.toDto(saved, userId, newReaction));
         });
     }
 

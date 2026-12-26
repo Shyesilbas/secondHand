@@ -1,7 +1,6 @@
 package com.serhat.secondhand.showcase.application;
 
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.showcase.Showcase;
 import com.serhat.secondhand.showcase.dto.ShowcaseDto;
 import com.serhat.secondhand.showcase.dto.ShowcasePaymentRequest;
 import com.serhat.secondhand.showcase.dto.ShowcasePricingDto;
@@ -19,5 +18,5 @@ public interface IShowcaseService {
     void expireShowcases();
     ShowcasePricingDto getShowcasePricingConfig();
     Result<List<com.serhat.secondhand.showcase.dto.ShowcaseQuoteDto>> getShowcaseQuotes(Long userId, List<Integer> daysOptions);
-    Result<Showcase> createShowcase(Long userId, ShowcasePaymentRequest request);
+    Result<ShowcaseDto> createShowcase(Long userId, ShowcasePaymentRequest request);
 }
