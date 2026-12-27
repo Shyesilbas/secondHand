@@ -3,7 +3,7 @@ package com.serhat.secondhand.complaint.application.listener;
 import com.serhat.secondhand.complaint.PenaltyAction;
 import com.serhat.secondhand.complaint.application.event.AppealReviewedEvent;
 import com.serhat.secondhand.complaint.application.event.ComplaintReviewedEvent;
-import com.serhat.secondhand.notification.application.INotificationService;
+import com.serhat.secondhand.notification.application.NotificationService;
 import com.serhat.secondhand.notification.dto.NotificationRequest;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Slf4j
 public class ComplaintNotificationListener {
 
-    private final INotificationService notificationService;
+    private final NotificationService notificationService;
     private final NotificationTemplateCatalog templates;
 
     @Async("notificationExecutor")

@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.electronics;
 
+import com.serhat.secondhand.listing.application.common.SellerListingsCacheVersion;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.application.category.AbstractListingService;
 import com.serhat.secondhand.listing.application.common.ListingValidationService;
@@ -15,16 +16,16 @@ import com.serhat.secondhand.listing.domain.mapper.ListingMapper;
 import com.serhat.secondhand.listing.domain.repository.electronics.ElectronicListingRepository;
 import com.serhat.secondhand.listing.validation.common.ListingValidationEngine;
 import com.serhat.secondhand.listing.validation.electronics.ElectronicSpecValidator;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.inventory.application.InventoryService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
+import org.springframework.cache.annotation.CacheEvict;
 
 @Service
 @Slf4j
@@ -43,7 +44,7 @@ public class ElectronicListingService extends AbstractListingService<ElectronicL
             ListingMapper listingMapper,
             GenericListingFilterService<ElectronicListing, ElectronicListingFilterDto> genericFilterService,
             ElectronicsFilterPredicateBuilder predicateBuilder,
-            IUserService userService,
+            UserService userService,
             ListingValidationEngine listingValidationEngine,
             List<ElectronicSpecValidator> electronicSpecValidators,
             ElectronicListingResolver electronicListingResolver,
@@ -58,7 +59,8 @@ public class ElectronicListingService extends AbstractListingService<ElectronicL
         this.electronicSpecSnapshotter = electronicSpecSnapshotter;
     }
 
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @Transactional
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#sellerId")
     public Result<UUID> createElectronicListing(ElectronicCreateRequest request, Long sellerId) {
         return createListing(request, sellerId);
     }
@@ -116,7 +118,7 @@ public class ElectronicListingService extends AbstractListingService<ElectronicL
 
     @Transactional
     @TrackPriceChange(reason = "Price updated via listing edit")
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#currentUserId")
     public Result<Void> updateElectronicListings(UUID id, ElectronicUpdateRequest request, Long currentUserId) {
         return standardUpdate(
                 id, request, currentUserId,
@@ -137,16 +139,8 @@ public class ElectronicListingService extends AbstractListingService<ElectronicL
     }
 
     @Transactional(readOnly = true)
-    public Page<ElectronicListingDto> findByElectronicType(UUID electronicTypeId, Pageable pageable) {
-        return repository.findByElectronicType_Id(electronicTypeId, pageable)
-                .map(listingMapper::toElectronicDto);
-    }
-
-    @Transactional(readOnly = true)
-    public ElectronicListingDto getElectronicDetails(UUID id) {
-        ElectronicListing electronic = repository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Electronic listing not found"));
-        return listingMapper.toElectronicDto(electronic);
+    public ElectronicListingDto getElectronicDetails(UUID id, Long viewerId) {
+        return listingMapper.toElectronicDto(requireVisible(repository.findById(id), viewerId));
     }
 
     public Page<ListingDto> filterElectronics(ElectronicListingFilterDto filters) {

@@ -97,8 +97,8 @@ class AuraAgentEnhancementsTest {
         peer2.setPrice(new BigDecimal("2200000"));
 
         when(listingQueryService.findByIdAsDto(listingId, 5L, 5L)).thenReturn(Optional.of(vehicle));
-        when(listingSearchService.filterByCategory(any(), eq(5L)))
-                .thenReturn(new PageImpl<>(List.of(vehicle, peer1, peer2)));
+        // Prices only: up to 80 listings are compared, and none of them needs favorites, reviews or badges.
+        when(listingSearchService.findPricedByCategory(any(), eq(5L))).thenReturn(List.of(vehicle, peer1, peer2));
 
         AgentContextSection section = focusAdapter.fetch(
                 5L,

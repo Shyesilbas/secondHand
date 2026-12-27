@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
 import { ROUTES } from '../../common/constants/routes.js';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 
 const ProfileHeader = ({ user }) => {
   const { t } = useTranslation();

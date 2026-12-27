@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { FileText } from 'lucide-react';
 import PageContainer from '../../common/components/layout/PageContainer.jsx';
@@ -55,7 +55,15 @@ const OrderDetail = ({ orderId, isSeller }) => {
   const { order, isLoading, error, refetch } = useOrderDetails(orderId, isSeller);
   const { completeOrder, isCompleting } = useCompleteOrder();
   const { payment, openReceipt, closeReceipt } = useOrderReceipt();
-  const [cancelRefundType, setCancelRefundType] = useState(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  // "Request a refund" in the orders list opens this page with the form.
+  const [cancelRefundType, setCancelRefundType] = useState(location.state?.openRefund ? 'refund' : null);
+  const closeRefund = () => {
+    setCancelRefundType(null);
+    // Otherwise a page reload would open the form again.
+    if (location.state?.openRefund) navigate(location.pathname, { replace: true, state: null });
+  };
   const [isEditingAddress, setIsEditingAddress] = useState(false);
   const [shippingAddressId, setShippingAddressId] = useState(null);
   const [billingAddressId, setBillingAddressId] = useState(null);
@@ -262,13 +270,15 @@ const OrderDetail = ({ orderId, isSeller }) => {
             isOpen={cancelRefundType === 'cancel'}
             onClose={() => setCancelRefundType(null)}
             onSubmit={actions.handleCancelOrder}
+            isSubmitting={flags.isProcessing}
             type="cancel"
             order={order}
           />
           <CancelRefundModal
-            isOpen={cancelRefundType === 'refund'}
-            onClose={() => setCancelRefundType(null)}
+            isOpen={cancelRefundType === 'refund' && can(ORDER_ACTIONS.REFUND)}
+            onClose={closeRefund}
             onSubmit={actions.handleRefundOrder}
+            isSubmitting={flags.isProcessing}
             type="refund"
             order={order}
           />

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { Calendar, Clock, Package } from 'lucide-react';
 import Badge from '../../../common/components/ui/Badge.jsx';
-import { buttonClasses } from '../../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../../common/components/ui/buttonStyles.js';
 import { formatDateTime, resolveEnumLabel } from '../../../common/formatters.js';
 import { useEnums } from '../../../common/hooks/useEnums.js';
 import { getShippingStatusLabel } from '../../utils/statusPresentation.js';
@@ -108,7 +108,7 @@ export const ShippingDetailsSection = React.memo(
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
                 <p className="text-sm text-text-secondary">
                   {isSellerView
-                    ? t('waiting_for_you_to_ship_the_items', 'Ürünleri kargoya vermeniz bekleniyor.')
+                    ? t('waiting_for_you_to_ship_the_items', 'Ürünleri kargoya vermen bekleniyor.')
                     : t('waiting_for_seller_to_ship_the_items', 'Satıcının ürünleri kargolaması bekleniyor.')}
                 </p>
               </div>

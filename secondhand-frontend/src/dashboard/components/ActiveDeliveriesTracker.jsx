@@ -20,7 +20,7 @@ const ActiveDeliveriesTracker = ({ activeDeliveries = [] }) => {
           <li key={delivery.orderId || delivery.orderNumber}>
             <Link
               to={delivery.orderId ? ROUTES.PROFILE_ORDER_SHIPMENT(delivery.orderId) : ROUTES.MY_ORDERS}
-              className="group flex items-center gap-4 rounded-sm py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="group flex items-center gap-4 rounded-sm py-3 focus-ring"
             >
               {delivery.listingImageUrl ? (
                 <img

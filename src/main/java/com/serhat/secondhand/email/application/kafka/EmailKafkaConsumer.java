@@ -34,8 +34,8 @@ public class EmailKafkaConsumer {
     )
     @Transactional
     public void consumeMailDispatch(MailDispatchKafkaEvent event) {
-        log.info("Received MailDispatchKafkaEvent: eventId={}, recipient={}, type={}",
-                event.eventId(), event.recipientEmail(), event.template());
+        log.info("Received MailDispatchKafkaEvent: eventId={}, userId={}, type={}",
+                event.eventId(), event.recipientUserId(), event.template());
 
         // 1. Atomic DB-Level Idempotency Check: INSERT ON CONFLICT DO NOTHING
         String dedupeKey = "mail:dispatch:" + event.eventId();

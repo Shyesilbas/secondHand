@@ -32,6 +32,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.LinkedHashSet;
+import org.springframework.data.domain.PageImpl;
 
 /** User side of help requests raised from orders and payment records. */
 @Service
@@ -60,7 +62,7 @@ public class SupportRequestService {
                 .order(subject.order())
                 .payment(subject.payment())
                 .sanction(subject.sanction())
-                .orderItemIds(new java.util.LinkedHashSet<>(subject.orderItemIds()))
+                .orderItemIds(new LinkedHashSet<>(subject.orderItemIds()))
                 .category(request.category())
                 .message(request.message().trim())
                 .status(SupportRequestStatus.OPEN)
@@ -99,7 +101,7 @@ public class SupportRequestService {
             requests = supportRequestRepository.findByUser_IdOrderByCreatedAtDesc(userId, pageable);
         }
         List<SupportRequestDto> dtos = toDtos(requests.getContent());
-        return new org.springframework.data.domain.PageImpl<>(dtos, pageable, requests.getTotalElements());
+        return new PageImpl<>(dtos, pageable, requests.getTotalElements());
     }
 
     private List<SupportRequestDto> toDtos(Collection<SupportRequest> requests) {

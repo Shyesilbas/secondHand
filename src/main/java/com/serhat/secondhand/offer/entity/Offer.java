@@ -22,7 +22,8 @@ import java.util.UUID;
         @Index(name = "idx_offers_buyer_created", columnList = "buyer_id, created_at"),
         @Index(name = "idx_offers_listing_status", columnList = "listing_id, status"),
         @Index(name = "idx_offers_seller_created", columnList = "seller_id, created_at"),
-        @Index(name = "idx_offers_status_expires_at", columnList = "status, expires_at")
+        @Index(name = "idx_offers_status_expires_at", columnList = "status, expires_at"),
+        @Index(name = "idx_offers_parent_offer", columnList = "parent_offer_id")
     })
 public class Offer {
 

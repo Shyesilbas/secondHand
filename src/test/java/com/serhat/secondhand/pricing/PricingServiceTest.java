@@ -1,12 +1,12 @@
 package com.serhat.secondhand.pricing;
 
-import com.serhat.secondhand.campaign.application.ICampaignService;
+import com.serhat.secondhand.campaign.application.CampaignService;
 import com.serhat.secondhand.campaign.mapper.CampaignMapper;
 import com.serhat.secondhand.cart.entity.Cart;
 import com.serhat.secondhand.core.result.Result;
+import com.serhat.secondhand.coupon.application.CouponService;
 import com.serhat.secondhand.coupon.entity.Coupon;
 import com.serhat.secondhand.coupon.entity.CouponDiscountKind;
-import com.serhat.secondhand.coupon.repository.CouponRepository;
 import com.serhat.secondhand.coupon.util.CouponErrorCodes;
 import com.serhat.secondhand.coupon.validator.CouponValidator;
 import com.serhat.secondhand.listing.domain.entity.SportsListing;
@@ -32,12 +32,12 @@ import static org.mockito.Mockito.when;
 
 class PricingServiceTest {
 
-    private final ICampaignService campaignService = mock(ICampaignService.class);
-    private final CouponRepository couponRepository = mock(CouponRepository.class);
+    private final CampaignService campaignService = mock(CampaignService.class);
+    private final CouponService couponService = mock(CouponService.class);
     private final CouponValidator couponValidator = mock(CouponValidator.class);
     private final PricingService pricingService = new PricingService(
             campaignService,
-            couponRepository,
+            couponService,
             couponValidator,
             new PriceCalculationEngine(new ListingCampaignPricingUtil(campaignService), new CampaignMapper(), new PricingMapper()),
             new PricingMapper());
@@ -48,7 +48,7 @@ class PricingServiceTest {
 
     @Test
     void unknownCouponFailsCheckoutButPreviewDropsIt() {
-        when(couponRepository.findByCodeIgnoreCase(anyString())).thenReturn(Optional.empty());
+        when(couponService.findByCodeIgnoreCase(anyString())).thenReturn(Optional.empty());
 
         Result<PricingResultDto> checkout = pricingService.priceCartForCheckout(buyer, cart, "nope", null, null, null);
         assertTrue(checkout.isError());
@@ -62,7 +62,7 @@ class PricingServiceTest {
     @Test
     void rejectedCouponReturnsValidatorErrorCode() {
         Coupon coupon = coupon("10");
-        when(couponRepository.findByCodeIgnoreCase("SAVE10")).thenReturn(Optional.of(coupon));
+        when(couponService.findByCodeIgnoreCase("SAVE10")).thenReturn(Optional.of(coupon));
         when(couponValidator.validateCouponForCart(any(), any(), any(), any()))
                 .thenReturn(Result.error(CouponErrorCodes.COUPON_EXPIRED));
 
@@ -75,7 +75,7 @@ class PricingServiceTest {
     @Test
     void validCouponIsAppliedAtCheckout() {
         Coupon coupon = coupon("10");
-        when(couponRepository.findByCodeIgnoreCase("SAVE10")).thenReturn(Optional.of(coupon));
+        when(couponService.findByCodeIgnoreCase("SAVE10")).thenReturn(Optional.of(coupon));
         when(couponValidator.validateCouponForCart(any(), any(), any(), any())).thenReturn(Result.success());
 
         Result<PricingResultDto> checkout = pricingService.priceCartForCheckout(buyer, cart, "save10", null, null, null);

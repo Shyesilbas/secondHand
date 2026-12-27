@@ -1,6 +1,6 @@
 package com.serhat.secondhand.order.application.listener;
 
-import com.serhat.secondhand.notification.application.INotificationService;
+import com.serhat.secondhand.notification.application.NotificationService;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
 import com.serhat.secondhand.order.application.OrderLogService;
 import com.serhat.secondhand.order.application.event.OrderCancelledEvent;
@@ -35,14 +35,14 @@ import java.util.stream.Collectors;
 @Slf4j
 public class OrderNotificationListener {
 
-    private final INotificationService notificationService;
+    private final NotificationService notificationService;
     private final NotificationTemplateCatalog notificationTemplateCatalog;
     private final OrderMapper orderMapper;
     private final OrderLogService orderLog;
     private final OrderRepository orderRepository;
     private final TransactionTemplate readOnlyTx;
 
-    public OrderNotificationListener(INotificationService notificationService,
+    public OrderNotificationListener(NotificationService notificationService,
             NotificationTemplateCatalog notificationTemplateCatalog,
             OrderMapper orderMapper,
             OrderLogService orderLog,

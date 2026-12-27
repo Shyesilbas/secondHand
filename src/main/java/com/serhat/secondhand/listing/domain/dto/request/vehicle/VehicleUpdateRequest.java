@@ -6,6 +6,8 @@ import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingUpdate
 
 import java.util.Optional;
 import java.util.UUID;
+import java.time.LocalDate;
+import java.util.Map;
 
 public record VehicleUpdateRequest(
     BaseListingUpdateRequest base,
@@ -31,8 +33,8 @@ public record VehicleUpdateRequest(
     Optional<Boolean> swap,
     Optional<Boolean> accidentHistory,
     Optional<String> accidentDetails,
-    Optional<java.time.LocalDate> inspectionValidUntil,
+    Optional<LocalDate> inspectionValidUntil,
     Optional<Drivetrain> drivetrain,
     Optional<BodyType> bodyType,
-    Optional<java.util.Map<String, Object>> attributes
+    Optional<Map<String, Object>> attributes
 ) {} 

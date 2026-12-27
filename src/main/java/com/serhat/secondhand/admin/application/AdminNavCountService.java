@@ -23,7 +23,7 @@ public class AdminNavCountService {
 
     static final long CACHE_TTL_NANOS = 15_000_000_000L;
 
-    private final AdminTaskService adminTaskService;
+    private final AdminTaskQueryService adminTaskQueryService;
     private final ComplaintRepository complaintRepository;
     private final UserSanctionRepository userSanctionRepository;
     private final OutboxAdminService outboxAdminService;
@@ -41,7 +41,7 @@ public class AdminNavCountService {
             return cached.counts();
         }
         AdminNavCountsDto counts = new AdminNavCountsDto(
-                adminTaskService.countOverdueSupportTasks(LocalDateTime.now()),
+                adminTaskQueryService.countOverdueSupportTasks(LocalDateTime.now()),
                 complaintRepository.countByAppealStatus(AppealStatus.PENDING),
                 userSanctionRepository.countByStatus(SanctionStatus.PENDING_APPROVAL),
                 outboxAdminService.countFailed());

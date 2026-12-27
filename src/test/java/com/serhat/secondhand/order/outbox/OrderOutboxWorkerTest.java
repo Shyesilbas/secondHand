@@ -3,10 +3,13 @@ package com.serhat.secondhand.order.outbox;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.core.outbox.OutboxProperties;
 import com.serhat.secondhand.order.application.OrderKafkaProducer;
-import com.serhat.secondhand.payment.outbox.OutboxStatus;
+import com.serhat.secondhand.core.outbox.OutboxStatus;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.SimpleTransactionStatus;
 
 import java.time.Duration;
 import java.util.List;
@@ -18,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -26,8 +30,16 @@ class OrderOutboxWorkerTest {
 
     private final OrderOutboxRepository repository = mock(OrderOutboxRepository.class);
     private final OrderKafkaProducer producer = mock(OrderKafkaProducer.class);
+    private final PlatformTransactionManager transactionManager = stubTransactionManager();
     private final OrderOutboxWorker worker = new OrderOutboxWorker(repository, producer, new ObjectMapper(),
-            new OutboxProperties(7, Duration.ofMillis(50), new OutboxProperties.Cleanup(3)));
+            new OutboxProperties(7, Duration.ofMillis(50), new OutboxProperties.Cleanup(3)),
+            transactionManager);
+
+    private static PlatformTransactionManager stubTransactionManager() {
+        PlatformTransactionManager tm = mock(PlatformTransactionManager.class);
+        when(tm.getTransaction(any())).thenAnswer(inv -> new SimpleTransactionStatus());
+        return tm;
+    }
 
     private OrderOutboxEvent pending(String type) {
         UUID id = UUID.randomUUID();
@@ -95,16 +107,20 @@ class OrderOutboxWorkerTest {
 
     @Test
     void pollHandsEachEventToItsOwnTransaction() {
-        OrderOutboxWorker self = mock(OrderOutboxWorker.class);
-        ReflectionTestUtils.setField(worker, "self", self);
-        OrderOutboxEvent first = OrderOutboxEvent.builder().id(UUID.randomUUID()).build();
-        OrderOutboxEvent second = OrderOutboxEvent.builder().id(UUID.randomUUID()).build();
+        OrderOutboxEvent first = pending("ORDER_CANCELLED");
+        OrderOutboxEvent second = pending("ORDER_CANCELLED");
+        when(producer.publishOrderCancelled(any())).thenReturn(CompletableFuture.completedFuture(null));
         when(repository.findByStatusInAndNextAttemptAtLessThanEqualOrderByCreatedAtAsc(
                 eq(List.of(OutboxStatus.PENDING)), any(), eq(PageRequest.of(0, 7)))).thenReturn(List.of(first, second));
 
-        worker.processOutboxEvents();
+        worker.processPendingEvents();
 
-        verify(self).processEvent(first.getId());
-        verify(self).processEvent(second.getId());
+        ArgumentCaptor<TransactionDefinition> definitions = ArgumentCaptor.forClass(TransactionDefinition.class);
+        verify(transactionManager, times(2)).getTransaction(definitions.capture());
+        assertThat(definitions.getAllValues())
+                .allMatch(def -> def.getPropagationBehavior() == TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        verify(transactionManager, times(2)).commit(any());
+        verify(repository).findByIdForUpdate(first.getId());
+        verify(repository).findByIdForUpdate(second.getId());
     }
 }

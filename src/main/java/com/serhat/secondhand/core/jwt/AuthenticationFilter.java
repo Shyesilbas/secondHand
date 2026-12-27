@@ -1,12 +1,13 @@
 package com.serhat.secondhand.core.jwt;
 
+import org.springframework.http.HttpStatus;
+import com.serhat.secondhand.core.security.ErrorResponseWriter;
 import com.serhat.secondhand.auth.application.AccessRevocationService;
 import com.serhat.secondhand.auth.domain.entity.enums.TokenStatus;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import com.serhat.secondhand.core.security.CookieUtils;
 import com.serhat.secondhand.core.security.PublicEndpointRegistry;
-import com.serhat.secondhand.user.domain.entity.User;
-import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
-import com.serhat.secondhand.user.domain.entity.enums.Gender;
+import com.serhat.secondhand.user.domain.entity.enums.MembershipPlan;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -27,11 +28,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
-import java.util.stream.Collectors;
-import com.serhat.secondhand.user.domain.entity.enums.MembershipPlan;
+import com.serhat.secondhand.admin.entity.AdminAccount;
+import com.serhat.secondhand.admin.entity.AdminStatus;
 
 @Component
 @RequiredArgsConstructor
@@ -76,117 +76,9 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain) throws ServletException, IOException {
 
+        boolean proceed = true;
         try {
-            String path = request.getRequestURI();
-            boolean isAdminPath = path != null && path.startsWith("/api/v1/admin/");
-            String jwt = null;
-            String subject = null;
-
-            final String authHeader = request.getHeader("Authorization");
-            if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                jwt = authHeader.substring(7);
-                log.debug("Token extracted from Authorization header");
-            } else if (isAdminPath) {
-                jwt = cookieUtils.getAdminAccessTokenFromCookies(request).orElse(null);
-            } else {
-                jwt = cookieUtils.getAccessTokenFromCookies(request).orElse(null);
-            }
-
-            // One signature check and parse per request; every claim below is read from it.
-            Claims claims = jwt != null ? jwtUtils.parseClaims(jwt) : null;
-            if (claims != null) {
-                subject = claims.getSubject();
-            }
-
-            if (jwt == null || subject == null) {
-                filterChain.doFilter(request, response);
-                return;
-            }
-
-            if (SecurityContextHolder.getContext().getAuthentication() == null) {
-                if (claims.getExpiration() == null || claims.getExpiration().before(new Date())) {
-                    sendTokenError(response, request, TokenStatus.EXPIRED);
-                    return;
-                }
-
-                boolean isAdminToken = JwtUtils.isAdminPrincipal(claims);
-                if (isAdminPath) {
-                    if (!isAdminToken) {
-                        // Customer JWTs are never accepted on /api/v1/admin/**
-                        filterChain.doFilter(request, response);
-                        return;
-                    }
-                    Long adminId = JwtUtils.adminIdFrom(claims);
-                    if (adminId == null) {
-                        sendTokenError(response, request, TokenStatus.EXPIRED);
-                        return;
-                    }
-                    if (accessRevocationService.isAdminRevoked(adminId, claims.getIssuedAt(), claims.getId())) {
-                        sendTokenError(response, request, TokenStatus.REVOKED);
-                        return;
-                    }
-                    com.serhat.secondhand.admin.entity.AdminAccount adminPrincipal =
-                            com.serhat.secondhand.admin.entity.AdminAccount.builder()
-                                    .id(adminId)
-                                    .adminNo(claims.get("adminNo", String.class))
-                                    .email(subject)
-                                    .fullName(claims.get("fullName", String.class))
-                                    .status(com.serhat.secondhand.admin.entity.AdminStatus.ACTIVE)
-                                    .build();
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            adminPrincipal,
-                            null,
-                            List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))
-                    );
-                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
-                } else {
-                    if (isAdminToken) {
-                        // Admin JWTs never masquerade as customer Users on marketplace endpoints
-                        filterChain.doFilter(request, response);
-                        return;
-                    }
-                    Long userId = JwtUtils.userIdFrom(claims);
-                    if (userId == null) {
-                        sendTokenError(response, request, TokenStatus.EXPIRED);
-                        return;
-                    }
-                    // Blocked accounts and revoked sessions: the token is still validly signed, so check Redis.
-                    if (accessRevocationService.isRevoked(userId, claims.getIssuedAt(), claims.getId())) {
-                        sendTokenError(response, request, TokenStatus.REVOKED);
-                        return;
-                    }
-                    List<SimpleGrantedAuthority> authorities = JwtUtils.rolesFrom(claims).stream()
-                            .map(SimpleGrantedAuthority::new)
-                            .collect(Collectors.toList());
-                    String planStr = claims.get("plan", String.class);
-                    String planExpiryStr = claims.get("planExpiry", String.class);
-                    MembershipPlan plan = planStr != null ? MembershipPlan.valueOf(planStr) : MembershipPlan.FREE;
-                    LocalDateTime planExpiry = planExpiryStr != null ? LocalDateTime.parse(planExpiryStr) : null;
-
-                    User principal = User.builder()
-                            .id(userId)
-                            .email(subject)
-                            .name("")
-                            .surname("")
-                            .phoneNumber("")
-                            .gender(Gender.PREFER_NOT_TO_SAY)
-                            .accountStatus(AccountStatus.ACTIVE)
-                            .accountVerified(true)
-                            .plan(plan)
-                            .expirationDate(planExpiry)
-                            .build();
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            principal,
-                            null,
-                            authorities
-                    );
-                    authToken.setDetails(
-                            new WebAuthenticationDetailsSource().buildDetails(request)
-                    );
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
-                }
-            }
+            proceed = authenticate(request, response);
         } catch (ExpiredJwtException e) {
             log.debug("JWT token expired for request to {}: {}", request.getRequestURI(), e.getMessage());
             SecurityContextHolder.clearContext();
@@ -204,14 +96,115 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder.clearContext();
         }
 
-        filterChain.doFilter(request, response);
+        // Outside the try: an exception from the rest of the chain belongs to it. Caught here, it would be
+        // logged as an authentication error and the whole chain would run a second time.
+        if (proceed) {
+            filterChain.doFilter(request, response);
+        }
     }
 
+    /**
+     * Reads the token and fills the security context when it is valid for this path.
+     *
+     * @return false when an error response was already written and the chain must not run
+     */
+    private boolean authenticate(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        String path = request.getRequestURI();
+        boolean isAdminPath = path != null && path.startsWith("/api/v1/admin/");
+        String jwt = null;
+        String subject = null;
+
+        final String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            jwt = authHeader.substring(7);
+            log.debug("Token extracted from Authorization header");
+        } else if (isAdminPath) {
+            jwt = cookieUtils.getAdminAccessTokenFromCookies(request).orElse(null);
+        } else {
+            jwt = cookieUtils.getAccessTokenFromCookies(request).orElse(null);
+        }
+
+        // One signature check and parse per request; every claim below is read from it.
+        Claims claims = jwt != null ? jwtUtils.parseClaims(jwt) : null;
+        if (claims != null) {
+            subject = claims.getSubject();
+        }
+
+        if (jwt == null || subject == null) {
+            return true;
+        }
+
+        if (SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (claims.getExpiration() == null || claims.getExpiration().before(new Date())) {
+                sendTokenError(response, request, TokenStatus.EXPIRED);
+                return false;
+            }
+
+            boolean isAdminToken = JwtUtils.isAdminPrincipal(claims);
+            if (isAdminPath) {
+                if (!isAdminToken) {
+                    // Customer JWTs are never accepted on /api/v1/admin/**
+                    return true;
+                }
+                Long adminId = JwtUtils.adminIdFrom(claims);
+                if (adminId == null) {
+                    sendTokenError(response, request, TokenStatus.EXPIRED);
+                    return false;
+                }
+                if (accessRevocationService.isAdminRevoked(adminId, claims.getIssuedAt(), claims.getId())) {
+                    sendTokenError(response, request, TokenStatus.REVOKED);
+                    return false;
+                }
+                AdminAccount adminPrincipal =
+                        AdminAccount.builder()
+                                .id(adminId)
+                                .adminNo(claims.get("adminNo", String.class))
+                                .email(subject)
+                                .fullName(claims.get("fullName", String.class))
+                                .status(AdminStatus.ACTIVE)
+                                .build();
+                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                        adminPrincipal,
+                        null,
+                        List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))
+                );
+                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+            } else {
+                if (isAdminToken) {
+                    // Admin JWTs never masquerade as customer Users on marketplace endpoints
+                    return true;
+                }
+                Long userId = JwtUtils.userIdFrom(claims);
+                if (userId == null) {
+                    sendTokenError(response, request, TokenStatus.EXPIRED);
+                    return false;
+                }
+                // Blocked accounts and revoked sessions: the token is still validly signed, so check Redis.
+                if (accessRevocationService.isRevoked(userId, claims.getIssuedAt(), claims.getId())) {
+                    sendTokenError(response, request, TokenStatus.REVOKED);
+                    return false;
+                }
+                List<String> roles = JwtUtils.rolesFrom(claims);
+                String planStr = claims.get("plan", String.class);
+                MembershipPlan plan = planStr != null ? MembershipPlan.valueOf(planStr) : MembershipPlan.FREE;
+
+                AuthenticatedUser principal = new AuthenticatedUser(userId, subject, roles, plan);
+                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                        principal,
+                        null,
+                        principal.getAuthorities()
+                );
+                authToken.setDetails(
+                        new WebAuthenticationDetailsSource().buildDetails(request)
+                );
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+            }
+        }
+        return true;
+    }
 
     private void sendTokenError(HttpServletResponse response, HttpServletRequest request, TokenStatus tokenStatus) throws IOException {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType("application/json;charset=UTF-8");
-        
         String message;
         String errorCode;
         
@@ -226,23 +219,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             errorCode = "SESSION_INVALID";
         }
         
-        String errorResponse = """
-            {
-                "timestamp": "%s",
-                "status": 401,
-                "error": "Unauthorized",
-                "message": "%s",
-                "path": "%s",
-                "errorCode": "%s"
-            }
-            """.formatted(
-                java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")),
-                message,
-                request.getRequestURI(),
-                errorCode
-            );
-        
-        response.getWriter().write(errorResponse);
+        ErrorResponseWriter.write(request, response, HttpStatus.UNAUTHORIZED, errorCode, message);
         log.info("Token access blocked - Status: {}, Path: {}", tokenStatus, request.getRequestURI());
     }
 }

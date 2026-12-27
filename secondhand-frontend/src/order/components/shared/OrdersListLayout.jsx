@@ -13,8 +13,6 @@ import { usePendingOrders } from '../../hooks/usePendingOrders.js';
 import OrderRow, { OrderRowSkeleton } from './OrderRow.jsx';
 import PendingOrderBand from './PendingOrderBand.jsx';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
-
 const ViewSwitch = () => {
   const { t } = useTranslation();
   return (
@@ -124,7 +122,7 @@ const OrdersListLayout = ({ flow, enums, viewMode, emptyText, onStartShopping, a
             defaultValue: '"{{q}}" ile eşleşen sipariş bulunamadı',
             q: search.orderNumber,
           })}
-          description={t('orders_ui_search_empty_body', 'Sipariş numarasını kontrol edip tekrar deneyin.')}
+          description={t('orders_ui_search_empty_body', 'Sipariş numarasını kontrol edip tekrar dene.')}
           primaryAction={{ label: t('orders_ui_clear_search', 'Aramayı temizle'), onClick: search.clearSearch }}
         />
       );
@@ -133,7 +131,7 @@ const OrdersListLayout = ({ flow, enums, viewMode, emptyText, onStartShopping, a
         <EmptyState
           icon={Package}
           title={t('orders_ui_filtered_empty_title', 'Bu filtreyle eşleşen sipariş yok')}
-          description={t('orders_ui_filtered_empty_body', 'Başka bir durum ya da teslimat yöntemi deneyin.')}
+          description={t('orders_ui_filtered_empty_body', 'Başka bir durum ya da teslimat yöntemi dene.')}
           primaryAction={{ label: t('orders_ui_clear_filters', 'Filtreleri temizle'), onClick: clearFilters }}
         />
       );
@@ -144,11 +142,8 @@ const OrdersListLayout = ({ flow, enums, viewMode, emptyText, onStartShopping, a
           title={emptyText}
           description={
             isBuyer
-              ? t(
-                  'orders_ui_empty_buyer_body',
-                  'Binlerce avantajlı ikinci el ilanı keşfedin ve ilk siparişinizi oluşturun.',
-                )
-              : t('orders_ui_empty_seller_body', 'Satışa çıkardığınız ürünler alıcı bulduğunda burada listelenecektir.')
+              ? t('orders_ui_empty_buyer_body', 'Binlerce avantajlı ikinci el ilanı keşfet ve ilk siparişini oluştur.')
+              : t('orders_ui_empty_seller_body', 'Satışa çıkardığın ürünler alıcı bulduğunda burada listelenir.')
           }
           primaryAction={
             onStartShopping
@@ -246,7 +241,7 @@ const OrdersListLayout = ({ flow, enums, viewMode, emptyText, onStartShopping, a
           </p>
           <Link
             to={analyticsPath}
-            className={`shrink-0 rounded-sm font-semibold text-text-link hover:text-text-linkHover ${FOCUS}`}
+            className="shrink-0 rounded-sm font-semibold text-text-link hover:text-text-linkHover focus-ring"
           >
             {analyticsLabel}
           </Link>

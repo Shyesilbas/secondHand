@@ -5,7 +5,7 @@ import com.serhat.secondhand.ai.agent.dto.AgentQueryResponse;
 import com.serhat.secondhand.ai.agent.query.AgentQueryService;
 import com.serhat.secondhand.ai.util.AiErrorCodes;
 import com.serhat.secondhand.core.exception.BusinessException;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,12 +26,12 @@ public class AgentController {
 
     @PostMapping("/query")
     public ResponseEntity<AgentQueryResponse> query(
-            @AuthenticationPrincipal User user,
+            @AuthenticationPrincipal AuthenticatedUser user,
             @Valid @RequestBody AgentQueryRequest request
     ) {
         if (user == null) {
             throw new BusinessException(AiErrorCodes.AI_AUTHENTICATION_REQUIRED);
         }
-        return ResponseEntity.ok(agentQueryService.executeQuery(user.getId(), request));
+        return ResponseEntity.ok(agentQueryService.executeQuery(user.id(), request));
     }
 }

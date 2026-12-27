@@ -25,7 +25,7 @@ export const request = async (method, url, data, config = {}) => {
     // Result pattern error: { error: "SOME_CODE", message: "..." }
     if (responseData.error) {
       const error = new Error(
-        responseData.message || i18n.t('unexpected_error', 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.'),
+        responseData.message || i18n.t('unexpected_error', 'Beklenmeyen bir hata oluştu. Tekrar dene.'),
       );
       error.response = {
         ...response,

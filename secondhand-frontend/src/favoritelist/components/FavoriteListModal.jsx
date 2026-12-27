@@ -5,7 +5,6 @@ import { Button, Modal } from '../../common/components/ui/index.js';
 import { useCreateFavoriteList, useUpdateFavoriteList } from '../hooks/useFavoriteLists.js';
 import { Chip } from '../../common/components/forms/FormPrimitives.jsx';
 import { inputNormal } from '../../common/components/forms/inputStyles.js';
-import logger from '../../common/utils/logger.js';
 import { FAVORITE_LIST_MODAL_LIMITS } from '../favoriteListConstants.js';
 const FavoriteListModal = ({ isOpen, onClose, editList = null, onSuccess }) => {
   const { t } = useTranslation();
@@ -31,23 +30,17 @@ const FavoriteListModal = ({ isOpen, onClose, editList = null, onSuccess }) => {
       });
     }
   }, [editList, isOpen]);
-  const handleSubmit = async (e) => {
+  // On an error the hook shows the reason and the form stays open with what was typed.
+  const handleSubmit = (e) => {
     e.preventDefault();
-    try {
-      if (editList) {
-        await updateMutation.mutateAsync({
-          listId: editList.id,
-          data: formData,
-        });
-      } else {
-        await createMutation.mutateAsync(formData);
-      }
-      onSuccess?.();
-      onClose();
-    } catch (error) {
-      // The mutation hook shows the error toast; keep the form open with the user's input.
-      logger.error('Error saving list:', error);
-    }
+    const onSaved = {
+      onSuccess: () => {
+        onSuccess?.();
+        onClose();
+      },
+    };
+    if (editList) updateMutation.mutate({ listId: editList.id, data: formData }, onSaved);
+    else createMutation.mutate(formData, onSaved);
   };
   const isLoading = createMutation.isPending || updateMutation.isPending;
   return (
@@ -129,7 +122,7 @@ const FavoriteListModal = ({ isOpen, onClose, editList = null, onSuccess }) => {
           <p className="mt-2 text-sm text-text-tertiary">
             {formData.isPublic
               ? t('list_public_hint', 'Herkes bu listeyi görebilir ve beğenebilir')
-              : t('list_private_hint', 'Bu listeyi yalnızca siz görebilirsiniz')}
+              : t('list_private_hint', 'Bu listeyi yalnızca sen görebilirsin')}
           </p>
         </fieldset>
       </form>

@@ -4,7 +4,7 @@ import { AlertTriangle as ExclamationTriangleIcon } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useCreateComplaint } from '../hooks/useComplaints.js';
 import ComplaintModal from './ComplaintModal.jsx';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import { useLoginPrompt } from '../../auth/hooks/useLoginPrompt.js';
 const ComplaintButton = ({
   targetUserId,

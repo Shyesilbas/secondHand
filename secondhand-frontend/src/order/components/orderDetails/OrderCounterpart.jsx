@@ -32,7 +32,7 @@ const OrderCounterpart = ({ userId, name, lines = [], chatTarget, isDirectChat =
         {userId ? (
           <Link
             to={ROUTES.USER_PROFILE(userId)}
-            className="rounded-sm text-base font-bold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="rounded-sm text-base font-bold text-text-primary hover:underline focus-ring"
           >
             {name}
           </Link>

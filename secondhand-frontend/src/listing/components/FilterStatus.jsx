@@ -240,8 +240,7 @@ const keysToClear = (group) => {
   return group;
 };
 
-const TOOL =
-  'inline-flex h-10 items-center rounded-full text-sm font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+const TOOL = 'inline-flex h-10 items-center rounded-full text-sm font-semibold text-text-primary focus-ring';
 
 const FilterChip = ({ label, onRemove }) => {
   const { t } = useTranslation();

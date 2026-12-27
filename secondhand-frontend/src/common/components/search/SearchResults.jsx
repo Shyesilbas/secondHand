@@ -20,31 +20,31 @@ const SearchResults = ({ results, activeTab, selectedIndex, isLoading, query = '
     const quickLinks = [
       {
         label: t('quick_explore_categories', 'Kategorileri keşfet'),
-        desc: t('quick_explore_categories_desc', 'Araç, emlak, elektronik ve diğer tüm ilanlara göz atın'),
+        desc: t('quick_explore_categories_desc', 'Araç, emlak, elektronik ve diğer tüm ilanlara göz at'),
         id: '/listings/prefilter',
         icon: Compass,
       },
       {
         label: t('quick_start_selling', 'İlan ver'),
-        desc: t('quick_start_selling_desc', 'Yeni bir ürünü hızlıca satışa çıkarın'),
+        desc: t('quick_start_selling_desc', 'Yeni bir ürünü hızlıca satışa çıkar'),
         id: '/listings/prefilter?flow=create',
         icon: PlusSquare,
       },
       {
         label: t('quick_account_hub', 'Hesap merkezi'),
-        desc: t('quick_account_hub_desc', 'Profilinizi, ilanlarınızı ve siparişlerinizi yönetin'),
+        desc: t('quick_account_hub_desc', 'Profilini, ilanlarını ve siparişlerini yönet'),
         id: '/dashboard',
         icon: User,
       },
       {
         label: t('quick_aura_assistant', 'Aura AI Asistan'),
-        desc: t('quick_aura_assistant_desc', 'Akıllı fiyat ve ilan asistanıyla sohbet edin'),
+        desc: t('quick_aura_assistant_desc', 'Akıllı fiyat ve ilan asistanıyla sohbet et'),
         id: '/aura',
         icon: Sparkles,
       },
       {
         label: t('quick_inbox', 'Gelen kutusu'),
-        desc: t('quick_inbox_desc', 'Mesajlarınızı, bildirimlerinizi ve e-postalarınızı görüntüleyin'),
+        desc: t('quick_inbox_desc', 'Mesajlarını, bildirimlerini ve e-postalarını görüntüle'),
         id: '/inbox',
         icon: Inbox,
       },
@@ -53,7 +53,7 @@ const SearchResults = ({ results, activeTab, selectedIndex, isLoading, query = '
     return (
       <div className="py-1">
         <div className="border-b border-border-light bg-background-secondary px-4 py-2">
-          <span className="text-xs font-medium text-text-tertiary">{t('quick_navigation', 'Hızlı Gezinme')}</span>
+          <span className="text-sm font-medium text-text-tertiary">{t('quick_navigation', 'Hızlı Gezinme')}</span>
         </div>
         {quickLinks.map((link, index) => {
           const Icon = link.icon;
@@ -63,7 +63,7 @@ const SearchResults = ({ results, activeTab, selectedIndex, isLoading, query = '
               key={link.id}
               type="button"
               onClick={() => onResultSelect({ id: link.id, type: 'link' })}
-              className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus ${
+              className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-150 focus-ring focus-visible:ring-inset ${
                 isSelected ? 'bg-background-tertiary' : 'hover:bg-background-secondary'
               }`}
             >
@@ -84,7 +84,7 @@ const SearchResults = ({ results, activeTab, selectedIndex, isLoading, query = '
             </button>
           );
         })}
-        <div className="flex items-center justify-between border-t border-border-light bg-background-secondary px-4 py-2 text-xs text-text-tertiary">
+        <div className="flex items-center justify-between border-t border-border-light bg-background-secondary px-4 py-2 text-sm text-text-tertiary">
           <span>{t('navigate_enter_open_esc_close', '↑↓ Gezin • Enter Aç • Esc Kapat')}</span>
           <span className="hidden sm:inline">{t('ctrl_tab_switch_mode', 'Ctrl+Tab Mod değiştir')}</span>
         </div>
@@ -97,7 +97,7 @@ const SearchResults = ({ results, activeTab, selectedIndex, isLoading, query = '
       key={user.id}
       type="button"
       onClick={() => onResultSelect(user)}
-      className={`flex w-full items-center gap-3 border-b border-border-light px-4 py-2.5 text-left transition-colors duration-150 last:border-b-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus ${
+      className={`flex w-full items-center gap-3 border-b border-border-light px-4 py-2.5 text-left transition-colors duration-150 last:border-b-0 focus-ring focus-visible:ring-inset ${
         index === selectedIndex ? 'bg-background-tertiary' : 'hover:bg-background-secondary'
       }`}
     >
@@ -125,7 +125,7 @@ const SearchResults = ({ results, activeTab, selectedIndex, isLoading, query = '
       key={listing.id}
       type="button"
       onClick={() => onResultSelect(listing)}
-      className={`flex w-full items-center gap-3 border-b border-border-light px-4 py-2.5 text-left transition-colors duration-150 last:border-b-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus ${
+      className={`flex w-full items-center gap-3 border-b border-border-light px-4 py-2.5 text-left transition-colors duration-150 last:border-b-0 focus-ring focus-visible:ring-inset ${
         index === selectedIndex ? 'bg-background-tertiary' : 'hover:bg-background-secondary'
       }`}
     >
@@ -157,7 +157,7 @@ const SearchResults = ({ results, activeTab, selectedIndex, isLoading, query = '
       key={`page-${page.key}`}
       type="button"
       onClick={() => onResultSelect(page)}
-      className={`flex w-full items-center gap-3 border-b border-border-light px-4 py-2.5 text-left transition-colors duration-150 last:border-b-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus ${
+      className={`flex w-full items-center gap-3 border-b border-border-light px-4 py-2.5 text-left transition-colors duration-150 last:border-b-0 focus-ring focus-visible:ring-inset ${
         index === selectedIndex ? 'bg-background-tertiary' : 'hover:bg-background-secondary'
       }`}
     >
@@ -181,7 +181,7 @@ const SearchResults = ({ results, activeTab, selectedIndex, isLoading, query = '
         {pageHits.length > 0 && (
           <>
             <div className="border-b border-border-light bg-background-secondary px-4 py-2">
-              <div className="text-xs font-medium text-text-tertiary">{t('search_pages', 'Sayfalar')}</div>
+              <div className="text-sm font-medium text-text-tertiary">{t('search_pages', 'Sayfalar')}</div>
             </div>
             {results.map((result, index) => (result.type === 'link' ? renderPageResult(result, index) : null))}
           </>
@@ -190,12 +190,12 @@ const SearchResults = ({ results, activeTab, selectedIndex, isLoading, query = '
         {itemResults.length > 0 && (
           <>
             <div className="flex items-center justify-between border-b border-border-light bg-background-secondary px-4 py-2">
-              <div className="text-xs font-medium text-text-tertiary">
+              <div className="text-sm font-medium text-text-tertiary">
                 {activeTab === 'users'
                   ? t('search_users_results', 'Kullanıcı sonuçları')
                   : t('search_listings_results', 'İlan sonuçları')}
               </div>
-              <div className="text-xs tabular-nums text-text-tertiary">
+              <div className="text-sm tabular-nums text-text-tertiary">
                 {itemResults.length} {t('found', 'sonuç')}
               </div>
             </div>
@@ -210,7 +210,7 @@ const SearchResults = ({ results, activeTab, selectedIndex, isLoading, query = '
           </>
         )}
 
-        <div className="flex items-center justify-between border-t border-border-light bg-background-secondary px-4 py-2 text-xs text-text-tertiary">
+        <div className="flex items-center justify-between border-t border-border-light bg-background-secondary px-4 py-2 text-sm text-text-tertiary">
           <span>{t('navigate_enter_select_esc_close', '↑↓ Gezin • Enter Seç • Esc Kapat')}</span>
           <span className="hidden sm:inline">{t('ctrl_tab_switch', 'Ctrl+Tab Değiştir')}</span>
         </div>
@@ -228,7 +228,7 @@ const SearchResults = ({ results, activeTab, selectedIndex, isLoading, query = '
               ? t('search_no_users', 'Kullanıcı bulunamadı')
               : t('search_no_listings', 'İlan bulunamadı')
           }
-          description={t('search_try_different_keywords', 'Farklı anahtar kelimeler deneyin.')}
+          description={t('search_try_different_keywords', 'Farklı anahtar kelimeler dene.')}
           size="compact"
         />
       </div>

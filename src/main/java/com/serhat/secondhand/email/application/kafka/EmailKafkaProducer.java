@@ -19,15 +19,15 @@ public class EmailKafkaProducer {
     public CompletableFuture<Void> sendMailDispatch(MailDispatchKafkaEvent event) {
         String key = event.recipientEmail() != null ? event.recipientEmail() : event.eventId().toString();
 
-        log.info("Publishing MailDispatchKafkaEvent to Kafka topic: {} for recipient: {}, type: {}",
-                KafkaConfig.MAIL_DISPATCH_TOPIC, event.recipientEmail(), event.template());
+        log.info("Publishing MailDispatchKafkaEvent to Kafka topic: {} for userId: {}, eventId: {}, type: {}",
+                KafkaConfig.MAIL_DISPATCH_TOPIC, event.recipientUserId(), event.eventId(), event.template());
 
         return kafkaTemplate.send(KafkaConfig.MAIL_DISPATCH_TOPIC, key, event)
                 .thenAccept(result -> log.info("Successfully published MailDispatchKafkaEvent: eventId={}, offset={}",
                         event.eventId(), result.getRecordMetadata().offset()))
                 .exceptionally(ex -> {
-                    log.error("Failed to publish MailDispatchKafkaEvent: eventId={}, recipient={}",
-                            event.eventId(), event.recipientEmail(), ex);
+                    log.error("Failed to publish MailDispatchKafkaEvent: eventId={}, userId={}",
+                            event.eventId(), event.recipientUserId(), ex);
                     throw new IllegalStateException("Kafka publish failed for mail dispatch", ex);
                 });
     }

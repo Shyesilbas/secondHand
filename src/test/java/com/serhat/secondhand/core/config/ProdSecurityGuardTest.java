@@ -6,7 +6,7 @@ import org.springframework.mock.env.MockEnvironment;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
-/** Prod startup refuses test endpoints and a Redis without a password. */
+/** Prod startup refuses a Redis without a password. */
 class ProdSecurityGuardTest {
 
     private ProdSecurityGuard guard(MockEnvironment environment) {
@@ -15,23 +15,18 @@ class ProdSecurityGuardTest {
     }
 
     @Test
-    void testEndpointsAndMissingRedisPasswordFailStartup() {
-        MockEnvironment environment = new MockEnvironment().withProperty("app.test-endpoints.enabled", "true");
-
-        assertThatThrownBy(() -> guard(environment).validate())
-                .hasMessageContaining("app.test-endpoints.enabled must be false")
+    void missingRedisPasswordFailsStartup() {
+        assertThatThrownBy(() -> guard(new MockEnvironment()).validate())
                 .hasMessageContaining("spring.data.redis.password");
     }
 
     @Test
-    void configuredRedisPasswordAndDisabledTestEndpointsAreNotReported() {
+    void configuredRedisPasswordIsNotReported() {
         MockEnvironment environment = new MockEnvironment()
-                .withProperty("app.test-endpoints.enabled", "false")
                 .withProperty("spring.data.redis.password", "s3cret");
 
         assertThatThrownBy(() -> guard(environment).validate())
                 .isInstanceOf(IllegalStateException.class)
-                .satisfies(e -> org.assertj.core.api.Assertions.assertThat(e.getMessage())
-                        .doesNotContain("app.test-endpoints").doesNotContain("redis"));
+                .satisfies(e -> org.assertj.core.api.Assertions.assertThat(e.getMessage()).doesNotContain("redis"));
     }
 }

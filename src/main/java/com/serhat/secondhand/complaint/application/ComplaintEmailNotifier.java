@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 
 /**
- * Builds and publishes the moderation emails listed in docs/aura-trust-safety-and-complaint-moderation.md (section 7).
+ * Builds and publishes the moderation emails listed in docs/aura-trust-safety-and-complaint-moderation.md.
  * Callers must invoke it after the owning transaction commits.
  */
 @Component

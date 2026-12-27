@@ -25,7 +25,7 @@ const ClearCartModal = ({ isOpen, onClose, onConfirm, isClearing = false }) => {
       <p className="text-base text-text-secondary">
         {t(
           'are_you_sure_you_want_to_remove_all_item',
-          'Sepetinizdeki tüm ürünleri kaldırmak istediğinize emin misiniz? Bu işlem geri alınamaz.',
+          'Sepetindeki tüm ürünleri kaldırmak istediğine emin misin? Bu işlem geri alınamaz.',
         )}
       </p>
     </Modal>

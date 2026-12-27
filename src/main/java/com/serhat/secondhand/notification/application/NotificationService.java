@@ -27,12 +27,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 @Transactional
-public class NotificationService implements INotificationService {
+public class NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final NotificationFeedRepository notificationFeedRepository;
@@ -154,25 +158,9 @@ public class NotificationService implements INotificationService {
     public void markAllAsRead(Long userId) {
         log.info("Marking all notifications as read for user: {}", userId);
 
-        notificationRepository.findByUserIdAndIsReadFalseOrderByCreatedAtDesc(userId)
-                .forEach(notification -> {
-                    notification.setIsRead(true);
-                    notification.setReadAt(LocalDateTime.now());
-                });
-
-        notificationRepository.flush();
-
-        List<UUID> unreadEventIds = notificationEventRepository.findUnreadEventIdsForUser(userId);
-        if (!unreadEventIds.isEmpty()) {
-            List<NotificationEventRead> eventReads = unreadEventIds.stream()
-                    .map(eventId -> NotificationEventRead.builder()
-                            .eventId(eventId)
-                            .userId(userId)
-                            .readAt(LocalDateTime.now())
-                            .build())
-                    .toList();
-            notificationEventReadRepository.saveAll(eventReads);
-        }
+        LocalDateTime now = LocalDateTime.now();
+        notificationRepository.markAllAsRead(userId, now);
+        notificationEventReadRepository.markAllEventsAsRead(userId, now);
 
         log.info("All notifications marked as read for user: {}", userId);
     }
@@ -185,7 +173,7 @@ public class NotificationService implements INotificationService {
         return NotificationDto.builder()
                 .id(row.getId())
                 .userId(row.getUserId())
-                .type(row.getType() != null ? com.serhat.secondhand.notification.entity.enums.NotificationType.valueOf(row.getType()) : null)
+                .type(row.getType() != null ? NotificationType.valueOf(row.getType()) : null)
                 .title(row.getTitle())
                 .message(row.getMessage())
                 .actionUrl(row.getActionUrl())
@@ -196,23 +184,22 @@ public class NotificationService implements INotificationService {
                 .build();
     }
 
-    @Override
     @Transactional
-    public java.util.List<NotificationDto> createAndSendBulk(java.util.List<NotificationRequest> requests) {
+    public List<NotificationDto> createAndSendBulk(List<NotificationRequest> requests) {
         log.info("Creating bulk notifications, size: {}", requests.size());
         if (requests.isEmpty()) {
-            return java.util.List.of();
+            return List.of();
         }
 
-        java.util.List<Long> userIds = requests.stream()
+        List<Long> userIds = requests.stream()
                 .map(NotificationRequest::getUserId)
                 .distinct()
                 .toList();
 
-        java.util.Map<Long, User> userMap = userRepository.findAllById(userIds).stream()
-                .collect(java.util.stream.Collectors.toMap(User::getId, java.util.function.Function.identity()));
+        Map<Long, User> userMap = userRepository.findAllById(userIds).stream()
+                .collect(Collectors.toMap(User::getId, Function.identity()));
 
-        java.util.List<Notification> notificationsToSave = new java.util.ArrayList<>();
+        List<Notification> notificationsToSave = new ArrayList<>();
         for (NotificationRequest req : requests) {
             User user = userMap.get(req.getUserId());
             if (user == null) {
@@ -231,7 +218,7 @@ public class NotificationService implements INotificationService {
             notificationsToSave.add(notification);
         }
 
-        java.util.List<Notification> savedList = notificationRepository.saveAll(notificationsToSave);
+        List<Notification> savedList = notificationRepository.saveAll(notificationsToSave);
         log.info("Bulk notifications saved successfully, count: {}", savedList.size());
 
         return savedList.stream()

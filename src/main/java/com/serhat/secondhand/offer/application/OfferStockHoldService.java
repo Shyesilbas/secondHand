@@ -1,5 +1,6 @@
 package com.serhat.secondhand.offer.application;
 
+import com.serhat.secondhand.core.util.AfterCommit;
 import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.inventory.application.InventoryRedisReservationService;
@@ -14,6 +15,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.redis.serializer.SerializationException;
 
 /**
  * Holds an accepted offer's quantity for its buyer until the payment deadline, in the buyer's regular
@@ -37,7 +40,7 @@ public class OfferStockHoldService {
         } catch (BusinessException e) {
             log.warn("Offer {} accept: stock hold refused for listing {}: {}", offer.getId(), listingId, e.getMessage());
             return Result.error(e.getMessage(), e.getErrorCode());
-        } catch (org.springframework.dao.DataAccessException | org.springframework.data.redis.serializer.SerializationException e) {
+        } catch (DataAccessException | SerializationException e) {
             log.error("Offer {} accept: stock hold failed for listing {}", offer.getId(), listingId, e);
             return Result.error(OfferErrorCodes.OFFER_STOCK_HOLD_FAILED);
         }
@@ -54,31 +57,17 @@ public class OfferStockHoldService {
         return Result.success();
     }
 
-    /** Gives the held units back now (used when the accept itself fails after the hold). */
-    public void releaseNow(Offer offer) {
-        releaseNow(offer.getBuyer().getId(), offer.getListing().getId());
-    }
-
     /** Gives the held units back once the expiry commits; immediately when no transaction is active. */
     public void releaseAfterCommit(Offer offer) {
         Long buyerId = offer.getBuyer().getId();
         UUID listingId = offer.getListing().getId();
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    releaseNow(buyerId, listingId);
-                }
-            });
-        } else {
-            releaseNow(buyerId, listingId);
-        }
+        AfterCommit.run(() -> releaseNow(buyerId, listingId));
     }
 
     private void releaseNow(Long buyerId, UUID listingId) {
         try {
             inventoryReservation.cancelUserReservation(buyerId, listingId);
-        } catch (org.springframework.dao.DataAccessException | org.springframework.data.redis.serializer.SerializationException e) {
+        } catch (DataAccessException | SerializationException e) {
             // The reservation key keeps its TTL (the payment deadline), so the units come back at the latest then.
             log.error("Failed to release offer stock hold of buyer {} on listing {}", buyerId, listingId, e);
         }

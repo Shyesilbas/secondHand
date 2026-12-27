@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.sports;
 
+import com.serhat.secondhand.listing.application.common.SellerListingsCacheVersion;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.application.category.AbstractListingService;
 import com.serhat.secondhand.listing.application.filter.GenericListingFilterService;
@@ -15,7 +16,7 @@ import com.serhat.secondhand.listing.domain.mapper.ListingMapper;
 import com.serhat.secondhand.listing.domain.repository.sports.SportsListingRepository;
 import com.serhat.secondhand.listing.validation.common.ListingValidationEngine;
 import com.serhat.secondhand.listing.validation.sports.SportsSpecValidator;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.inventory.application.InventoryService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
+import org.springframework.cache.annotation.CacheEvict;
 
 @Service
 @Slf4j
@@ -41,7 +43,7 @@ public class SportsListingService extends AbstractListingService<SportsListing, 
             ListingMapper listingMapper,
             GenericListingFilterService<SportsListing, SportsListingFilterDto> genericFilterService,
             SportsFilterPredicateBuilder predicateBuilder,
-            IUserService userService,
+            UserService userService,
             ListingValidationEngine listingValidationEngine,
             List<SportsSpecValidator> sportsSpecValidators,
             SportsListingResolver sportsListingResolver,
@@ -54,7 +56,8 @@ public class SportsListingService extends AbstractListingService<SportsListing, 
         this.sportsListingResolver = sportsListingResolver;
     }
 
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @Transactional
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#sellerId")
     public Result<UUID> createSportsListing(SportsCreateRequest request, Long sellerId) {
         return createListing(request, sellerId);
     }
@@ -108,7 +111,7 @@ public class SportsListingService extends AbstractListingService<SportsListing, 
 
     @Transactional
     @TrackPriceChange(reason = "Price updated via listing edit")
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#currentUserId")
     public Result<Void> updateSportsListing(UUID id, SportsUpdateRequest request, Long currentUserId) {
         return standardUpdate(
                 id, request, currentUserId,
@@ -121,10 +124,8 @@ public class SportsListingService extends AbstractListingService<SportsListing, 
     }
 
     @Transactional(readOnly = true)
-    public SportsListingDto getSportsDetails(UUID id) {
-        SportsListing entity = sportsRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Sports listing not found"));
-        return listingMapper.toSportsDto(entity);
+    public SportsListingDto getSportsDetails(UUID id, Long viewerId) {
+        return listingMapper.toSportsDto(requireVisible(sportsRepository.findById(id), viewerId));
     }
 
     public Page<ListingDto> filterSports(SportsListingFilterDto filters) {

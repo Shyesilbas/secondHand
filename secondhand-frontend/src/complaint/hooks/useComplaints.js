@@ -64,7 +64,7 @@ export const useCreateComplaint = () => {
         title: t('complaint_submitted_title', 'Şikayet gönderildi'),
         message: t(
           'complaint_submitted_success',
-          'Şikayetiniz başarıyla gönderildi. Şikayetlerinizi Profil -> Hızlı İşlemler -> Destek & Şikayetler bölümünden takip edebilirsiniz.',
+          'Şikayetin başarıyla gönderildi. Şikayetlerini Profil -> Hızlı İşlemler -> Destek & Şikayetler bölümünden takip edebilirsin.',
         ),
       });
     },
@@ -93,7 +93,7 @@ export const useSubmitAppeal = () => {
         title: t('complaint_appeal_submitted_title', 'İtiraz gönderildi'),
         message: t(
           'complaint_appeal_submitted_success',
-          'Aura kararı tekrar inceleyecek. Sonuç hakkında size bildirim gönderilecektir.',
+          'Aura kararı tekrar inceleyecek. Sonuç sana bildirim olarak gelecek.',
         ),
       });
     },

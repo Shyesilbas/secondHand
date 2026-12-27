@@ -97,7 +97,7 @@ export const useChat = (options = {}) => {
   const { mutate: mutateSend } = useMutation({
     mutationFn: chatService.sendMessage,
     onSuccess: storeMessage,
-    onError: (error) => showFailure(error, t('chat_send_failed', 'Mesaj gönderilemedi. Lütfen tekrar deneyin.')),
+    onError: (error) => showFailure(error, t('chat_send_failed', 'Mesaj gönderilemedi. Tekrar dene.')),
   });
 
   const { mutate: deleteMessage } = useMutation({

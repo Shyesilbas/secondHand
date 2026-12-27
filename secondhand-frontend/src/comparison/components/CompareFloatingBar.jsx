@@ -1,3 +1,4 @@
+import { listingPricing } from '../../listing/utils/listingPricing.js';
 import { useTranslation } from 'react-i18next';
 import { memo } from 'react';
 import { X, Image as ImageIcon } from 'lucide-react';
@@ -31,7 +32,7 @@ const CompareFloatingBar = memo(() => {
             <li key={item.id} className="relative">
               <div
                 className="flex h-12 w-12 items-center justify-center overflow-hidden rounded bg-secondary-200 text-text-muted"
-                title={`${item.title} · ${formatCurrencyCompact(item.campaignPrice || item.price, item.currency)}`}
+                title={`${item.title} · ${formatCurrencyCompact(listingPricing(item).currentPrice, item.currency)}`}
               >
                 {item.imageUrl ? (
                   <img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" />
@@ -43,7 +44,7 @@ const CompareFloatingBar = memo(() => {
                 type="button"
                 onClick={() => removeFromComparison(item.id)}
                 aria-label={`${t('remove')}: ${item.title}`}
-                className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-background-primary text-text-secondary shadow-md transition-colors hover:text-status-error-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-background-primary text-text-secondary shadow-md transition-colors hover:text-status-error-text focus-ring"
               >
                 <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
               </button>

@@ -108,9 +108,9 @@ public class AdminTaskAssignmentService {
         if (candidates.isEmpty()) {
             return candidates;
         }
-        for (Object[] row : adminTaskRepository.countActiveLoadByAdmin(
+        for (var row : adminTaskRepository.countActiveLoadByAdmin(
                 candidates.stream().map(AdminAccount::getId).toList())) {
-            load.put((Long) row[0], (Long) row[1]);
+            load.put(row.adminId(), row.activeCount());
         }
         return candidates;
     }

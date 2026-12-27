@@ -54,9 +54,7 @@ public class GenericListingFilterService<T extends Listing, F extends ListingFil
 
         List<T> results = typedQuery.getResultList();
 
-        List<ListingDto> dtos = results.stream()
-                .map(listingMapper::toDynamicDto)
-                .toList();
+        List<ListingDto> dtos = listingMapper.toDynamicDtos(results);
 
         // The COUNT query only runs when this page alone cannot tell the total (a full page or a later page).
         return PageableExecutionUtils.getPage(dtos, pageable,

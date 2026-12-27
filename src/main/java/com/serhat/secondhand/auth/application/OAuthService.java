@@ -11,7 +11,7 @@ import com.serhat.secondhand.core.audit.service.AuditLogService;
 import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.jwt.JwtUtils;
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.application.event.UserRegisteredEvent;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
@@ -31,6 +31,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import com.serhat.secondhand.user.domain.entity.enums.Provider;
 
 @Service
 @RequiredArgsConstructor
@@ -38,10 +39,10 @@ import java.util.stream.Collectors;
 public class OAuthService {
 
     private final JwtUtils jwtUtils;
-    private final IUserService userService;
+    private final UserService userService;
     private final AuditLogService auditLogService;
     private final ApplicationEventPublisher eventPublisher;
-    private final LoginService loginService;
+    private final SessionIssuer sessionIssuer;
     private final AgreementRequirementService agreementRequirementService;
     private final UserAgreementService userAgreementService;
 
@@ -104,7 +105,7 @@ public class OAuthService {
                 .phoneNumber(request.getPhoneNumber())
                 .gender(request.getGender())
                 .birthdate(request.getBirthdate())
-                .provider(com.serhat.secondhand.user.domain.entity.enums.Provider.GOOGLE)
+                .provider(Provider.GOOGLE)
                 .accountStatus(AccountStatus.ACTIVE)
                 .role(UserRole.USER)
                 .accountVerified(true)
@@ -123,7 +124,7 @@ public class OAuthService {
         }
         eventPublisher.publishEvent(new UserRegisteredEvent(user));
 
-        LoginService.TokenRotationResult tokens = loginService.issueTokens(user, false, null);
+        SessionIssuer.SessionTokens tokens = sessionIssuer.start(user, false);
 
         auditOAuthGoogleLogin(user, httpRequest);
 

@@ -67,7 +67,7 @@ export const LABELS = Object.freeze({
     BLOCKED: ['Engelli', 'error'],
   },
   listingStatus: {
-    ACTIVE: ['Yayında', 'success'],
+    ACTIVE: ['Aktif', 'success'],
     INACTIVE: ['Pasif', 'muted'],
     DRAFT: ['Taslak', 'muted'],
     SOLD: ['Satıldı', 'info'],

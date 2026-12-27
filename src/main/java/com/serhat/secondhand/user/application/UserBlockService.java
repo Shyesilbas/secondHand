@@ -126,6 +126,14 @@ public class UserBlockService {
         return Result.success();
     }
 
+    /** Reading a profile is refused only by the other side's block: people I blocked stay visible so I can unblock them. */
+    @Transactional(readOnly = true)
+    public Result<Void> checkNotBlockedBy(Long viewerId, Long targetUserId) {
+        return getBlockStatus(viewerId, targetUserId).blockedMe()
+                ? Result.error(UserErrorCodes.USER_BLOCKED_YOU)
+                : Result.success();
+    }
+
     private void removeFollow(Long followerId, Long followedId) {
         User follower = userRepository.getReferenceById(followerId);
         User followed = userRepository.getReferenceById(followedId);

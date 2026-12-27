@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.books;
 
+import com.serhat.secondhand.listing.application.common.SellerListingsCacheVersion;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.application.category.AbstractListingService;
 import com.serhat.secondhand.listing.application.common.ListingValidationService;
@@ -13,11 +14,10 @@ import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
 import com.serhat.secondhand.listing.domain.entity.BooksListing;
 import com.serhat.secondhand.listing.domain.mapper.ListingMapper;
 import com.serhat.secondhand.listing.domain.repository.books.BooksListingRepository;
-import com.serhat.secondhand.listing.util.ListingErrorCodes;
 import com.serhat.secondhand.listing.validation.books.BooksSpecValidator;
 import com.serhat.secondhand.listing.validation.common.ListingValidationEngine;
 import com.serhat.secondhand.inventory.application.InventoryService;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
+import org.springframework.cache.annotation.CacheEvict;
 
 @Service
 @Slf4j
@@ -43,7 +44,7 @@ public class BooksListingService extends AbstractListingService<BooksListing, Bo
             ListingMapper listingMapper,
             GenericListingFilterService<BooksListing, BooksListingFilterDto> genericFilterService,
             BooksFilterPredicateBuilder predicateBuilder,
-            IUserService userService,
+            UserService userService,
             ListingValidationEngine listingValidationEngine,
             List<BooksSpecValidator> booksSpecValidators,
             BooksListingResolver booksListingResolver,
@@ -60,7 +61,7 @@ public class BooksListingService extends AbstractListingService<BooksListing, Bo
 
     /** Transactional here, not only on createListing: the self-call skips the proxy and the edition's lazy work/authors fail. */
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#sellerId")
     public Result<UUID> createBooksListing(BooksCreateRequest request, Long sellerId) {
         return createListing(request, sellerId);
     }
@@ -127,52 +128,31 @@ public class BooksListingService extends AbstractListingService<BooksListing, Bo
 
     @Transactional
     @TrackPriceChange(reason = "Price updated via listing edit")
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#currentUserId")
     public Result<Void> updateBooksListing(UUID id, BooksUpdateRequest request, Long currentUserId) {
-        Result<Void> ownershipResult = validateOwnership(id, currentUserId);
-        if (ownershipResult.isError()) {
-            return ownershipResult;
-        }
-        return booksRepository.findById(id)
-                .map(existing -> performUpdate(existing, request, currentUserId))
-                .orElseGet(() -> Result.error(ListingErrorCodes.LISTING_NOT_FOUND));
-    }
-
-    private Result<Void> performUpdate(BooksListing existing, BooksUpdateRequest request, Long currentUserId) {
-        if (!existing.isEditable()) {
-            return Result.error(ListingErrorCodes.INVALID_LISTING_STATUS);
-        }
-
-        Result<Void> quantityResult = applyQuantityUpdate(existing, request.quantity());
-        if (quantityResult.isError()) return quantityResult;
-
-        Result<Void> applyResult = booksListingResolver.apply(
-                existing,
-                request.bookTypeId(),
-                request.genreId(),
-                request.languageId(),
-                request.formatId(),
-                request.conditionId(),
-                request.editionId()
+        return standardUpdate(
+                id, request, currentUserId,
+                request.quantity(),
+                booksRepository::findById,
+                existing -> booksListingResolver.apply(
+                        existing,
+                        request.bookTypeId(),
+                        request.genreId(),
+                        request.languageId(),
+                        request.formatId(),
+                        request.conditionId(),
+                        request.editionId()),
+                (existing, req) -> listingMapper.updateBooks(existing, req),
+                existing -> {
+                    editionSnapshotter.apply(existing);
+                    return listingValidationEngine.cleanupAndValidate(existing, booksSpecValidators);
+                }
         );
-        if (applyResult.isError()) return Result.error(applyResult.getMessage(), applyResult.getErrorCode());
-
-        listingMapper.updateBooks(existing, request);
-        editionSnapshotter.apply(existing);
-
-        Result<Void> validationResult = listingValidationEngine.cleanupAndValidate(existing, booksSpecValidators);
-        if (validationResult.isError()) return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
-
-        booksRepository.save(existing);
-        log.info("Books listing updated: {}", existing.getId());
-        return Result.success();
     }
 
     @Transactional(readOnly = true)
-    public BooksListingDto getBooksDetails(UUID id) {
-        BooksListing books = booksRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Books listing not found"));
-        return listingMapper.toBooksDto(books);
+    public BooksListingDto getBooksDetails(UUID id, Long viewerId) {
+        return listingMapper.toBooksDto(requireVisible(booksRepository.findById(id), viewerId));
     }
 
     public Page<ListingDto> filterBooks(BooksListingFilterDto filters) {

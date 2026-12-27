@@ -26,7 +26,7 @@ public record ComplaintReviewContext(
                         long upheldComplaintsAgainst) {}
 
     /**
-     * Complaints against the reported user in the brigade window (trust and safety doc, section 5.3). Only counts
+     * Complaints against the reported user in the brigade window (trust and safety doc). Only counts
      * and texts reach Gemini, never other users' ids or IP addresses.
      *
      * @param complainersSharingIp other complainers whose last login IP equals this complainer's

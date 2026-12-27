@@ -4,7 +4,7 @@ import com.serhat.secondhand.core.result.ResultResponses;
 import com.serhat.secondhand.follow.application.SellerFollowService;
 import com.serhat.secondhand.follow.dto.FollowStatsDto;
 import com.serhat.secondhand.follow.dto.SellerFollowDto;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -24,55 +24,30 @@ public class SellerFollowController {
 
     @PostMapping("/{user-id}")
     public ResponseEntity<SellerFollowDto> follow(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @PathVariable("user-id") Long userId) {
-        return ResultResponses.ok(sellerFollowService.follow(currentUser, userId));
+        return ResultResponses.ok(sellerFollowService.follow(currentUser.id(), userId));
     }
 
     @DeleteMapping("/{user-id}")
     public ResponseEntity<Void> unfollow(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @PathVariable("user-id") Long userId) {
-        return ResultResponses.noContent(sellerFollowService.unfollow(currentUser, userId));
+        return ResultResponses.noContent(sellerFollowService.unfollow(currentUser.id(), userId));
     }
 
     @PatchMapping("/{user-id}/notifications")
     public ResponseEntity<SellerFollowDto> toggleNotifications(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @PathVariable("user-id") Long userId) {
-        return ResultResponses.ok(sellerFollowService.toggleNotifications(currentUser, userId));
-    }
-
-    @GetMapping("/following")
-    public ResponseEntity<Page<SellerFollowDto>> getFollowing(
-            @AuthenticationPrincipal User currentUser,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        Pageable pageable = PageRequests.of(page, size);
-        return ResponseEntity.ok(sellerFollowService.getFollowing(currentUser, pageable));
-    }
-
-    @GetMapping("/followers")
-    public ResponseEntity<Page<SellerFollowDto>> getFollowers(
-            @AuthenticationPrincipal User currentUser,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        Pageable pageable = PageRequests.of(page, size);
-        return ResponseEntity.ok(sellerFollowService.getFollowers(currentUser, pageable));
+        return ResultResponses.ok(sellerFollowService.toggleNotifications(currentUser.id(), userId));
     }
 
     @GetMapping("/stats/{user-id}")
     public ResponseEntity<FollowStatsDto> getFollowStats(
             @PathVariable("user-id") Long userId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(sellerFollowService.getFollowStats(userId, currentUser));
-    }
-
-    @GetMapping("/check/{user-id}")
-    public ResponseEntity<Boolean> checkFollowing(
-            @AuthenticationPrincipal User currentUser,
-            @PathVariable("user-id") Long userId) {
-        return ResponseEntity.ok(sellerFollowService.isFollowing(currentUser, userId));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResponseEntity.ok(sellerFollowService.getFollowStats(userId, currentUser != null ? currentUser.id() : null));
     }
 
     @GetMapping("/user/{user-id}/followers")

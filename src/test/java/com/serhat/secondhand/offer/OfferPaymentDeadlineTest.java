@@ -15,7 +15,8 @@ import com.serhat.secondhand.offer.repository.OfferRepository;
 import com.serhat.secondhand.offer.scheduler.OfferScheduler;
 import com.serhat.secondhand.offer.util.OfferErrorCodes;
 import com.serhat.secondhand.offer.validator.OfferValidator;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.testsupport.RecordingTransactions;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.Test;
 
@@ -33,7 +34,7 @@ class OfferPaymentDeadlineTest {
 
     private final OfferRepository offerRepository = mock(OfferRepository.class);
     private final ListingQueryService listingService = mock(ListingQueryService.class);
-    private final IUserService userService = mock(IUserService.class);
+    private final UserService userService = mock(UserService.class);
     private final OfferEmailNotificationService notifications = mock(OfferEmailNotificationService.class);
     private final OfferValidator validator = mock(OfferValidator.class);
     private final OfferConfigProperties config = new OfferConfigProperties();
@@ -85,6 +86,28 @@ class OfferPaymentDeadlineTest {
         verifyNoInteractions(listingService);
     }
 
+    /** Same checks as checkout, but the listing row stays unlocked. */
+    @Test
+    void preview_appliesTheCheckoutChecksWithoutTheLock() {
+        Offer offer = offer(OfferStatus.ACCEPTED, LocalDateTime.now().plusHours(1));
+        UUID listingId = offer.getListing().getId();
+        when(offerRepository.findByIdAndBuyerId(offer.getId(), 1L)).thenReturn(Optional.of(offer));
+        when(listingService.findById(listingId)).thenReturn(Optional.of(offer.getListing()));
+        when(validator.validateListingEligibility(any())).thenReturn(Result.success());
+        when(validator.validateListingStockForOffer(any(), any())).thenReturn(Result.success());
+
+        assertFalse(offerService.getAcceptedOfferForPreview(1L, offer.getId()).isError());
+        verify(listingService, never()).findByIdWithLock(any());
+
+        when(validator.validateListingEligibility(any())).thenReturn(Result.error(OfferErrorCodes.LISTING_NOT_ACTIVE));
+        assertEquals(OfferErrorCodes.LISTING_NOT_ACTIVE.getCode(),
+                offerService.getAcceptedOfferForPreview(1L, offer.getId()).getErrorCode());
+
+        when(listingService.findByIdWithLock(listingId)).thenReturn(Optional.of(offer.getListing()));
+        offerService.getAcceptedOfferForCheckout(1L, offer.getId());
+        verify(listingService).findByIdWithLock(listingId);
+    }
+
     @Test
     void scheduler_expiresOverdueAcceptedOffer() {
         Offer offer = offer(OfferStatus.ACCEPTED, LocalDateTime.now().minusMinutes(1));
@@ -108,5 +131,23 @@ class OfferPaymentDeadlineTest {
 
         verify(notifications, never()).notifyExpiredToBoth(any());
         verify(offerRepository, never()).saveAll(any());
+    }
+
+    /** The answer is an error, but the offer's move to EXPIRED must still be saved. */
+    @Test
+    void acceptingAnOverdueOffer_commitsItsExpiry() {
+        Offer offer = offer(OfferStatus.PENDING, LocalDateTime.now().minusMinutes(1));
+        when(userService.findById(2L)).thenReturn(Result.success(offer.getSeller()));
+        when(offerRepository.findById(offer.getId())).thenReturn(Optional.of(offer));
+        when(validator.isBuyerOrSeller(any(), any())).thenReturn(true);
+        when(validator.isReceiver(any(), any())).thenReturn(true);
+        RecordingTransactions transactions = new RecordingTransactions();
+
+        assertEquals(OfferErrorCodes.OFFER_EXPIRED.getCode(),
+                transactions.proxy(offerService).accept(2L, offer.getId()).getErrorCode());
+
+        assertEquals(OfferStatus.EXPIRED, offer.getStatus());
+        assertEquals(1, transactions.commits());
+        assertEquals(0, transactions.rollbacks());
     }
 }

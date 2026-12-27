@@ -7,6 +7,7 @@ import com.serhat.secondhand.listing.domain.entity.enums.electronic.ElectronicMo
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Copies catalog facts onto the listing's spec columns: the model's specs, then the picked variant's columns and
@@ -39,7 +40,7 @@ public class ElectronicSpecSnapshotter {
             model.getColors().stream()
                     .filter(c -> listing.getColorName().equals(c.getName()))
                     .map(ElectronicModelColor::getColor)
-                    .filter(java.util.Objects::nonNull)
+                    .filter(Objects::nonNull)
                     .findFirst()
                     .ifPresent(listing::setColor);
         }

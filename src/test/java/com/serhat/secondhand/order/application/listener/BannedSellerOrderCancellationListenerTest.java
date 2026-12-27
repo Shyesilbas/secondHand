@@ -25,9 +25,10 @@ class BannedSellerOrderCancellationListenerTest {
     private final PlatformTransactionManager txManager = mock(PlatformTransactionManager.class);
     private final BannedSellerOrderCancellationListener listener =
             new BannedSellerOrderCancellationListener(orders, cancellation, txManager);
+    private final TransactionStatus txStatus = mock(TransactionStatus.class);
 
     {
-        when(txManager.getTransaction(any())).thenReturn(mock(TransactionStatus.class));
+        when(txManager.getTransaction(any())).thenReturn(txStatus);
     }
 
     @Test
@@ -57,6 +58,7 @@ class BannedSellerOrderCancellationListenerTest {
 
         assertThat(cancelled).isEqualTo(1);
         verify(cancellation, times(1)).cancelForRestrictedSeller(1L);
+        verify(txStatus, times(1)).setRollbackOnly(); // order 1 only: nothing of a failed cancellation stays
     }
 
     @Test

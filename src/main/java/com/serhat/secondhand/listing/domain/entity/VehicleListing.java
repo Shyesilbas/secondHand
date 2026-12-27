@@ -16,6 +16,7 @@ import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDate;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "vehicle_listings",
@@ -27,7 +28,7 @@ import java.time.LocalDate;
 @Getter @Setter
 @NoArgsConstructor
 @SuperBuilder
- @org.hibernate.annotations.BatchSize(size = 20)
+ @BatchSize(size = 20)
 public class VehicleListing extends Listing {
 
     @ManyToOne(fetch = FetchType.LAZY)

@@ -17,12 +17,12 @@ Enables users to curate named collections of listings (`favorite_lists`, `favori
 - **Visibility & Like Rules:**
   - Private lists (`is_public = false`) are visible only to their owner (`FAVORITE_LIST_PRIVATE`) and cannot be liked (`CANNOT_LIKE_PRIVATE_LIST`).
   - Public lists (`is_public = true`) can be viewed by anyone and liked once per authenticated non-owner (`UNIQUE (favorite_list_id, user_id)`, `CANNOT_LIKE_OWN_LIST`, `ALREADY_LIKED`).
-- **Projection Queries:** List feeds use `FavoriteListSummaryProjection` in PostgreSQL to compute item and like counts without hydrating collections in memory.
-- **Change rule:** Validate counts with a DB `count` query, never `collection.size()` on a lazy relation; let the unique constraint (`DataIntegrityViolationException`) settle races.
+- **Projection Queries:** List feeds use `FavoriteListSummaryProjection` in PostgreSQL to compute item count, like count and `totalPrice` without hydrating collections in memory. The three feeds share `FavoriteListRepository.SUMMARY_SELECT`; the like count is a subquery, because joining the likes would multiply the price sum.
+- **Change rule:** Validate counts with a DB `count` query, never `collection.size()` on a lazy relation; let the unique constraint settle races and turn its `DataIntegrityViolationException` into a thrown `BusinessException` (a returned `Result` would try to commit a rollback-only transaction).
 
 ## API (`FavoriteListController`, `/api/v1/favorite-lists`)
 - `POST /` · `PUT /{list-id}` · `DELETE /{list-id}` — create, update metadata/visibility, or delete an owned list.
-- `GET /my` · `GET /user/{user-id}` · `GET /popular` · `GET /{list-id}` — paginated owned lists, user public lists, popular public lists by like count, and full list detail (`FavoriteListDto`).
+- `GET /my` · `GET /user/{user-id}` · `GET /{list-id}` — paginated owned lists, user public lists, and full list detail (`FavoriteListDto`).
 - `POST /{list-id}/items` & `DELETE /{list-id}/items/{listing-id}` — add or remove a listing.
 - `POST /{list-id}/like` & `DELETE /{list-id}/like` — like or unlike a public list.
 - `GET /listing/{listing-id}/lists` — IDs of the current user's lists containing `listing-id`.

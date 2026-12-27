@@ -8,7 +8,7 @@ import com.serhat.secondhand.complaint.ViolationCategory;
 import com.serhat.secondhand.complaint.application.event.AppealReviewedEvent;
 import com.serhat.secondhand.complaint.application.event.ComplaintReviewedEvent;
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.notification.application.INotificationService;
+import com.serhat.secondhand.notification.application.NotificationService;
 import com.serhat.secondhand.notification.dto.NotificationRequest;
 import com.serhat.secondhand.notification.entity.enums.NotificationType;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
@@ -25,7 +25,7 @@ import static org.mockito.Mockito.*;
 
 class ComplaintNotificationListenerTest {
 
-    private final INotificationService notifications = mock(INotificationService.class);
+    private final NotificationService notifications = mock(NotificationService.class);
     private final ComplaintNotificationListener listener =
             new ComplaintNotificationListener(notifications, new NotificationTemplateCatalog(new ObjectMapper()));
 

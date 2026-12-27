@@ -48,10 +48,7 @@ const MetricRow = ({ title, value, subtitle, to, emphasis = false }) => {
   const layout = 'flex items-center gap-4 py-4';
 
   return to ? (
-    <Link
-      to={to}
-      className={`group ${layout} rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus`}
-    >
+    <Link to={to} className={`group ${layout} rounded-sm focus-ring`}>
       {body}
     </Link>
   ) : (

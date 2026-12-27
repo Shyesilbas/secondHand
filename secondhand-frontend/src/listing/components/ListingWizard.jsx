@@ -40,7 +40,7 @@ const ListingWizard = ({
           <button
             type="button"
             onClick={onChangeAnswers}
-            className="min-h-10 rounded font-semibold text-text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-10 rounded font-semibold text-text-link hover:underline focus-ring"
           >
             {t('change', 'Değiştir')}
           </button>
@@ -73,7 +73,7 @@ const ListingWizard = ({
                       type="button"
                       aria-label={step.title}
                       onClick={() => onStepPick(step.id)}
-                      className="block w-full rounded py-2 text-left hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus sm:py-0"
+                      className="block w-full rounded py-2 text-left hover:opacity-80 focus-ring sm:py-0"
                     >
                       {body}
                     </button>

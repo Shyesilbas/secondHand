@@ -7,7 +7,7 @@ import com.serhat.secondhand.escrow.domain.repository.EscrowRepository;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxEvent;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxRepository;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxService;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.order.entity.Order;
 import com.serhat.secondhand.order.entity.OrderItem;
@@ -42,7 +42,7 @@ class EscrowPlatformCouponSubsidyTest {
     private static final BigDecimal FULL = new BigDecimal("7500.00");
 
     private final EscrowRepository escrowRepository = mock(EscrowRepository.class);
-    private final IEWalletService walletService = mock(IEWalletService.class);
+    private final EWalletService walletService = mock(EWalletService.class);
     private final EscrowOutboxRepository outboxRepository = mock(EscrowOutboxRepository.class);
     private final EscrowService service = new EscrowService(escrowRepository, mock(PaymentRepository.class),
             walletService, mock(ApplicationEventPublisher.class),
@@ -129,8 +129,8 @@ class EscrowPlatformCouponSubsidyTest {
         Escrow escrow = heldEscrow(order, item(order));
         when(escrowRepository.findByOrderIdInAndSellerIdAndStatusIn(anyList(), eq(2L), any())).thenReturn(List.of(escrow));
 
-        Map<Long, BigDecimal> earnings = service.sumSellerAmountsByOrderIds(List.of(50L), 2L);
+        Map<Long, EscrowService.SellerEarnings> earnings = service.sellerEarningsByOrderIds(List.of(50L), 2L);
 
-        assertThat(earnings.get(50L)).isEqualByComparingTo(FULL);
+        assertThat(earnings.get(50L).payout()).isEqualByComparingTo(FULL);
     }
 }

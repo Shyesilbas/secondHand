@@ -2,7 +2,7 @@ package com.serhat.secondhand.listing.application.common;
 
 import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingViewRepository;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -23,7 +23,7 @@ class ListingViewServiceTest {
 
     private final ListingViewRepository viewRepository = mock(ListingViewRepository.class);
     private final ListingRepository listingRepository = mock(ListingRepository.class);
-    private final IUserService userService = mock(IUserService.class);
+    private final UserService userService = mock(UserService.class);
     private final StringRedisTemplate redis = mock(StringRedisTemplate.class);
     @SuppressWarnings("unchecked")
     private final ValueOperations<String, String> values = mock(ValueOperations.class);
@@ -79,13 +79,10 @@ class ListingViewServiceTest {
     }
 
     @Test
-    void statisticsCacheKeysCarryRequesterAndDateRange() throws Exception {
-        String listingKey = ListingViewService.class.getMethod("getViewStatisticsForOwner",
-                UUID.class, Long.class, LocalDateTime.class, LocalDateTime.class).getAnnotation(Cacheable.class).key();
+    void statisticsCacheKeyCarriesSellerAndDateRange() throws Exception {
         String sellerKey = ListingViewService.class.getMethod("getAggregatedViewStatisticsForSeller",
                 Long.class, LocalDateTime.class, LocalDateTime.class).getAnnotation(Cacheable.class).key();
 
-        assertThat(listingKey).contains("#requesterId", "#startDate", "#endDate");
         assertThat(sellerKey).contains("#sellerId", "#startDate", "#endDate");
     }
 }

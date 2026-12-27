@@ -1,12 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
-import {
-  describeNotification,
-  formatRelativeTime,
-  getNotificationIcon,
-  getNotificationTargetRoute,
-} from '../notificationConstants.js';
+import { formatCompactAge } from '../../common/utils/dateFormat.js';
+import { describeNotification, getNotificationIcon, getNotificationTargetRoute } from '../notificationConstants.js';
 
 const NotificationRow = ({ notification, onMarkAsRead }) => {
   const { t } = useTranslation();
@@ -14,7 +10,7 @@ const NotificationRow = ({ notification, onMarkAsRead }) => {
   const Icon = getNotificationIcon(notification.type);
   const target = getNotificationTargetRoute(notification);
   const { title, message } = describeNotification(notification, t);
-  const time = formatRelativeTime(notification.createdAt);
+  const time = formatCompactAge(notification.createdAt);
 
   const markRead = () => {
     if (isUnread) onMarkAsRead?.(notification.id);
@@ -38,11 +34,7 @@ const NotificationRow = ({ notification, onMarkAsRead }) => {
       </span>
 
       {target ? (
-        <Link
-          to={target}
-          onClick={markRead}
-          className="min-w-0 flex-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-        >
+        <Link to={target} onClick={markRead} className="min-w-0 flex-1 rounded-sm focus-ring">
           {body}
         </Link>
       ) : (
@@ -57,7 +49,7 @@ const NotificationRow = ({ notification, onMarkAsRead }) => {
           <button
             type="button"
             onClick={markRead}
-            className="group/mark -my-1 flex h-8 w-8 items-center justify-center rounded-full text-text-secondary hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="group/mark -my-1 flex h-8 w-8 items-center justify-center rounded-full text-text-secondary hover:bg-secondary-200 focus-ring"
             aria-label={t('mark_as_read', 'Okundu olarak işaretle')}
             title={t('mark_as_read', 'Okundu olarak işaretle')}
           >

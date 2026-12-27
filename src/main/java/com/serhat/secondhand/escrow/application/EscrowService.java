@@ -6,13 +6,14 @@ import com.serhat.secondhand.escrow.domain.entity.Escrow;
 import com.serhat.secondhand.escrow.domain.repository.EscrowRepository;
 import com.serhat.secondhand.order.entity.Order;
 import com.serhat.secondhand.order.entity.OrderItem;
+import com.serhat.secondhand.order.util.OrderAmountAllocator;
 import com.serhat.secondhand.payment.entity.Payment;
 import com.serhat.secondhand.payment.entity.PaymentStatus;
 import com.serhat.secondhand.payment.entity.PaymentTransactionType;
 import com.serhat.secondhand.payment.application.PaymentStatsCacheEvictor;
 import com.serhat.secondhand.payment.contract.PaymentTransactionKind;
 import com.serhat.secondhand.payment.repository.PaymentRepository;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,8 +24,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +31,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import com.serhat.secondhand.escrow.outbox.EscrowOutboxService;
+import com.serhat.secondhand.payment.entity.events.PaymentCompletedEvent;
+import com.serhat.secondhand.user.application.SystemAccountService;
+import java.util.LinkedHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -40,12 +43,12 @@ public class EscrowService {
 
     private final EscrowRepository escrowRepository;
     private final PaymentRepository paymentRepository;
-    private final IEWalletService walletService;
+    private final EWalletService walletService;
     private final ApplicationEventPublisher eventPublisher;
-    private final com.serhat.secondhand.escrow.outbox.EscrowOutboxService escrowOutboxService;
+    private final EscrowOutboxService escrowOutboxService;
     private final PaymentStatsCacheEvictor paymentStatsCacheEvictor;
     private final CommissionService commissionService;
-    private final com.serhat.secondhand.user.application.SystemAccountService systemAccountService;
+    private final SystemAccountService systemAccountService;
 
     @Transactional
     public Result<Void> hold(Order order) {
@@ -96,9 +99,9 @@ public class EscrowService {
             escrowRepository.save(escrow);
             paymentStatsCacheEvictor.evictUsers(order.getUser(), escrow.getSeller());
 
-            log.info("Escrowed {} for seller {} (Item: {})",
+            log.info("Escrowed {} for sellerId {} (Item: {})",
                     escrowAmountsByItemId.getOrDefault(item.getId(), item.getTotalPrice()),
-                    seller.getEmail(), item.getListing().getTitle());
+                    seller.getId(), item.getListing().getTitle());
         }
 
         return Result.success();
@@ -113,7 +116,7 @@ public class EscrowService {
         if (charge == null || charge.signum() <= 0 || order.getOrderItems().isEmpty()) {
             return Map.of();
         }
-        Map<Long, BigDecimal> grossByItem = new java.util.LinkedHashMap<>();
+        Map<Long, BigDecimal> grossByItem = new LinkedHashMap<>();
         BigDecimal totalGross = BigDecimal.ZERO;
         for (OrderItem item : order.getOrderItems()) {
             BigDecimal paid = escrowAmountsByItemId.getOrDefault(item.getId(), item.getTotalPrice());
@@ -125,14 +128,14 @@ public class EscrowService {
         if (totalGross.signum() <= 0) {
             return Map.of();
         }
-        Map<Long, BigDecimal> result = new java.util.LinkedHashMap<>();
+        Map<Long, BigDecimal> result = new LinkedHashMap<>();
         BigDecimal allocated = BigDecimal.ZERO;
         int index = 0;
         for (Map.Entry<Long, BigDecimal> entry : grossByItem.entrySet()) {
             boolean last = ++index == grossByItem.size();
             BigDecimal share = last
                     ? charge.subtract(allocated)
-                    : charge.multiply(entry.getValue()).divide(totalGross, 2, java.math.RoundingMode.HALF_UP);
+                    : charge.multiply(entry.getValue()).divide(totalGross, 2, RoundingMode.HALF_UP);
             share = share.max(BigDecimal.ZERO).min(entry.getValue());
             allocated = allocated.add(share);
             result.put(entry.getKey(), share);
@@ -159,14 +162,14 @@ public class EscrowService {
     /** Escrow states that still pay the seller: held ({@code ESCROW}) or released ({@code COMPLETED}). */
     private static final Set<PaymentStatus> SELLER_EARNING_STATUSES = EnumSet.of(PaymentStatus.ESCROW, PaymentStatus.COMPLETED);
 
+    /** One seller's money on one order: gross (buyer paid + coupon share), commission, shipping deduction, payout (gross - both). */
+    public record SellerEarnings(BigDecimal gross, BigDecimal commission, BigDecimal shippingDeduction, BigDecimal payout) {}
+
     /**
      * Per order, the seller's share: the buyer-paid escrow amount plus the platform-funded coupon share
      * of lines that are held or released. Cancelled and refunded lines are excluded.
      */
     @Transactional(readOnly = true)
-    /** One seller's money on one order: gross (buyer paid + coupon share), commission, shipping deduction, payout (gross - both). */
-    public record SellerEarnings(BigDecimal gross, BigDecimal commission, BigDecimal shippingDeduction, BigDecimal payout) {}
-
     public Map<Long, SellerEarnings> sellerEarningsByOrderIds(List<Long> orderIds, Long sellerId) {
         if (orderIds == null || orderIds.isEmpty()) return Map.of();
 
@@ -178,16 +181,6 @@ public class EscrowService {
                                 list.stream().map(Escrow::getCommissionAmount).reduce(BigDecimal.ZERO, BigDecimal::add),
                                 list.stream().map(Escrow::getShippingDeduction).reduce(BigDecimal.ZERO, BigDecimal::add),
                                 list.stream().map(Escrow::sellerPayout).reduce(BigDecimal.ZERO, BigDecimal::add)))
-                ));
-    }
-
-    public Map<Long, BigDecimal> sumSellerAmountsByOrderIds(List<Long> orderIds, Long sellerId) {
-        if (orderIds == null || orderIds.isEmpty()) return Map.of();
-
-        return escrowRepository.findByOrderIdInAndSellerIdAndStatusIn(orderIds, sellerId, SELLER_EARNING_STATUSES).stream()
-                .collect(Collectors.groupingBy(
-                        e -> e.getOrder().getId(),
-                        Collectors.mapping(Escrow::sellerPayout, Collectors.reducing(BigDecimal.ZERO, BigDecimal::add))
                 ));
     }
 
@@ -219,15 +212,15 @@ public class EscrowService {
                     payment.setStatus(PaymentStatus.COMPLETED);
                     payment.setProcessedAt(LocalDateTime.now());
                     paymentRepository.save(payment);
-                    eventPublisher.publishEvent(new com.serhat.secondhand.payment.entity.events.PaymentCompletedEvent(this, payment));
+                    eventPublisher.publishEvent(new PaymentCompletedEvent(this, payment));
                 }
             }
 
             // 3. Enqueue Transactional Outbox Event for resilient asynchronous wallet credit via Kafka
             escrowOutboxService.enqueueEscrowReleased(escrow);
 
-            log.info("Released {} for seller {} (Order: {}) via Transactional Outbox", 
-                    escrow.sellerPayout(), escrow.getSeller().getEmail(), order.getOrderNumber());
+            log.info("Released {} for sellerId {} (Order: {}) via Transactional Outbox", 
+                    escrow.sellerPayout(), escrow.getSeller().getId(), order.getOrderNumber());
         }
 
         return Result.success();
@@ -235,40 +228,22 @@ public class EscrowService {
 
     @Transactional
     public Result<Void> cancel(Order order, List<OrderItem> itemsToCancel) {
-        log.info("Cancelling escrows for {} items in order: {}", itemsToCancel.size(), order.getOrderNumber());
-        
-        List<Long> itemIds = itemsToCancel.stream().map(OrderItem::getId).toList();
-        List<Escrow> escrows = escrowRepository.findByOrderItemIdInForUpdate(itemIds);
-        Result<Void> escrowValidation = validateEscrowsReadyForCompensation(itemIds, escrows, PaymentStatus.ESCROW);
-        if (escrowValidation.isError()) {
-            return escrowValidation;
-        }
-
-        for (Escrow escrow : escrows) {
-            if (escrow.getStatus() == PaymentStatus.ESCROW) {
-                escrow.setStatus(PaymentStatus.CANCELLED);
-                escrowRepository.save(escrow);
-                paymentStatsCacheEvictor.evictUsers(order.getUser(), escrow.getSeller());
-
-                updateSellerPaymentStatus(order.getExternalId(), escrow.getSeller().getId(), escrow.getOrderItem().getId(), PaymentStatus.CANCELLED);
-
-                // 3. Refund the Buyer (Real move)
-                // Since this was in ESCROW, money was held by the system (not by the seller).
-                // counterpartUser=null so fromUser defaults to buyer (the actual owner of the escrowed funds).
-                walletService.creditToUser(order.getUser(), escrow.getAmount(), refundReference(order, escrow), PaymentTransactionKind.REFUND, null);
-                
-                log.info("Cancelled escrow and refunded {} to buyer for order item {}", 
-                        escrow.getAmount(), escrow.getOrderItem().getId());
-            }
-        }
-        return Result.success();
+        return returnToBuyer(order, itemsToCancel, PaymentStatus.CANCELLED);
     }
 
     @Transactional
     public Result<Void> refund(Order order, List<OrderItem> itemsToRefund) {
-        log.info("Refunding escrows for {} items in order: {}", itemsToRefund.size(), order.getOrderNumber());
-        
-        List<Long> itemIds = itemsToRefund.stream().map(OrderItem::getId).toList();
+        return returnToBuyer(order, itemsToRefund, PaymentStatus.REFUNDED);
+    }
+
+    /**
+     * Gives the held money of the lines back to the buyer and closes their escrows with {@code closedStatus}.
+     * Only possible while every line is still in {@code ESCROW}; otherwise nothing changes.
+     */
+    private Result<Void> returnToBuyer(Order order, List<OrderItem> items, PaymentStatus closedStatus) {
+        log.info("Closing escrows of {} items as {} in order: {}", items.size(), closedStatus, order.getOrderNumber());
+
+        List<Long> itemIds = items.stream().map(OrderItem::getId).toList();
         List<Escrow> escrows = escrowRepository.findByOrderItemIdInForUpdate(itemIds);
         Result<Void> escrowValidation = validateEscrowsReadyForCompensation(itemIds, escrows, PaymentStatus.ESCROW);
         if (escrowValidation.isError()) {
@@ -276,21 +251,18 @@ public class EscrowService {
         }
 
         for (Escrow escrow : escrows) {
-            if (escrow.getStatus() == PaymentStatus.ESCROW) {
-                escrow.setStatus(PaymentStatus.REFUNDED);
+            escrow.setStatus(closedStatus);
+            if (closedStatus == PaymentStatus.REFUNDED) {
                 escrow.setRefundedAt(LocalDateTime.now());
-                escrowRepository.save(escrow);
-                paymentStatsCacheEvictor.evictUsers(order.getUser(), escrow.getSeller());
-
-                updateSellerPaymentStatus(order.getExternalId(), escrow.getSeller().getId(), escrow.getOrderItem().getId(), PaymentStatus.REFUNDED);
-
-                // Credit buyer's wallet — money returns from escrow (system), not from seller.
-                // counterpartUser=null so fromUser defaults to buyer (the actual owner of the escrowed funds).
-                walletService.creditToUser(order.getUser(), escrow.getAmount(), refundReference(order, escrow), PaymentTransactionKind.REFUND, null);
-            } else {
-                log.warn("Escrow {} for order {} is in {} status, skipping refund. Refund is only possible while funds are in ESCROW.",
-                        escrow.getId(), order.getOrderNumber(), escrow.getStatus());
             }
+            escrowRepository.save(escrow);
+            paymentStatsCacheEvictor.evictUsers(order.getUser(), escrow.getSeller());
+
+            updateSellerPaymentStatus(order.getExternalId(), escrow.getSeller().getId(), escrow.getOrderItem().getId(), closedStatus);
+
+            // The system held the money, not the seller: counterpartUser=null makes the buyer the source.
+            walletService.creditToUser(order.getUser(), escrow.getAmount(), refundReference(order, escrow), PaymentTransactionKind.REFUND, null);
+            log.info("Returned {} to buyer for order item {}", escrow.getAmount(), escrow.getOrderItem().getId());
         }
         return Result.success();
     }
@@ -355,7 +327,7 @@ public class EscrowService {
                 paymentRepository.save(payment);
                 // Only publish if it's completing or similar terminal success state
                 if (newStatus == PaymentStatus.COMPLETED) {
-                    eventPublisher.publishEvent(new com.serhat.secondhand.payment.entity.events.PaymentCompletedEvent(this, payment));
+                    eventPublisher.publishEvent(new PaymentCompletedEvent(this, payment));
                 }
             }
         }
@@ -369,51 +341,9 @@ public class EscrowService {
         walletService.creditWalletQuietly(user, amount);
     }
 
-    private Map<Long, BigDecimal> calculateEscrowAmounts(Order order) {
+    private static Map<Long, BigDecimal> calculateEscrowAmounts(Order order) {
         Map<Long, BigDecimal> amountsByItemId = new HashMap<>();
-        if (order == null || order.getOrderItems() == null || order.getOrderItems().isEmpty()) {
-            return amountsByItemId;
-        }
-
-        List<OrderItem> items = new ArrayList<>(order.getOrderItems());
-        items.sort(Comparator.comparing(OrderItem::getId, Comparator.nullsLast(Long::compareTo)));
-
-        BigDecimal itemSubtotal = items.stream()
-                .map(OrderItem::getTotalPrice)
-                .filter(java.util.Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        if (itemSubtotal.compareTo(BigDecimal.ZERO) <= 0) {
-            items.forEach(item -> amountsByItemId.put(item.getId(), BigDecimal.ZERO));
-            return amountsByItemId;
-        }
-
-        BigDecimal payableTotal = order.getTotalAmount() != null ? order.getTotalAmount() : itemSubtotal;
-        if (payableTotal.compareTo(BigDecimal.ZERO) < 0) {
-            payableTotal = BigDecimal.ZERO;
-        }
-        if (payableTotal.compareTo(itemSubtotal) > 0) {
-            payableTotal = itemSubtotal;
-        }
-        payableTotal = payableTotal.setScale(2, RoundingMode.HALF_UP);
-
-        BigDecimal remaining = payableTotal;
-        for (int i = 0; i < items.size(); i++) {
-            OrderItem item = items.get(i);
-            BigDecimal itemTotal = item.getTotalPrice() != null ? item.getTotalPrice() : BigDecimal.ZERO;
-            BigDecimal amount;
-            if (i == items.size() - 1) {
-                amount = remaining;
-            } else {
-                amount = payableTotal.multiply(itemTotal)
-                        .divide(itemSubtotal, 2, RoundingMode.HALF_UP);
-                if (amount.compareTo(remaining) > 0) {
-                    amount = remaining;
-                }
-            }
-            amount = amount.max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
-            amountsByItemId.put(item.getId(), amount);
-            remaining = remaining.subtract(amount).setScale(2, RoundingMode.HALF_UP);
-        }
+        OrderAmountAllocator.allocate(order).forEach(share -> amountsByItemId.put(share.item().getId(), share.amount()));
         return amountsByItemId;
     }
 }

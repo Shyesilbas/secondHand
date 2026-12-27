@@ -1,6 +1,6 @@
 package com.serhat.secondhand.coupon.validator;
 
-import com.serhat.secondhand.pricing.util.DiscountEligibility;
+import com.serhat.secondhand.listing.util.DiscountEligibility;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.coupon.entity.Coupon;
 import com.serhat.secondhand.coupon.entity.CouponAudience;

@@ -32,7 +32,7 @@ const ListingReviewsSection = ({ listing }) => {
               type="button"
               onClick={() => setShowAll((v) => !v)}
               aria-expanded={showAll}
-              className="mt-4 rounded text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="mt-4 rounded text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover focus-ring"
             >
               {showAll
                 ? t('show_less', 'Daha az göster')

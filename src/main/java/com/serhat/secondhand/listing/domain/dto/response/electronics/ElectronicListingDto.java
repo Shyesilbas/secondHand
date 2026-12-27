@@ -13,6 +13,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import com.serhat.secondhand.listing.domain.entity.enums.electronic.ElectronicCondition;
+import java.util.UUID;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -23,7 +24,7 @@ public class ElectronicListingDto extends ListingDto {
    private LookupDto electronicBrand;
    private ModelDto model;
    /** Catalog variant the listing copied its specs from; null when none was picked. */
-   private java.util.UUID electronicVariantId;
+   private UUID electronicVariantId;
    private String variantName;
    private String origin;
    private boolean warrantyProof;

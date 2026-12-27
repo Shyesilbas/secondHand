@@ -33,11 +33,11 @@ const WalletOperationModal = ({ isOpen, onClose, mode, onSubmit, loading, eWalle
     return t('update_spending_limit', 'Harcama Uyarı Limitini Güncelle');
   })();
   const description = (() => {
-    if (mode === WALLET_OPERATION_MODES.WITHDRAW) return t('withdraw_desc', 'E-Cüzdanınızdan hesabınıza para çekin.');
-    if (mode === WALLET_OPERATION_MODES.DEPOSIT) return t('deposit_desc', 'E-Cüzdanınıza bakiye yükleyin.');
+    if (mode === WALLET_OPERATION_MODES.WITHDRAW) return t('withdraw_desc', 'E-Cüzdanından hesabına para çek.');
+    if (mode === WALLET_OPERATION_MODES.DEPOSIT) return t('deposit_desc', 'E-Cüzdanına bakiye yükle.');
     if (mode === WALLET_OPERATION_MODES.UPDATE_LIMIT)
-      return t('update_limit_desc', 'E-Cüzdanınız için tutulabilecek azami bakiyeyi belirleyin.');
-    return t('update_warning_desc', 'Harcamalarınız bu tutara yaklaştığında bildirim alın.');
+      return t('update_limit_desc', 'E-Cüzdanında tutulabilecek azami bakiyeyi belirle.');
+    return t('update_warning_desc', 'Harcamaların bu tutara yaklaştığında bildirim al.');
   })();
   const submitLabel = (() => {
     if (mode === WALLET_OPERATION_MODES.WITHDRAW) return t('withdraw', 'Para Çek');
@@ -65,22 +65,22 @@ const WalletOperationModal = ({ isOpen, onClose, mode, onSubmit, loading, eWalle
     return t('amount_try', 'Tutar (TRY)');
   })();
   const amountPlaceholder = (() => {
-    if (mode === WALLET_OPERATION_MODES.UPDATE_LIMIT) return t('enter_new_limit', 'Yeni limit girin');
-    if (mode === WALLET_OPERATION_MODES.UPDATE_WARNING) return t('enter_warning_limit', 'Uyarı limiti girin');
-    return t('enter_amount', 'Tutar girin');
+    if (mode === WALLET_OPERATION_MODES.UPDATE_LIMIT) return t('enter_new_limit', 'Yeni limit gir');
+    if (mode === WALLET_OPERATION_MODES.UPDATE_WARNING) return t('enter_warning_limit', 'Uyarı limiti gir');
+    return t('enter_amount', 'Tutar gir');
   })();
   const amountHelp = (() => {
     if (mode === WALLET_OPERATION_MODES.UPDATE_LIMIT)
-      return t('wallet_limit_help', 'Cüzdanınızda tutabileceğiniz azami bakiyeyi tanımlar.');
+      return t('wallet_limit_help', 'Cüzdanında tutabileceğin azami bakiyeyi tanımlar.');
     if (mode === WALLET_OPERATION_MODES.UPDATE_WARNING)
-      return t('wallet_warning_help', 'Harcamanız bu limite yaklaştığında uyarılacaksınız.');
+      return t('wallet_warning_help', 'Harcaman bu limite yaklaştığında uyarılırsın.');
     return null;
   })();
   const handleSubmit = async (e) => {
     e.preventDefault();
     const numericAmount = parseFloat(amount);
     if (!amount || Number.isNaN(numericAmount) || numericAmount <= 0) {
-      setError(t('enter_amount_greater_than_zero', 'Sıfırdan büyük bir tutar girin.'));
+      setError(t('enter_amount_greater_than_zero', 'Sıfırdan büyük bir tutar gir.'));
       return;
     }
     try {

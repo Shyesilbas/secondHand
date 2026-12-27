@@ -245,7 +245,7 @@ const UserReviews = ({
                       icon={Star}
                       title={t(
                         'no_reviews_matched_this_listing_try_relo',
-                        'Bu ilanla eşleşen değerlendirme yok — profil sekmesini yeniden yüklemeyi deneyin veya başka bir ilan etiketi seçin.',
+                        'Bu ilanla eşleşen değerlendirme yok — profil sekmesini yeniden yükle veya başka bir ilan etiketi seç.',
                       )}
                     />
                   </li>

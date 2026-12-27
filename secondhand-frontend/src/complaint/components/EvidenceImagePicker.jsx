@@ -22,7 +22,7 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
     setError(null);
     const problem = getImageFileProblem(file);
     if (problem === 'type') {
-      setError(t('complaint_upload_not_image', 'Lütfen bir görsel dosyası seçin.'));
+      setError(t('complaint_upload_not_image', 'Bir görsel dosyası seç.'));
       return;
     }
     if (problem === 'size') {
@@ -43,7 +43,7 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
         <span className="text-sm font-semibold text-text-primary">
           {t('complaint_evidence_images', 'Kanıt görselleri (isteğe bağlı)')}
         </span>
-        <span className="text-xs tabular-nums text-text-tertiary">
+        <span className="text-sm tabular-nums text-text-tertiary">
           {urls.length}/{COMPLAINT_DEFAULTS.MAX_EVIDENCE_IMAGES}
         </span>
       </div>
@@ -71,7 +71,7 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={disabled || upload.isPending}
-            className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-md bg-background-tertiary text-xs font-semibold text-text-secondary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+            className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-md bg-background-tertiary text-sm font-semibold text-text-secondary transition-colors duration-150 hover:bg-secondary-200 focus-ring disabled:opacity-50"
           >
             <ImagePlus className="h-5 w-5" strokeWidth={1.5} aria-hidden />
             {upload.isPending ? t('uploading', 'Yükleniyor…') : t('add', 'Ekle')}
@@ -80,10 +80,10 @@ const EvidenceImagePicker = ({ urls, onChange, disabled }) => {
       </div>
       <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
       {error ? (
-        <p className="mt-1 text-xs text-status-error-text">{error}</p>
+        <p className="mt-1 text-sm text-status-error-text">{error}</p>
       ) : (
-        <p className="mt-1 text-xs text-text-tertiary">
-          {t('complaint_evidence_hint', "Ekran görüntüleri Aura'nın şikayetinizi incelemesine yardımcı olur.")}
+        <p className="mt-1 text-sm text-text-tertiary">
+          {t('complaint_evidence_hint', "Ekran görüntüleri Aura'nın şikayetini incelemesine yardımcı olur.")}
         </p>
       )}
     </div>

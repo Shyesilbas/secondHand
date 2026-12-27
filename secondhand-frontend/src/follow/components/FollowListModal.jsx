@@ -72,7 +72,7 @@ const FollowListModal = memo(({ isOpen, onClose, userId, initialTab = 'followers
                 <Link
                   to={ROUTES.USER_PROFILE(personId)}
                   onClick={onClose}
-                  className="flex items-center gap-3 rounded-md px-3 py-3 transition-colors hover:bg-background-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                  className="flex items-center gap-3 rounded-md px-3 py-3 transition-colors hover:bg-background-tertiary focus-ring"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary-200 text-sm font-bold text-text-secondary">
                     {`${first?.[0] || ''}${last?.[0] || ''}`.toUpperCase()}

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { buttonClasses } from '../../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../../common/components/ui/buttonStyles.js';
 import Skeleton from '../../../common/components/ui/Skeleton.jsx';
 import { ROUTES } from '../../../common/constants/routes.js';
 import { formatCurrency } from '../../../common/formatters.js';

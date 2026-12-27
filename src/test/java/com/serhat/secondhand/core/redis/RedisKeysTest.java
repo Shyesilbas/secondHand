@@ -65,7 +65,6 @@ class RedisKeysTest {
     void listingActivityKeys() {
         assertThat(RedisKeys.listingActiveViewers(LISTING)).isEqualTo("v4:listing:active_viewers:" + ID);
         assertThat(RedisKeys.listingViewDedup("ip:x", LISTING)).isEqualTo("v4:listing:view:dedup:ip:x:" + ID);
-        assertThat(RedisKeys.listingShowcaseActive(LISTING)).isEqualTo("v4:listing:showcase:active:" + ID);
         assertThat(RedisKeys.listingInCartUsers(LISTING)).isEqualTo("v4:cart:in_cart_users:" + ID);
     }
 

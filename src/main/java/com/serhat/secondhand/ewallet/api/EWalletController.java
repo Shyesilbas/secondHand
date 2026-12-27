@@ -1,15 +1,17 @@
 package com.serhat.secondhand.ewallet.api;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotNull;
 
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.result.ResultResponses;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.ewallet.dto.*;
 import com.serhat.secondhand.payment.application.PaymentStatsService;
 import com.serhat.secondhand.payment.dto.PaymentDto;
 import com.serhat.secondhand.payment.dto.PaymentFilter;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +21,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -27,10 +30,11 @@ import java.math.BigDecimal;
 @RequestMapping("/api/v1/e-wallets")
 @RequiredArgsConstructor
 @Slf4j
+@Validated
 @Tag(name = "E Wallet", description = "E Wallet operations")
 public class EWalletController {
 
-    private final IEWalletService eWalletService;
+    private final EWalletService eWalletService;
     private final PaymentStatsService paymentStatsService;
 
     @PostMapping
@@ -48,7 +52,7 @@ public class EWalletController {
     }
 
     @PutMapping("/update/spending-warning")
-    public ResponseEntity<Void> updateSpendingWarning(@RequestBody BigDecimal newSpendingWarning){
+    public ResponseEntity<Void> updateSpendingWarning(@NotNull @DecimalMin("0.01") @RequestBody BigDecimal newSpendingWarning){
         eWalletService.updateSpendingWarningLimit(newSpendingWarning);
         return ResultResponses.ok(Result.success());
     }
@@ -105,9 +109,9 @@ public class EWalletController {
 
     @GetMapping("/transactions")
     public ResponseEntity<Page<PaymentDto>> getTransactions(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @PageableDefault(size = 10, sort = "processedAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        log.info("Fetching eWallet transactions for user: {}", currentUser.getEmail());
+        log.info("Fetching eWallet transactions for userId: {}", currentUser.id());
         PaymentFilter filter = new PaymentFilter(
                 null,
                 "EWALLET",
@@ -119,7 +123,7 @@ public class EWalletController {
                 null
         );
         Page<PaymentDto> payments = paymentStatsService.getMyPayments(
-                currentUser.getId(),
+                currentUser.id(),
                 pageable,
                 filter);
         return ResultResponses.ok(Result.success(payments));

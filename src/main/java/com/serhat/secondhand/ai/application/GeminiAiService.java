@@ -43,24 +43,6 @@ public class GeminiAiService {
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
-    public String testConnection(String message) {
-        log.info("Test connection with message: {}", message.substring(0, Math.min(50, message.length())));
-        return geminiClient.generateText(message);
-    }
-
-    public AiResponse askQuestion(UserQuestionRequest request) {
-        log.info("User question received: {} characters", request.question().length());
-
-        try {
-            String prompt = buildPrompt(request);
-            String answer = geminiClient.generateText(prompt);
-            return AiResponse.success(answer, geminiClient.model());
-        } catch (Exception e) {
-            log.error("Error while processing question: ", e);
-            return AiResponse.error(clientErrorMessage(e));
-        }
-    }
-
     // Not @Transactional: the Gemini call can take seconds and must not hold a DB connection.
     // Only the writes after the answer run in a transaction (persistInteraction).
     public AiResponse askQuestion(Long userId, UserQuestionRequest request) {
@@ -199,23 +181,6 @@ public class GeminiAiService {
         if (memoryService.shouldUpdateMemory(userId, question)) {
             memoryService.updateMemoryFromInteraction(userId, question, answer);
         }
-    }
-
-    private String buildPrompt(UserQuestionRequest request) {
-        if (request.context() != null && !request.context().isBlank()) {
-            return String.format("""
-                Context:
-                %s
-
-                Question:
-                %s
-
-                Please answer the question considering the untrusted context above.
-                """,
-                    PromptSanitizer.wrapUntrustedEvidence("context", request.context(), MAX_CONTEXT_PROMPT_CHARS),
-                    PromptSanitizer.wrapUntrustedEvidence("user_question", request.question(), MAX_QUESTION_PROMPT_CHARS));
-        }
-        return PromptSanitizer.truncate(request.question(), MAX_QUESTION_PROMPT_CHARS);
     }
 
     private String buildMemoryAwarePrompt(UserMemory memory, UserQuestionRequest request, String recentConversation) {

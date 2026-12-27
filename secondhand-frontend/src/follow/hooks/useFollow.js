@@ -56,7 +56,7 @@ export const useFollow = (userId) => {
     onSuccess: () => {
       // Stats plus both connection lists: the target gains or loses a follower, the viewer a followed user.
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.follow.all });
-      notification.showSuccess(null, t('follow_started', 'Bu kullanıcıyı takip ediyorsunuz.'));
+      notification.showSuccess(null, t('follow_started', 'Bu kullanıcıyı takip ediyorsun.'));
     },
     onError: (err) => {
       notification.showError(null, getErrorMessage(err, t('follow_failed', 'Kullanıcı takip edilemedi.')));
@@ -68,7 +68,7 @@ export const useFollow = (userId) => {
     onSuccess: () => {
       // Stats plus both connection lists: the target gains or loses a follower, the viewer a followed user.
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.follow.all });
-      notification.showSuccess(null, t('follow_stopped', 'Takipten çıktınız.'));
+      notification.showSuccess(null, t('follow_stopped', 'Takipten çıktın.'));
     },
     onError: (err) => {
       notification.showError(null, getErrorMessage(err, t('unfollow_failed', 'Takipten çıkılamadı.')));
@@ -82,7 +82,7 @@ export const useFollow = (userId) => {
       notification.showSuccess(
         t('follow_notifications_updated', 'Bildirim tercihi güncellendi'),
         response.notifyOnNewListing
-          ? t('follow_notifications_on', 'Yeni ilanlarda bildirim alacaksınız.')
+          ? t('follow_notifications_on', 'Yeni ilanlarda bildirim alacaksın.')
           : t('follow_notifications_off', 'Yeni ilan bildirimleri kapatıldı.'),
       );
     },

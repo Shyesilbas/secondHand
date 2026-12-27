@@ -234,10 +234,10 @@ export const useOrderFlow = ({
   const handleQuickReviewCreated = useCallback(
     (payload) => {
       notification.showSuccess(
-        t('order_msg_review_submitted_title', 'Değerlendirmeniz gönderildi'),
+        t('order_msg_review_submitted_title', 'Değerlendirmen gönderildi'),
         payload?.comment?.trim()
-          ? t('order_msg_review_submitted_with_comment', 'Teşekkürler, yorumunuz kaydedildi.')
-          : t('order_msg_review_submitted_rating_only', 'Puanınız için teşekkürler.'),
+          ? t('order_msg_review_submitted_with_comment', 'Teşekkürler, yorumun kaydedildi.')
+          : t('order_msg_review_submitted_rating_only', 'Puanın için teşekkürler.'),
       );
       handleReviewSuccess();
     },

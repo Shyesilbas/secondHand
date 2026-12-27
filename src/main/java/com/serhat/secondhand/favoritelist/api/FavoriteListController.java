@@ -10,7 +10,7 @@ import com.serhat.secondhand.favoritelist.dto.FavoriteListDto;
 import com.serhat.secondhand.favoritelist.dto.FavoriteListItemDto;
 import com.serhat.secondhand.favoritelist.dto.FavoriteListSummaryDto;
 import com.serhat.secondhand.favoritelist.dto.UpdateFavoriteListRequest;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -41,9 +41,9 @@ public class FavoriteListController {
     @PostMapping
     @Operation(summary = "Create a new favorite list")
     public ResponseEntity<FavoriteListDto> createList(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @Valid @RequestBody CreateFavoriteListRequest request) {
-        return ResultResponses.created(favoriteListService.createList(currentUser.getId(), request));
+        return ResultResponses.created(favoriteListService.createList(currentUser.id(), request));
     }
 
     @GetMapping("/my")
@@ -51,10 +51,10 @@ public class FavoriteListController {
     public ResponseEntity<Page<FavoriteListSummaryDto>> getMyLists(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(required = false) Integer size,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
         int resolvedSize = resolveSize(size, favoriteListConfig.getMyListsDefaultSize());
         Pageable pageable = PageRequest.of(page, resolvedSize, Sort.by("createdAt").descending());
-        Page<FavoriteListSummaryDto> lists = favoriteListService.getMyLists(currentUser.getId(), pageable);
+        Page<FavoriteListSummaryDto> lists = favoriteListService.getMyLists(currentUser.id(), pageable);
         return ResponseEntity.ok(lists);
     }
 
@@ -70,49 +70,38 @@ public class FavoriteListController {
         return ResponseEntity.ok(lists);
     }
 
-    @GetMapping("/popular")
-    @Operation(summary = "Get popular public favorite lists")
-    public ResponseEntity<Page<FavoriteListSummaryDto>> getPopularLists(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(required = false) Integer size) {
-        int resolvedSize = resolveSize(size, favoriteListConfig.getPopularDefaultSize());
-        Pageable pageable = PageRequest.of(page, resolvedSize);
-        Page<FavoriteListSummaryDto> lists = favoriteListService.getPopularLists(pageable);
-        return ResponseEntity.ok(lists);
-    }
-
     @GetMapping("/{list-id}")
     @Operation(summary = "Get a favorite list by ID")
     public ResponseEntity<FavoriteListDto> getListById(
             @PathVariable("list-id") Long listId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(favoriteListService.getListById(listId, currentUser));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(favoriteListService.getListById(listId, currentUser != null ? currentUser.id() : null));
     }
 
     @PutMapping("/{list-id}")
     @Operation(summary = "Update a favorite list")
     public ResponseEntity<FavoriteListDto> updateList(
             @PathVariable("list-id") Long listId,
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @Valid @RequestBody UpdateFavoriteListRequest request) {
-        return ResultResponses.ok(favoriteListService.updateList(currentUser.getId(), listId, request));
+        return ResultResponses.ok(favoriteListService.updateList(currentUser.id(), listId, request));
     }
 
     @DeleteMapping("/{list-id}")
     @Operation(summary = "Delete a favorite list")
     public ResponseEntity<Void> deleteList(
             @PathVariable("list-id") Long listId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.noContent(favoriteListService.deleteList(currentUser.getId(), listId));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.noContent(favoriteListService.deleteList(currentUser.id(), listId));
     }
 
     @PostMapping("/{list-id}/items")
     @Operation(summary = "Add an item to a favorite list")
     public ResponseEntity<FavoriteListItemDto> addItemToList(
             @PathVariable("list-id") Long listId,
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @Valid @RequestBody AddToListRequest request) {
-        return ResultResponses.created(favoriteListService.addItemToList(currentUser.getId(), listId, request));
+        return ResultResponses.created(favoriteListService.addItemToList(currentUser.id(), listId, request));
     }
 
     @DeleteMapping("/{list-id}/items/{listing-id}")
@@ -120,32 +109,32 @@ public class FavoriteListController {
     public ResponseEntity<Void> removeItemFromList(
             @PathVariable("list-id") Long listId,
             @PathVariable("listing-id") UUID listingId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.noContent(favoriteListService.removeItemFromList(currentUser.getId(), listId, listingId));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.noContent(favoriteListService.removeItemFromList(currentUser.id(), listId, listingId));
     }
 
     @PostMapping("/{list-id}/like")
     @Operation(summary = "Like a favorite list")
     public ResponseEntity<Void> likeList(
             @PathVariable("list-id") Long listId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(favoriteListService.likeList(currentUser.getId(), listId));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(favoriteListService.likeList(currentUser.id(), listId));
     }
 
     @DeleteMapping("/{list-id}/like")
     @Operation(summary = "Unlike a favorite list")
     public ResponseEntity<Void> unlikeList(
             @PathVariable("list-id") Long listId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.noContent(favoriteListService.unlikeList(currentUser.getId(), listId));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.noContent(favoriteListService.unlikeList(currentUser.id(), listId));
     }
 
     @GetMapping("/listing/{listing-id}/lists")
     @Operation(summary = "Get list IDs containing a specific listing for current user")
     public ResponseEntity<Map<String, List<Long>>> getListsContainingListing(
             @PathVariable("listing-id") UUID listingId,
-            @AuthenticationPrincipal User currentUser) {
-        List<Long> listIds = favoriteListService.getListIdsContainingListing(currentUser.getId(), listingId);
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        List<Long> listIds = favoriteListService.getListIdsContainingListing(currentUser.id(), listingId);
         return ResponseEntity.ok(Map.of("listIds", listIds));
     }
 

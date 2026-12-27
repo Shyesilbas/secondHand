@@ -23,11 +23,9 @@ const PremiumUpgradeVerificationStep = ({
       <div>
         <h3 className="text-base font-bold tracking-tight text-text-primary">{t('email_verification')}</h3>
         <p className="mt-1 text-sm text-text-secondary">
-          {t(
-            'enter_verification_code_sent_to_email',
-            'E-postanıza gönderilen 6 haneli kodu girerek ödemeyi tamamlayın.',
-            { length: OTP_CODE_LENGTH },
-          )}
+          {t('enter_verification_code_sent_to_email', 'E-postana gönderilen 6 haneli kodu girerek ödemeyi tamamla.', {
+            length: OTP_CODE_LENGTH,
+          })}
         </p>
         {otpTtlActive && (
           <p

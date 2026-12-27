@@ -13,9 +13,10 @@ import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Arrays;
 
 /**
- * Gemini response schema (trust and safety doc, section 4.2) and the strict parser for it. Anything malformed or
+ * Gemini response schema (trust and safety doc) and the strict parser for it. Anything malformed or
  * self-contradictory throws {@link InvalidAuraVerdictException}; the complaint is then retried, never
  * decided on a guess.
  */
@@ -120,7 +121,7 @@ public class AuraVerdictParser {
     }
 
     private static String[] auraCategories() {
-        return java.util.Arrays.stream(ViolationCategory.values())
+        return Arrays.stream(ViolationCategory.values())
                 .filter(c -> c != ViolationCategory.MALICIOUS_REPORT)
                 .map(Enum::name)
                 .toArray(String[]::new);

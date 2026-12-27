@@ -1,6 +1,6 @@
 package com.serhat.secondhand.order.application;
 
-import com.serhat.secondhand.escrow.application.EscrowService;
+import com.serhat.secondhand.order.application.port.OrderEscrowPort;
 import com.serhat.secondhand.order.application.event.OrderCompletedEvent;
 import com.serhat.secondhand.order.application.event.OrderStatusChangedEvent;
 import com.serhat.secondhand.order.entity.Order;
@@ -44,20 +44,20 @@ public class OrderCompletionScheduler {
     private static final int MIN_INTERVAL_MINUTES = OrderBusinessConstants.STATUS_UPDATE_INTERVAL_MINUTES / 2;
 
     private final OrderRepository orderRepository;
-    private final EscrowService escrowService;
+    private final OrderEscrowPort orderEscrowPort;
     private final OrderCancellationService orderCancellationService;
     private final OrderLogService orderLog;
     private final ApplicationEventPublisher eventPublisher;
     private final TransactionTemplate transactionTemplate;
 
     public OrderCompletionScheduler(OrderRepository orderRepository,
-                                    EscrowService escrowService,
+                                    OrderEscrowPort orderEscrowPort,
                                     OrderCancellationService orderCancellationService,
                                     OrderLogService orderLog,
                                     ApplicationEventPublisher eventPublisher,
                                     PlatformTransactionManager transactionManager) {
         this.orderRepository = orderRepository;
-        this.escrowService = escrowService;
+        this.orderEscrowPort = orderEscrowPort;
         this.orderCancellationService = orderCancellationService;
         this.orderLog = orderLog;
         this.eventPublisher = eventPublisher;
@@ -122,10 +122,15 @@ public class OrderCompletionScheduler {
         int updated = 0;
         for (Long orderId : orderIds) {
             try {
-                Boolean changed = transactionTemplate.execute(tx -> orderRepository.findByIdWithShippingAndUser(orderId)
-                        .filter(order -> expectedStatus == null || order.getStatus() == expectedStatus)
-                        .map(order -> step.test(order, now))
-                        .orElse(false));
+                Boolean changed = transactionTemplate.execute(tx -> {
+                    boolean done = orderRepository.findByIdWithShippingAndUser(orderId)
+                            .filter(order -> expectedStatus == null || order.getStatus() == expectedStatus)
+                            .map(order -> step.test(order, now))
+                            .orElse(false);
+                    // A step that ended in an error Result may have written part of its work.
+                    if (!done) tx.setRollbackOnly();
+                    return done;
+                });
                 if (Boolean.TRUE.equals(changed)) {
                     updated++;
                 }
@@ -197,7 +202,7 @@ public class OrderCompletionScheduler {
         OrderStatus oldStatus = order.getStatus();
 
         // Release escrows first; only mark COMPLETED if release succeeds.
-        var orchestratorResult = escrowService.release(order);
+        var orchestratorResult = orderEscrowPort.release(order);
         if (orchestratorResult.isError()) {
             return false; // skip completing this order; will retry on next scheduler run
         }
@@ -219,7 +224,7 @@ public class OrderCompletionScheduler {
         OrderStatus oldStatus = order.getStatus();
 
         // Release escrows first
-        var orchestratorResult = escrowService.release(order);
+        var orchestratorResult = orderEscrowPort.release(order);
         if (orchestratorResult.isError()) {
             return false;
         }

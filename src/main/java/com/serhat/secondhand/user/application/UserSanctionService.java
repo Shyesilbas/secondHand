@@ -1,5 +1,7 @@
 package com.serhat.secondhand.user.application;
 
+import com.serhat.secondhand.core.exception.BusinessException;
+import com.serhat.secondhand.core.util.AfterCommit;
 import com.serhat.secondhand.user.application.event.UserSanctionChangedEvent;
 import com.serhat.secondhand.user.application.event.UserSanctionChangedEvent.Change;
 import com.serhat.secondhand.user.domain.entity.User;
@@ -11,14 +13,13 @@ import com.serhat.secondhand.user.domain.entity.enums.SanctionSource;
 import com.serhat.secondhand.user.domain.entity.enums.SanctionStatus;
 import com.serhat.secondhand.user.domain.repository.UserSanctionRepository;
 import com.serhat.secondhand.user.dto.UserSanctionDto;
+import com.serhat.secondhand.user.util.UserErrorCodes;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.time.Year;
@@ -106,7 +107,7 @@ public class UserSanctionService {
     public UserSanction approve(UserSanction sanction, Long adminId, String actorLabel, String note, LocalDateTime now) {
         requirePending(sanction);
         if (sanction.getEndsAt() != null && !sanction.getEndsAt().isAfter(now)) {
-            throw new IllegalArgumentException("The requested end has already passed");
+            throw new BusinessException(UserErrorCodes.SANCTION_END_MUST_BE_FUTURE);
         }
         sanction.setStatus(SanctionStatus.ACTIVE);
         sanction.setStartsAt(now);
@@ -136,13 +137,13 @@ public class UserSanctionService {
         Objects.requireNonNull(command.reasonCategory(), "reasonCategory");
         Set<RestrictedAction> actions = command.actions() == null ? Set.of() : command.actions();
         if (!command.accountBlock() && actions.isEmpty()) {
-            throw new IllegalArgumentException("A sanction must block at least one action");
+            throw new BusinessException(UserErrorCodes.SANCTION_SCOPE_REQUIRED);
         }
         if (!command.accountBlock() && (command.endsAt() == null || !command.endsAt().isAfter(now))) {
-            throw new IllegalArgumentException("An action sanction needs a future end");
+            throw new BusinessException(UserErrorCodes.SANCTION_END_MUST_BE_FUTURE);
         }
         if (command.userMessage() == null || command.userMessage().isBlank()) {
-            throw new IllegalArgumentException("A sanction needs a message for the user");
+            throw new BusinessException(UserErrorCodes.SANCTION_MESSAGE_REQUIRED);
         }
 
         UserSanction sanction = UserSanction.builder()
@@ -180,10 +181,10 @@ public class UserSanctionService {
                                   LocalDateTime now) {
         requireActive(sanction);
         if (!sanction.isAccountBlock() && (endsAt == null || !endsAt.isAfter(now))) {
-            throw new IllegalArgumentException("An action sanction needs a future end");
+            throw new BusinessException(UserErrorCodes.SANCTION_END_MUST_BE_FUTURE);
         }
         if (endsAt != null && !endsAt.isAfter(now)) {
-            throw new IllegalArgumentException("The new end must be in the future");
+            throw new BusinessException(UserErrorCodes.SANCTION_END_MUST_BE_FUTURE);
         }
         sanction.setEndsAt(endsAt);
         if (internalNote != null && !internalNote.isBlank()) {
@@ -325,31 +326,25 @@ public class UserSanctionService {
                 .max(Comparator.comparing(UserSanction::getStartsAt))
                 .map(s -> truncate(s.getUserMessage()))
                 .orElse(null));
-        invalidateAfterCommit(user.getId());
-    }
-
-    private void invalidateAfterCommit(Long userId) {
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    userRestrictionService.invalidate(userId);
-                }
-            });
-        } else {
-            userRestrictionService.invalidate(userId);
-        }
+        Long userId = user.getId();
+        AfterCommit.run(() -> userRestrictionService.invalidate(userId));
     }
 
     private static void requirePending(UserSanction sanction) {
         if (sanction.getStatus() != SanctionStatus.PENDING_APPROVAL) {
-            throw new IllegalStateException("Sanction " + sanction.getSanctionNo() + " is " + sanction.getStatus());
+            throw new BusinessException(
+                    "Sanction " + sanction.getSanctionNo() + " is " + sanction.getStatus(),
+                    UserErrorCodes.SANCTION_NOT_PENDING.getHttpStatus(),
+                    UserErrorCodes.SANCTION_NOT_PENDING.getCode());
         }
     }
 
     private static void requireActive(UserSanction sanction) {
         if (sanction.getStatus() != SanctionStatus.ACTIVE) {
-            throw new IllegalStateException("Sanction " + sanction.getSanctionNo() + " is " + sanction.getStatus());
+            throw new BusinessException(
+                    "Sanction " + sanction.getSanctionNo() + " is " + sanction.getStatus(),
+                    UserErrorCodes.SANCTION_NOT_ACTIVE.getHttpStatus(),
+                    UserErrorCodes.SANCTION_NOT_ACTIVE.getCode());
         }
     }
 

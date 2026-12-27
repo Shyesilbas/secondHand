@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import PaymentAgreementsSection from './PaymentAgreementsSection.jsx';
-import { formatPaymentAmount } from '../utils/formatPaymentAmount.js';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import Button from '../../common/components/ui/Button.jsx';
-import Card from '../../common/components/ui/Card.jsx';
+import { ROUTES } from '../../common/constants/routes.js';
+import { formatPaymentAmount } from '../utils/formatPaymentAmount.js';
+import PaymentAgreementsSection from './PaymentAgreementsSection.jsx';
 
+/** Total, wallet and agreements of the chosen draft. The backend quote decides whether the wallet covers the fee. */
 const PaymentPanel = ({
   selectedListing,
   feeConfig,
@@ -18,102 +20,70 @@ const PaymentPanel = ({
   onRequiredAgreementsChange,
 }) => {
   const { t } = useTranslation();
+  const isShort = feeQuote?.sufficientBalance === false;
+  const total = feeConfig ? formatPaymentAmount(feeConfig.totalCreationFee) : null;
 
-  // Backend fee quote decides coverage; the panel never compares balance and fee itself.
-  const hasSufficientEWalletBalance = feeQuote?.sufficientBalance === true;
-
-  const isButtonDisabled = isProcessingPayment || !agreementsAccepted || (eWallet && !hasSufficientEWalletBalance);
+  let blockedReason = null;
+  if (isShort) blockedReason = t('listing_fee_short', 'Cüzdan bakiyen bu ücret için yetersiz.');
+  else if (!agreementsAccepted) blockedReason = t('payment_accept_agreements', 'Ödeme sözleşmelerini onaylamalısın');
 
   return (
-    <div className="lg:col-span-5 xl:col-span-5">
-      <Card className="sticky top-20 space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="text-base font-semibold text-text-primary">{t('payment_panel')}</h3>
-          <span className="text-sm text-text-tertiary">{t('instant_activation')}</span>
-        </div>
+    <aside className="rounded-lg border border-border-light bg-background-primary p-6 sm:p-8 lg:sticky lg:top-24 lg:col-span-5">
+      {selectedListing ? (
+        <>
+          <p className="text-base font-semibold text-text-secondary">{t('total_due', 'Ödenecek Tutar')}</p>
+          <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-text-price">{total}</p>
+          <p className="mt-2 truncate text-sm text-text-secondary">{selectedListing.title}</p>
 
-        {selectedListing ? (
-          <div className="space-y-4">
-            <div className="space-y-2 border-b border-border-light pb-4">
-              <div className="flex items-center justify-between gap-2 text-sm text-text-tertiary">
-                <span>{t('chosen_listing')}</span>
-                <span className="tabular-nums">
-                  #{selectedListing.id ? selectedListing.id.substring(0, 6).toUpperCase() : ''}
-                </span>
-              </div>
-              <h4 className="truncate text-sm font-semibold text-text-primary">{selectedListing.title}</h4>
-
-              {feeConfig && (
-                <div className="flex items-baseline justify-between pt-2">
-                  <span className="text-sm text-text-secondary">{t('total_due')}</span>
-                  <span className="text-lg font-semibold tabular-nums text-text-price">
-                    {formatPaymentAmount(feeConfig.totalCreationFee)}
-                  </span>
-                </div>
-              )}
-            </div>
-
+          <div className="mt-6 border-t border-border-light pt-5">
             <div className="flex items-center justify-between gap-3 text-sm">
-              <div>
-                <span className="block font-medium text-text-primary">{t('ewallet')}</span>
-                {eWallet && (
-                  <span className="tabular-nums text-text-tertiary">{formatPaymentAmount(eWallet?.balance)}</span>
-                )}
-              </div>
-
+              <span className="text-text-secondary">{t('ewallet', 'Cüzdanım')}</span>
               {eWallet && (
-                <span className="inline-flex items-center gap-1.5 text-text-tertiary">
-                  <span
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${hasSufficientEWalletBalance ? 'bg-status-success' : 'bg-status-warning'}`}
-                    aria-hidden
-                  />
-                  {hasSufficientEWalletBalance ? t('sufficient_balance') : t('insufficient_balance')}
+                <span className="font-semibold tabular-nums text-text-primary">
+                  {formatPaymentAmount(eWallet.balance)}
                 </span>
               )}
             </div>
+            {isShort && (
+              <Link
+                to={`${ROUTES.PAYMENT_METHODS}?tab=ewallet`}
+                className="mt-2 inline-block rounded-sm text-sm font-semibold text-text-link hover:text-text-linkHover focus-ring"
+              >
+                {t('top_up_balance', 'Bakiye yükle')}
+              </Link>
+            )}
+          </div>
 
+          <div className="mt-3">
             <PaymentAgreementsSection
               acceptedAgreements={acceptedAgreementIds}
               onToggle={onAgreementToggle}
               onRequiredAgreementsChange={onRequiredAgreementsChange}
-              error={!agreementsAccepted ? t('payment_accept_agreements', 'Ödeme sözleşmelerini onaylamalısın') : null}
             />
-
-            <Button onClick={onPayment} disabled={isButtonDisabled} className="w-full">
-              {isProcessingPayment ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} aria-hidden />
-                  <span>{t('processing')}</span>
-                </>
-              ) : (
-                <>
-                  <span>
-                    {feeConfig
-                      ? t('pay_and_publish', {
-                          defaultValue: '{{amount}} öde ve yayınla',
-                          amount: formatPaymentAmount(feeConfig.totalCreationFee),
-                        })
-                      : t('pay_listing_fee', 'İlan Ücreti Öde')}
-                  </span>
-                  <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                </>
-              )}
-            </Button>
-
-            <p className="text-center text-sm text-text-tertiary">
-              {t('ssl_secured')} · {t('pci_dss_compliant')}
-            </p>
           </div>
-        ) : (
-          <div className="py-6 text-center">
-            <h4 className="mb-1 text-sm font-semibold text-text-primary">{t('no_listing_selected')}</h4>
-            <p className="mx-auto max-w-xs text-sm text-text-tertiary">
-              {t('choose_a_listing_to_pay_the_listing_fee')}
-            </p>
-          </div>
-        )}
-      </Card>
-    </div>
+
+          <Button
+            size="lg"
+            onClick={onPayment}
+            disabled={isProcessingPayment || Boolean(blockedReason) || !total}
+            className="mt-4 w-full"
+          >
+            {isProcessingPayment && (
+              <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" strokeWidth={1.5} aria-hidden />
+            )}
+            {isProcessingPayment
+              ? t('processing', 'İşleniyor…')
+              : t('pay_and_publish', { defaultValue: '{{amount}} öde ve yayınla', amount: total })}
+          </Button>
+          {blockedReason && <p className="mt-2 text-center text-sm text-text-tertiary">{blockedReason}</p>}
+        </>
+      ) : (
+        <div className="py-6 text-center">
+          <p className="text-base font-semibold text-text-primary">{t('no_listing_selected')}</p>
+          <p className="mt-1 text-sm text-text-secondary">{t('choose_a_listing_to_pay_the_listing_fee')}</p>
+        </div>
+      )}
+    </aside>
   );
 };
 

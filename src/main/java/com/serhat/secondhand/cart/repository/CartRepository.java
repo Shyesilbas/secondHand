@@ -30,8 +30,6 @@ public interface CartRepository extends JpaRepository<Cart, Long> {
 
     boolean existsByUserIdAndListingId(Long userId, UUID listingId);
 
-    long countByUserId(Long userId);
-
     @Modifying
     @Query("DELETE FROM Cart c WHERE c.user.id = :userId")
     void deleteByUserId(@Param("userId") Long userId);
@@ -39,7 +37,4 @@ public interface CartRepository extends JpaRepository<Cart, Long> {
     @Modifying
     @Query("DELETE FROM Cart c WHERE c.user.id = :userId AND c.listing.id = :listingId")
     void deleteByUserIdAndListingId(@Param("userId") Long userId, @Param("listingId") UUID listingId);
-
-    @Query("SELECT COALESCE(SUM(c.quantity), 0) FROM Cart c WHERE c.user.id = :userId")
-    long sumQuantityByUserId(@Param("userId") Long userId);
 }

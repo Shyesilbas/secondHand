@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.vehicle;
 
+import com.serhat.secondhand.listing.application.common.SellerListingsCacheVersion;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.application.category.AbstractListingService;
 import com.serhat.secondhand.listing.application.filter.GenericListingFilterService;
@@ -15,17 +16,17 @@ import com.serhat.secondhand.listing.domain.mapper.ListingMapper;
 import com.serhat.secondhand.listing.domain.repository.vehicle.VehicleListingRepository;
 import com.serhat.secondhand.listing.validation.common.ListingValidationEngine;
 import com.serhat.secondhand.listing.validation.vehicle.VehicleSpecValidator;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.inventory.application.InventoryService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
-import com.serhat.secondhand.listing.util.ListingErrorCodes;
+import org.springframework.cache.annotation.CacheEvict;
 
 @Service
 @Slf4j
@@ -44,7 +45,7 @@ public class VehicleListingService extends AbstractListingService<VehicleListing
             ListingMapper listingMapper,
             GenericListingFilterService<VehicleListing, VehicleListingFilterDto> genericFilterService,
             VehicleFilterPredicateBuilder predicateBuilder,
-            IUserService userService,
+            UserService userService,
             ListingValidationEngine listingValidationEngine,
             List<VehicleSpecValidator> vehicleSpecValidators,
             VehicleListingResolver vehicleListingResolver,
@@ -61,7 +62,7 @@ public class VehicleListingService extends AbstractListingService<VehicleListing
 
     /** Transactional here, not only on createListing: the self-call skips the proxy and catalog entities load lazily. */
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#sellerId")
     public Result<UUID> createVehicleListing(VehicleCreateRequest request, Long sellerId) {
         return createListing(request, sellerId);
     }
@@ -123,55 +124,31 @@ public class VehicleListingService extends AbstractListingService<VehicleListing
 
     @Transactional
     @TrackPriceChange(reason = "Price updated via listing edit")
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#currentUserId")
     public Result<Void> updateVehicleListing(UUID id, VehicleUpdateRequest request, Long currentUserId) {
-        log.info("Updating vehicle listing: {} by user: {}", id, currentUserId);
-        Result<Void> ownershipResult = validateOwnership(id, currentUserId);
-        if (ownershipResult.isError()) return ownershipResult;
-
-        return vehicleRepository.findById(id)
-                .map(existing -> performUpdate(existing, request))
-                .orElseGet(() -> Result.error(ListingErrorCodes.LISTING_NOT_FOUND));
-    }
-
-    private Result<Void> performUpdate(VehicleListing existing, VehicleUpdateRequest request) {
-        if (!existing.isEditable()) {
-            return Result.error(ListingErrorCodes.INVALID_LISTING_STATUS);
-        }
-
-        Result<Void> applyResult = vehicleListingResolver.apply(
-                existing,
-                request.vehicleTypeId(),
-                request.brandId(),
-                request.vehicleModelId(),
-                request.vehicleGenerationId(),
-                request.vehicleTrimId(),
-                request.vehicleVersionId()
+        return standardUpdate(
+                id, request, currentUserId,
+                Optional.empty(),
+                vehicleRepository::findById,
+                existing -> vehicleListingResolver.apply(
+                        existing,
+                        request.vehicleTypeId(),
+                        request.brandId(),
+                        request.vehicleModelId(),
+                        request.vehicleGenerationId(),
+                        request.vehicleTrimId(),
+                        request.vehicleVersionId()),
+                (existing, req) -> listingMapper.updateVehicle(existing, req),
+                existing -> {
+                    vehicleSpecSnapshotter.apply(existing);
+                    return listingValidationEngine.cleanupAndValidate(existing, vehicleSpecValidators);
+                }
         );
-        if (applyResult.isError()) return Result.error(applyResult.getMessage(), applyResult.getErrorCode());
-
-        listingMapper.updateVehicle(existing, request);
-        vehicleSpecSnapshotter.apply(existing);
-
-        Result<Void> specResult = listingValidationEngine.cleanupAndValidate(existing, vehicleSpecValidators);
-        if (specResult.isError()) return Result.error(specResult.getMessage(), specResult.getErrorCode());
-
-        vehicleRepository.save(existing);
-        log.info("Vehicle listing updated: {}", existing.getId());
-        return Result.success();
-    }
-
-    public Page<VehicleListingDto> findByBrandAndModel(UUID brandId, UUID modelId, Pageable pageable) {
-        return vehicleRepository.findByBrand_IdAndModel_Id(brandId, modelId, pageable)
-                .map(listingMapper::toVehicleDto);
     }
 
     @Transactional(readOnly = true)
-    public VehicleListingDto getVehicleDetails(UUID id) {
-        VehicleListing vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new com.serhat.secondhand.core.exception.BusinessException(
-                    com.serhat.secondhand.listing.util.ListingErrorCodes.LISTING_NOT_FOUND));
-        return listingMapper.toVehicleDto(vehicle);
+    public VehicleListingDto getVehicleDetails(UUID id, Long viewerId) {
+        return listingMapper.toVehicleDto(requireVisible(vehicleRepository.findById(id), viewerId));
     }
 
     public Page<ListingDto> filterVehicles(VehicleListingFilterDto filters) {

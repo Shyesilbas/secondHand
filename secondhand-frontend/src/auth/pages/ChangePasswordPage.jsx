@@ -1,11 +1,12 @@
+import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { passwordService } from '../services/passwordService.js';
 import { ROUTES } from '../../common/constants/routes.js';
+import { useAuth } from '../AuthContext.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
-import logger from '../../common/utils/logger.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { ChangePasswordRequestDTO } from '../auth.js';
 import Button from '../../common/components/ui/Button.jsx';
@@ -17,10 +18,10 @@ const ChangePasswordPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const notification = useNotification();
+  const { logout } = useAuth();
   const [formData, setFormData] = useState({ ...ChangePasswordRequestDTO });
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -44,28 +45,31 @@ const ChangePasswordPage = () => {
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-    setIsLoading(true);
-    try {
-      await passwordService.changePassword({
+  const changePassword = useMutation({
+    gcTime: 0,
+    mutationFn: () =>
+      passwordService.changePassword({
         currentPassword: formData.currentPassword,
         newPassword: formData.newPassword,
-      });
+      }),
+    onSuccess: async () => {
       notification.showSuccess(
         t('auth_password_changed_title', 'Şifren güncellendi'),
-        t('auth_password_changed_text', 'Bir sonraki girişte yeni şifreni kullan.'),
+        t('auth_password_changed_text', 'Tüm cihazlarda oturumun kapatıldı. Yeni şifrenle tekrar giriş yap.'),
       );
-      navigate(ROUTES.PROFILE, { replace: true });
-    } catch (error) {
-      logger.error(error);
-      setSubmitError(
-        getErrorMessage(error, t('auth_password_change_failed', 'Şifre değiştirilemedi. Lütfen tekrar dene.')),
-      );
-    } finally {
-      setIsLoading(false);
-    }
+      // The server ended every session, this one included.
+      await logout();
+      navigate(ROUTES.LOGIN, { replace: true });
+    },
+    onError: (error) =>
+      setSubmitError(getErrorMessage(error, t('auth_password_change_failed', 'Şifre değiştirilemedi. Tekrar dene.'))),
+  });
+  const isLoading = changePassword.isPending;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (isLoading || !validate()) return;
+    changePassword.mutate();
   };
 
   return (
@@ -111,7 +115,7 @@ const ChangePasswordPage = () => {
         <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
           <Link
             to={ROUTES.PROFILE}
-            className="inline-flex h-10 items-center justify-center rounded px-4 text-sm font-medium text-text-secondary transition-colors duration-150 hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-10 items-center justify-center rounded px-4 text-sm font-medium text-text-secondary transition-colors duration-150 hover:bg-background-secondary hover:text-text-primary focus-ring"
           >
             {t('cancel', 'İptal')}
           </Link>

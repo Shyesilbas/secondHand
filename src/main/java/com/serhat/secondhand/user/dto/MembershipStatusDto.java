@@ -7,6 +7,7 @@ import com.serhat.secondhand.user.domain.entity.enums.MembershipPlan;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.time.LocalDate;
 
 public record MembershipStatusDto(
     String plan,
@@ -51,7 +52,7 @@ public record MembershipStatusDto(
             user.getPrice(),
             effectivePlan.getBenefits(),
             subscriptionStatus,
-            user.getDailyAuraUsageOn(java.time.LocalDate.now()),
+            user.getDailyAuraUsageOn(LocalDate.now()),
             effectivePlan.getDailyAuraLimit(),
             effectivePlan.getMaxShowcaseSlots(),
             effectivePlan.getEstimatedShippingDays(),

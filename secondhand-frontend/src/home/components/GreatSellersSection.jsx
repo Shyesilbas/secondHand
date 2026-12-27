@@ -22,7 +22,7 @@ const SellerCard = ({ s }) => {
   return (
     <Link
       to={ROUTES.USER_PROFILE(s.id)}
-      className={`${CARD} group block transition duration-150 hover:border-border hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus`}
+      className={`${CARD} group block transition duration-150 hover:border-border hover:shadow-md focus-ring`}
     >
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background-secondary text-sm font-semibold text-text-secondary">

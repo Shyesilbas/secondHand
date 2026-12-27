@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 import java.util.UUID;
+import com.serhat.secondhand.order.entity.enums.DeliveryMethod;
 
 @Data
 @NoArgsConstructor
@@ -34,6 +35,6 @@ public class CheckoutRequest {
 
     private UUID offerId;
 
-    private com.serhat.secondhand.order.entity.enums.DeliveryMethod deliveryMethod;
+    private DeliveryMethod deliveryMethod;
     private String meetupLocation;
 }

@@ -69,7 +69,7 @@ export const RegisterForm = ({
             : t('auth_register_details_subtitle', 'Siparişlerin ve kargo için gereken bilgiler.')
         }
       >
-        <p className="mt-4 text-xs tabular-nums text-text-tertiary">
+        <p className="mt-4 text-sm tabular-nums text-text-tertiary">
           {t('auth_register_step', { defaultValue: 'Adım {{step}}/2', step })}
         </p>
         <div className="mt-1.5 flex gap-1.5" aria-hidden>

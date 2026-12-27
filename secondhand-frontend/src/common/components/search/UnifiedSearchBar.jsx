@@ -203,7 +203,7 @@ const UnifiedSearchBar = ({ className = '' }) => {
                 type="button"
                 onClick={() => handleTabChange(tab)}
                 aria-pressed={activeTab === tab}
-                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${activeTab === tab ? 'bg-background-primary text-text-primary shadow-sm' : 'text-text-tertiary hover:text-text-primary'}`}
+                className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-ring ${activeTab === tab ? 'bg-background-primary text-text-primary shadow-sm' : 'text-text-tertiary hover:text-text-primary'}`}
               >
                 {label}
               </button>

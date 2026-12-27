@@ -23,7 +23,7 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 
 | Invalidated / updated key | By |
 |---|---|
-| `QUERY_KEYS.offers.all` | `OffersPage.jsx` |
+| `QUERY_KEYS.offers.all` | `useOfferMutations.js` (new and counter offers), `OffersPage.jsx` |
 
 ## 3. Module Rules
 - **Accepted offer:** the backend holds the quantity for the buyer until the payment deadline (`app.offer.accepted-payment-hours`); accept fails if the stock is gone. `OfferTrackingCard` shows the time left (`expiresAt`) and the buyer pays through `/checkout?offerId={id}`. Other buyers can still buy the remaining stock.

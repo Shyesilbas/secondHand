@@ -108,7 +108,7 @@ public class ForumService {
         if (opt.isEmpty()) return Result.error(ForumErrorCodes.THREAD_NOT_FOUND);
         ForumThread thread = opt.get();
         Result<Void> ownerCheck = validator.requireOwner(thread, userId);
-        if (ownerCheck.isError()) return Result.error(ownerCheck.getMessage(), ownerCheck.getErrorCode());
+        if (ownerCheck.isError()) return ownerCheck.propagateError();
 
         thread.setTitle(req.title().trim());
         thread.setDescription(req.description().trim());
@@ -124,7 +124,7 @@ public class ForumService {
         if (opt.isEmpty()) return Result.error(ForumErrorCodes.THREAD_NOT_FOUND);
         ForumThread thread = opt.get();
         Result<Void> ownerCheck = validator.requireOwner(thread, userId);
-        if (ownerCheck.isError()) return Result.error(ownerCheck.getMessage(), ownerCheck.getErrorCode());
+        if (ownerCheck.isError()) return ownerCheck.propagateError();
         thread.setStatus(req.status());
         ForumThread saved = threadRepository.save(thread);
         return Result.success(threadMapper.toDto(saved, userId, null));
@@ -136,7 +136,7 @@ public class ForumService {
         if (opt.isEmpty()) return Result.error(ForumErrorCodes.THREAD_NOT_FOUND);
         ForumThread thread = opt.get();
         Result<Void> ownerCheck = validator.requireOwner(thread, userId);
-        if (ownerCheck.isError()) return Result.error(ownerCheck.getMessage(), ownerCheck.getErrorCode());
+        if (ownerCheck.isError()) return ownerCheck.propagateError();
 
         TransactionTemplate tt = new TransactionTemplate(transactionManager);
         tt.execute(status -> {
@@ -174,7 +174,7 @@ public class ForumService {
             Optional<ForumComment> parentOpt = commentRepository.findById(parentId);
             if (parentOpt.isEmpty()) return Result.error(ForumErrorCodes.PARENT_COMMENT_INVALID);
             Result<Void> parentCheck = validator.validateParentComment(parentOpt.get(), threadId);
-            if (parentCheck.isError()) return Result.error(parentCheck.getMessage(), parentCheck.getErrorCode());
+            if (parentCheck.isError()) return parentCheck.propagateError();
         }
 
         ForumAuthorVisibility visibility = normalizeVisibility(req.authorVisibility());

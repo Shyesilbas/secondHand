@@ -115,7 +115,7 @@ const SearchableDropdown = ({
   };
   const handleClearAll = () => onSelectionChange([]);
   const getDisplayText = () => {
-    if (!selectedValues.length) return placeholder || t('dropdown_select', 'Seçin');
+    if (!selectedValues.length) return placeholder || t('dropdown_select', 'Seç');
     if (selectedValues.length <= maxDisplayItems) {
       return selectedValues
         .map((v) => options.find((o) => getOptionValue(o) === v))
@@ -196,7 +196,7 @@ const SearchableDropdown = ({
           onClick={toggleDropdown}
           disabled={disabled}
           aria-expanded={isOpen}
-          className={`flex w-full items-center justify-between gap-2 rounded border bg-background-primary px-3 py-2 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${disabled ? 'cursor-not-allowed border-border bg-background-secondary' : isOpen ? 'border-border-focus ring-2 ring-border-focus' : 'border-border hover:border-card-border-hover'}`}
+          className={`flex w-full items-center justify-between gap-2 rounded border bg-background-primary px-3 py-2 text-left transition-colors duration-150 focus-ring ${disabled ? 'cursor-not-allowed border-border bg-background-secondary' : isOpen ? 'border-border-focus ring-2 ring-border-focus' : 'border-border hover:border-card-border-hover'}`}
         >
           <span
             className={`truncate text-sm ${selectedValues.length ? 'text-text-primary font-medium' : 'text-text-muted'} ${multiple && selectedValues.length ? 'pr-8' : ''}`}
@@ -213,7 +213,7 @@ const SearchableDropdown = ({
             type="button"
             onClick={handleClearAll}
             aria-label={t('clear_all')}
-            className="absolute right-8 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-text-muted transition-colors hover:text-status-error-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="absolute right-8 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-text-muted transition-colors hover:text-status-error-text focus-ring"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
           </button>

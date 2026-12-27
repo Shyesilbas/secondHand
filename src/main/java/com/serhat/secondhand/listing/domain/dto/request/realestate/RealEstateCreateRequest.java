@@ -1,6 +1,7 @@
 package com.serhat.secondhand.listing.domain.dto.request.realestate;
 
 import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingCreateRequest;
+import com.serhat.secondhand.listing.domain.dto.request.common.ListingCreateRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
@@ -49,4 +50,4 @@ public record RealEstateCreateRequest(
         boolean roadAccess,
         boolean exchangeable,
         Map<String, Object> attributes
-) {}
+) implements ListingCreateRequest {}

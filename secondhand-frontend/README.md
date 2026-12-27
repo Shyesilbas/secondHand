@@ -24,8 +24,13 @@ npm run build
 # Preview production build locally
 npm run preview
 
-# Run code style and syntax checks (also rejects literal query and storage keys, console calls and shadowed names)
+# Run code style and syntax checks (also rejects literal query and storage keys, console calls, shadowed names,
+# components used without an import, text-xs, hand-written focus rings and unformatted files)
 npm run lint
+npm test
+
+# Format the code with Prettier
+npm run format
 
 # Write a bundle size report to stats.html
 ANALYZE=1 npm run build
@@ -52,6 +57,10 @@ Environment variables are configured in `.env` (copy from `.env.example`).
 - **Languages:** Turkish (default) and English, loaded one file per visitor (`src/i18n.js`); rules in [`src/locales/README.md`](src/locales/README.md).
 - **Design Standard:** One surface, then space: no box inside a box, hierarchy from type and spacing, one accent color, no emoji. Rules and tokens: the skill above.
 - **User Feedback:** Global alerts and notifications use `NotificationContext` (`useNotification`); browser native `alert()` or `confirm()` calls are strictly forbidden.
+
+## Tests
+
+`npm test` runs `tests/*.test.js` with Node's own test runner; there is no extra dependency. `tests/support.js` compiles the app's modules with Vite, mounts a hook (`mountHook`) or renders a component to text (`renderText`), and replaces service methods (`stub`). Requests that are not stubbed fail, so a test never reaches a running backend. Cover payment, cart and saving rules here; looks are not tested.
 
 ## Directory Structure
 

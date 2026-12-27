@@ -32,7 +32,8 @@ public enum OrderErrorCodes implements ErrorCode {
     MEETUP_VERIFICATION_FAILED("MEETUP_VERIFICATION_FAILED", "Meetup verification code is incorrect", HttpStatus.BAD_REQUEST),
     VERIFICATION_LOCKED("VERIFICATION_LOCKED", "Too many failed attempts. Verification is locked temporarily.", HttpStatus.FORBIDDEN),
     MEETUP_CODE_EXPIRED("MEETUP_CODE_EXPIRED", "Meetup verification code has expired", HttpStatus.BAD_REQUEST),
-    NOT_AUTHORIZED_FOR_ORDER("NOT_AUTHORIZED_FOR_ORDER", "You are not authorized to perform this action on this order", HttpStatus.FORBIDDEN);
+    NOT_AUTHORIZED_FOR_ORDER("NOT_AUTHORIZED_FOR_ORDER", "You are not authorized to perform this action on this order", HttpStatus.FORBIDDEN),
+    MEETUP_QR_GENERATION_FAILED("MEETUP_QR_GENERATION_FAILED", "Failed to generate QR Code image", HttpStatus.INTERNAL_SERVER_ERROR);
 
     private final String code;
     private final String message;

@@ -12,9 +12,6 @@ import java.util.UUID;
 @Table(name = "listing_attribute_options",
     uniqueConstraints = {
         @UniqueConstraint(name = "uq_listing_attribute_option", columnNames = {"definition_id", "option_group", "value"})
-    },
-    indexes = {
-        @Index(name = "idx_listing_attribute_options_definition", columnList = "definition_id")
     })
 @Getter
 @Setter

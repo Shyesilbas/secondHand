@@ -6,7 +6,7 @@ import com.serhat.secondhand.auth.domain.dto.response.RegisterResponse;
 import com.serhat.secondhand.auth.domain.validator.RegistrationValidator;
 import com.serhat.secondhand.auth.util.AuthErrorCodes;
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.mapper.UserMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
 class RegistrationServiceTest {
 
     @Mock
-    private IUserService userService;
+    private UserService userService;
     @Mock
     private UserMapper userMapper;
     @Mock

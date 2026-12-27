@@ -22,9 +22,9 @@ import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import CategoryTiles from './prefilter/CategoryTiles.jsx';
 import PrefilterOptions from './prefilter/PrefilterOptions.jsx';
 import { isPrefilterValueFilled, optionId, optionLabel } from '../utils/prefilterSelection.js';
+import IconButton from '../../common/components/ui/IconButton.jsx';
 
 const SEARCH_THRESHOLD = 8;
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 
 const makeGetName =
   (enums) =>
@@ -251,7 +251,7 @@ const ListingPrefilterSelectionFlow = ({ mode = 'browse', initialType = null, on
               isCreate ? null : (
                 <Link
                   to={ROUTES.LISTINGS}
-                  className={`inline-flex min-h-10 items-center gap-1.5 rounded text-base font-bold text-text-link hover:text-text-linkHover ${FOCUS}`}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded text-base font-bold text-text-link hover:text-text-linkHover focus-ring"
                 >
                   {t('browse_all_listings', 'Tüm İlanlara Gözat')}
                   <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
@@ -307,14 +307,7 @@ const ListingPrefilterSelectionFlow = ({ mode = 'browse', initialType = null, on
     <div className="min-h-screen bg-background-page">
       <PageContainer className="pt-8 sm:pt-10">
         <div className="flex items-start gap-4">
-          <button
-            type="button"
-            onClick={handleBack}
-            aria-label={t('back', 'Geri')}
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background-tertiary text-text-primary transition-colors duration-150 hover:bg-secondary-200 ${FOCUS}`}
-          >
-            <ArrowLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-          </button>
+          <IconButton icon={ArrowLeft} label={t('back', 'Geri')} variant="soft" size="lg" onClick={handleBack} />
           <PageHeader
             title={heading}
             subtitle={
@@ -406,14 +399,11 @@ const ListingPrefilterSelectionFlow = ({ mode = 'browse', initialType = null, on
                       <span className="block text-sm text-text-secondary">{crumb.title}</span>
                       <span className="block break-words text-base font-bold text-text-primary">{crumb.label}</span>
                     </span>
-                    <button
-                      type="button"
+                    <IconButton
+                      icon={Pencil}
+                      label={`${crumb.title}: ${t('prefilter_change_selection', 'Bu seçimi değiştir')}`}
                       onClick={() => goToAnswer(crumb.index)}
-                      aria-label={`${crumb.title}: ${t('prefilter_change_selection', 'Bu seçimi değiştir')}`}
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-primary transition-colors duration-150 hover:bg-background-tertiary ${FOCUS}`}
-                    >
-                      <Pencil className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                    </button>
+                    />
                   </li>
                 ))}
                 <li aria-current="step" className="flex min-h-11 items-center gap-3">

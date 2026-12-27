@@ -53,6 +53,7 @@ class AdminSanctionServiceTest {
     private final AccessRevocationService revocation = mock(AccessRevocationService.class);
     private final AuditLogService audit = mock(AuditLogService.class);
     private final AdminTaskService tasks = mock(AdminTaskService.class);
+    private final AdminTaskCreationService newTasks = mock(AdminTaskCreationService.class);
     private final AdminSanctionProperties properties = new AdminSanctionProperties();
     private final AdminSanctionService service = new AdminSanctionService(
             users,
@@ -60,7 +61,7 @@ class AdminSanctionServiceTest {
             new UserSanctionService(sanctionRepository, mock(UserRestrictionService.class), events),
             new AdminSanctionValidator(complaints, mock(SupportRequestRepository.class), mock(OrderRepository.class)),
             listings, revocation, events, audit,
-            new SanctionEscalationPolicy(sanctionRepository, properties), tasks, properties);
+            new SanctionEscalationPolicy(sanctionRepository, properties), tasks, newTasks, properties);
     private final AdminAccount admin = AdminAccount.builder().id(3L).adminNo("ADM-3").email("ops@secondhand.local")
             .fullName("Ops Admin").build();
     private final AdminAccount second = AdminAccount.builder().id(4L).adminNo("ADM-4").email("lead@secondhand.local")
@@ -87,7 +88,7 @@ class AdminSanctionServiceTest {
         assertThat(target.getAccountStatus()).isEqualTo(AccountStatus.ACTIVE);
         verifyNoInteractions(listings, revocation);
         verify(events, never()).publishEvent(any(Object.class));
-        verify(tasks).createSanctionApprovalTask(eq(dto.id()), eq(dto.sanctionNo()), eq("t@secondhand.local"),
+        verify(newTasks).createSanctionApprovalTask(eq(dto.id()), eq(dto.sanctionNo()), eq("t@secondhand.local"),
                 eq("FRAUD_RISK"), eq(3L), any());
         verify(audit).logAdminAction(eq(3L), any(), startsWith("USER_SANCTION_REQUESTED:"), any(), any());
     }

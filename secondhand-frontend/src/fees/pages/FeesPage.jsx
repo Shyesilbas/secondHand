@@ -1,9 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import PageContainer from '../../common/components/layout/PageContainer.jsx';
 import PageHeader from '../../common/components/ui/PageHeader.jsx';
-import Card from '../../common/components/ui/Card.jsx';
-import Alert from '../../common/components/ui/Alert.jsx';
-import Button from '../../common/components/ui/Button.jsx';
+import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import { useFeeSchedule } from '../hooks/useFeeSchedule.js';
 import { useEnums } from '../../common/hooks/useEnums.js';
@@ -24,7 +22,8 @@ const rateFor = (bands, amount) => {
 };
 
 const NOTE = 'text-sm leading-relaxed text-text-secondary';
-const H2 = 'text-lg font-semibold text-text-primary';
+const H2 = 'text-xl font-semibold tracking-tight text-text-primary';
+const GRID = 'grid gap-x-16 gap-y-12 md:grid-cols-2';
 
 const FeesPage = () => {
   const { t } = useTranslation();
@@ -38,28 +37,16 @@ const FeesPage = () => {
 
   return (
     <div className="min-h-screen bg-background-page">
-      <PageContainer className="pt-8">
+      <PageContainer className="py-8">
         <PageHeader
           title={t('fees_title', 'Komisyon ve ücretler')}
           subtitle={t('fees_subtitle', 'Satış, ilan, vitrin ve kargo için uygulanan ücretler')}
+          className="mb-10"
         />
-      </PageContainer>
-
-      <PageContainer className="py-8">
-        {error && (
-          <Alert
-            type="error"
-            message={t('fees_load_failed', 'Ücret bilgileri yüklenemedi.')}
-            action={
-              <Button variant="secondary" size="sm" onClick={() => refetch()}>
-                {t('retry', 'Tekrar dene')}
-              </Button>
-            }
-          />
-        )}
+        {error && <ErrorState title={t('fees_load_failed', 'Ücret bilgileri yüklenemedi.')} onRetry={refetch} />}
 
         {isLoading && (
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className={GRID}>
             {[0, 1, 2, 3].map((i) => (
               <Skeleton key={i} className="h-40 w-full" />
             ))}
@@ -67,8 +54,8 @@ const FeesPage = () => {
         )}
 
         {schedule && (
-          <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+          <div className={GRID}>
+            <section>
               <h2 className={H2}>{t('fees_commission_title', 'Satış komisyonu')}</h2>
               <p className="mt-1 text-sm text-text-tertiary">
                 {t(
@@ -93,9 +80,9 @@ const FeesPage = () => {
                   date: formatDate(schedule.commission.effectiveFrom),
                 })}
               </p>
-            </Card>
+            </section>
 
-            <Card>
+            <section>
               <h2 className={H2}>{t('fees_listing_title', 'İlan oluşturma ücreti')}</h2>
               <p className="mt-1 text-sm text-text-tertiary">
                 {t(
@@ -127,9 +114,9 @@ const FeesPage = () => {
                   </span>
                 </div>
               </div>
-            </Card>
+            </section>
 
-            <Card>
+            <section>
               <h2 className={H2}>{t('fees_shipping_title', 'Kargo ücreti')}</h2>
               <p className="mt-1 text-sm text-text-tertiary">
                 {t(
@@ -146,14 +133,14 @@ const FeesPage = () => {
                 <p className={`${NOTE} mt-3`}>
                   {t(
                     'fees_free_shipping',
-                    'Bir satıcıdan yaptığınız alışverişin ürün tutarı (kupon sonrası) {{amount}} ve üzerindeyse kargo ücretsizdir. Bu durumda kargo ücretini satıcı karşılar ve satıcının ödemesinden kesilir.',
+                    'Bir satıcıdan yaptığın alışverişin ürün tutarı (kupon sonrası) {{amount}} ve üzerindeyse kargo ücretsizdir. Bu durumda kargo ücretini satıcı karşılar ve satıcının ödemesinden kesilir.',
                     { amount: formatCurrency(schedule.freeShippingThreshold, 'TRY') },
                   )}
                 </p>
               ) : null}
-            </Card>
+            </section>
 
-            <Card>
+            <section>
               <h2 className={H2}>{t('showcase', 'Vitrin')}</h2>
               <p className="mt-1 text-sm text-text-tertiary">
                 {t('fees_showcase_desc', 'Vitrin fiyatları değişmedi.')}
@@ -168,12 +155,12 @@ const FeesPage = () => {
                   <span className={VALUE}>%{Number(schedule.showcase.taxPercentage)}</span>
                 </div>
               </div>
-            </Card>
+            </section>
           </div>
         )}
 
         {schedule && (
-          <div className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-2">
+          <div className={`mt-12 border-t border-border-light pt-12 ${GRID}`}>
             <section>
               <h2 className={H2}>{t('fees_how_title', 'Komisyon nasıl hesaplanır?')}</h2>
               <ul className="mt-3 list-disc space-y-2 pl-5">
@@ -242,7 +229,7 @@ const FeesPage = () => {
                       ) : null}
                       <div className={ROW}>
                         <span className="text-sm font-semibold text-text-primary">
-                          {t('fees_example_net', 'Size aktarılan')}
+                          {t('fees_example_net', 'Sana aktarılan')}
                         </span>
                         <span className="text-sm font-semibold tabular-nums text-text-price">
                           {formatCurrency(amount - commission - shippingDeduction, 'TRY')}

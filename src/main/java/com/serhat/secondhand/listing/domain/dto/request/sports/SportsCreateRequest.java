@@ -1,6 +1,7 @@
 package com.serhat.secondhand.listing.domain.dto.request.sports;
 
 import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingCreateRequest;
+import com.serhat.secondhand.listing.domain.dto.request.common.ListingCreateRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.UUID;
@@ -11,6 +12,6 @@ public record SportsCreateRequest(
         @NotNull UUID disciplineId,
         @NotNull UUID equipmentTypeId,
         @NotNull UUID conditionId
-) {}
+) implements ListingCreateRequest {}
 
 

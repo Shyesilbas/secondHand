@@ -5,8 +5,7 @@ import com.serhat.secondhand.cart.dto.AddToCartRequest;
 import com.serhat.secondhand.cart.dto.CartDto;
 import com.serhat.secondhand.cart.dto.UpdateCartItemRequest;
 import com.serhat.secondhand.core.result.ResultResponses;
-import com.serhat.secondhand.core.security.PublicEndpoint;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -36,11 +35,11 @@ public class CartController {
     @Operation(summary = "Get cart items", description = "Get all items in the user's cart with pagination")
 
     public ResponseEntity<Page<CartDto>> getCartItems(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 
-        log.debug("Get cart items request - user: {}", currentUser.getEmail());
-        return ResultResponses.ok(cartService.getCartItems(currentUser.getId(), pageable));
+        log.debug("Get cart items request - userId: {}", currentUser.id());
+        return ResultResponses.ok(cartService.getCartItems(currentUser.id(), pageable));
     }
 
     @PostMapping("/items")
@@ -48,11 +47,11 @@ public class CartController {
 
     public ResponseEntity<CartDto> addToCart(
             @Valid @RequestBody AddToCartRequest request,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.debug("Add to cart request - user: {}, listingId: {}",
-                currentUser.getEmail(), request.getListingId());
-        return ResultResponses.ok(cartService.addToCart(currentUser.getId(), request));
+        log.debug("Add to cart request - userId: {}, listingId: {}",
+                currentUser.id(), request.getListingId());
+        return ResultResponses.ok(cartService.addToCart(currentUser.id(), request));
     }
 
     @PutMapping("/items/{listing-id}")
@@ -61,11 +60,11 @@ public class CartController {
     public ResponseEntity<CartDto> updateCartItem(
             @PathVariable("listing-id") UUID listingId,
             @Valid @RequestBody UpdateCartItemRequest request,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.debug("Update cart item request - user: {}, listingId: {}",
-                currentUser.getEmail(), listingId);
-        return ResultResponses.ok(cartService.updateCartItem(currentUser.getId(), listingId, request));
+        log.debug("Update cart item request - userId: {}, listingId: {}",
+                currentUser.id(), listingId);
+        return ResultResponses.ok(cartService.updateCartItem(currentUser.id(), listingId, request));
     }
 
     @DeleteMapping("/items/{listing-id}")
@@ -73,34 +72,24 @@ public class CartController {
 
     public ResponseEntity<Map<String, String>> removeFromCart(
             @PathVariable("listing-id") UUID listingId,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.debug("Remove from cart request - user: {}, listingId: {}",
-                currentUser.getEmail(), listingId);
+        log.debug("Remove from cart request - userId: {}, listingId: {}",
+                currentUser.id(), listingId);
         return ResultResponses.okWithBody(
-                cartService.removeFromCart(currentUser.getId(), listingId),
+                cartService.removeFromCart(currentUser.id(), listingId),
                 Map.of("message", "Item removed from cart successfully"));
     }
 
     @DeleteMapping("/items")
     @Operation(summary = "Clear cart", description = "Remove all items from the user's cart")
 
-    public ResponseEntity<Map<String, String>> clearCart(@AuthenticationPrincipal User currentUser) {
+    public ResponseEntity<Map<String, String>> clearCart(@AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.debug("Clear cart request - user: {}", currentUser.getEmail());
+        log.debug("Clear cart request - userId: {}", currentUser.id());
         return ResultResponses.okWithBody(
-                cartService.clearCart(currentUser.getId()),
+                cartService.clearCart(currentUser.id()),
                 Map.of("message", "Cart cleared successfully"));
-    }
-
-    @GetMapping("/count")
-    @Operation(summary = "Get cart item count", description = "Get the total number of items in the user's cart")
-
-    public ResponseEntity<Map<String, Long>> getCartItemCount(@AuthenticationPrincipal User currentUser) {
-
-        log.debug("Get cart count request - user: {}", currentUser.getEmail());
-        Long count = ResultResponses.unwrap(cartService.getCartItemCount(currentUser.getId()));
-        return ResponseEntity.ok(Map.of("count", count));
     }
 
     @GetMapping("/check/{listing-id}")
@@ -108,21 +97,11 @@ public class CartController {
 
     public ResponseEntity<Map<String, Boolean>> isInCart(
             @PathVariable("listing-id") UUID listingId,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.debug("Check in cart request - user: {}, listingId: {}",
-                currentUser.getEmail(), listingId);
-        Boolean inCart = ResultResponses.unwrap(cartService.isInCart(currentUser.getId(), listingId));
+        log.debug("Check in cart request - userId: {}, listingId: {}",
+                currentUser.id(), listingId);
+        Boolean inCart = ResultResponses.unwrap(cartService.isInCart(currentUser.id(), listingId));
         return ResponseEntity.ok(Map.of("inCart", inCart));
-    }
-
-    @PublicEndpoint
-    @GetMapping("/reservations/count/{listing-id}")
-    @Operation(summary = "Get active reservation count", description = "Get the total number of active reservations for a listing")
-
-    public ResponseEntity<Map<String, Integer>> getActiveReservationCount(@PathVariable("listing-id") UUID listingId) {
-        log.debug("Get active reservation count request - listingId: {}", listingId);
-        Integer count = ResultResponses.unwrap(cartService.getActiveReservationCount(listingId));
-        return ResponseEntity.ok(Map.of("count", count));
     }
 }

@@ -1,6 +1,6 @@
 package com.serhat.secondhand.campaign.api;
 
-import com.serhat.secondhand.campaign.application.ICampaignService;
+import com.serhat.secondhand.campaign.application.CampaignService;
 import com.serhat.secondhand.campaign.dto.CampaignDto;
 import com.serhat.secondhand.campaign.mapper.CampaignMapper;
 import com.serhat.secondhand.core.result.Result;
@@ -21,7 +21,7 @@ import java.util.List;
 @Tag(name = "Campaign Public", description = "Public campaign operations")
 public class PublicCampaignController {
 
-    private final ICampaignService campaignService;
+    private final CampaignService campaignService;
     private final CampaignMapper campaignMapper;
 
     @GetMapping("/active")

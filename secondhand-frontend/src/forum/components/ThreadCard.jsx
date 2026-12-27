@@ -3,7 +3,7 @@ import { ChevronUp } from 'lucide-react';
 import { Skeleton } from '../../common/components/ui/index.js';
 import { formatNumber } from '../../common/utils/locale.js';
 import { FORUM_REACTIONS } from '../forumConstants.js';
-import { formatForumDate } from '../utils/forumDateFormat.js';
+import { formatShortDate } from '../../common/utils/dateFormat.js';
 import { ThreadMeta } from './ThreadMeta.jsx';
 
 export const ThreadCardSkeleton = () => (
@@ -26,11 +26,11 @@ export const ThreadCard = ({ thread, isSelected, onSelect, reaction }) => {
         type="button"
         onClick={() => onSelect(thread.id)}
         aria-current={isSelected ? 'true' : undefined}
-        className={`block w-full rounded-md py-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus lg:px-4 ${
+        className={`block w-full rounded-md py-4 text-left transition-colors duration-150 focus-ring focus-visible:ring-inset lg:px-4 ${
           isSelected ? 'bg-background-tertiary' : 'hover:bg-background-secondary'
         }`}
       >
-        <ThreadMeta thread={thread} date={formatForumDate(thread?.createdAt)} />
+        <ThreadMeta thread={thread} date={formatShortDate(thread?.createdAt)} />
         <span className="mt-1 line-clamp-2 break-words text-base font-semibold text-text-primary">
           {thread?.title || t('forum_untitled', 'Başlıksız konu')}
         </span>

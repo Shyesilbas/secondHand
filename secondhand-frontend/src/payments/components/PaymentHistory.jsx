@@ -11,26 +11,13 @@ import {
 import { EmptyState, Skeleton } from '../../common/components/ui/index.js';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import { DAY_MS } from '../../common/constants/time.js';
-import { activeLocale } from '../../common/utils/locale.js';
+import { dayKey, formatTime } from '../../common/utils/dateFormat.js';
 
-const TIME_ZONE = 'Europe/Istanbul';
 const TRADE_TYPES = [
   PAYMENT_TRANSACTION_TYPES.ITEM_PURCHASE,
   PAYMENT_TRANSACTION_TYPES.ITEM_SALE,
   PAYMENT_TRANSACTION_TYPES.REFUND,
 ];
-
-// Calendar day in the marketplace time zone (YYYY-MM-DD), so grouping does not drift with the browser zone.
-const dayKey = (value) => (value ? new Date(value).toLocaleDateString('en-CA', { timeZone: TIME_ZONE }) : '');
-const timeOf = (value) =>
-  value
-    ? new Date(value).toLocaleTimeString(activeLocale(), {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-        timeZone: TIME_ZONE,
-      })
-    : '';
 
 // Only a status that needs attention is written on the row; a settled payment has none.
 const STATUS_NOTES = {
@@ -62,7 +49,7 @@ const PaymentRow = ({ payment, onShowReceipt }) => {
         ? payment.senderDisplayName
         : payment.receiverDisplayName
       : null;
-  const meta = [payment.listingTitle ? type : null, counterpart, timeOf(payment.processedAt || payment.createdAt)]
+  const meta = [payment.listingTitle ? type : null, counterpart, formatTime(payment.processedAt || payment.createdAt)]
     .filter(Boolean)
     .join(' · ');
   const note = statusNote(payment);
@@ -72,7 +59,7 @@ const PaymentRow = ({ payment, onShowReceipt }) => {
       <button
         type="button"
         onClick={() => onShowReceipt(payment)}
-        className="group flex w-full items-center gap-4 rounded-md py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="group flex w-full items-center gap-4 rounded-md py-4 text-left focus-ring"
       >
         <span
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${isIncoming ? 'bg-status-success-bg text-status-success-text' : 'bg-background-tertiary text-text-secondary'}`}

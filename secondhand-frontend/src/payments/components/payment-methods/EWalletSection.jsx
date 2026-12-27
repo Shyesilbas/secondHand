@@ -4,7 +4,7 @@ import EmptyState from '../../../common/components/ui/EmptyState.jsx';
 import ErrorState from '../../../common/components/ui/ErrorState.jsx';
 import PageHeader from '../../../common/components/ui/PageHeader.jsx';
 import Skeleton from '../../../common/components/ui/Skeleton.jsx';
-import { buttonClasses } from '../../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../../common/components/ui/buttonStyles.js';
 import { ROUTES } from '../../../common/constants/routes.js';
 import { useEWallet } from '../../../ewallet/hooks/useEWallet.js';
 import { EWalletOverview } from '../WalletOverview.jsx';

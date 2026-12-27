@@ -47,6 +47,7 @@ class AdminAccountAndTaskServiceTest {
 
     private AdminAccountService adminAccountService;
     private AdminTaskService adminTaskService;
+    private AdminTaskCreationService adminTaskCreationService;
 
     @BeforeEach
     void setUp() {
@@ -70,6 +71,12 @@ class AdminAccountAndTaskServiceTest {
                 auditLogService,
                 assignmentService
         );
+        AdminTaskDtoAssembler dtoAssembler = new AdminTaskDtoAssembler(
+                complaintRepository, supportRequestRepository,
+                mock(com.serhat.secondhand.user.domain.repository.UserSanctionRepository.class));
+        adminTaskCreationService = new AdminTaskCreationService(
+                adminTaskRepository, assignmentService,
+                new AdminTaskQueryService(adminTaskRepository, dtoAssembler), dtoAssembler, auditLogService);
         adminTaskService = new AdminTaskService(
                 adminTaskRepository,
                 adminAccountRepository,
@@ -78,7 +85,7 @@ class AdminAccountAndTaskServiceTest {
                 complaintReviewQueue,
                 supportRequestRepository,
                 assignmentService,
-                mock(com.serhat.secondhand.user.domain.repository.UserSanctionRepository.class)
+                dtoAssembler
         );
     }
 
@@ -187,9 +194,9 @@ class AdminAccountAndTaskServiceTest {
 
         AdminTask expiredTask = AdminTask.builder()
                 .id(11L).taskNo("TSK-2026-0011").status(AdminTaskStatus.OPEN)
-                .referenceType(AdminTaskService.REF_APPEAL).referenceId("cmp-2").build();
+                .referenceType(AdminTaskReferences.REF_APPEAL).referenceId("cmp-2").build();
         when(adminTaskRepository.findFirstByReferenceTypeAndReferenceIdAndStatusIn(
-                eq(AdminTaskService.REF_APPEAL), eq("cmp-2"), any()))
+                eq(AdminTaskReferences.REF_APPEAL), eq("cmp-2"), any()))
                 .thenReturn(Optional.of(expiredTask));
 
         adminTaskService.expireAppealTaskToAi("cmp-2");
@@ -200,7 +207,7 @@ class AdminAccountAndTaskServiceTest {
     @Test
     void recordBackedTaskCannotBeClosedWithoutItsDecision() {
         AdminAccount admin = AdminAccount.builder().id(1L).adminNo("ADM-2026-0001").email("root@secondhand.local").build();
-        for (String ref : List.of(AdminTaskService.REF_APPEAL, AdminTaskService.REF_COMPLAINT, AdminTaskService.REF_SUPPORT)) {
+        for (String ref : List.of(AdminTaskReferences.REF_APPEAL, AdminTaskReferences.REF_COMPLAINT, AdminTaskReferences.REF_SUPPORT)) {
             AdminTask task = AdminTask.builder()
                     .id(30L).taskNo("TSK-2026-0030").status(AdminTaskStatus.IN_PROGRESS)
                     .assignedAdmin(admin).referenceType(ref).referenceId("1").build();
@@ -220,7 +227,7 @@ class AdminAccountAndTaskServiceTest {
         AdminTask approval = AdminTask.builder()
                 .id(50L).taskNo("TSK-2026-0050").status(AdminTaskStatus.OPEN).excludedAdminId(5L)
                 .taskType(AdminTaskType.SANCTION_APPROVAL).priority(AdminTaskPriority.HIGH).title("Onay")
-                .referenceType(AdminTaskService.REF_SANCTION_APPROVAL).build();
+                .referenceType(AdminTaskReferences.REF_SANCTION_APPROVAL).build();
         when(adminTaskRepository.findById(50L)).thenReturn(Optional.of(approval));
         when(adminAccountRepository.findById(5L)).thenReturn(Optional.of(
                 AdminAccount.builder().id(5L).status(com.serhat.secondhand.admin.entity.AdminStatus.ACTIVE).build()));
@@ -252,15 +259,15 @@ class AdminAccountAndTaskServiceTest {
 
         AdminTask claimedComplaint = AdminTask.builder()
                 .id(41L).status(AdminTaskStatus.IN_PROGRESS).assignedAdmin(owner)
-                .referenceType(AdminTaskService.REF_COMPLAINT).referenceId("cmp-7").build();
+                .referenceType(AdminTaskReferences.REF_COMPLAINT).referenceId("cmp-7").build();
         when(adminTaskRepository.findFirstByReferenceTypeAndReferenceIdAndStatusIn(
-                eq(AdminTaskService.REF_COMPLAINT), eq("cmp-7"), eq(List.of(AdminTaskStatus.IN_PROGRESS))))
+                eq(AdminTaskReferences.REF_COMPLAINT), eq("cmp-7"), eq(List.of(AdminTaskStatus.IN_PROGRESS))))
                 .thenReturn(Optional.of(claimedComplaint));
 
-        assertThatThrownBy(() -> adminTaskService.ensureNotHeldByOther(AdminTaskService.REF_COMPLAINT, "cmp-7", other))
+        assertThatThrownBy(() -> adminTaskService.ensureNotHeldByOther(AdminTaskReferences.REF_COMPLAINT, "cmp-7", other))
                 .isInstanceOf(BusinessException.class)
                 .extracting("errorCode").isEqualTo(AdminErrorCodes.ADMIN_TASK_ASSIGNED_TO_OTHER.getCode());
-        adminTaskService.ensureNotHeldByOther(AdminTaskService.REF_COMPLAINT, "cmp-7", owner);
+        adminTaskService.ensureNotHeldByOther(AdminTaskReferences.REF_COMPLAINT, "cmp-7", owner);
     }
 
     @Test
@@ -286,9 +293,15 @@ class AdminAccountAndTaskServiceTest {
         AdminAccount second = AdminAccount.builder().id(2L).adminNo("ADM-2026-0002").status(AdminStatus.ACTIVE).build();
         when(adminAccountRepository.findAll(any(org.springframework.data.domain.Sort.class)))
                 .thenReturn(List.of(first, second));
-        List<Object[]> rows = new java.util.ArrayList<>();
-        rows.add(new Object[]{1L, 2L, 1L, 4L, 9L, new java.math.BigDecimal("12.345")});
-        when(adminTaskRepository.metricsByAdmin(eq(List.of(1L, 2L)), any(LocalDateTime.class))).thenReturn(rows);
+        com.serhat.secondhand.admin.repository.projection.AdminTaskMetricsProjection row = mock(
+                com.serhat.secondhand.admin.repository.projection.AdminTaskMetricsProjection.class);
+        when(row.getAdminId()).thenReturn(1L);
+        when(row.getAssignedOpen()).thenReturn(2L);
+        when(row.getActiveTasks()).thenReturn(1L);
+        when(row.getMonthlyClosed()).thenReturn(4L);
+        when(row.getTotalClosed()).thenReturn(9L);
+        when(row.getAvgMinutes()).thenReturn(new java.math.BigDecimal("12.345"));
+        when(adminTaskRepository.metricsByAdmin(eq(List.of(1L, 2L)), any(LocalDateTime.class))).thenReturn(List.of(row));
 
         List<AdminProfileDto> profiles = adminAccountService.listAccounts();
 
@@ -307,12 +320,12 @@ class AdminAccountAndTaskServiceTest {
         LocalDateTime now = LocalDateTime.of(2026, 11, 28, 12, 0);
         AdminAccount idle = AdminAccount.builder().id(4L).adminNo("ADM-2026-0004").build();
         AdminTask routed = AdminTask.builder().id(30L).taskNo("TSK-2026-0030").status(AdminTaskStatus.OPEN)
-                .priority(AdminTaskPriority.NORMAL).referenceType(AdminTaskService.REF_SUPPORT).referenceId("7")
+                .priority(AdminTaskPriority.NORMAL).referenceType(AdminTaskReferences.REF_SUPPORT).referenceId("7")
                 .assignedAdmin(idle).assignedAt(now.minusDays(1)).dueAt(now.minusHours(1)).build();
         AdminTask claimed = AdminTask.builder().id(31L).taskNo("TSK-2026-0031").status(AdminTaskStatus.IN_PROGRESS)
-                .priority(AdminTaskPriority.NORMAL).referenceType(AdminTaskService.REF_SUPPORT).referenceId("8")
+                .priority(AdminTaskPriority.NORMAL).referenceType(AdminTaskReferences.REF_SUPPORT).referenceId("8")
                 .assignedAdmin(idle).dueAt(now.minusHours(2)).build();
-        when(adminTaskRepository.findOverdueNotEscalated(eq(AdminTaskService.REF_SUPPORT), any(), eq(now),
+        when(adminTaskRepository.findOverdueNotEscalated(eq(AdminTaskReferences.REF_SUPPORT), any(), eq(now),
                 eq(AdminTaskPriority.URGENT), any())).thenReturn(List.of(routed, claimed));
 
         assertThat(adminTaskService.escalateOverdueSupportTasks(now)).isEqualTo(2);
@@ -329,7 +342,7 @@ class AdminAccountAndTaskServiceTest {
         AdminAccount actor = AdminAccount.builder().id(1L).email("lead@secondhand.local").build();
         AdminAccount next = AdminAccount.builder().id(2L).adminNo("ADM-2026-0002").status(AdminStatus.ACTIVE).build();
         AdminTask task = AdminTask.builder().id(40L).taskNo("TSK-2026-0040").status(AdminTaskStatus.IN_PROGRESS)
-                .priority(AdminTaskPriority.NORMAL).referenceType(AdminTaskService.REF_SUPPORT).referenceId("9")
+                .priority(AdminTaskPriority.NORMAL).referenceType(AdminTaskReferences.REF_SUPPORT).referenceId("9")
                 .assignedAdmin(actor).build();
         when(adminTaskRepository.findById(40L)).thenReturn(Optional.of(task));
         when(adminAccountRepository.findById(2L)).thenReturn(Optional.of(next));
@@ -360,7 +373,7 @@ class AdminAccountAndTaskServiceTest {
                 .status(AdminTaskStatus.OPEN)
                 .priority(AdminTaskPriority.HIGH)
                 .title("Şikayet: Hakaret")
-                .referenceType(AdminTaskService.REF_COMPLAINT)
+                .referenceType(AdminTaskReferences.REF_COMPLAINT)
                 .referenceId("cmp-500")
                 .dueAt(LocalDateTime.now().plusHours(2))
                 .build();

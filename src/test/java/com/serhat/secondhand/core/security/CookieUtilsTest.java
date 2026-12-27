@@ -66,6 +66,8 @@ class CookieUtilsTest {
         Cookie access = response.getCookie(CookieUtils.ACCESS_TOKEN_COOKIE);
         assertThat(access).isNotNull();
         assertThat(access.getPath()).isEqualTo("/");
+        assertThat(response.getHeaders("Set-Cookie"))
+                .anySatisfy(h -> assertThat(h).contains("SameSite=Lax").contains("HttpOnly"));
     }
 
     @Test

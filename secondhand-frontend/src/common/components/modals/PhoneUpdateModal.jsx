@@ -56,7 +56,7 @@ const PhoneUpdateModal = ({ isOpen, formData, handleChange, submit, closeModal, 
             value={formData.password}
             onChange={(e) => handleChange('password', e.target.value)}
             className={inputNormal}
-            placeholder={t('enter_your_password', 'Şifrenizi girin')}
+            placeholder={t('enter_your_password', 'Şifreni gir')}
             required
           />
         </div>

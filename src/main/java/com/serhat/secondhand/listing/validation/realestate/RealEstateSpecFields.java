@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.Locale;
 
 /**
  * The listing fields a real estate type rules over (data/realestate/realestate.json "fields").
@@ -66,6 +67,6 @@ public final class RealEstateSpecFields {
     }
 
     private static String errorCode(String name) {
-        return "REAL_ESTATE_" + name.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toUpperCase(java.util.Locale.ROOT) + "_REQUIRED";
+        return "REAL_ESTATE_" + name.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toUpperCase(Locale.ROOT) + "_REQUIRED";
     }
 }

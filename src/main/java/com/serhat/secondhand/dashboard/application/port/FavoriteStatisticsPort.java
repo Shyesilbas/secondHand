@@ -1,6 +1,7 @@
 package com.serhat.secondhand.dashboard.application.port;
 
 import com.serhat.secondhand.favorite.domain.dto.FavoriteStatsDto;
+import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
 
 import java.util.List;
 import java.util.Map;
@@ -12,6 +13,10 @@ public interface FavoriteStatisticsPort {
 
     Long countByUserId(Long buyerId);
 
-    List<UUID> findListingIdsByUserId(Long userId);
+    /**
+     * The buyer's active favorites that a campaign discounts right now, last added first,
+     * with {@code campaignPrice} and {@code campaignName} filled.
+     */
+    List<ListingDto> findFavoritesOnCampaign(Long userId);
 }
 

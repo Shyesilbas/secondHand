@@ -1,4 +1,7 @@
+import i18n from '../../i18n.js';
 import { activeLocale } from './locale.js';
+
+const TIME_ZONE = 'Europe/Istanbul';
 
 /** Every date on screen is formatted here, in the language on screen. */
 
@@ -32,7 +35,7 @@ export const formatDateTime = (value, locale = activeLocale()) => {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-    timeZone: 'Europe/Istanbul',
+    timeZone: TIME_ZONE,
   });
 };
 
@@ -69,6 +72,35 @@ export const formatLongDate = (value, locale = activeLocale()) => {
     month: 'long',
     day: 'numeric',
   });
+};
+
+/** 14:05 */
+export const formatTime = (value, locale = activeLocale()) => {
+  const d = toDate(value);
+  if (!d) return '';
+  return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TIME_ZONE });
+};
+
+/** 8 Mayıs 2025, 14:05 */
+export const formatLongDateTime = (value, locale = activeLocale()) => {
+  const d = toDate(value);
+  if (!d) return '';
+  const date = d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: TIME_ZONE });
+  return `${date}, ${formatTime(d, locale)}`;
+};
+
+/** 8 May; for chart labels and lists where the year is clear */
+export const formatDayMonth = (value, locale = activeLocale()) => {
+  const d = toDate(value);
+  if (!d) return '';
+  return d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+};
+
+/** Calendar day in the marketplace time zone (YYYY-MM-DD), so grouping does not drift with the browser zone. */
+export const dayKey = (value) => {
+  const d = toDate(value);
+  if (!d) return '';
+  return d.toLocaleDateString('en-CA', { timeZone: TIME_ZONE });
 };
 
 /** Ay + Yıl (örn. Mayıs 2025) */
@@ -126,4 +158,18 @@ export const formatRelativeTime = (value, locale = activeLocale()) => {
   const diffMonth = Math.round(diffDay / 30);
   if (Math.abs(diffMonth) < 12) return rtf.format(diffMonth, 'month');
   return rtf.format(Math.round(diffDay / 365), 'year');
+};
+
+/** Narrow age for dense lists: "5 dk", "3 sa", "2 g", then the day. */
+export const formatCompactAge = (value) => {
+  const d = toDate(value);
+  if (!d) return '';
+  const minutes = Math.floor((Date.now() - d.getTime()) / 60000);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  if (minutes < 1) return i18n.t('time_just_now', 'Az önce');
+  if (minutes < 60) return i18n.t('time_minutes_short', '{{n}} dk', { n: minutes });
+  if (hours < 24) return i18n.t('time_hours_short', '{{n}} sa', { n: hours });
+  if (days < 7) return i18n.t('time_days_short', '{{n}} g', { n: days });
+  return formatDayMonth(d);
 };

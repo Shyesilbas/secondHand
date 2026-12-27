@@ -9,7 +9,7 @@ import com.serhat.secondhand.campaign.repository.projection.CampaignEligibleType
 import com.serhat.secondhand.campaign.repository.projection.CampaignListProjection;
 import com.serhat.secondhand.campaign.validator.CampaignValidator;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -29,7 +29,7 @@ class CampaignServiceListTest {
 
     private final CampaignRepository repository = mock(CampaignRepository.class);
     private final CampaignService service = new CampaignService(
-            repository, mock(IUserService.class), mock(CampaignValidator.class), new CampaignMapper());
+            repository, mock(UserService.class), mock(CampaignValidator.class), new CampaignMapper());
 
     @Test
     void listMyCampaigns_hydratesScopeAndMinQuantityFromBatchQueries() {

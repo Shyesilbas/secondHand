@@ -4,7 +4,7 @@ import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.idempotency.ProcessedKafkaEventRepository;
 import com.serhat.secondhand.escrow.application.EscrowKafkaConsumer;
 import com.serhat.secondhand.escrow.contract.EscrowReleasedKafkaEvent;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.payment.util.PaymentErrorCodes;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.repository.UserRepository;
@@ -21,7 +21,7 @@ import static org.mockito.Mockito.*;
 
 class EscrowKafkaConsumerTest {
 
-    private final IEWalletService walletService = mock(IEWalletService.class);
+    private final EWalletService walletService = mock(EWalletService.class);
     private final UserRepository userRepository = mock(UserRepository.class);
     private final com.serhat.secondhand.user.application.SystemAccountService systemAccountService =
             mock(com.serhat.secondhand.user.application.SystemAccountService.class);

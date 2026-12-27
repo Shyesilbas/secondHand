@@ -1,6 +1,6 @@
 package com.serhat.secondhand.campaign.validator;
 
-import com.serhat.secondhand.pricing.util.DiscountEligibility;
+import com.serhat.secondhand.listing.util.DiscountEligibility;
 import com.serhat.secondhand.campaign.entity.Campaign;
 import com.serhat.secondhand.campaign.entity.CampaignDiscountKind;
 import com.serhat.secondhand.campaign.util.CampaignErrorCodes;
@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Set;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -89,7 +90,7 @@ public class CampaignValidator {
         if (campaign.getEligibleListingIds() == null || campaign.getEligibleListingIds().isEmpty()) {
             return Result.success();
         }
-        Set<java.util.UUID> eligibleIds = campaign.getEligibleListingIds();
+        Set<UUID> eligibleIds = campaign.getEligibleListingIds();
         long totalCount = listingRepository.countByIdIn(eligibleIds);
         if (totalCount != eligibleIds.size()) {
             return Result.error(CampaignErrorCodes.CAMPAIGN_INVALID);

@@ -138,7 +138,7 @@ class ListingSearchServiceEmptyResultTest {
         ListingDto dto = mock(ListingDto.class);
         when(typedDataQuery.getResultList()).thenReturn(List.of(listing));
         when(typedCountQuery.getSingleResult()).thenReturn(1L);
-        when(listingMapper.toDynamicDto(listing)).thenReturn(dto);
+        when(listingMapper.toDynamicDtos(List.of(listing))).thenReturn(List.of(dto));
         when(enrichmentService.enrich(List.of(dto), 42L)).thenReturn(List.of(dto));
 
         // Negative page and oversized page size should be clamped

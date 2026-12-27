@@ -13,12 +13,9 @@ import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.util.ListingBusinessConstants;
 import com.serhat.secondhand.listing.util.ListingErrorCodes;
-import com.serhat.secondhand.review.application.IReviewService;
+import com.serhat.secondhand.review.application.ReviewService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,8 +26,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import com.serhat.secondhand.core.exception.BusinessException;
 
 @Service
+@RequiredArgsConstructor
 @Slf4j
 @Transactional(readOnly = true)
 public class ListingQueryService {
@@ -39,25 +38,10 @@ public class ListingQueryService {
     private final ListingMapper listingMapper;
     private final ListingEnrichmentService enrichmentService;
     private final ListingViewService listingViewService;
-    private final IReviewService reviewService;
-    private final ListingQueryService self;
-    private final com.serhat.secondhand.user.application.UserBlockService userBlockService;
-
-    public ListingQueryService(ListingRepository listingRepository,
-                               ListingMapper listingMapper,
-                               ListingEnrichmentService enrichmentService,
-                               ListingViewService listingViewService,
-                               IReviewService reviewService,
-                               @Lazy ListingQueryService self,
-                               com.serhat.secondhand.user.application.UserBlockService userBlockService) {
-        this.userBlockService = userBlockService;
-        this.listingRepository = listingRepository;
-        this.listingMapper = listingMapper;
-        this.enrichmentService = enrichmentService;
-        this.listingViewService = listingViewService;
-        this.reviewService = reviewService;
-        this.self = self;
-    }
+    private final ReviewService reviewService;
+    private final SellerListingsPageCache sellerListingsPageCache;
+    private final ListingVisibilityPolicy visibilityPolicy;
+    private final SellerListingsCacheVersion sellerListingsCacheVersion;
 
     public Optional<Listing> findById(UUID id) {
         return listingRepository.findById(id);
@@ -70,32 +54,13 @@ public class ListingQueryService {
 
     public Optional<ListingDto> findByIdAsDto(UUID id, Long currentUserId, Long userId) {
         return listingRepository.findByIdWithSeller(id)
-                .filter(listing -> isVisibleToViewer(listing, currentUserId))
+                .filter(listing -> visibilityPolicy.isVisibleTo(listing, currentUserId))
                 .map(listing -> requireNotBlocked(listing, currentUserId))
                 .map(listing -> toDtoWithEnrichment(listing, currentUserId, userId));
     }
 
-    private boolean isVisibleToViewer(Listing listing, Long viewerId) {
-        ListingStatus status = listing.getStatus();
-        if (status == ListingStatus.DELETED) {
-            return false;
-        }
-        if (status != null && status.isPublicBrowsable()) {
-            return true;
-        }
-        return viewerId != null && listing.getSeller() != null && viewerId.equals(listing.getSeller().getId());
-    }
-
-    private boolean isBlockedBetween(Listing listing, Long viewerId) {
-        return viewerId != null && listing.getSeller() != null
-                && userBlockService.isBlockedEitherWay(viewerId, listing.getSeller().getId());
-    }
-
     private Listing requireNotBlocked(Listing listing, Long viewerId) {
-        if (isBlockedBetween(listing, viewerId)) {
-            throw new com.serhat.secondhand.core.exception.BusinessException(
-                    ListingErrorCodes.LISTING_ACCESS_DENIED_BLOCKED);
-        }
+        visibilityPolicy.requireNotBlocked(listing, viewerId);
         return listing;
     }
 
@@ -105,7 +70,7 @@ public class ListingQueryService {
             return Optional.empty();
         }
         return listingRepository.findByListingNoWithSeller(listingNo.trim())
-                .filter(listing -> isVisibleToViewer(listing, currentUserId))
+                .filter(listing -> visibilityPolicy.isVisibleTo(listing, currentUserId))
                 .map(listing -> requireNotBlocked(listing, currentUserId))
                 .map(listing -> toDtoWithEnrichment(listing, currentUserId, userId));
     }
@@ -149,7 +114,7 @@ public class ListingQueryService {
     public List<ListingDto> findByIds(List<UUID> ids, Long userId) {
         if (ids == null || ids.isEmpty()) return List.of();
         if (ids.size() > ListingBusinessConstants.MAX_BULK_LISTING_IDS) {
-            throw new com.serhat.secondhand.core.exception.BusinessException(
+            throw new BusinessException(
                     ListingErrorCodes.BULK_LISTING_LIMIT_EXCEEDED);
         }
         List<UUID> uniqueIds = ids.stream()
@@ -160,18 +125,24 @@ public class ListingQueryService {
             return List.of();
         }
         List<Listing> listings = listingRepository.findAllByIdIn(uniqueIds);
-        List<ListingDto> dtos = listings.stream()
-                .filter(listing -> isVisibleToViewer(listing, userId))
-                .filter(listing -> !isBlockedBetween(listing, userId))
-                .map(listingMapper::toDynamicDto)
-                .collect(Collectors.toList());
-        return enrichList(dtos, userId);
+        List<Listing> visible = listings.stream()
+                .filter(listing -> visibilityPolicy.isVisibleTo(listing, userId))
+                .filter(listing -> !visibilityPolicy.isBlockedBetween(listing, userId))
+                .toList();
+        return enrichmentService.enrich(listingMapper.toDynamicDtos(visible), userId);
     }
 
     public Page<ListingDto> getMyListings(Long userId, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int clampedSize = PageRequests.clampSize(size);
         // Clamp before the cache: the size is part of the cache key.
-        return self.getCachedUserListings(userId, Math.max(page, 0),
-                PageRequests.clampSize(size)).toPage();
+        return sellerListingsPageCache.getOrCompute(
+                userId,
+                sellerListingsCacheVersion.current(userId),
+                safePage,
+                clampedSize,
+                () -> loadUserListingsPage(userId, safePage, clampedSize)
+        ).toPage();
     }
 
     public Page<ListingDto> getMyListings(Long userId, int page, int size, ListingStatus status, ListingType listingType, String title) {
@@ -181,7 +152,7 @@ public class ListingQueryService {
         Pageable pageable = PageRequests.of(page, size,
                 Sort.by(Sort.Direction.DESC, ListingBusinessConstants.LISTING_SORT_PROPERTY_CREATED_AT));
         Page<Listing> listingsPage = listingRepository.findBySellerIdAndFilters(userId, status, listingType, title != null ? title.trim() : null, pageable);
-        return enrichPage(listingsPage.map(listingMapper::toDynamicDto), userId);
+        return toEnrichedPage(listingsPage, userId);
     }
 
     /**
@@ -203,16 +174,13 @@ public class ListingQueryService {
         return getMyListings(userId, page, size, null, null, title);
     }
 
-    @Cacheable(value = "listing:userListings", key = "'listings:' + #userId + ':' + #page + ':' + #size")
-    public CachedPage<ListingDto> getCachedUserListings(Long userId, int page, int size) {
-        log.info("[CACHE MISS] listing:userListings:{} page={}", userId, page);
+    private CachedPage<ListingDto> loadUserListingsPage(Long userId, int page, int size) {
         Pageable pageable = PageRequests.of(page, size,
                 Sort.by(Sort.Direction.DESC, ListingBusinessConstants.LISTING_SORT_PROPERTY_CREATED_AT));
         Page<Listing> listingsPage = listingRepository.findBySellerId(userId, pageable);
 
         // null DTO veya type'ı null DTO cache'e yazılmamalı: polymorphic deserialize patlatır.
-        List<ListingDto> safeContent = listingsPage.getContent().stream()
-                .map(listingMapper::toDynamicDto)
+        List<ListingDto> safeContent = listingMapper.toDynamicDtos(listingsPage.getContent()).stream()
                 .filter(dto -> dto != null && dto.getType() != null)
                 .collect(Collectors.toList());
         Page<ListingDto> sanitizedPage = new PageImpl<>(safeContent, pageable, listingsPage.getTotalElements());
@@ -238,11 +206,12 @@ public class ListingQueryService {
             return Result.error(ListingErrorCodes.INVALID_LISTING_STATUS);
         }
         Page<Listing> listingsPage = listingRepository.findByStatus(status, pageable);
-        return Result.success(enrichPage(listingsPage.map(listingMapper::toDynamicDto), null));
+        return Result.success(toEnrichedPage(listingsPage, null));
     }
 
-    private List<ListingDto> enrichList(List<ListingDto> dtos, Long userId) {
-        return enrichmentService.enrich(dtos, userId);
+    private Page<ListingDto> toEnrichedPage(Page<Listing> page, Long userId) {
+        return new PageImpl<>(enrichmentService.enrich(listingMapper.toDynamicDtos(page.getContent()), userId),
+                page.getPageable(), page.getTotalElements());
     }
 
     private Page<ListingDto> enrichPage(Page<ListingDto> page, Long userId) {

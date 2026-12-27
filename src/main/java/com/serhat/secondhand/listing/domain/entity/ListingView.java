@@ -6,6 +6,7 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "listing_views",
@@ -52,7 +53,7 @@ public class ListingView {
     private String category;
 
     @Column(name = "price_snapshot", precision = 19, scale = 2)
-    private java.math.BigDecimal priceSnapshot;
+    private BigDecimal priceSnapshot;
 
     @Column(name = "viewed_at", nullable = false, updatable = false)
     private LocalDateTime viewedAt;

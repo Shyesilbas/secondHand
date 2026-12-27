@@ -5,6 +5,7 @@ import com.serhat.secondhand.listing.domain.dto.response.common.LookupDto;
 import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import java.util.UUID;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -21,7 +22,7 @@ public class BooksListingDto extends ListingDto {
     private String publisher;
     private String translator;
     /** Catalog edition id; null = seller-declared (unverified) book facts. */
-    private java.util.UUID editionId;
+    private UUID editionId;
     private String coverUrl;
     private String editionSource;
 }

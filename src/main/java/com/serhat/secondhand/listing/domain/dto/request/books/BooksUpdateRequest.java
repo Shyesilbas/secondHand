@@ -4,6 +4,7 @@ import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingUpdate
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.Map;
 
 public record BooksUpdateRequest(
         BaseListingUpdateRequest base,
@@ -21,7 +22,7 @@ public record BooksUpdateRequest(
         Optional<UUID> editionId,
         Optional<String> publisher,
         Optional<String> translator,
-        Optional<java.util.Map<String, Object>> attributes
+        Optional<Map<String, Object>> attributes
 ) {}
 
 

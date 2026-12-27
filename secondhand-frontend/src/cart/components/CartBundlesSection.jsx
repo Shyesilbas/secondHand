@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { formatCurrency } from '../../common/formatters.js';
 import { formatBundleValue } from '../utils/pricedLines.js';
@@ -32,7 +32,7 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
               </div>
               <Link
                 to={ROUTES.USER_PROFILE(a.sellerId)}
-                className="shrink-0 rounded-sm text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="shrink-0 rounded-sm text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover hover:underline focus-ring"
               >
                 {t('view_seller', 'Satıcıyı Gör')}
               </Link>
@@ -55,7 +55,7 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
                         {t('exclusive_bundle_from', 'Özel Paket (Satıcıdan):')}{' '}
                         <Link
                           to={ROUTES.USER_PROFILE(s.sellerId)}
-                          className="rounded-sm font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                          className="rounded-sm font-semibold text-text-primary hover:underline focus-ring"
                         >
                           {s.sellerName || t('seller', 'Satıcı')}
                         </Link>
@@ -64,7 +64,7 @@ const CartBundlesSection = ({ unlockedBundles, pendingBundles, currency }) => {
 
                     <p className="mt-1.5 text-sm text-text-secondary">
                       {t('bundle_progress_label', {
-                        defaultValue: '{{remaining}} ürün daha ekleyin, sepette {{discount}} indirim kazanın.',
+                        defaultValue: '{{remaining}} ürün daha ekle, sepette {{discount}} indirim kazan.',
                         remaining: s.remainingQuantity,
                         discount: discountText,
                       })}

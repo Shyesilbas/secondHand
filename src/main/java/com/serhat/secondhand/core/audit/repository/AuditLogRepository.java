@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -18,28 +17,9 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     List<AuditLog> findByUserEmailOrderByCreatedAtDesc(String userEmail);
 
-    List<AuditLog> findByUserIdOrderByCreatedAtDesc(Long userId);
-
     Page<AuditLog> findByUserEmailOrderByCreatedAtDesc(String userEmail, Pageable pageable);
 
-    Page<AuditLog> findByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
-
     Page<AuditLog> findByEventTypeOrderByCreatedAtDesc(AuditLog.AuditEventType eventType, Pageable pageable);
-
-    @Query("SELECT a FROM AuditLog a WHERE a.createdAt BETWEEN :startDate AND :endDate ORDER BY a.createdAt DESC")
-    Page<AuditLog> findByDateRange(@Param("startDate") LocalDateTime startDate, 
-                                   @Param("endDate") LocalDateTime endDate, 
-                                   Pageable pageable);
-
-    @Query("SELECT COUNT(a) FROM AuditLog a WHERE a.userEmail = :userEmail AND a.eventType = :eventType AND a.createdAt >= :since")
-    Long countFailedAttemptsByUserAndTypeSince(@Param("userEmail") String userEmail, 
-                                               @Param("eventType") AuditLog.AuditEventType eventType, 
-                                               @Param("since") LocalDateTime since);
-
-    @Query("SELECT COUNT(a) FROM AuditLog a WHERE a.ipAddress = :ipAddress AND a.eventType = :eventType AND a.createdAt >= :since")
-    Long countFailedAttemptsByIpAndTypeSince(@Param("ipAddress") String ipAddress, 
-                                             @Param("eventType") AuditLog.AuditEventType eventType, 
-                                             @Param("since") LocalDateTime since);
 
     /** Admin actions whose details carry {@code target=<pattern>}; callers pass the escaped LIKE pattern. */
     @Query("SELECT a FROM AuditLog a WHERE a.eventType = com.serhat.secondhand.core.audit.entity.AuditLog.AuditEventType.ADMIN_ACTION "

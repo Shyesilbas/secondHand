@@ -8,8 +8,8 @@ import { FieldLabel } from '../../common/components/forms/FormPrimitives.jsx';
 import { inputNormal } from '../../common/components/forms/inputStyles.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { useAuraMemory, useUpdateAuraMemory } from '../hooks/useAuraMemory.js';
+import IconButton from '../../common/components/ui/IconButton.jsx';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 const CURRENCIES = ['TRY', 'USD', 'EUR'];
 // Limits of UserMemoryDto.
 const LIMITS = { NAME: 60, INTEREST: 60, INTERESTS: 20, NOTES: 500 };
@@ -55,14 +55,11 @@ const ChipEditor = ({ label, items, addLabel, placeholder, maxItems, onChange })
             className="inline-flex h-10 min-w-0 max-w-full items-center rounded-full bg-background-tertiary pl-4 text-sm font-medium text-text-primary"
           >
             <span className="truncate">{item}</span>
-            <button
-              type="button"
+            <IconButton
+              icon={X}
+              label={t('remove_interest_item', '{{item}} kaldır', { item })}
               onClick={() => onChange(items.filter((i) => i !== item))}
-              aria-label={t('remove_interest_item', '{{item}} kaldır', { item })}
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-tertiary hover:text-text-primary ${FOCUS}`}
-            >
-              <X className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            </button>
+            />
           </span>
         ))}
         {adding ? (
@@ -75,14 +72,14 @@ const ChipEditor = ({ label, items, addLabel, placeholder, maxItems, onChange })
             onBlur={commit}
             placeholder={placeholder}
             aria-label={addLabel}
-            className={`h-10 w-44 rounded-full border border-border bg-background-primary px-4 text-sm text-text-primary placeholder:text-text-muted ${FOCUS}`}
+            className="h-10 w-44 rounded-full border border-border bg-background-primary px-4 text-sm text-text-primary placeholder:text-text-muted focus-ring"
           />
         ) : (
           items.length < maxItems && (
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-dashed border-border-dark px-4 text-sm font-semibold text-text-secondary hover:bg-background-secondary hover:text-text-primary ${FOCUS}`}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-dashed border-border-dark px-4 text-sm font-semibold text-text-secondary hover:bg-background-secondary hover:text-text-primary focus-ring"
             >
               <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
               {addLabel}
@@ -137,7 +134,7 @@ const MemoryForm = ({ memory }) => {
           type="error"
           message={getErrorMessage(
             update.error,
-            t('aura_memory_save_failed', 'Değişiklik kaydedilemedi. Lütfen tekrar dene.'),
+            t('aura_memory_save_failed', 'Değişiklik kaydedilemedi. Tekrar dene.'),
           )}
         />
       )}

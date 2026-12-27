@@ -77,7 +77,7 @@ const PaymentAgreementsSection = ({ acceptedAgreements, onToggle, onRequiredAgre
             <button
               type="button"
               onClick={() => handleAgreementClick(agreement)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded px-2 py-1 text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded px-2 py-1 text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-ring"
             >
               <span>{t('read', 'Oku')}</span>
             </button>

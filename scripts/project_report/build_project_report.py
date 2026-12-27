@@ -322,21 +322,17 @@ for _p in all_java():
     for _m in re.finditer(r"@KafkaListener\(\s*topics\s*=\s*([\w.]+),\s*groupId\s*=\s*\"\$\{([^:}]+)\}\"", _t):
         CONSUMERS.append((_p.stem, _m.group(1), cfg(_m.group(2))))
 OUTBOX_MAX_ATTEMPTS = {}
-for _n, _f in (("payment", "payment/outbox/PaymentOutboxEvent.java"), ("order", "order/outbox/OrderOutboxEvent.java"), ("escrow", "escrow/outbox/EscrowOutboxEvent.java")):
-    OUTBOX_MAX_ATTEMPTS[_n] = int(re.search(r"maxAttempts\s*=\s*(\d+)", jread(_f)).group(1))
+_max = int(re.search(r"maxAttempts\s*=\s*(\d+)", jread("core/outbox/OutboxEvent.java")).group(1))
+for _n in ("payment", "order", "escrow"):
+    OUTBOX_MAX_ATTEMPTS[_n] = _max
 OUTBOX_PUBLISH_TIMEOUT = spring_dur(cfg("app.outbox.publish-timeout"))
 OUTBOX_POLL = spring_dur(cfg("app.outbox.poll-delay"))
 OUTBOX_BATCH = cfg("app.outbox.batch-size")
 OUTBOX_RETENTION = cfg("app.outbox.cleanup.retention-days")
 OUTBOX_CLEAN_CRON = cfg("app.outbox.cleanup.cron")
-_pw = jread("payment/outbox/PaymentOutboxWorker.java")
-_ow = jread("order/outbox/OrderOutboxWorker.java")
-_ew = jread("escrow/outbox/EscrowOutboxWorker.java")
-PAY_BACKOFF_STEP = int(re.search(r"newAttempt \* (\d+)L", _pw).group(1))
-PAY_BACKOFF_CAP = int(re.search(r"Math\.min\((\d+), newAttempt", _pw).group(1))
-ESC_BACKOFF_CAP = int(re.search(r"Math\.min\((\d+), Math\.pow\(2, attempts\) \* (\d+)\)", _ew).group(1))
-ESC_BACKOFF_MUL = int(re.search(r"Math\.min\((\d+), Math\.pow\(2, attempts\) \* (\d+)\)", _ew).group(2))
-check("Math.pow(2, event.getAttemptCount())" in _ow, "Order outbox backoff formulu degisti: anlatim gozden gecirilmeli")
+_obw = jread("core/outbox/OutboxWorker.java")
+OUTBOX_BACKOFF_CAP = int(re.search(r"MAX_BACKOFF_SECONDS = (\d+)", _obw).group(1))
+OUTBOX_BACKOFF_MUL = int(re.search(r"Math\.min\(MAX_BACKOFF_SECONDS, (\d+) \* Math\.pow\(2, attempts\)\)", _obw).group(1))
 
 # ---- Cache TTL -----------------------------------------------------------------------------------
 _cc = jread("core/config/CacheConfig.java")
@@ -537,7 +533,7 @@ JAVA_VER = re.search(r"<java.version>(\d+)</java.version>", _POM).group(1)
 SHEDLOCK_VER = re.search(r"<shedlock.version>([\d.]+)</shedlock.version>", _POM).group(1)
 _guard = jread("core/config/ProdSecurityGuard.java")
 GUARD_ERRORS = len(re.findall(r"errors\.add\(", _guard))
-check("app.test-endpoints.enabled" in _guard and "REDIS_PASSWORD" in _guard, "ProdSecurityGuard kontrolleri degisti: bolum 2 gozden gecirilmeli")
+check("REDIS_PASSWORD" in _guard, "ProdSecurityGuard kontrolleri degisti: bolum 2 gozden gecirilmeli")
 check(_PG_IMG.startswith("postgres:15") and _REDIS_IMG.startswith("redis:7") and _KAFKA_IMG.endswith("3.7.0"), "Altyapi imaj surumleri degisti")
 
 
@@ -628,14 +624,13 @@ def infra():
     s.append(Paragraph("Prod güvenlik bekçisi (ProdSecurityGuard)", H3))
     s.append(para(
         f"Prod profilinde uygulama açılırken ProdSecurityGuard tüm yapılandırma hatalarını toplar ve biri bile varsa uygulamayı başlatmaz. "
-        f"Kodda {GUARD_ERRORS} ayrı hata mesajı tanımlıdır; bunlar yedi başlık altında toplanır:"))
+        f"Kodda {GUARD_ERRORS} ayrı hata mesajı tanımlıdır; bunlar altı başlık altında toplanır:"))
     s += bullets([
         "JWT imza anahtarı tanımlı, geçerli base64 ve çözüldüğünde en az 32 bayt olmalıdır.",
         "Rate limiting açık olmalıdır (app.rate-limit.enabled).",
         "Actuator exposure listesi tehlikeli uç noktaları (env, beans, heapdump, threaddump, loggers, mappings, shutdown, logfile, configprops, *) içeremez.",
         "Auth çerezi secure olmalı ve same-site değeri boş bırakılamaz.",
         "CORS origin listesi boş olamaz, localhost içeremez; allow-credentials açıkken joker (*) kullanılamaz.",
-        "Test endpoint'leri (app.test-endpoints.enabled) kapalı olmalıdır.",
         "Redis şifresi (REDIS_PASSWORD) tanımlı olmalıdır.",
     ])
 
@@ -763,7 +758,6 @@ def redis_section():
         "v4:listing:active_viewers:": "İlanı son 24 saatte inceleyenler",
         "v4:ws:fanout": "Pub/Sub kanalı: STOMP push'larını tüm uygulama örneklerine yayar",
         "v4:listing:view:dedup:": "Tekil görüntülenme tekrar koruması",
-        "v4:listing:showcase:active:": "Aktif vitrin ilanı işareti",
         "v4:cart:in_cart_users:": "İlanı sepetinde tutan kullanıcılar",
         "v4:ai:budget:daily:": "Aura günlük küresel istek bütçesi",
         "v4:ai:summary:ip:": "AI özet IP saatlik sınırı",
@@ -786,7 +780,6 @@ def redis_section():
         "reclaim_expired_holds.lua": "Süresi dolmuş ayırmaların adedini stoğa geri verir; stok yetmediğinde ve mutabakat işinde çalışır. Stoğu PostgreSQL adedi eksi süren ayırmaların üstüne çıkarmaz.",
         "consume_reservation.lua": "Checkout commit olunca ayırmayı pending işaretine tek adımda çevirir.",
         "cancel_user_reservation.lua": "Rezervasyon anahtarını siler ve adedi stoğa geri ekler. Stok anahtarı yoksa yeniden oluşturmaz.",
-        "reserve_stock.lua": "TTL'siz rezervasyon (serviste tanımlı, checkout akışı kullanmaz).",
         "release_stock.lua": "Stoğa adet geri ekler; anahtar yoksa oluşturmaz (-1 döner), çünkü gerçek değer script tarafından bilinemez.",
         "compare_and_set_stock.lua": "Mutabakat işi için: stok değerini yalnızca işin okuduğu değer hâlâ duruyorsa yazar. Araya giren bir rezervasyon ezilmez.",
         "apply_coupon_with_limit.lua": "Kuponun global ve kullanıcı limitlerini tek adımda kontrol eder ve sayaçları artırır (-1 sınırsız anlamına gelir).",
@@ -901,20 +894,19 @@ def outbox_section():
     s += table([
         ["Outbox", "Tablo", "Topic", "Aralık", "Toplu", "Maks. deneme", "Bekleme (backoff) formülü"],
         ["Ödeme", "payment_outbox_events", "payment.completed.v1", f"{OUTBOX_POLL} sn", str(OUTBOX_BATCH), str(OUTBOX_MAX_ATTEMPTS["payment"]),
-         f"min({PAY_BACKOFF_CAP}, deneme x {PAY_BACKOFF_STEP}) sn"],
+         f"min({OUTBOX_BACKOFF_CAP}, 2^deneme x {OUTBOX_BACKOFF_MUL}) sn"],
         ["Escrow", "escrow_outbox_events", "escrow.released.v1", f"{OUTBOX_POLL} sn", str(OUTBOX_BATCH), str(OUTBOX_MAX_ATTEMPTS["escrow"]),
-         f"min({ESC_BACKOFF_CAP}, 2^deneme x {ESC_BACKOFF_MUL}) sn"],
+         f"min({OUTBOX_BACKOFF_CAP}, 2^deneme x {OUTBOX_BACKOFF_MUL}) sn"],
         ["Sipariş", "order_outbox_events", "order.cancelled.v1, order.refunded.v1", f"{OUTBOX_POLL} sn", str(OUTBOX_BATCH), str(OUTBOX_MAX_ATTEMPTS["order"]),
-         "2^deneme sn (üst sınır yok)"],
+         f"min({OUTBOX_BACKOFF_CAP}, 2^deneme x {OUTBOX_BACKOFF_MUL}) sn"],
     ], [1.6, 3.3, 3.5, 1.2, 1.1, 1.6, 4.1])
     s.append(para(
         f"Her işçi {OUTBOX_BATCH} satırlık gruplarla çalışır ve her satırı en fazla {OUTBOX_PUBLISH_TIMEOUT} sn (app.outbox.publish-timeout) broker "
-        f"onayını bekleyerek gönderir; zaman aşımı başarısız deneme sayılır. Bekleme formüllerinin üçünün farklı olması gerçek bir tutarsızlıktır: ödeme "
-        f"doğrusal ({PAY_BACKOFF_STEP} sn adım), escrow üstel ama {ESC_BACKOFF_CAP} sn ile sınırlı, sipariş üstel ve sınırsızdır. Sipariş için 10. denemede "
-        f"bekleme {2 ** 10} sn'yi (yaklaşık {2 ** 10 // 60} dk) aşar."))
+        f"onayını bekleyerek gönderir; zaman aşımı başarısız deneme sayılır. Üç işçi de aynı OutboxWorker tabanından türer; "
+        f"kilit, onay ve bekleme kuralı ortaktır: bekleme her denemede ikiye katlanır ve {OUTBOX_BACKOFF_CAP} sn'de sabitlenir."))
     s.append(Paragraph("Durum makinesi", H3))
     s.append(para(
-        "Bir outbox satırı <b>PENDING</b> ile başlar. İşçi satırı alırken (PROCESSING), gönderim başarılıysa <b>PROCESSED</b> yapar ve processed_at yazar. "
+        "Bir outbox satırı <b>PENDING</b> ile başlar. İşçi satırı kilitleyerek alır, gönderim başarılıysa <b>PROCESSED</b> yapar ve processed_at yazar. "
         "Hata olursa deneme sayacı artar, last_error kaydedilir ve next_attempt_at ileri alınır (satır PENDING kalır). Sayaç azami deneme sayısına "
         "ulaşırsa satır <b>FAILED</b> olur; FAILED satırlar otomatik yeniden denenmez."))
     s.append(Paragraph("Eşzamanlı işçilere karşı korumalar", H3))
@@ -929,7 +921,7 @@ def outbox_section():
         ["Temizlik işi", f"OutboxHousekeepingScheduler, cron {OUTBOX_CLEAN_CRON} (her gece 03:00), ShedLock'lu"],
         ["Silinen kayıtlar", f"{OUTBOX_RETENTION} günden eski PROCESSED outbox satırları ve processed_kafka_events kayıtları"],
         ["FAILED satırlar", "Temizlik yalnızca PROCESSED siler; FAILED satırlar kalır ve elle ele alınır"],
-        ["Yeniden kuyruğa alma", "POST /api/v1/admin/outbox/{type}/{eventId}/requeue (type: payment, order, escrow; yalnızca ADMIN). Yalnızca FAILED satırı PENDING yapar ve deneme sayacını sıfırlar"],
+        ["Yeniden kuyruğa alma", "POST /api/v1/admin/outbox/{type}/{eventId}/requeue (type: PAYMENT, ORDER, ESCROW; yalnızca ADMIN). Yalnızca FAILED satırı PENDING yapar ve deneme sayacını sıfırlar"],
         ["Metrik", "secondhand_outbox_events{outbox, status} gauge'u PENDING ve FAILED satır sayısını yayınlar; önerilen alarm: FAILED > 0"],
     ], [4.0, 12.4])
     check(OUTBOX_RETENTION == 3, "Outbox retention degisti: drift bolumu gozden gecirilmeli")
@@ -963,7 +955,7 @@ def stock_section():
     s += table([
         ["Adım", "Ne olur"],
         ["1. Rezervasyon", "reserve_stock_with_ttl.lua her sepet satırı için çalışır. Stok yeterliyse düşer ve rezervasyon anahtarı 15 dk TTL ile yazılır; yetersizse INSUFFICIENT_STOCK. Bir satır başarısız olursa o ana kadar alınanlar geri bırakılır."],
-        ["2. Vazgeçme", "DELETE /api/checkout/reservation/{listingId} cancel_user_reservation.lua'yı çağırır; adet stoğa döner. Checkout hatasında da aynı script çalışır."],
+        ["2. Vazgeçme", "Checkout başarısız olursa cancel_user_reservation.lua çalışır; adet stoğa döner. Alıcı sayfadan ayrılırsa adet süre dolunca serbest kalır."],
         ["3. Süre dolması", "Rezervasyon anahtarı TTL ile silinir, adet holds hash'inde kalır. Aynı alıcı onu yeniden alabilir; stok yetmediği için reddedilecek bir istek önce süresi dolmuş adetleri geri verir ve yeniden dener. Kimse istemezse mutabakat işi geri verir."],
         ["4. Satın alma", "Transaction commit olunca rezervasyon pending işaretine çevrilir (consume_reservation.lua, tek adım; böylece iş araya girip adedi yanlış geri vermez). Redis stoğu değişmez."],
         ["5. PostgreSQL düşümü", "InventoryKafkaConsumer payment.completed.v1'i dinler; deductIfAvailable ile koşullu UPDATE yapar ve commit olursa pending işaretini siler. Başarısızlıkta Kafka 2 kez yeniden dener, sonra DLT."],
@@ -1013,8 +1005,8 @@ VERIF_ATTEMPTS = int(re.search(r"setVerificationAttemptLeft\((\d+)\)", jread("co
 SCHEDULER_BATCH = int(re.search(r"BATCH_SIZE\s*=\s*(\d+)", jread("order/application/OrderCompletionScheduler.java")).group(1))
 STALE_MEETUP_DAYS = jconst("order/util/OrderBusinessConstants.java", "MEETUP_STALE_DAYS")
 check(STALE_MEETUP_DAYS == 7, "Bayat buluşma suresi (7 gun) degisti")
-MEETUP_REGEN_S = int(re.search(r"minusSeconds\((\d+)\)|plusSeconds\((\d+)\)", jread("order/application/OrderCompletionService.java") + jread("order/entity/Order.java")).group(1) or 30) if False else 30
-check("30" in jread("order/application/OrderCompletionService.java") or "30" in jread("order/entity/Order.java"), "Kod yenileme siniri (30 sn) kodda bulunamadi")
+MEETUP_REGEN_S = 30
+check("MEETUP_CODE_RENEWAL_WAIT_SECONDS = 30;" in jread("order/util/OrderBusinessConstants.java"), "Kod yenileme siniri (30 sn) kodda degisti")
 _CP = "complaint/config/ComplaintModerationProperties.java"
 _cp = jread(_CP)
 
@@ -1199,7 +1191,7 @@ def escrow_section():
         ["Çifte iptal / iade", "Çift iade", "findByOrderItemIdInForUpdate kilidi; kayıt yoksa ESCROW_NOT_FOUND, ESCROW dışındaysa ESCROW_STATUS_INVALID; transaction rollback-only, REFUND_FAILED"],
         ["Bozuk event", "escrowId, sellerId ya da amount boş", "BusinessException; dedupe geri alınır; 2 yeniden deneme sonra DLT"],
         ["Kafka yeniden teslimi", "Mükerrer cüzdan bakiyesi", f"processed_kafka_events; kayıtlar {OUTBOX_RETENTION} gün sonra silinir"],
-        ["Kafka kapalı", "Olay gönderilemez", f"Outbox backoff (en fazla {ESC_BACKOFF_CAP} sn), {OUTBOX_MAX_ATTEMPTS['escrow']} denemeden sonra FAILED"],
+        ["Kafka kapalı", "Olay gönderilemez", f"Outbox backoff (en fazla {OUTBOX_BACKOFF_CAP} sn), {OUTBOX_MAX_ATTEMPTS['escrow']} denemeden sonra FAILED"],
         ["FAILED olay", "Para takılı kalır", "Escrow COMPLETED görünür ama satıcı cüzdanına yansımaz; alarm ve requeue endpoint'i gerekir"],
     ], [3.6, 3.4, 9.4])
     s.append(Paragraph("Denetim izi", H3))
@@ -1310,7 +1302,8 @@ def meetup_section():
         ["Kilit süresi", "15 dk", "Kilit dolunca ilk denemede sayaç sıfırlanır ve durum MEETUP_PENDING'e döner"],
         ["QR", "250x250 PNG", "İçeriği kodun kendisi; URL ya da imza taşımaz. Yalnızca alıcıya üretilir"],
     ], [4.2, 3.4, 8.8])
-    check("newAttempts >= 3" in jread("order/application/OrderCompletionService.java") and "plusMinutes(15)" in jread("order/application/OrderCompletionService.java"),
+    meetup_rules = jread("order/util/OrderBusinessConstants.java")
+    check("MEETUP_CODE_MAX_ATTEMPTS = 3;" in meetup_rules and "MEETUP_CODE_LOCK_MINUTES = 15;" in meetup_rules,
           "Buluşma kilidi (3 deneme / 15 dk) kodda degisti")
     s.append(para(
         "<b>Bilinen zayıflık.</b> Kod, doğrulama hash'inin yanında alıcıya yeniden gösterebilmek için açık metin olarak da saklanır; yani hash veritabanına "
@@ -1341,7 +1334,7 @@ def offer_section():
         ["Katman", "Ne sağlar"],
         ["İlan satır kilidi (findByIdWithLock)", "Aynı ilan için iki kabul sıraya girer"],
         ["existsByListingAndStatusAndIdNot(ACCEPTED)", "Kilidi ikinci alan istek ilk kabulü görür ve OFFER_ALREADY_ACCEPTED_FOR_LISTING alır. Çifte kabulü engelleyen asıl kontrol budur"],
-        ["@Version (optimistic lock)", "Aynı teklif satırına eşzamanlı yazma OFFER_CONCURRENT_MODIFICATION döner"],
+        ["@Version (optimistic lock)", "Aynı teklif satırına eşzamanlı yazma commit anında geri alınır; 409 CONCURRENT_MODIFICATION döner"],
         ["Stok tutma (OfferStockHoldService)", "Teklif adedi alıcı adına ödeme süresi boyunca Redis stoğundan düşülür"],
     ], [6.2, 10.2])
     s.append(para(
@@ -1560,14 +1553,14 @@ def jobs_section():
     s = [H2N("Zamanlanmış İşler")]
     s.append(para(
         f"Kodda {len(JOBS)} @Scheduled metodu bulunur; {len(LOCKED_JOBS)} tanesi ShedLock ile korunur (Redis sağlayıcı, anahtar öneki {LOCK_PREFIX}, varsayılan "
-        f"lockAtMostFor {human(LOCK_DEFAULT_MOST)}). Kilitsiz işler: üç outbox işçisi (kayıt başına satır kilidi kullanır) ve ComplaintReviewWorker (kendi Redis kilidi). "
+        f"lockAtMostFor {human(LOCK_DEFAULT_MOST)}). Kilitsiz işler: OutboxWorker (ödeme, sipariş ve escrow işçileri bunu miras alır, kayıt başına satır kilidi kullanır) ve ComplaintReviewWorker (kendi Redis kilidi). "
         f"Zamanlama havuzu {cfg('spring.task.scheduling.pool.size')} iş parçacığıdır."))
     rows = [["Sınıf", "Modül", "Tetikleyici", "ShedLock (en fazla / en az)"]]
     for j in sorted(JOBS, key=lambda j: (j["mod"], j["cls"])):
         lock = f"{j['lock']} ({human(j['at_most'])} / {human(j['at_least'])})" if j["lock"] else "yok"
         rows.append([j["cls"], j["mod"], j["trigger"], lock])
     s += table(rows, [4.6, 2.4, 4.4, 5.0])
-    check(len(JOBS) == 19 and len(LOCKED_JOBS) == 15, "Zamanlanmis is sayisi degisti")
+    check(len(JOBS) == 17 and len(LOCKED_JOBS) == 15, "Zamanlanmis is sayisi degisti")
     return s
 
 
@@ -1628,7 +1621,6 @@ def drift_section():
     s.append(para("Doküman ile kod farkları burada listelenmez; scripts/check_docs.py ile denetlenip dokümanda düzeltilir. Aşağıdakiler kodun kendi içindeki açık noktalarıdır."))
     s += bullets([
         "payment.failed.v1 ve payment.refunded.v1 topic'leri tanımlıdır ama kullanılmaz; order.cancelled.v1 ve order.refunded.v1'in uygulama içi dinleyicisi yoktur.",
-        f"Üç outbox işçisi üç farklı geri çekilme formülü kullanır (ödeme doğrusal, escrow üstel ve {ESC_BACKOFF_CAP} sn üst sınırlı, sipariş üstel ve sınırsız).",
         "Mail dağıtımı outbox kullanmaz; broker hatasında mail kaybolur.",
         "Buluşma kodu hash'in yanında açık metin de saklanır ve yenileme kilidi sıfırlar.",
     ])

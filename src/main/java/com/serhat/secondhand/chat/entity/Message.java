@@ -8,12 +8,12 @@ import lombok.AllArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "messages",
     indexes = {
         @Index(name = "idx_messages_offer_id", columnList = "offer_id"),
-        @Index(name = "idx_messages_recipient_id", columnList = "recipient_id"),
         @Index(name = "idx_messages_recipient_read", columnList = "recipient_id, is_read"),
         @Index(name = "idx_messages_room_created", columnList = "chat_room_id, created_at"),
         @Index(name = "idx_messages_sender_id", columnList = "sender_id")
@@ -42,7 +42,7 @@ public class Message {
     private Long chatRoomId;
     
     @Column(name = "offer_id")
-    private java.util.UUID offerId;
+    private UUID offerId;
     
     @Enumerated(EnumType.STRING)
     @Column(name = "message_type", nullable = false)

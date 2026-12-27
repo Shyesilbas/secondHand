@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import PageContainer from '@/common/components/layout/PageContainer';
-import { Badge, EmptyState, PageHeader } from '../../common/components/ui/index.js';
+import { EmptyState } from '../../common/components/ui/index.js';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useChat } from '../hooks/useChat.js';
 import ChatWindow from '../components/ChatWindow.jsx';
@@ -11,11 +11,10 @@ import ChatList from '../components/ChatList.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
 
-const ChatPage = ({ embedded = false }) => {
+const ChatPage = () => {
   const { t } = useTranslation();
   const { user } = useAuthState();
   const navigate = useNavigate();
-  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const notification = useNotification();
 
@@ -43,9 +42,6 @@ const ChatPage = ({ embedded = false }) => {
 
   const syncRoomToUrl = useCallback(
     (room) => {
-      if (!location.pathname.startsWith(ROUTES.INBOX)) {
-        return;
-      }
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
@@ -60,7 +56,7 @@ const ChatPage = ({ embedded = false }) => {
         { replace: true },
       );
     },
-    [location.pathname, setSearchParams],
+    [setSearchParams],
   );
 
   useEffect(() => {
@@ -91,7 +87,7 @@ const ChatPage = ({ embedded = false }) => {
   const handleDeleteConversation = (roomId) => {
     notification.showConfirmation(
       t('chat_delete_title', 'Sohbet silinsin mi?'),
-      t('chat_delete_text', 'Bu sohbet ve mesajları listenizden kaldırılacak. Bu işlem geri alınamaz.'),
+      t('chat_delete_text', 'Bu sohbet ve mesajları listenden kaldırılacak. Bu işlem geri alınamaz.'),
       () => {
         if (selectedChatRoom?.id === roomId) {
           handleClearSelection();
@@ -108,20 +104,14 @@ const ChatPage = ({ embedded = false }) => {
         <EmptyState
           icon={MessageCircle}
           title={t('messages', 'Mesajlar')}
-          description={t('please_login_to_see_your_messages', 'Mesajlarınızı görmek için lütfen giriş yapın.')}
+          description={t('please_login_to_see_your_messages', 'Mesajlarını görmek için giriş yap.')}
         />
       </PageContainer>
     );
   }
 
-  const chatShell = (
-    <div
-      className={
-        embedded
-          ? 'flex h-full min-h-0 w-full flex-col overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm'
-          : 'flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border-light bg-background-primary shadow-sm'
-      }
-    >
+  return (
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border border-border-light bg-background-primary">
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:grid lg:grid-cols-12">
         <section
           aria-label={t('conversations', 'Sohbetler')}
@@ -138,7 +128,6 @@ const ChatPage = ({ embedded = false }) => {
             isLoadingRooms={isLoadingRooms}
             selectedChatRoom={selectedChatRoom}
             userId={user?.id}
-            isConnected={isConnected}
             onChatRoomSelect={handleChatRoomSelect}
             onBrowseListings={handleBrowseListings}
             onDeleteConversation={handleDeleteConversation}
@@ -173,38 +162,16 @@ const ChatPage = ({ embedded = false }) => {
             <div className="flex flex-1 items-center justify-center p-6">
               <EmptyState
                 icon={MessageCircle}
-                title={t('select_a_conversation', 'Bir sohbet seçin')}
+                title={t('select_a_conversation', 'Bir sohbet seç')}
                 description={t(
                   'choose_a_chat_from_the_sidebar_to_start_',
-                  'Mesajlaşmaya başlamak için kenar çubuğundan bir sohbet seçin. Görüşmeleriniz burada görünecek.',
+                  'Mesajlaşmaya başlamak için kenar çubuğundan bir sohbet seç. Görüşmelerin burada görünecek.',
                 )}
               />
             </div>
           )}
         </section>
       </div>
-    </div>
-  );
-
-  if (embedded) {
-    return chatShell;
-  }
-
-  return (
-    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-background-page">
-      <PageContainer className="flex min-h-0 flex-1 flex-col py-6">
-        <PageHeader
-          className="mb-6"
-          title={t('messages', 'Mesajlar')}
-          subtitle={t('connect_with_buyers_and_sellers', 'Alıcılar ve satıcılarla bağlantı kurun')}
-          actions={
-            <Badge variant={isConnected ? 'success' : 'neutral'} dot>
-              {isConnected ? t('chat_online', 'Çevrimiçi') : t('chat_offline', 'Çevrimdışı')}
-            </Badge>
-          }
-        />
-        {chatShell}
-      </PageContainer>
     </div>
   );
 };

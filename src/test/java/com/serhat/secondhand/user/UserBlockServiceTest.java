@@ -92,6 +92,14 @@ class UserBlockServiceTest {
     }
 
     @Test
+    void profileStaysReadableForTheOneWhoBlocked() {
+        when(blocks.existsByBlockerIdAndBlockedId(1L, 2L)).thenReturn(true);
+
+        assertThat(service.checkNotBlockedBy(1L, 2L).isSuccess()).isTrue();
+        assertThat(service.checkNotBlockedBy(2L, 1L).getErrorCode()).isEqualTo("USER_BLOCKED_YOU");
+    }
+
+    @Test
     void requireNotBlockedThrowsEitherWay() {
         when(blocks.existsByBlockerIdAndBlockedId(2L, 1L)).thenReturn(true);
         assertThatThrownBy(() -> service.requireNotBlocked(1L, 2L)).isInstanceOf(BusinessException.class);

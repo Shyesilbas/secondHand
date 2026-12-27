@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import { CheckCircle2, Package, Copy, Check, MapPin, Truck, ShieldCheck } from 'lucide-react';
 import { ROUTES } from '../../common/constants/routes.js';
 import { formatCurrency, formatDateTime } from '../../common/formatters.js';
@@ -51,18 +51,18 @@ const OrderSuccessModal = ({
   };
 
   const heading = isMeetup
-    ? t('order_success_meetup_title', 'Buluşma siparişiniz onaylandı')
+    ? t('order_success_meetup_title', 'Buluşma siparişin onaylandı')
     : isCargo
-      ? t('order_success_cargo_title', 'Siparişiniz hazırlanıyor')
-      : t('order_success_generic_title', 'Siparişiniz alındı');
+      ? t('order_success_cargo_title', 'Siparişin hazırlanıyor')
+      : t('order_success_generic_title', 'Siparişin alındı');
   const description = isMeetup
     ? t(
         'order_success_meetup_body',
-        'Ödemeniz güvenli escrow havuzunda güvence altına alındı. Satıcı ile belirlenen noktada görüşebilirsiniz.',
+        'Ödemen güvenli escrow havuzunda güvence altına alındı. Satıcı ile belirlenen noktada görüşebilirsin.',
       )
     : t(
         'order_success_cargo_body',
-        'Ödemeniz alındı ve güvenli havuza aktarıldı. Satıcı ürününüzü kargoya vermek üzere hazırlıyor.',
+        'Ödemen alındı ve güvenli havuza aktarıldı. Satıcı ürününü kargoya vermek üzere hazırlıyor.',
       );
 
   return (
@@ -147,11 +147,11 @@ const OrderSuccessModal = ({
                 <p>
                   {t(
                     'order_success_meetup_pin',
-                    'Satıcı ile buluştuğunuzda ürünü inceleyin. Ürünü sağlam ve tarif edildiği gibi teslim aldıysanız, "Siparişlerim" sayfasındaki 6 haneli doğrulama kodunu satıcıya ileterek satışı onaylayın.',
+                    'Satıcı ile buluştuğunda ürünü incele. Ürünü sağlam ve tarif edildiği gibi teslim aldıysan, "Siparişlerim" sayfasındaki 6 haneli doğrulama kodunu satıcıya ileterek satışı onayla.',
                   )}
                 </p>
                 <p className="text-text-tertiary">
-                  {t('order_success_meetup_deadline', 'Buluşmayı tamamlamak için 4 iş gününüz var.')}
+                  {t('order_success_meetup_deadline', 'Buluşmayı tamamlamak için 4 iş günün var.')}
                 </p>
               </div>
             ) : (
@@ -169,13 +169,13 @@ const OrderSuccessModal = ({
                   </div>
                 ) : (
                   <p className="text-text-tertiary">
-                    {t('order_success_saved_address', 'Kayıtlı teslimat adresinize gönderilecektir.')}
+                    {t('order_success_saved_address', 'Kayıtlı teslimat adresine gönderilecek.')}
                   </p>
                 )}
                 <p className="text-text-tertiary">
                   {t(
                     'order_success_tracking_note',
-                    'Satıcı ürünü kargoya verdiğinde takip numarası sisteme işlenecek ve size SMS/e-posta ile bildirim gönderilecektir.',
+                    'Satıcı ürünü kargoya verdiğinde takip numarası sisteme işlenecek ve sana SMS/e-posta ile bildirim gönderilecek.',
                   )}
                 </p>
               </div>
@@ -252,7 +252,7 @@ const OrderSuccessModal = ({
                   <button
                     type="button"
                     onClick={() => setSelectedAgreement(agreement)}
-                    className="rounded-sm text-left text-text-link underline-offset-2 transition-colors duration-150 hover:text-text-linkHover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                    className="rounded-sm text-left text-text-link underline-offset-2 transition-colors duration-150 hover:text-text-linkHover hover:underline focus-ring"
                   >
                     {agreementLabel(t, agreement.agreementType)}
                   </button>

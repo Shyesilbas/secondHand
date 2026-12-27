@@ -57,6 +57,6 @@ public class AdminBootstrapRunner {
                 .status(AdminStatus.ACTIVE)
                 .build();
         adminAccountRepository.save(admin);
-        log.info("Bootstrapped initial admin account: adminNo={}, email={}", adminNo, admin.getEmail());
+        log.info("Bootstrapped initial admin account: adminNo={}, adminId={}", adminNo, admin.getId());
     }
 }

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
 
 /**
  * Catalog reads for the electronics listing form: a model's specs, official colors and variants, and the
@@ -42,7 +43,7 @@ public class ElectronicCatalogService {
         dto.setName(model.getName());
         dto.setReleaseYear(model.getReleaseYear());
         dto.setSource(model.getSource());
-        dto.setSpecs(new LinkedHashMap<>(model.getSpecs() != null ? model.getSpecs() : java.util.Map.of()));
+        dto.setSpecs(new LinkedHashMap<>(model.getSpecs() != null ? model.getSpecs() : Map.of()));
         if (model.getColors() != null) {
             model.getColors().forEach(c -> {
                 ElectronicModelCatalogDto.ColorDto color = new ElectronicModelCatalogDto.ColorDto();
@@ -62,7 +63,7 @@ public class ElectronicCatalogService {
             variant.setProcessor(v.getProcessor());
             variant.setChipset(v.getChipset());
             variant.setGpuModel(v.getGpuModel());
-            variant.setSpecs(new LinkedHashMap<>(v.getSpecs() != null ? v.getSpecs() : java.util.Map.of()));
+            variant.setSpecs(new LinkedHashMap<>(v.getSpecs() != null ? v.getSpecs() : Map.of()));
             variant.setSource(v.getSource());
             dto.getVariants().add(variant);
         }

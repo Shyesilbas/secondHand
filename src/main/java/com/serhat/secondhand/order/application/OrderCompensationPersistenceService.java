@@ -69,7 +69,7 @@ public class OrderCompensationPersistenceService {
         Listing listing = item.getListing();
         if (listing == null) return;
         ListingType type = item.getListingType();
-        if (type == ListingType.REAL_ESTATE || type == ListingType.VEHICLE) return;
+        if (type != null && type.chargesCreationFee()) return;
         
         // No catch: swallowing here marks the surrounding tx rollback-only and surfaces as UnexpectedRollbackException
         inventoryService.restoreQuantity(listing.getId(), delta);

@@ -1,6 +1,5 @@
 package com.serhat.secondhand.coupon;
 
-import com.serhat.secondhand.cart.repository.CartRepository;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.coupon.application.CouponRedisLimiterService;
 import com.serhat.secondhand.coupon.application.CouponService;
@@ -8,22 +7,20 @@ import com.serhat.secondhand.coupon.dto.ActiveCouponDto;
 import com.serhat.secondhand.coupon.dto.CouponAudienceStatsDto;
 import com.serhat.secondhand.coupon.dto.CouponDto;
 import com.serhat.secondhand.coupon.dto.CreateCouponRequest;
+import com.serhat.secondhand.coupon.dto.UpdateCouponRequest;
 import com.serhat.secondhand.coupon.entity.Coupon;
 import com.serhat.secondhand.coupon.entity.CouponAudience;
 import com.serhat.secondhand.coupon.entity.CouponDiscountKind;
-import com.serhat.secondhand.coupon.entity.CouponRedemption;
 import com.serhat.secondhand.coupon.mapper.CouponMapper;
 import com.serhat.secondhand.coupon.repository.CouponRedemptionRepository;
 import com.serhat.secondhand.coupon.repository.CouponRepository;
 import com.serhat.secondhand.coupon.util.CouponErrorCodes;
 import com.serhat.secondhand.coupon.validator.CouponValidator;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
-import com.serhat.secondhand.offer.application.IOfferService;
+import com.serhat.secondhand.listing.util.DiscountEligibility;
 import com.serhat.secondhand.order.entity.Order;
-import com.serhat.secondhand.payment.entity.PaymentStatus;
-import com.serhat.secondhand.pricing.application.IPricingService;
-import com.serhat.secondhand.pricing.util.DiscountEligibility;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.testsupport.RecordingTransactions;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,10 +54,7 @@ class CouponServiceTest {
     @Mock private CouponRedemptionRepository couponRedemptionRepository;
     @Mock private CouponMapper couponMapper;
     @Mock private CouponValidator couponValidator;
-    @Mock private CartRepository cartRepository;
-    @Mock private IOfferService offerService;
-    @Mock private IPricingService pricingService;
-    @Mock private IUserService userService;
+    @Mock private UserService userService;
     @Mock private UserRepository userRepository;
     @Mock private CouponRedisLimiterService couponRedisLimiterService;
 
@@ -74,9 +68,6 @@ class CouponServiceTest {
                 couponRedemptionRepository,
                 couponMapper,
                 couponValidator,
-                cartRepository,
-                offerService,
-                pricingService,
                 userService,
                 userRepository,
                 couponRedisLimiterService
@@ -215,13 +206,11 @@ class CouponServiceTest {
         when(couponValidator.validateUserEligible(partlyUsed, user)).thenReturn(Result.success());
         when(couponValidator.validateUserEligible(globalGone, user)).thenReturn(Result.success());
         when(couponValidator.validateUserEligible(ineligible, user)).thenReturn(Result.error("x", "COUPON_NOT_APPLICABLE"));
-        when(couponMapper.toActiveDto(exhausted, user)).thenReturn(ActiveCouponDto.builder()
-                .id(exhausted.getId()).code("USED").usageLimitPerUser(2).usageRemainingPerUser(0).build());
-        when(couponMapper.toActiveDto(partlyUsed, user)).thenReturn(ActiveCouponDto.builder()
-                .id(partlyUsed.getId()).code("PARTLY").usageLimitPerUser(2).usageRemainingPerUser(1)
-                .usageLimitGlobal(100).usageRemainingGlobal(99).build());
-        when(couponMapper.toActiveDto(globalGone, user)).thenReturn(ActiveCouponDto.builder()
-                .id(globalGone.getId()).code("GONE").usageLimitGlobal(100).usageRemainingGlobal(0).build());
+        when(couponMapper.toActiveDtos(List.of(exhausted, partlyUsed, globalGone), user)).thenReturn(List.of(
+                ActiveCouponDto.builder().id(exhausted.getId()).code("USED").usageLimitPerUser(2).usageRemainingPerUser(0).build(),
+                ActiveCouponDto.builder().id(partlyUsed.getId()).code("PARTLY").usageLimitPerUser(2).usageRemainingPerUser(1)
+                        .usageLimitGlobal(100).usageRemainingGlobal(99).build(),
+                ActiveCouponDto.builder().id(globalGone.getId()).code("GONE").usageLimitGlobal(100).usageRemainingGlobal(0).build()));
 
         List<ActiveCouponDto> result = couponService.listActiveForUser(7L);
 
@@ -230,11 +219,28 @@ class CouponServiceTest {
 
     @Test
     void audienceStats_returnsFirstOrderEligibleUserCount() {
-        when(userRepository.countUsersNeverCompletedPaidOrder(PaymentStatus.COMPLETED)).thenReturn(42L);
+        when(userRepository.countUsersNeverCompletedPaidOrder()).thenReturn(42L);
 
         Result<CouponAudienceStatsDto> result = couponService.audienceStats(CouponAudience.NEVER_ORDERED_FIRST_ORDER);
 
         assertThat(result.isSuccess()).isTrue();
         assertThat(result.getData().getEligibleUserCount()).isEqualTo(42L);
+    }
+
+    /** The coupon is managed, so a rejected edit was written on commit although the answer was an error. */
+    @Test
+    void rejectedUpdate_rollsBack() {
+        UUID id = UUID.randomUUID();
+        Coupon coupon = Coupon.builder().code("SAVE20").build();
+        when(couponRepository.findById(id)).thenReturn(Optional.of(coupon));
+        when(couponValidator.validateForCreateOrUpdate(coupon))
+                .thenReturn(Result.error(CouponErrorCodes.COUPON_NOT_APPLICABLE));
+        RecordingTransactions transactions = new RecordingTransactions();
+
+        Result<CouponDto> result = transactions.proxy(couponService).update(id, new UpdateCouponRequest());
+
+        assertThat(result.isError()).isTrue();
+        assertThat(transactions.rollbacks()).isEqualTo(1);
+        assertThat(transactions.commits()).isZero();
     }
 }

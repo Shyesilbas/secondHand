@@ -48,7 +48,7 @@ public class AuthController {
     @PublicEndpoint
     @PostMapping("/register")
     public ResponseEntity<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {
-        log.info("Registration request for email: {}", request.getEmail());
+        log.info("Registration request received");
         return ResultResponses.ok(registrationService.register(request));
     }
 
@@ -58,12 +58,12 @@ public class AuthController {
             @Valid @RequestBody LoginRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        log.info("Login request for email: {}", request.email());
+        log.info("Login request received");
         LoginResponse response = loginService.login(request, clientIpResolver.resolve(httpRequest));
 
         setAuthCookies(httpResponse, response);
 
-        log.info("Login successful for user: {}, tokens set in secure cookies", request.email());
+        log.info("Login successful for userId: {}, tokens set in secure cookies", response.getUserId());
         return ResultResponses.ok(Result.success(AuthClientResponse.from(response)));
     }
 
@@ -86,7 +86,7 @@ public class AuthController {
             HttpServletRequest request,
             HttpServletResponse httpResponse) {
         
-        log.info("Logout request for user: {}", authentication.getName());
+        log.info("Logout request received");
         
         String refreshToken = cookieUtils.getRefreshTokenFromCookies(request).orElse(null);
         AuthMessageResponse response = loginService.logout(authentication, refreshToken);
@@ -99,7 +99,7 @@ public class AuthController {
 
         cookieUtils.clearAuthCookies(httpResponse);
 
-        log.info("Logout successful for user: {}, cookies cleared", authentication.getName());
+        log.info("Logout successful, cookies cleared");
         return ResultResponses.ok(Result.success(response));
     }
 
@@ -128,12 +128,12 @@ public class AuthController {
             @Valid @RequestBody OAuthCompleteRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        log.info("Completing OAuth registration for email: {}", request.getEmail());
+        log.info("Completing OAuth registration");
         LoginResponse response = oauthService.completeOAuthRegistration(request, httpRequest);
         
         setAuthCookies(httpResponse, response);
 
-        log.info("OAuth completion successful for user: {}, tokens set in secure cookies", request.getEmail());
+        log.info("OAuth completion successful for userId: {}, tokens set in secure cookies", response.getUserId());
         return ResultResponses.ok(Result.success(AuthClientResponse.from(response)));
     }
 
@@ -144,12 +144,12 @@ public class AuthController {
             HttpServletRequest request,
             HttpServletResponse httpResponse) {
         
-        log.info("Revoke all sessions request for user: {}", authentication.getName());
+        log.info("Revoke all sessions request received");
         AuthMessageResponse response = loginService.revokeAllSessions(authentication, request);
 
         cookieUtils.clearAuthCookies(httpResponse);
 
-        log.info("All sessions revoked for user: {}, cookies cleared", authentication.getName());
+        log.info("All sessions revoked, cookies cleared");
         return ResultResponses.ok(Result.success(response));
     }
 }

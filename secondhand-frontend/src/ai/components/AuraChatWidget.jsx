@@ -13,7 +13,8 @@ import AuraSuggestedListingChips from './AuraSuggestedListingChips.jsx';
 import AuraMessageContent from './AuraMessageContent.jsx';
 import { cacheService } from '../../common/services/cacheService.js';
 import { inputNormal } from '../../common/components/forms/inputStyles.js';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
+import IconButton from '../../common/components/ui/IconButton.jsx';
 
 const PremiumUpgradeModal = lazy(() => import('@/common/components/ui/PremiumUpgradeModal'));
 // The full-page chat replaces the widget; a separate component keeps hook order stable across routes.
@@ -45,7 +46,7 @@ const AuraChatWidgetPanel = () => {
       fallbackToChat: false,
       onLimitExceeded: () => {
         setShowUpgradeModal(true);
-        setUpgradeHint(t('aura_daily_limit_exceeded', 'Günlük Aura AI limitinize ulaştınız.'));
+        setUpgradeHint(t('aura_daily_limit_exceeded', 'Günlük Aura AI limitine ulaştın.'));
       },
     });
   const {
@@ -149,19 +150,12 @@ const AuraChatWidgetPanel = () => {
                   role="switch"
                   aria-checked={agentMode}
                   onClick={() => setAgentMode((v) => !v)}
-                  className={`rounded-sm px-2.5 py-1 text-xs font-semibold transition ${agentMode ? 'bg-accent-teal-50 text-accent-teal-800' : 'text-text-tertiary hover:text-text-primary'}`}
+                  className={`rounded-sm px-2.5 py-1 text-sm font-semibold transition ${agentMode ? 'bg-accent-teal-50 text-accent-teal-800' : 'text-text-tertiary hover:text-text-primary'}`}
                 >
                   {t('agent', 'Agent')}
                 </button>
               ) : null}
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="rounded-full p-2 text-text-tertiary transition-colors hover:bg-background-tertiary hover:text-text-primary"
-                aria-label={t('close')}
-              >
-                <X className="w-4 h-4" strokeWidth={1.5} aria-hidden />
-              </button>
+              <IconButton icon={X} label={t('close')} size="sm" onClick={() => setIsOpen(false)} />
             </div>
           </div>
 

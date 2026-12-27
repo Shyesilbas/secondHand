@@ -12,7 +12,7 @@ import { normalizeArrayResponse } from '../../../common/utils/normalizeArrayResp
 import { useRestrictionFlags } from '../../../complaint/hooks/useComplaints.js';
 import { getListingFavoriteCount } from '../../../favorites/favorites.js';
 import { listingService } from '../../../listing/services/listingService.js';
-import { LISTING_STATUS } from '../../../listing/types/index.js';
+import { listingStatusLabel } from '../../../listing/types/index.js';
 import OrderPhoto from '../../../order/components/shared/OrderPhoto.jsx';
 
 const LISTING_COUNT = 4;
@@ -21,19 +21,10 @@ const TILE =
 
 const ListingTile = ({ listing }) => {
   const { t } = useTranslation();
-  const status = {
-    [LISTING_STATUS.ACTIVE]: t('status_active', 'Aktif'),
-    [LISTING_STATUS.INACTIVE]: t('status_inactive', 'Pasif'),
-    [LISTING_STATUS.SOLD]: t('status_sold', 'Satıldı'),
-    [LISTING_STATUS.PENDING]: t('listing_status_pending', 'Beklemede'),
-    [LISTING_STATUS.DRAFT]: t('status_draft', 'Taslak'),
-  }[listing.status];
+  const status = listingStatusLabel(t, listing.status);
   const favorites = getListingFavoriteCount(listing);
   return (
-    <Link
-      to={ROUTES.LISTING_DETAIL(listing.id)}
-      className="group block min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-    >
+    <Link to={ROUTES.LISTING_DETAIL(listing.id)} className="group block min-w-0 rounded-lg focus-ring">
       <OrderPhoto src={listing.imageUrl} size={480} className="aspect-square w-full rounded-lg" />
       <p className="mt-2.5 text-lg font-bold tabular-nums tracking-tight text-text-primary">
         {formatListingPrice(listing.price, listing.currency)}
@@ -93,7 +84,7 @@ const AccountHubListings = ({ userId }) => {
           {canCreateListings ? (
             <Link
               to={ROUTES.CREATE_LISTING}
-              className={`${TILE} font-bold text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus`}
+              className={`${TILE} font-bold text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-ring`}
             >
               <Plus className="h-7 w-7" strokeWidth={1.5} aria-hidden />
               {t('new_listing', 'Yeni İlan')}

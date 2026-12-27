@@ -8,6 +8,7 @@ import com.serhat.secondhand.user.domain.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
+import com.serhat.secondhand.payment.entity.PaymentStatus;
 
 @Mapper(
     componentModel = "spring",
@@ -45,7 +46,7 @@ public interface PaymentMapper {
                 .processedAt(result.processedAt())
                 .isSuccess(result.success())
                 .idempotencyKey(paymentRequest.idempotencyKey())
-                .status(paymentRequest.status() != null ? paymentRequest.status() : com.serhat.secondhand.payment.entity.PaymentStatus.COMPLETED)
+                .status(paymentRequest.status() != null ? paymentRequest.status() : PaymentStatus.COMPLETED)
                 .orderId(paymentRequest.orderId())
                 .description(paymentRequest.description())
                 .build();

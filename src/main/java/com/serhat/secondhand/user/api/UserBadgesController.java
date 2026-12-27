@@ -1,6 +1,7 @@
 package com.serhat.secondhand.user.api;
 
 import com.serhat.secondhand.user.application.UserBadgeService;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import com.serhat.secondhand.user.domain.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -34,8 +35,8 @@ public class UserBadgesController {
         @ApiResponse(responseCode = "200", description = "Badges retrieved successfully"),
         @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
-    public ResponseEntity<Map<String, Object>> getUserBadges(@AuthenticationPrincipal User currentUser) {
-        log.debug("Fetching aggregated badges for user: {}", currentUser.getEmail());
-        return ResponseEntity.ok(userBadgeService.getUserBadges(currentUser.getId()));
+    public ResponseEntity<Map<String, Object>> getUserBadges(@AuthenticationPrincipal AuthenticatedUser currentUser) {
+        log.debug("Fetching aggregated badges for userId: {}", currentUser.id());
+        return ResponseEntity.ok(userBadgeService.getUserBadges(currentUser.id()));
     }
 }

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Skeleton } from '../../common/components/ui/index.js';
 import { formatForumAuthor } from '../forumConstants.js';
-import { formatForumDateTime } from '../utils/forumDateFormat.js';
+import { formatShortDateTime } from '../../common/utils/dateFormat.js';
 import { CommentComposer } from './CommentComposer.jsx';
 import { VoteControl } from './VoteControl.jsx';
 
@@ -38,7 +38,7 @@ export const CommentItem = ({ comment, depth = 0, childrenMap, reply, onReact })
           <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
             <span className="font-semibold text-text-primary">{authorName}</span>
             <time dateTime={comment.createdAt || undefined} className="tabular-nums text-text-tertiary">
-              {formatForumDateTime(comment.createdAt)}
+              {formatShortDateTime(comment.createdAt)}
             </time>
           </p>
           <p className="mt-1 max-w-prose whitespace-pre-wrap break-words text-base text-text-primary">

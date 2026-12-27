@@ -5,8 +5,6 @@ import { ROUTES } from '../../common/constants/routes.js';
 import { fitCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
 import { formatListingPrice } from '../../common/formatters.js';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
-
 const Photo = ({ url, className }) => (
   <span className={`flex shrink-0 items-center justify-center overflow-hidden bg-secondary-200 ${className}`}>
     {url ? (
@@ -41,7 +39,7 @@ export default function AuraSuggestedListingChips({ listings, tiles = false }) {
         return (
           <li key={l.id} className="min-w-0">
             {tiles ? (
-              <Link to={ROUTES.LISTING_DETAIL(l.id)} className={`group block rounded-lg ${FOCUS}`}>
+              <Link to={ROUTES.LISTING_DETAIL(l.id)} className="group block rounded-lg focus-ring">
                 <Photo url={l.imageUrl} className="aspect-square w-full rounded-lg" />
                 {price && (
                   <span className="mt-2.5 block text-base font-bold tabular-nums text-text-primary">{price}</span>
@@ -52,7 +50,7 @@ export default function AuraSuggestedListingChips({ listings, tiles = false }) {
             ) : (
               <Link
                 to={ROUTES.LISTING_DETAIL(l.id)}
-                className={`group flex items-center gap-3 rounded py-2.5 ${FOCUS}`}
+                className="group flex items-center gap-3 rounded py-2.5 focus-ring"
               >
                 <Photo url={l.imageUrl} className="h-14 w-14 rounded" />
                 <span className="min-w-0 flex-1 text-left">

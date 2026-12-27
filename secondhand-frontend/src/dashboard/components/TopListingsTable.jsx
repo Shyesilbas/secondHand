@@ -21,7 +21,7 @@ const TopListingsTable = ({ listings = [] }) => {
         <li key={listing.listingId}>
           <Link
             to={ROUTES.LISTING_DETAIL(listing.listingId)}
-            className="group flex items-center gap-4 rounded-sm py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="group flex items-center gap-4 rounded-sm py-3 focus-ring"
           >
             <span className="w-4 shrink-0 text-right text-sm tabular-nums text-text-tertiary">{index + 1}</span>
             {listing.mainImageUrl ? (

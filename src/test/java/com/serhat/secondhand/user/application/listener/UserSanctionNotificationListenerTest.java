@@ -5,7 +5,7 @@ import com.serhat.secondhand.email.application.event.EmailEvent;
 import com.serhat.secondhand.email.application.EmailTemplate;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
-import com.serhat.secondhand.notification.application.INotificationService;
+import com.serhat.secondhand.notification.application.NotificationService;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
 import com.serhat.secondhand.user.application.event.UserSanctionChangedEvent;
 import com.serhat.secondhand.user.application.event.UserSanctionChangedEvent.Change;
@@ -32,7 +32,7 @@ class UserSanctionNotificationListenerTest {
 
     private final UserSanctionRepository repo = mock(UserSanctionRepository.class);
     private final EmailEventPublisher emails = mock(EmailEventPublisher.class);
-    private final INotificationService notifications = mock(INotificationService.class);
+    private final NotificationService notifications = mock(NotificationService.class);
     private final NotificationTemplateCatalog templates = mock(NotificationTemplateCatalog.class);
     private final UserSanctionNotificationListener listener =
             new UserSanctionNotificationListener(repo, emails, notifications, templates);

@@ -27,17 +27,18 @@ import java.math.BigDecimal;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
+import com.serhat.secondhand.listing.util.ListingNoGenerator;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
-@org.springframework.transaction.annotation.Transactional
-// Every mutation here changes what the seller's My Listings pages show, so the name-less @CacheEvict
-// methods must clear listing:userListings (cached unfiltered pages) as well as user:profile.
-@org.springframework.cache.annotation.CacheConfig(cacheNames = {"user:profile", ListingCommandService.USER_LISTINGS_CACHE})
+@Transactional
+// Every mutation here changes what the seller's My Listings pages show, so each one drops that seller's cached pages.
+@CacheConfig(cacheNames = SellerListingsCacheVersion.CACHE)
 public class ListingCommandService {
-
-    static final String USER_LISTINGS_CACHE = "listing:userListings";
 
     private final ListingRepository listingRepository;
     private final ApplicationEventPublisher eventPublisher;
@@ -52,7 +53,7 @@ public class ListingCommandService {
             ListingStatus.ACTIVE,
             ListingStatus.INACTIVE);
 
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<Void> publish(UUID listingId, Long userId) {
         Result<Void> restriction = userRestrictionService.check(userId, RestrictedAction.CREATE_LISTING);
         if (restriction.isError()) {
@@ -62,7 +63,7 @@ public class ListingCommandService {
             Listing listing = listingValidationService.findAndValidateOwner(listingId, userId);
             listing.publish();
             listingRepository.save(listing);
-            eventPublisher.publishEvent(new NewListingCreatedEvent(this, listing));
+            eventPublisher.publishEvent(new NewListingCreatedEvent(listing.getId()));
             log.info("Listing {} published", listingId);
             return Result.success();
         } catch (BusinessException e) {
@@ -70,7 +71,7 @@ public class ListingCommandService {
         }
     }
 
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<Void> reactivate(UUID listingId, Long userId) {
         Result<Void> restriction = userRestrictionService.check(userId, RestrictedAction.CREATE_LISTING);
         if (restriction.isError()) {
@@ -87,7 +88,7 @@ public class ListingCommandService {
         }
     }
 
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<Void> deactivate(UUID listingId, Long userId) {
         try {
             Listing listing = listingValidationService.findAndValidateOwner(listingId, userId);
@@ -100,7 +101,7 @@ public class ListingCommandService {
         }
     }
 
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<Void> markAsSold(UUID listingId, Long userId) {
         try {
             Listing listing = listingValidationService.findAndValidateOwner(listingId, userId);
@@ -118,7 +119,7 @@ public class ListingCommandService {
      * belong to the seller and allow the transition, otherwise nothing changes. The entity methods keep the
      * transition rules; a rejected one throws, which rolls back the whole transaction.
      */
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<Void> updateBatchStatus(List<UUID> listingIds, ListingBatchStatusAction action, Long userId) {
         List<UUID> ids = List.copyOf(new LinkedHashSet<>(listingIds));
         if (action == ListingBatchStatusAction.REACTIVATE) {
@@ -147,7 +148,7 @@ public class ListingCommandService {
      * Puts every INACTIVE listing of the seller back on sale in one transaction. Uses the same restriction
      * check and entity transition as a single reactivate; a seller with nothing inactive gets a count of 0.
      */
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<ListingBatchResult> reactivateAllInactive(Long userId) {
         Result<Void> restriction = userRestrictionService.check(userId, RestrictedAction.CREATE_LISTING);
         if (restriction.isError()) {
@@ -161,7 +162,7 @@ public class ListingCommandService {
     }
 
     /** Takes every ACTIVE listing of the seller off sale in one transaction; a count of 0 when none is active. */
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<ListingBatchResult> deactivateAllActive(Long userId) {
         List<Listing> active = listingRepository.findAllOwnedWithStatus(userId, ListingStatus.ACTIVE);
         active.forEach(Listing::deactivate);
@@ -170,7 +171,7 @@ public class ListingCommandService {
         return Result.success(new ListingBatchResult(active.size()));
     }
 
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<Void> deleteListing(UUID listingId, Long userId) {
         try {
             Listing listing = listingValidationService.findAndValidateOwner(listingId, userId);
@@ -183,7 +184,7 @@ public class ListingCommandService {
         }
     }
 
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<UUID> relist(UUID listingId, Long userId) {
         try {
             Listing listing = listingValidationService.findAndValidateOwner(listingId, userId);
@@ -197,7 +198,7 @@ public class ListingCommandService {
 
             // Reset fields for the new listing
             listing.setId(null);
-            listing.setListingNo(com.serhat.secondhand.listing.util.ListingNoGenerator.generate());
+            listing.setListingNo(ListingNoGenerator.generate());
             listing.setStatus(ListingStatus.DRAFT);
             listing.setListingFeePaid(false);
             listing.setVersion(null);
@@ -214,7 +215,7 @@ public class ListingCommandService {
         }
     }
 
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<Void> updateSingleQuantity(UUID listingId, int quantity, Long userId) {
         Listing listing = listingValidationService.findAndValidateOwner(listingId, userId);
         try {
@@ -226,7 +227,7 @@ public class ListingCommandService {
         }
     }
 
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<Void> updateBatchQuantity(List<UUID> listingIds, int quantity, Long userId) {
         if (listingIds == null || listingIds.isEmpty())
             return Result.success();
@@ -248,7 +249,7 @@ public class ListingCommandService {
         return Result.success();
     }
 
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     @TrackPriceChange(reason = "Price updated via quick action")
     public Result<Void> updateSinglePrice(UUID listingId, BigDecimal price, Long userId) {
         Listing listing = listingValidationService.findAndValidateOwner(listingId, userId);
@@ -264,7 +265,7 @@ public class ListingCommandService {
         }
     }
 
-    @org.springframework.cache.annotation.CacheEvict(allEntries = true)
+    @CacheEvict(key = "#userId")
     public Result<Void> updateBatchPrice(List<UUID> listingIds, BigDecimal price, Long userId) {
         if (listingIds == null || listingIds.isEmpty())
             return Result.success();

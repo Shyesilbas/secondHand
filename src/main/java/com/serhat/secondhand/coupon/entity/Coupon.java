@@ -10,6 +10,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -60,7 +61,8 @@ public class Coupon {
     private Integer inactivityDays;
 
     @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "coupon_eligible_users", joinColumns = @JoinColumn(name = "coupon_id"))
+    @CollectionTable(name = "coupon_eligible_users", joinColumns = @JoinColumn(name = "coupon_id"),
+            indexes = @Index(name = "idx_coupon_eligible_users_coupon", columnList = "coupon_id"))
     @Column(name = "user_id", nullable = false)
     @Builder.Default
     private Set<Long> eligibleUserIds = new LinkedHashSet<>();

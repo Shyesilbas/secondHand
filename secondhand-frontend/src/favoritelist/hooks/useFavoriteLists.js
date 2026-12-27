@@ -68,120 +68,36 @@ export const useListsContainingListing = (listingId) => {
   });
 };
 
-export const useCreateFavoriteList = () => {
+/** Every write refreshes all list queries (own lists, profile lists, detail, "contains this listing"). */
+const useListMutation = (mutationFn) => {
   const queryClient = useQueryClient();
   const { showSuccess, showError } = useNotification();
-  const { user } = useAuthState();
-
   return useMutation({
-    mutationFn: (data) => favoriteListService.createList(data),
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.mine(user?.id) });
-      const msg = extractSuccessMessage(res);
-      if (msg) showSuccess(null, msg);
+    mutationFn,
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.all });
+      const message = extractSuccessMessage(response);
+      if (message) showSuccess(null, message);
     },
-    onError: (error) => {
-      handleError(error, showError);
-    },
+    onError: (error) => handleError(error, showError),
   });
 };
 
-export const useUpdateFavoriteList = () => {
-  const queryClient = useQueryClient();
-  const { showSuccess, showError } = useNotification();
-  const { user } = useAuthState();
+export const useCreateFavoriteList = () => useListMutation((data) => favoriteListService.createList(data));
 
-  return useMutation({
-    mutationFn: ({ listId, data }) => favoriteListService.updateList(listId, data),
-    onSuccess: (res, { listId }) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.mine(user?.id) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.ofUser(user?.id) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.detail(listId) });
-      const msg = extractSuccessMessage(res);
-      if (msg) showSuccess(null, msg);
-    },
-    onError: (error) => {
-      handleError(error, showError);
-    },
-  });
-};
+export const useUpdateFavoriteList = () =>
+  useListMutation(({ listId, data }) => favoriteListService.updateList(listId, data));
 
-export const useDeleteFavoriteList = () => {
-  const queryClient = useQueryClient();
-  const { showSuccess, showError } = useNotification();
-  const { user } = useAuthState();
+export const useDeleteFavoriteList = () => useListMutation((listId) => favoriteListService.deleteList(listId));
 
-  return useMutation({
-    mutationFn: (listId) => favoriteListService.deleteList(listId),
-    onSuccess: (res, listId) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.mine(user?.id) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.ofUser(user?.id) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.detail(listId) });
-      const msg = extractSuccessMessage(res);
-      if (msg) showSuccess(null, msg);
-    },
-    onError: (error) => {
-      handleError(error, showError);
-    },
-  });
-};
+export const useAddItemToList = () =>
+  useListMutation(({ listId, listingId, note }) => favoriteListService.addItemToList(listId, listingId, note));
 
-export const useAddItemToList = () => {
-  const queryClient = useQueryClient();
-  const { showError } = useNotification();
-  const { user } = useAuthState();
+export const useRemoveItemFromList = () =>
+  useListMutation(({ listId, listingId }) => favoriteListService.removeItemFromList(listId, listingId));
 
-  return useMutation({
-    mutationFn: ({ listId, listingId, note }) => favoriteListService.addItemToList(listId, listingId, note),
-    onSuccess: (_, { listingId }) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.mine(user?.id) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.ofUser(user?.id) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.containing(listingId) });
-      // Success message backend'den Result.message ile gelebilir, burada ekstra mesaj göstermemek de yeterli
-    },
-    onError: (error) => {
-      handleError(error, showError);
-    },
-  });
-};
-
-export const useRemoveItemFromList = () => {
-  const queryClient = useQueryClient();
-  const { showError } = useNotification();
-  const { user } = useAuthState();
-
-  return useMutation({
-    mutationFn: ({ listId, listingId }) => favoriteListService.removeItemFromList(listId, listingId),
-    onSuccess: (_, { listingId }) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.mine(user?.id) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.ofUser(user?.id) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.containing(listingId) });
-      // Success toast backend message'e bırakılabilir veya sessiz geçilebilir
-    },
-    onError: (error) => {
-      handleError(error, showError);
-    },
-  });
-};
-
-export const useLikeFavoriteList = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (listId) => favoriteListService.likeList(listId),
-    onSuccess: (_, listId) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.detail(listId) });
-    },
-  });
-};
-
-export const useUnlikeFavoriteList = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (listId) => favoriteListService.unlikeList(listId),
-    onSuccess: (_, listId) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.favoriteLists.detail(listId) });
-    },
-  });
-};
+/** `mutate({ listId, liked })`: `liked` is the state the user wants. */
+export const useToggleListLike = () =>
+  useListMutation(({ listId, liked }) =>
+    liked ? favoriteListService.likeList(listId) : favoriteListService.unlikeList(listId),
+  );

@@ -60,6 +60,8 @@ export const ROUTES = {
   REVIEWS_RECEIVED: (userId) => `/reviews/received/${userId}`,
   REVIEWS_GIVEN: (userId) => `/reviews/given/${userId}`,
   MY_SHOWCASES: '/my-showcases',
+  /** Every active showcase, public */
+  SHOWCASES: '/showcases',
   /** Seller-owned listing discounts (≠ platform checkout coupons) */
   SELLER_CAMPAIGNS: '/selling/campaigns',
   /** Platform/admin coupons usable at checkout — GET /coupons/active */

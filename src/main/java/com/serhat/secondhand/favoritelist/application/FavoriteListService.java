@@ -1,5 +1,6 @@
 package com.serhat.secondhand.favoritelist.application;
 
+import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.favoritelist.config.FavoriteListConfig;
 import com.serhat.secondhand.favoritelist.dto.*;
@@ -13,7 +14,7 @@ import com.serhat.secondhand.favoritelist.repository.FavoriteListRepository;
 import com.serhat.secondhand.favoritelist.util.FavoriteListErrorCodes;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,12 +38,12 @@ public class FavoriteListService {
     private final FavoriteListLikeRepository favoriteListLikeRepository;
     private final ListingRepository listingRepository;
     private final FavoriteListMapper favoriteListMapper;
-    private final IUserService userService;
+    private final UserService userService;
     private final FavoriteListConfig favoriteListConfig;
 
     public Result<FavoriteListDto> createList(Long userId, CreateFavoriteListRequest request) {
         Result<User> currentUserResult = getUserOrError(userId);
-        if (currentUserResult.isError()) return Result.error(currentUserResult.getMessage(), currentUserResult.getErrorCode());
+        if (currentUserResult.isError()) return currentUserResult.propagateError();
         User currentUser = currentUserResult.getData();
 
         long userListCount = favoriteListRepository.countByOwner(currentUser);
@@ -65,26 +66,27 @@ public class FavoriteListService {
         try {
             favoriteList = favoriteListRepository.save(favoriteList);
         } catch (DataIntegrityViolationException ex) {
-            return Result.error(FavoriteListErrorCodes.FAVORITE_LIST_NAME_EXISTS);
+            // A parallel request won the unique key. The transaction can no longer commit, so throw.
+            throw new BusinessException(FavoriteListErrorCodes.FAVORITE_LIST_NAME_EXISTS);
         }
         log.info("User {} created favorite list: {}", currentUser.getId(), favoriteList.getId());
 
-        return Result.success(favoriteListMapper.toDto(favoriteList, currentUser));
+        return Result.success(favoriteListMapper.toDto(favoriteList, currentUser.getId()));
     }
 
     public Result<FavoriteListDto> updateList(Long userId, Long listId, UpdateFavoriteListRequest request) {
         Result<User> currentUserResult = getUserOrError(userId);
-        if (currentUserResult.isError()) return Result.error(currentUserResult.getMessage(), currentUserResult.getErrorCode());
+        if (currentUserResult.isError()) return currentUserResult.propagateError();
         User currentUser = currentUserResult.getData();
         Result<FavoriteList> listResult = getListOrThrow(listId);
         if (listResult.isError()) {
-            return Result.error(listResult.getMessage(), listResult.getErrorCode());
+            return listResult.propagateError();
         }
 
         FavoriteList favoriteList = listResult.getData();
         Result<Void> ownershipResult = validateOwnership(favoriteList, currentUser.getId());
         if (ownershipResult.isError()) {
-            return Result.error(ownershipResult.getMessage(), ownershipResult.getErrorCode());
+            return ownershipResult.propagateError();
         }
 
         if (request.getName() != null && !request.getName().equals(favoriteList.getName())) {
@@ -109,13 +111,13 @@ public class FavoriteListService {
         favoriteList = favoriteListRepository.save(favoriteList);
         log.info("User {} updated favorite list: {}", currentUser.getId(), listId);
 
-        return Result.success(favoriteListMapper.toDto(favoriteList, currentUser));
+        return Result.success(favoriteListMapper.toDto(favoriteList, currentUser.getId()));
     }
 
     public Result<Void> deleteList(Long userId, Long listId) {
         Result<FavoriteList> listResult = getListOrThrow(listId);
         if (listResult.isError()) {
-            return Result.error(listResult.getMessage(), listResult.getErrorCode());
+            return listResult.propagateError();
         }
 
         FavoriteList favoriteList = listResult.getData();
@@ -130,7 +132,7 @@ public class FavoriteListService {
     }
 
     @Transactional(readOnly = true)
-    public Result<FavoriteListDto> getListById(Long listId, User currentUser) {
+    public Result<FavoriteListDto> getListById(Long listId, Long currentUserId) {
         FavoriteList favoriteList = favoriteListRepository.findByIdWithDetails(listId)
                 .orElse(null);
 
@@ -138,11 +140,11 @@ public class FavoriteListService {
             return Result.error(FavoriteListErrorCodes.FAVORITE_LIST_NOT_FOUND);
         }
 
-        if (!favoriteList.isPublic() && (currentUser == null || !favoriteList.getOwner().getId().equals(currentUser.getId()))) {
+        if (!favoriteList.isPublic() && (currentUserId == null || !favoriteList.getOwner().getId().equals(currentUserId))) {
             return Result.error(FavoriteListErrorCodes.FAVORITE_LIST_PRIVATE);
         }
 
-        return Result.success(favoriteListMapper.toDto(favoriteList, currentUser));
+        return Result.success(favoriteListMapper.toDto(favoriteList, currentUserId));
     }
 
     @Transactional(readOnly = true)
@@ -159,25 +161,19 @@ public class FavoriteListService {
             .map(favoriteListMapper::toSummaryDto);
     }
 
-    @Transactional(readOnly = true)
-    public Page<FavoriteListSummaryDto> getPopularLists(Pageable pageable) {
-        return favoriteListRepository.findPopularPublicListSummaries(pageable)
-            .map(favoriteListMapper::toSummaryDto);
-    }
-
     public Result<FavoriteListItemDto> addItemToList(Long userId, Long listId, AddToListRequest request) {
         Result<User> currentUserResult = getUserOrError(userId);
-        if (currentUserResult.isError()) return Result.error(currentUserResult.getMessage(), currentUserResult.getErrorCode());
+        if (currentUserResult.isError()) return currentUserResult.propagateError();
         User currentUser = currentUserResult.getData();
         Result<FavoriteList> listResult = getListOrThrow(listId);
         if (listResult.isError()) {
-            return Result.error(listResult.getMessage(), listResult.getErrorCode());
+            return listResult.propagateError();
         }
 
         FavoriteList favoriteList = listResult.getData();
         Result<Void> ownershipResult = validateOwnership(favoriteList, currentUser.getId());
         if (ownershipResult.isError()) {
-            return Result.error(ownershipResult.getMessage(), ownershipResult.getErrorCode());
+            return ownershipResult.propagateError();
         }
 
         long itemCount = favoriteListItemRepository.countByFavoriteList(favoriteList);
@@ -205,7 +201,8 @@ public class FavoriteListService {
         try {
             item = favoriteListItemRepository.save(item);
         } catch (DataIntegrityViolationException ex) {
-            return Result.error(FavoriteListErrorCodes.ITEM_ALREADY_IN_LIST);
+            // A parallel request won the unique key. The transaction can no longer commit, so throw.
+            throw new BusinessException(FavoriteListErrorCodes.ITEM_ALREADY_IN_LIST);
         }
         log.info("User {} added listing {} to list {}", currentUser.getId(), request.getListingId(), listId);
 
@@ -215,7 +212,7 @@ public class FavoriteListService {
     public Result<Void> removeItemFromList(Long userId, Long listId, UUID listingId) {
         Result<FavoriteList> listResult = getListOrThrow(listId);
         if (listResult.isError()) {
-            return Result.error(listResult.getMessage(), listResult.getErrorCode());
+            return listResult.propagateError();
         }
 
         FavoriteList favoriteList = listResult.getData();
@@ -239,13 +236,13 @@ public class FavoriteListService {
     public Result<Void> likeList(Long userId, Long listId) {
         Result<FavoriteList> listResult = getListOrThrow(listId);
         if (listResult.isError()) {
-            return Result.error(listResult.getMessage(), listResult.getErrorCode());
+            return listResult.propagateError();
         }
 
         FavoriteList favoriteList = listResult.getData();
 
         Result<User> currentUserResult = getUserOrError(userId);
-        if (currentUserResult.isError()) return Result.error(currentUserResult.getMessage(), currentUserResult.getErrorCode());
+        if (currentUserResult.isError()) return currentUserResult.propagateError();
         User currentUser = currentUserResult.getData();
 
         if (!favoriteList.isPublic()) {
@@ -268,7 +265,8 @@ public class FavoriteListService {
         try {
             favoriteListLikeRepository.save(like);
         } catch (DataIntegrityViolationException ex) {
-            return Result.error(FavoriteListErrorCodes.ALREADY_LIKED);
+            // A parallel request won the unique key. The transaction can no longer commit, so throw.
+            throw new BusinessException(FavoriteListErrorCodes.ALREADY_LIKED);
         }
         log.info("User {} liked list {}", currentUser.getId(), listId);
         return Result.success();
@@ -277,13 +275,13 @@ public class FavoriteListService {
     public Result<Void> unlikeList(Long userId, Long listId) {
         Result<FavoriteList> listResult = getListOrThrow(listId);
         if (listResult.isError()) {
-            return Result.error(listResult.getMessage(), listResult.getErrorCode());
+            return listResult.propagateError();
         }
 
         FavoriteList favoriteList = listResult.getData();
 
         Result<User> currentUserResult = getUserOrError(userId);
-        if (currentUserResult.isError()) return Result.error(currentUserResult.getMessage(), currentUserResult.getErrorCode());
+        if (currentUserResult.isError()) return currentUserResult.propagateError();
         User currentUser = currentUserResult.getData();
 
         FavoriteListLike like = favoriteListLikeRepository.findByFavoriteListAndUser(favoriteList, currentUser)
@@ -325,7 +323,7 @@ public class FavoriteListService {
     private Result<User> getUserOrError(Long userId) {
         var userResult = userService.findById(userId);
         if (userResult.isError()) {
-            return Result.error(userResult.getMessage(), userResult.getErrorCode());
+            return userResult.propagateError();
         }
         return Result.success(userResult.getData());
     }

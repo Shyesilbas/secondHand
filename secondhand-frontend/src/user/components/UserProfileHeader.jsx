@@ -1,19 +1,17 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Award, Ban, Flag, MoreHorizontal, Pencil, ShieldCheck, Star } from 'lucide-react';
 import ContactSellerButton from '../../chat/components/ContactSellerButton.jsx';
 import ComplaintButton from '../../complaint/components/ComplaintButton.jsx';
 import { FollowButton, FollowStats } from '../../follow/index.js';
 import { formatDate } from '../../common/formatters.js';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { Menu, MenuItem } from '../../common/components/ui/Menu.jsx';
+import IconButton from '../../common/components/ui/IconButton.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
 import { formatNumber } from '../../common/utils/locale.js';
 import { useBlockUser } from '../hooks/useBlocking.js';
-
-const MENU_ITEM =
-  'flex min-h-10 cursor-pointer items-center gap-2.5 rounded px-3 text-sm font-medium text-text-primary outline-none data-[disabled]:cursor-not-allowed data-[highlighted]:bg-background-secondary data-[disabled]:text-text-tertiary';
 
 const formatRating = (value) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -101,37 +99,24 @@ const MemberMenu = ({ user, fullName }) => {
   return (
     <ComplaintButton targetUserId={user.id} targetUserName={fullName} targetUser={user}>
       {(openReport) => (
-        <DropdownMenu.Root modal={false}>
-          <DropdownMenu.Trigger asChild>
-            <button
-              type="button"
-              aria-label={t('listing_card_menu', 'Diğer işlemler')}
-              className={`${buttonClasses('secondary', 'lg')} w-11 !px-0`}
-            >
-              <MoreHorizontal className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-            </button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content
-              align="end"
-              sideOffset={6}
-              className="z-tooltip min-w-52 rounded-md border border-border bg-background-primary p-1.5 shadow-md"
-            >
-              <DropdownMenu.Item className={MENU_ITEM} onSelect={openReport}>
-                <Flag className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
-                {t('report', 'Şikayet Et')}
-              </DropdownMenu.Item>
-              <DropdownMenu.Item
-                className={MENU_ITEM}
-                disabled={blockMutation.isPending}
-                onSelect={() => blockMutation.mutate(user.id)}
-              >
-                <Ban className="h-4 w-4 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
-                {t('block_user', 'Kullanıcıyı engelle')}
-              </DropdownMenu.Item>
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+        <Menu
+          className="min-w-52"
+          trigger={
+            <IconButton
+              icon={MoreHorizontal}
+              variant="secondary"
+              size="lg"
+              label={t('listing_card_menu', 'Diğer işlemler')}
+            />
+          }
+        >
+          <MenuItem icon={Flag} opensDialog onSelect={openReport}>
+            {t('report', 'Şikayet Et')}
+          </MenuItem>
+          <MenuItem icon={Ban} disabled={blockMutation.isPending} onSelect={() => blockMutation.mutate(user.id)}>
+            {t('block_user', 'Kullanıcıyı engelle')}
+          </MenuItem>
+        </Menu>
       )}
     </ComplaintButton>
   );

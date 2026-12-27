@@ -23,6 +23,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.Collections;
+import java.util.Random;
+import java.util.Set;
 
 /**
  * Builds realistic vehicle listings from catalog versions that carry every fact the type requires (fuel, gearbox,
@@ -37,7 +40,7 @@ class VehicleListingGenerator {
     private final VehicleListingService vehicleListingService;
     private final ListingAttributeCatalogService attributeCatalogService;
 
-    private static final java.util.Set<String> MODERN_OPTIONS = java.util.Set.of("APPLE_CARPLAY_ANDROID_AUTO", "CAMERA_360",
+    private static final Set<String> MODERN_OPTIONS = Set.of("APPLE_CARPLAY_ANDROID_AUTO", "CAMERA_360",
             "ADAPTIVE_CRUISE", "LANE_ASSIST", "BLIND_SPOT", "DIGITAL_COCKPIT", "PANORAMIC_ROOF");
     private static final Map<String, Integer> ANNUAL_KM = Map.of("CAR", 15_000, "COMMERCIAL", 28_000, "MOTORCYCLE", 5_000);
 
@@ -173,7 +176,7 @@ class VehicleListingGenerator {
         AttributeDefinitionDto damage = defs.get("damageMap");
         if (damage != null && random.chance(Math.min(0.75, 0.25 + age * 0.05))) {
             List<String> parts = new ArrayList<>(values(damage, ListingAttributeOption.GROUP_KEY));
-            java.util.Collections.shuffle(parts, new java.util.Random(random.between(0, Integer.MAX_VALUE - 1)));
+            Collections.shuffle(parts, new Random(random.between(0, Integer.MAX_VALUE - 1)));
             Map<String, String> map = new LinkedHashMap<>();
             int n = random.between(1, 4);
             for (String part : parts.subList(0, Math.min(n, parts.size()))) {
@@ -216,7 +219,7 @@ class VehicleListingGenerator {
                     .filter(o -> ListingAttributeOption.GROUP_VALUE.equals(o.getGroup()))
                     .filter(o -> year >= 2016 || !MODERN_OPTIONS.contains(o.getValue()))
                     .collect(Collectors.toCollection(ArrayList::new));
-            java.util.Collections.shuffle(all, new java.util.Random(random.between(0, Integer.MAX_VALUE - 1)));
+            Collections.shuffle(all, new Random(random.between(0, Integer.MAX_VALUE - 1)));
             List<AttributeOptionDto> picked = all.subList(0, Math.min(all.size(), random.between(0, 5)));
             if (!picked.isEmpty()) {
                 attrs.put("options", picked.stream().map(AttributeOptionDto::getValue).toList());

@@ -12,10 +12,7 @@ const AgreementsSection = ({ agreements, acceptedAgreements, onToggle, onRead, e
       <div>
         <h3 className="text-sm font-semibold text-text-primary">{t('agreements', 'Sözleşmeler')}</h3>
         <p className="mt-0.5 text-sm text-text-secondary">
-          {t(
-            'you_must_accept_all_agreements_below_to_',
-            'Devam etmek için aşağıdaki tüm sözleşmeleri onaylamalısınız.',
-          )}
+          {t('you_must_accept_all_agreements_below_to_', 'Devam etmek için aşağıdaki tüm sözleşmeleri onaylamalısın.')}
         </p>
       </div>
 

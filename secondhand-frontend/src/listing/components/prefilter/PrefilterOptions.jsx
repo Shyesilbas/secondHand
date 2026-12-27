@@ -10,7 +10,6 @@ const LETTERS_MIN = 40;
 const MIN_AVG_GROUP_SIZE = 2;
 // A longer letter group may continue in the next column.
 const KEEP_TOGETHER_MAX = 12;
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 
 const groupByLetter = (options) => {
   const groups = new Map();
@@ -36,7 +35,7 @@ const PrefilterOptions = ({ options, total, selectedValue, onPick }) => {
               type="button"
               aria-pressed={isSelected(option)}
               onClick={() => onPick(optionId(option))}
-              className={`group flex min-h-20 w-full items-center gap-5 rounded py-4 text-left ${FOCUS}`}
+              className="group flex min-h-20 w-full items-center gap-5 rounded py-4 text-left focus-ring"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-lg font-semibold tracking-tight text-text-primary">
@@ -76,7 +75,7 @@ const PrefilterOptions = ({ options, total, selectedValue, onPick }) => {
                     type="button"
                     aria-pressed={isSelected(option)}
                     onClick={() => onPick(optionId(option))}
-                    className={`flex min-h-10 w-full items-center justify-between gap-2 rounded text-left text-base hover:text-text-link ${FOCUS} ${isSelected(option) ? 'font-bold text-accent-teal-800' : 'font-semibold text-text-primary'}`}
+                    className={`flex min-h-10 w-full items-center justify-between gap-2 rounded text-left text-base hover:text-text-link focus-ring ${isSelected(option) ? 'font-bold text-accent-teal-800' : 'font-semibold text-text-primary'}`}
                   >
                     <span className="min-w-0 break-words">{optionLabel(option)}</span>
                     {isSelected(option) && <Check className="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden />}

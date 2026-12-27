@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
-import { Button, ErrorState, Skeleton } from '../../common/components/ui/index.js';
+import { Button, ErrorState, Skeleton, IconButton } from '../../common/components/ui/index.js';
 import { SelectPill } from '../../common/components/ui/PillControls.jsx';
 import { useLoginPrompt } from '../../auth/hooks/useLoginPrompt.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { formatNumber } from '../../common/utils/locale.js';
 import { FORUM_THREAD_STATUS_OPTIONS, FORUM_THREAD_STATUSES } from '../forumConstants.js';
-import { formatForumDateTime } from '../utils/forumDateFormat.js';
+import { formatShortDateTime } from '../../common/utils/dateFormat.js';
 import { CommentComposer } from './CommentComposer.jsx';
 import { CommentItem, CommentSkeleton } from './CommentItem.jsx';
 import { ThreadMeta } from './ThreadMeta.jsx';
@@ -62,15 +62,13 @@ const OwnerActions = ({ thread, onChangeStatus, onDelete }) => {
           </option>
         ))}
       </SelectPill>
-      <Button
+      <IconButton
+        icon={Trash2}
+        label={t('forum_delete_thread', 'Konuyu sil')}
         variant="danger"
         size="lg"
-        className="w-11 !px-0"
         onClick={confirmDelete}
-        aria-label={t('forum_delete_thread', 'Konuyu sil')}
-      >
-        <Trash2 className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-      </Button>
+      />
     </div>
   );
 };
@@ -107,7 +105,7 @@ export const ThreadDetail = ({ forum, currentUserId }) => {
 
   return (
     <article>
-      <ThreadMeta thread={thread} date={formatForumDateTime(thread.createdAt)} />
+      <ThreadMeta thread={thread} date={formatShortDateTime(thread.createdAt)} />
       <h2 className="mt-1.5 break-words text-2xl font-bold tracking-tight text-text-primary">
         {thread.title || t('forum_untitled', 'Başlıksız konu')}
       </h2>

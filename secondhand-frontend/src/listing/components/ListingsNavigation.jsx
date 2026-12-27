@@ -3,6 +3,7 @@ import { Search, SlidersHorizontal, X } from 'lucide-react';
 import PageHeader from '../../common/components/ui/PageHeader.jsx';
 import Button from '../../common/components/ui/Button.jsx';
 import { formatNumber } from '../../common/utils/locale.js';
+import IconButton from '../../common/components/ui/IconButton.jsx';
 
 /**
  * Title, result count and page actions, then one toolbar row. `tools` are the filter chips and the sort control.
@@ -52,14 +53,7 @@ const ListingsNavigation = ({
               className="block h-10 w-full rounded-full border border-transparent bg-background-tertiary pl-11 pr-11 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:border-border-focus focus:bg-background-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
             />
             {term ? (
-              <button
-                type="button"
-                aria-label={t('clear')}
-                onClick={() => clear?.()}
-                className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center rounded-full text-text-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-              >
-                <X className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              </button>
+              <IconButton icon={X} label={t('clear')} onClick={() => clear?.()} className="absolute right-0 top-0" />
             ) : null}
           </div>
         ) : null}

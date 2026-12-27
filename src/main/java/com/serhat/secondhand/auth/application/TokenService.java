@@ -1,5 +1,6 @@
 package com.serhat.secondhand.auth.application;
 
+import com.serhat.secondhand.core.util.Hashing;
 import com.serhat.secondhand.auth.domain.entity.Token;
 import com.serhat.secondhand.auth.domain.entity.enums.TokenStatus;
 import com.serhat.secondhand.auth.domain.entity.enums.TokenType;
@@ -13,13 +14,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import java.time.Duration;
 
 @RequiredArgsConstructor
 @Service
 @Slf4j
 public class TokenService {
 
-    private static final java.time.Duration EXPIRED_TOKEN_RETENTION = java.time.Duration.ofDays(7);
+    private static final Duration EXPIRED_TOKEN_RETENTION = Duration.ofDays(7);
 
     private final TokenRepository tokenRepository;
 
@@ -46,7 +48,7 @@ public class TokenService {
         }
 
         Token savedToken = tokenRepository.save(token);
-        log.info("Token saved - Type: {}, User: {}", tokenType, user.getUsername());
+        log.info("Token saved - Type: {}, userId: {}", tokenType, user.getId());
         return savedToken;
     }
 
@@ -59,7 +61,7 @@ public class TokenService {
     public void revokeStoredToken(Token token) {
         token.setTokenStatus(TokenStatus.REVOKED);
         tokenRepository.save(token);
-        log.info("Token revoked - Type: {}, User: {}", token.getTokenType(), token.getUser().getUsername());
+        log.info("Token revoked - Type: {}, userId: {}", token.getTokenType(), token.getUser().getId());
     }
 
     /**
@@ -79,7 +81,7 @@ public class TokenService {
                 TokenStatus.REVOKED
         );
         if (revokedCount > 0) {
-            log.info("Revoked {} active tokens for user: {}", revokedCount, user.getUsername());
+            log.info("Revoked {} active tokens for userId: {}", revokedCount, user.getId());
         }
     }
 
@@ -137,15 +139,6 @@ public class TokenService {
      * signed JWTs with enough entropy that an unsalted hash is sufficient (V38 hashed the old rows).
      */
     static String hash(String tokenValue) {
-        if (tokenValue == null) {
-            return null;
-        }
-        try {
-            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(tokenValue.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return java.util.HexFormat.of().formatHex(digest);
-        } catch (java.security.NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 not available", e);
-        }
+        return tokenValue == null ? null : Hashing.sha256Hex(tokenValue);
     }
 }

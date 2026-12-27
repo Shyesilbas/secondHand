@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.common;
 
+import com.serhat.secondhand.core.util.Hashing;
 import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.listing.domain.dto.response.listing.ListingViewStatsDto;
 import com.serhat.secondhand.listing.domain.entity.Listing;
@@ -7,7 +8,7 @@ import com.serhat.secondhand.listing.domain.entity.ListingView;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingViewRepository;
 import com.serhat.secondhand.listing.util.ListingBusinessConstants;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,12 +19,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import com.serhat.secondhand.core.exception.BusinessException;
+import com.serhat.secondhand.listing.util.ListingErrorCodes;
+import java.time.temporal.ChronoUnit;
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Range;
+import org.springframework.data.redis.core.RedisCallback;
 
 @Service
 @RequiredArgsConstructor
@@ -32,7 +37,7 @@ public class ListingViewService {
 
     private final ListingViewRepository listingViewRepository;
     private final ListingRepository listingRepository;
-    private final IUserService userService;
+    private final UserService userService;
     private final StringRedisTemplate redisTemplate;
 
     static final String RANGE_KEY = "#startDate.truncatedTo(T(java.time.temporal.ChronoUnit).MINUTES) + ':' + "
@@ -106,7 +111,7 @@ public class ListingViewService {
 
             listingViewRepository.save(view);
 
-        } catch (org.springframework.dao.DataAccessException e) {
+        } catch (DataAccessException e) {
             log.error("Database error tracking view for listing {}: {}", listingId, e.getMessage());
         } catch (Exception e) {
             log.error("Unexpected error tracking view for listing {}: {}", listingId, e.getMessage());
@@ -117,16 +122,16 @@ public class ListingViewService {
     // Dates are part of the key (truncated to the minute so the "now" default still hits within a minute).
     @Cacheable(value = "listing:views:seller", key = "#sellerId + ':' + " + RANGE_KEY)
     public ListingViewStatsDto getAggregatedViewStatisticsForSeller(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
-        List<Object[]> stats = listingViewRepository.getAggregatedStats(sellerId, startDate, endDate);
+        var stats = listingViewRepository.getAggregatedStats(sellerId, startDate, endDate);
 
-        Object[] result = stats.get(0);
-        long totalViews = result[0] != null ? (long) result[0] : 0L;
-        long uniqueViews = result[1] != null ? (long) result[1] : 0L;
+        var result = stats.isEmpty() ? null : stats.get(0);
+        long totalViews = result != null && result.getTotalViews() != null ? result.getTotalViews() : 0L;
+        long uniqueViews = result != null && result.getUniqueViews() != null ? result.getUniqueViews() : 0L;
 
         return ListingViewStatsDto.builder()
                 .totalViews(totalViews)
                 .uniqueViews(uniqueViews)
-                .periodDays((int) java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate) + 1)
+                .periodDays((int) ChronoUnit.DAYS.between(startDate, endDate) + 1)
                 .viewsByDate(new HashMap<>())
                 .build();
     }
@@ -136,21 +141,8 @@ public class ListingViewService {
         return (ipHash == null || ipHash.isEmpty()) ? null : "ip:" + ipHash;
     }
 
-    private String hashIpAddress(String ipAddress) {
-        if (ipAddress == null || ipAddress.isEmpty()) return "";
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(ipAddress.getBytes(StandardCharsets.UTF_8));
-            StringBuilder hexString = new StringBuilder();
-            for (byte b : hash) {
-                String hex = Integer.toHexString(0xff & b);
-                if (hex.length() == 1) hexString.append('0');
-                hexString.append(hex);
-            }
-            return hexString.toString();
-        } catch (NoSuchAlgorithmException e) {
-            return "";
-        }
+    private static String hashIpAddress(String ipAddress) {
+        return ipAddress == null || ipAddress.isEmpty() ? "" : Hashing.sha256Hex(ipAddress);
     }
 
     private String truncateUserAgent(String userAgent) {
@@ -160,45 +152,31 @@ public class ListingViewService {
         return userAgent.substring(0, ListingBusinessConstants.MAX_USER_AGENT_LENGTH);
     }
 
-    @Transactional(readOnly = true)
-    // The requester is part of the key: the cache runs before the ownership check, so a key without it would hand
-    // the owner's cached statistics to anyone. Only the owner ever produces an entry under their own id.
-    @Cacheable(value = "listing:views:listing", key = "#listingId + ':' + #requesterId + ':' + " + RANGE_KEY)
-    public ListingViewStatsDto getViewStatisticsForOwner(UUID listingId, Long requesterId,
-                                                        LocalDateTime startDate, LocalDateTime endDate) {
-        Long sellerId = listingRepository.findSellerIdById(listingId)
-                .orElseThrow(() -> new com.serhat.secondhand.core.exception.BusinessException(
-                        com.serhat.secondhand.listing.util.ListingErrorCodes.LISTING_NOT_FOUND));
-        if (requesterId == null || !requesterId.equals(sellerId)) {
-            throw new com.serhat.secondhand.core.exception.BusinessException(
-                    com.serhat.secondhand.listing.util.ListingErrorCodes.NOT_LISTING_OWNER);
-        }
-        return getViewStatistics(listingId, startDate, endDate);
-    }
-
     public ListingViewStatsDto getViewStatistics(UUID listingId, LocalDateTime startDate, LocalDateTime endDate) {
         if (!listingRepository.existsById(listingId)) {
-            throw new com.serhat.secondhand.core.exception.BusinessException(
-                com.serhat.secondhand.listing.util.ListingErrorCodes.LISTING_NOT_FOUND);
+            throw new BusinessException(
+                ListingErrorCodes.LISTING_NOT_FOUND);
         }
 
-        int periodDays = (int) java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate) + 1;
+        int periodDays = (int) ChronoUnit.DAYS.between(startDate, endDate) + 1;
         long totalViews = listingViewRepository.countByListingId(listingId);
         
-        List<Object[]> stats = listingViewRepository.getViewStatisticsWithDailyBreakdown(listingId, startDate, endDate);
+        var stats = listingViewRepository.getViewStatisticsWithDailyBreakdown(listingId, startDate, endDate);
         
         long uniqueViews = 0;
         Map<LocalDate, Long> viewsByDate = new HashMap<>();
         
         if (!stats.isEmpty()) {
-            for (Object[] row : stats) {
-                Long uniqueCount = ((Number) row[1]).longValue();
+            for (var row : stats) {
+                long uniqueCount = row.getUniqueViews() != null ? row.getUniqueViews() : 0L;
                 if (uniqueCount > uniqueViews) {
                     uniqueViews = uniqueCount;
                 }
-                LocalDate date = row[2] instanceof java.sql.Date ? ((java.sql.Date) row[2]).toLocalDate() : (LocalDate) row[2];
-                Long dailyCount = ((Number) row[3]).longValue();
-                viewsByDate.put(date, dailyCount);
+                LocalDate date = row.getViewDate();
+                long dailyCount = row.getDailyCount() != null ? row.getDailyCount() : 0L;
+                if (date != null) {
+                    viewsByDate.put(date, dailyCount);
+                }
             }
         }
         if (uniqueViews == 0 && totalViews > 0) {
@@ -232,11 +210,11 @@ public class ListingViewService {
     public Map<UUID, Integer> getActiveViewerCounts(List<UUID> listingIds) {
         if (listingIds == null || listingIds.isEmpty()) return Collections.emptyMap();
         long twentyFourHoursAgo = System.currentTimeMillis() - (24L * 60L * 60L * 1000L);
-        org.springframework.data.domain.Range<Double> scoreRange =
-                org.springframework.data.domain.Range.closed((double) twentyFourHoursAgo, Double.POSITIVE_INFINITY);
+        Range<Double> scoreRange =
+                Range.closed((double) twentyFourHoursAgo, Double.POSITIVE_INFINITY);
         try {
             List<Object> results = redisTemplate.executePipelined(
-                    (org.springframework.data.redis.core.RedisCallback<Object>) connection -> {
+                    (RedisCallback<Object>) connection -> {
                         for (UUID id : listingIds) {
                             byte[] rawKey = RedisKeys.listingActiveViewers(id).getBytes(StandardCharsets.UTF_8);
                             connection.zSetCommands().zCount(rawKey, scoreRange);

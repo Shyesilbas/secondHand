@@ -25,7 +25,7 @@ const FilterChipGroup = ({ label, enumKey, value = [], onChange, multiple = true
           <button
             type="button"
             onClick={handleClear}
-            className="text-xs text-text-tertiary hover:text-text-secondary font-medium transition-colors"
+            className="text-sm text-text-tertiary hover:text-text-secondary font-medium transition-colors"
           >
             {t('clear')}
           </button>

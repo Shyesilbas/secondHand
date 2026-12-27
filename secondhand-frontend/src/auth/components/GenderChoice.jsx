@@ -39,7 +39,7 @@ const GenderChoice = ({ options = [], loading = false, value, onChange, error })
           })}
         </div>
       )}
-      {error && <p className="mt-1.5 text-xs text-status-error-text">{error}</p>}
+      {error && <p className="mt-1.5 text-sm text-status-error-text">{error}</p>}
     </fieldset>
   );
 };

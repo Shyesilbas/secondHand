@@ -37,7 +37,7 @@ const AddressList = memo(({ isActive }) => {
       try {
         await addAddress(addressData);
         setShowAddAddress(false);
-        showSuccess(t('address_added_title', 'Adres Eklendi'), t('address_added_desc', 'Adresiniz başarıyla eklendi.'));
+        showSuccess(t('address_added_title', 'Adres Eklendi'), t('address_added_desc', 'Adresin başarıyla eklendi.'));
       } catch (err) {
         logger.error('Failed to add address:', err);
         setAddError(t('failed_to_add_address', 'Adres eklenirken bir hata oluştu.'));
@@ -58,7 +58,7 @@ const AddressList = memo(({ isActive }) => {
         setSelectedAddress(null);
         showSuccess(
           t('address_updated_title', 'Adres Güncellendi'),
-          t('address_updated_desc', 'Adresiniz başarıyla güncellendi.'),
+          t('address_updated_desc', 'Adresin başarıyla güncellendi.'),
         );
       } catch (err) {
         logger.error('Failed to update address:', err);
@@ -93,13 +93,13 @@ const AddressList = memo(({ isActive }) => {
     (addressId) => {
       showConfirmation(
         t('delete_address_title', 'Adresi Sil'),
-        t('delete_address_confirm', 'Bu adresi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.'),
+        t('delete_address_confirm', 'Bu adresi silmek istediğine emin misin? Bu işlem geri alınamaz.'),
         async () => {
           try {
             await deleteAddress(addressId);
             showSuccess(
               t('address_deleted_title', 'Adres Silindi'),
-              t('address_deleted_desc', 'Adresiniz başarıyla silindi.'),
+              t('address_deleted_desc', 'Adresin başarıyla silindi.'),
             );
           } catch (err) {
             logger.error('Failed to delete address:', err);
@@ -173,7 +173,7 @@ const AddressList = memo(({ isActive }) => {
         <EmptyState
           icon={MapPin}
           title={t('no_addresses_found', 'Kayıtlı adres bulunamadı')}
-          description={t('no_addresses_found_add_your_first_addres', 'Adres bulunamadı. İlk adresinizi ekleyin!')}
+          description={t('no_addresses_found_add_your_first_addres', 'Adres bulunamadı. İlk adresini ekle!')}
           primaryAction={{
             label: t('add_address', 'Adres Ekle'),
             onClick: handleAddClick,

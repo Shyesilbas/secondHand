@@ -209,7 +209,7 @@ public class WebSocketSecurityConfig implements WebSocketMessageBrokerConfigurer
             Claims claims = jwtUtils.parseClaims(token);
             Long userId = JwtUtils.userIdFrom(claims);
             if (userId == null || accessRevocationService.isRevoked(userId, claims.getIssuedAt(), claims.getId())) {
-                log.warn("Rejecting WebSocket CONNECT with revoked token for {}", username);
+                log.warn("Rejecting WebSocket CONNECT with revoked token for userId={}", userId);
                 throw new MessageDeliveryException("WebSocket token revoked");
             }
             Map<String, Object> sessionAttrs = accessor.getSessionAttributes();
@@ -225,7 +225,7 @@ public class WebSocketSecurityConfig implements WebSocketMessageBrokerConfigurer
                     userDetails.getAuthorities()
             );
             accessor.setUser(authentication);
-            log.info("WebSocket authenticated user: {}", username);
+            log.info("WebSocket authenticated userId={}", userId);
         } catch (MessageDeliveryException e) {
             throw e;
         } catch (Exception e) {

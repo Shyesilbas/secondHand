@@ -1,7 +1,7 @@
 package com.serhat.secondhand.order.application;
 
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.escrow.application.EscrowService;
+import com.serhat.secondhand.order.application.port.OrderEscrowPort;
 import com.serhat.secondhand.order.application.event.OrderCancellationCause;
 import com.serhat.secondhand.order.application.event.OrderCancelledEvent;
 import com.serhat.secondhand.order.contract.OrderCancelledKafkaEvent;
@@ -32,7 +32,7 @@ class OrderCancellationServiceRestrictedSellerTest {
 
     private final OrderItemCompensationPlanner planner = mock(OrderItemCompensationPlanner.class);
     private final OrderCompensationPersistenceService persistence = mock(OrderCompensationPersistenceService.class);
-    private final EscrowService escrow = mock(EscrowService.class);
+    private final OrderEscrowPort escrow = mock(OrderEscrowPort.class);
     private final OrderMapper mapper = mock(OrderMapper.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final OrderOutboxService outbox = mock(OrderOutboxService.class);
@@ -64,7 +64,7 @@ class OrderCancellationServiceRestrictedSellerTest {
         when(planner.buildCancellationPlan(any(), any()))
                 .thenReturn(new OrderItemCompensationPlanner.CancellationPlan(List.of(record), BigDecimal.TEN));
         when(escrow.cancel(any(), any())).thenReturn(Result.success());
-        when(planner.areAllItemsCancelled(order)).thenReturn(true);
+        when(planner.isFullyCompensated(order)).thenReturn(true);
         when(persistence.saveOrderAndReload(order)).thenReturn(Result.success(order));
         when(mapper.toDto(order)).thenReturn(new OrderDto());
 
@@ -109,7 +109,7 @@ class OrderCancellationServiceRestrictedSellerTest {
         when(planner.buildCancellationPlan(any(), any()))
                 .thenReturn(new OrderItemCompensationPlanner.CancellationPlan(List.of(record), BigDecimal.TEN));
         when(escrow.cancel(any(), any())).thenReturn(Result.success());
-        when(planner.areAllItemsCancelled(order)).thenReturn(true);
+        when(planner.isFullyCompensated(order)).thenReturn(true);
         when(persistence.saveOrderAndReload(order)).thenReturn(Result.success(order));
         when(mapper.toDto(order)).thenReturn(new OrderDto());
 

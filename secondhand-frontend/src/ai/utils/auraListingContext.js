@@ -1,3 +1,4 @@
+import { listingPricing } from '../../listing/utils/listingPricing.js';
 import { LISTING_TYPES, LISTING_STATUS } from '../../listing/types/index.js';
 import { formatPrice, parsePrice } from '../../common/formatters.js';
 
@@ -14,7 +15,6 @@ const STATUS_LABELS = {
   [LISTING_STATUS.ACTIVE]: 'Active',
   [LISTING_STATUS.INACTIVE]: 'Inactive',
   [LISTING_STATUS.SOLD]: 'Sold',
-  [LISTING_STATUS.PENDING]: 'Pending',
   [LISTING_STATUS.DRAFT]: 'Draft',
 };
 
@@ -188,7 +188,7 @@ function sportsContextLines(listing) {
 
 export function buildAuraListingSessionContext(listing) {
   if (!listing) return null;
-  const effectivePrice = listing.campaignPrice ?? listing.price;
+  const effectivePrice = listingPricing(listing).currentPrice;
   const priceLine = formatListingPriceLabel(effectivePrice, listing.currency);
   const typeStr = listingTypeLabel(listing.type);
   const statusStr = listingStatusLabel(listing.status);

@@ -73,4 +73,6 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 ## 5. Formatting
 
 - **Phone:** `phoneFormatter.js` (Turkish mobile format).
-- **Dates and numbers:** `dateFormat.js` and `formatNumber` follow the active language; `formatCurrency` takes the currency of the record.
+- **Mutations:** a save is a `useMutation`; refreshes and messages that must happen even if the dialog was closed go in the hook's own `onSuccess`, not in the `mutate` call. `App.jsx` sets `networkMode: 'always'`, so a payment pressed while offline fails at once instead of being sent later.
+- **Menus:** `Menu`, `MenuItem` and `MenuSeparator` (`components/ui/Menu.jsx`) for every dropdown; an item that opens a dialog sets `opensDialog`.
+- **Dates and numbers:** `dateFormat.js` and `formatNumber` follow the active language; `formatCurrency` takes the currency of the record. ESLint rejects `toLocaleDateString` and `toLocaleTimeString` elsewhere.

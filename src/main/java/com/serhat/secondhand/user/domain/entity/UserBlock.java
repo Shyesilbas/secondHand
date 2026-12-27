@@ -15,8 +15,7 @@ import java.time.LocalDateTime;
         @UniqueConstraint(name = "uq_user_blocks_pair", columnNames = {"blocker_id", "blocked_id"})
     },
     indexes = {
-        @Index(name = "idx_user_blocks_blocked", columnList = "blocked_id"),
-        @Index(name = "idx_user_blocks_blocker", columnList = "blocker_id")
+        @Index(name = "idx_user_blocks_blocked", columnList = "blocked_id")
     })
 @Getter
 @Setter

@@ -67,7 +67,8 @@ public class Campaign {
     private BigDecimal value;
 
     @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "campaign_eligible_types", joinColumns = @JoinColumn(name = "campaign_id"))
+    @CollectionTable(name = "campaign_eligible_types", joinColumns = @JoinColumn(name = "campaign_id"),
+            indexes = @Index(name = "idx_campaign_eligible_types_campaign", columnList = "campaign_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "listing_type")
     private Set<ListingType> eligibleTypes;

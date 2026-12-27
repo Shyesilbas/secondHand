@@ -4,7 +4,7 @@ import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.idempotency.ProcessedKafkaEventRepository;
 import com.serhat.secondhand.user.application.SystemAccountService;
 import com.serhat.secondhand.escrow.contract.EscrowReleasedKafkaEvent;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.payment.util.PaymentErrorCodes;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.repository.UserRepository;
@@ -13,13 +13,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class EscrowKafkaConsumer {
 
-    private final IEWalletService walletService;
+    private final EWalletService walletService;
     private final UserRepository userRepository;
     private final SystemAccountService systemAccountService;
     private final ProcessedKafkaEventRepository processedKafkaEventRepository;
@@ -57,8 +58,8 @@ public class EscrowKafkaConsumer {
             });
             walletService.creditWalletQuietly(seller, event.amount());
             settleSystemAccount(event);
-            log.info("Successfully credited {} to seller {} wallet asynchronously via Kafka.",
-                    event.amount(), seller.getEmail());
+            log.info("Successfully credited {} to sellerId {} wallet asynchronously via Kafka.",
+                    event.amount(), seller.getId());
         } catch (RuntimeException ex) {
             log.error("Failed to credit seller wallet for escrowId: {}, sellerId: {}",
                     event.escrowId(), event.sellerId(), ex);
@@ -71,10 +72,10 @@ public class EscrowKafkaConsumer {
      * commission and debited the coupon subsidy in one signed move. It may go negative; the payout never waits for it.
      */
     private void settleSystemAccount(EscrowReleasedKafkaEvent event) {
-        java.math.BigDecimal commission = event.commissionAmount() != null ? event.commissionAmount() : java.math.BigDecimal.ZERO;
-        java.math.BigDecimal subsidy = event.platformSubsidy() != null ? event.platformSubsidy() : java.math.BigDecimal.ZERO;
-        java.math.BigDecimal shipping = event.shippingDeduction() != null ? event.shippingDeduction() : java.math.BigDecimal.ZERO;
-        java.math.BigDecimal net = commission.add(shipping).subtract(subsidy);
+        BigDecimal commission = event.commissionAmount() != null ? event.commissionAmount() : BigDecimal.ZERO;
+        BigDecimal subsidy = event.platformSubsidy() != null ? event.platformSubsidy() : BigDecimal.ZERO;
+        BigDecimal shipping = event.shippingDeduction() != null ? event.shippingDeduction() : BigDecimal.ZERO;
+        BigDecimal net = commission.add(shipping).subtract(subsidy);
         if (net.signum() != 0) {
             walletService.creditWalletQuietly(systemAccountService.getSystemUser(), net);
             log.info("System account settled {} for escrowId={} (commission {}, shipping {}, coupon subsidy {}).",

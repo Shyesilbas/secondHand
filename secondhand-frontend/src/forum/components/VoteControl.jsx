@@ -3,8 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { formatNumber } from '../../common/utils/locale.js';
 import { FORUM_REACTIONS } from '../forumConstants.js';
 
-const BUTTON =
-  'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+const BUTTON = 'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-150 focus-ring';
 const ACTIVE = 'bg-text-primary text-background-primary';
 const IDLE = 'text-text-secondary hover:bg-secondary-200 hover:text-text-primary';
 

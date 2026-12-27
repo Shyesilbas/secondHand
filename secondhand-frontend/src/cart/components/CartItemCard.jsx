@@ -4,7 +4,7 @@ import { Minus, Plus, Star, X } from 'lucide-react';
 import { formatCurrency } from '../../common/formatters.js';
 import { useUserReviewStats } from '../../reviews/hooks/useReviews.js';
 import { ROUTES } from '../../common/constants/routes.js';
-import { Button } from '../../common/components/ui/index.js';
+import { IconButton } from '../../common/components/ui/index.js';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import { fitCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
 import { hasCampaignOnLine } from '../utils/pricedLines.js';
@@ -64,10 +64,7 @@ const CartItemCard = ({
         {/* Thumbnail */}
         <div className="relative shrink-0">
           {detailUrl ? (
-            <Link
-              to={detailUrl}
-              className="block overflow-hidden rounded-lg bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-            >
+            <Link to={detailUrl} className="block overflow-hidden rounded-lg bg-secondary-200 focus-ring">
               {item.listing?.imageUrl ? (
                 <img
                   src={fitCloudinaryUrl(item.listing.imageUrl, { width: 288, height: 288 })}
@@ -106,7 +103,7 @@ const CartItemCard = ({
                 {detailUrl ? (
                   <Link
                     to={detailUrl}
-                    className="line-clamp-2 text-base font-semibold sm:text-lg text-text-primary transition-colors duration-150 hover:text-text-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                    className="line-clamp-2 text-base font-semibold sm:text-lg text-text-primary transition-colors duration-150 hover:text-text-link focus-ring"
                   >
                     {item.listing?.title}
                   </Link>
@@ -147,19 +144,16 @@ const CartItemCard = ({
               </div>
 
               {/* Remove button */}
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleRemove}
-                disabled={isRemoving}
-                className="-mr-2 -mt-1 !h-10 !w-10 shrink-0"
-                aria-label={t('remove_item_from_cart', {
+              <IconButton
+                icon={X}
+                label={t('remove_item_from_cart', {
                   defaultValue: '{{title}} ürününü sepetten kaldır',
                   title: itemTitle,
                 })}
-              >
-                <X className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-              </Button>
+                onClick={handleRemove}
+                disabled={isRemoving}
+                className="-mr-2 -mt-1"
+              />
             </div>
 
             {(isLowStock || hasCampaign) && (
@@ -182,36 +176,32 @@ const CartItemCard = ({
           <div className="mt-3 flex flex-wrap items-end justify-between gap-3 pt-1">
             {/* Quantity Stepper */}
             <div className="inline-flex h-10 items-center rounded-full bg-background-tertiary">
-              <button
-                type="button"
-                onClick={() => handleQuantityChange(item.quantity - 1)}
-                disabled={isUpdating || item.quantity <= 1}
-                className="flex h-10 w-10 items-center justify-center rounded-full text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:hover:bg-transparent"
-                aria-label={t('decrease_item_quantity', {
+              <IconButton
+                icon={Minus}
+                variant="onFill"
+                label={t('decrease_item_quantity', {
                   defaultValue: '{{title}} adedini azalt',
                   title: itemTitle,
                 })}
-              >
-                <Minus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              </button>
+                onClick={() => handleQuantityChange(item.quantity - 1)}
+                disabled={isUpdating || item.quantity <= 1}
+              />
               <span className="min-w-6 text-center text-base font-bold tabular-nums text-text-primary">
                 {item.quantity}
               </span>
-              <button
-                type="button"
+              <IconButton
+                icon={Plus}
+                variant="onFill"
+                label={t('increase_item_quantity', {
+                  defaultValue: '{{title}} adedini artır',
+                  title: itemTitle,
+                })}
                 onClick={() => handleQuantityChange(item.quantity + 1)}
                 disabled={
                   isUpdating ||
                   (maxStock != null && Number.isFinite(Number(maxStock)) && item.quantity >= Number(maxStock))
                 }
-                className="flex h-10 w-10 items-center justify-center rounded-full text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:hover:bg-transparent"
-                aria-label={t('increase_item_quantity', {
-                  defaultValue: '{{title}} adedini artır',
-                  title: itemTitle,
-                })}
-              >
-                <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              </button>
+              />
             </div>
 
             {/* Price display */}

@@ -1,3 +1,4 @@
+import { LISTING_STATUS } from '../types/index.js';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -39,7 +40,7 @@ const SimilarListings = ({ currentListing }) => {
         type: currentListing.type,
         listingType: currentListing.type,
         city: currentListing.city || null,
-        status: 'ACTIVE',
+        status: LISTING_STATUS.ACTIVE,
         page: 0,
         size: 10, // Fetch slightly more to filter out current listing manually
       };

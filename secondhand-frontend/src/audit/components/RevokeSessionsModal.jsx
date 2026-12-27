@@ -24,12 +24,12 @@ const RevokeSessionsModal = ({ isOpen, onClose, onConfirm, isLoading }) => {
       <p className="text-base text-text-secondary">
         {t(
           'this_action_will_immediately_log_you_out',
-          'Bu işlem sizi tüm cihazlardan ve oturumlardan anında çıkaracaktır. \n                            Tüm cihazlarda yeniden giriş yapmanız gerekecektir.',
+          'Bu işlem seni tüm cihazlardan ve oturumlardan anında çıkarır. Tüm cihazlarda yeniden giriş yapman gerekir.',
         )}
       </p>
       <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-text-secondary">
         <li>{t('all_active_sessions_will_be_terminated', 'Tüm aktif oturumlar sonlandırılacak')}</li>
-        <li>{t('you_ll_be_logged_out_from_all_devices', 'Tüm cihazlardan çıkış yapacaksınız')}</li>
+        <li>{t('you_ll_be_logged_out_from_all_devices', 'Tüm cihazlardan çıkış yapacaksın')}</li>
         <li className="text-status-error-text">{t('this_action_cannot_be_undone', 'Bu işlem geri alınamaz')}</li>
       </ul>
     </Modal>

@@ -10,7 +10,7 @@ public enum PenaltyAction {
     TEMP_BAN_7_DAYS,
     PERM_BAN;
 
-    /** Steps the penalized user may appeal (trust and safety doc, section 5.6); a permanent ban is final. */
+    /** Steps the penalized user may appeal (trust and safety doc); a permanent ban is final. */
     public boolean isAppealable() {
         return this == WARNING || this == LISTING_SUSPENDED || this == TEMP_BAN_7_DAYS;
     }

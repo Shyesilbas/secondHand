@@ -109,7 +109,7 @@ apiClient.interceptors.response.use(
       };
     } else if (!error.response) {
       // Network error
-      error.userMessage = i18n.t('network_error', 'Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.');
+      error.userMessage = i18n.t('network_error', 'Bağlantı kurulamadı. İnternet bağlantını kontrol et.');
       error.errorCode = 'NETWORK_ERROR';
     }
 

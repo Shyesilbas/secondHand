@@ -1,5 +1,6 @@
 package com.serhat.secondhand.user;
 
+import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.user.application.UserRestrictionService;
 import com.serhat.secondhand.user.application.UserSanctionService;
 import com.serhat.secondhand.user.application.UserSanctionService.SanctionCommand;
@@ -12,6 +13,7 @@ import com.serhat.secondhand.user.domain.entity.enums.RestrictedAction;
 import com.serhat.secondhand.user.domain.entity.enums.SanctionReasonCategory;
 import com.serhat.secondhand.user.domain.entity.enums.SanctionSource;
 import com.serhat.secondhand.user.domain.entity.enums.SanctionStatus;
+import com.serhat.secondhand.user.util.UserErrorCodes;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -102,11 +104,17 @@ class UserSanctionServiceTest {
     @Test
     void actionSanctionWithoutAFutureEndOrScopeIsRejected() {
         assertThatThrownBy(() -> service.apply(command(EnumSet.of(RestrictedAction.SEND_MESSAGE), false, null, "x"), NOW))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode").isEqualTo(UserErrorCodes.SANCTION_END_MUST_BE_FUTURE.getCode());
         assertThatThrownBy(() -> service.apply(command(EnumSet.of(RestrictedAction.SEND_MESSAGE), false, NOW, "x"), NOW))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode").isEqualTo(UserErrorCodes.SANCTION_END_MUST_BE_FUTURE.getCode());
         assertThatThrownBy(() -> service.apply(command(Set.of(), false, NOW.plusDays(1), "x"), NOW))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode").isEqualTo(UserErrorCodes.SANCTION_SCOPE_REQUIRED.getCode());
+        assertThatThrownBy(() -> service.apply(command(EnumSet.of(RestrictedAction.SEND_MESSAGE), false, NOW.plusDays(1), " "), NOW))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode").isEqualTo(UserErrorCodes.SANCTION_MESSAGE_REQUIRED.getCode());
         assertThat(store).isEmpty();
     }
 
@@ -134,7 +142,8 @@ class UserSanctionServiceTest {
         assertThat(user.getBannedUntil()).isEqualTo(NOW.plusDays(5));
         assertThat(s.getInternalNote()).isEqualTo("internal\nOps: tekrarladi");
         assertThatThrownBy(() -> service.changeEnd(s, NOW.minusDays(1), null, NOW))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode").isEqualTo(UserErrorCodes.SANCTION_END_MUST_BE_FUTURE.getCode());
     }
 
     @Test

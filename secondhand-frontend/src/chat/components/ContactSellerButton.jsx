@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { useChat } from '../hooks/useChat.js';
 import ChatWindow from './ChatWindow.jsx';
 import { sameChatId } from '../chatIdUtils.js';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { useLoginPrompt } from '../../auth/hooks/useLoginPrompt.js';
 import { useRestrictionFlags } from '../../complaint/hooks/useComplaints.js';
@@ -70,10 +70,7 @@ const ContactSellerButton = ({
       selectChatRoom(chatRoom);
       setIsChatOpen(true);
     } catch (err) {
-      showError(
-        t('error', 'Hata'),
-        getErrorMessage(err, t('chat_start_failed', 'Sohbet başlatılamadı. Lütfen tekrar deneyin.')),
-      );
+      showError(t('error', 'Hata'), getErrorMessage(err, t('chat_start_failed', 'Sohbet başlatılamadı. Tekrar dene.')));
     }
   };
   return (

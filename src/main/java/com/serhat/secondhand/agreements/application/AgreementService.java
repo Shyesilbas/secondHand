@@ -20,9 +20,10 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AgreementService {
 
+    private static final String INITIAL_VERSION = "1.0.0";
+
     private final AgreementConfig agreementConfig;
     private final AgreementRepository agreementRepository;
-    private final AgreementVersionHelper agreementVersionHelper;
 
     public List<Agreement> createAgreements() {
         log.info("Creating agreements for all types if they don't exist");
@@ -43,12 +44,11 @@ public class AgreementService {
         }
 
         String content = getContentForType(agreementType);
-        String version = getVersionForType(existingAgreement.orElse(null));
 
         Agreement agreement = Agreement.builder()
                 .agreementType(agreementType)
                 .content(content)
-                .version(version)
+                .version(INITIAL_VERSION)
                 .createdDate(LocalDate.now())
                 .updatedDate(LocalDate.now())
                 .build();
@@ -68,13 +68,6 @@ public class AgreementService {
         };
     }
 
-    private String getVersionForType(Agreement existingAgreement) {
-        if (existingAgreement != null) {
-            return agreementVersionHelper.incrementVersion(existingAgreement.getVersion());
-        }
-        return "1.0.0";
-    }
-
     public Agreement getAgreementByType(AgreementType agreementType) {
         return agreementRepository.findByAgreementType(agreementType)
                 .orElseThrow(() -> new BusinessException(AgreementErrorCodes.AGREEMENT_NOT_FOUND));
@@ -87,41 +80,5 @@ public class AgreementService {
 
     public List<Agreement> getAllAgreements() {
         return agreementRepository.findAll();
-    }
-
-    public Agreement updateAgreement(UUID agreementId, String content) {
-        Agreement agreement = getAgreementById(agreementId);
-        String newVersion;
-        newVersion = agreementVersionHelper.handleContentChange(agreement.getContent(), content, agreement.getVersion());
-        agreement.setVersion(newVersion);
-        agreement.setContent(content);
-        agreement.setUpdatedDate(LocalDate.now());
-        Agreement updatedAgreement = agreementRepository.save(agreement);
-        log.info("Updated agreement with ID: {}, new version: {}", agreementId, newVersion);
-        return updatedAgreement;
-    }
-
-
-    public Agreement updateAgreementWithVersion(UUID agreementId, String version, String content) {
-        Agreement agreement = getAgreementById(agreementId);
-        if (!agreementVersionHelper.isValidVersion(version)) {
-            throw new IllegalArgumentException(AgreementErrorCodes.INVALID_VERSION.getMessage());
-        }
-        agreement.setVersion(version);
-        agreement.setContent(content);
-        agreement.setUpdatedDate(LocalDate.now());
-        Agreement updatedAgreement = agreementRepository.save(agreement);
-        log.info("Updated agreement with ID: {}, manual version: {}", agreementId, version);
-        return updatedAgreement;
-    }
-
-    public Agreement updateAgreementByType(AgreementType agreementType, String content) {
-        Agreement agreement = getAgreementByType(agreementType);
-        return updateAgreement(agreement.getAgreementId(), content);
-    }
-
-    public Agreement updateAgreementByTypeWithVersion(AgreementType agreementType, String version, String content) {
-        Agreement agreement = getAgreementByType(agreementType);
-        return updateAgreementWithVersion(agreement.getAgreementId(), version, content);
     }
 }

@@ -29,6 +29,7 @@ public enum PaymentErrorCodes implements ErrorCode {
     AGREEMENTS_NOT_ACCEPTED("AGREEMENTS_NOT_ACCEPTED", "Payment agreements must be accepted", HttpStatus.BAD_REQUEST),
     INVALID_AGREEMENT_COUNT("INVALID_AGREEMENT_COUNT", "All required agreements must be accepted", HttpStatus.BAD_REQUEST),
     REQUIRED_AGREEMENTS_NOT_ACCEPTED("REQUIRED_AGREEMENTS_NOT_ACCEPTED", "Required payment agreements are not accepted", HttpStatus.BAD_REQUEST),
+    PAYMENT_FAILED("PAYMENT_FAILED", "Error occurred during checkout payment. Please try again later.", HttpStatus.PAYMENT_REQUIRED),
     PAYMENT_ERROR("PAYMENT_ERROR","There is a problem with your payment method." , HttpStatus.BAD_REQUEST ),
     LISTING_FEE_NOT_REQUIRED("LISTING_FEE_NOT_REQUIRED", "This listing type pays commission on the sale instead of a creation fee", HttpStatus.BAD_REQUEST),
     LISTING_FEE_PAYMENT_NOT_ALLOWED_FOR_STATUS("LISTING_FEE_PAYMENT_NOT_ALLOWED", "Listing fee payment is not allowed for this listing status", HttpStatus.BAD_REQUEST),

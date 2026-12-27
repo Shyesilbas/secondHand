@@ -1,7 +1,7 @@
 package com.serhat.secondhand.order.application;
 
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.escrow.application.EscrowService;
+import com.serhat.secondhand.order.application.port.OrderEscrowPort;
 import com.serhat.secondhand.order.application.event.OrderCancellationCause;
 import com.serhat.secondhand.order.application.event.OrderCancelledEvent;
 import com.serhat.secondhand.order.dto.OrderCancelRequest;
@@ -24,6 +24,10 @@ import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import java.math.BigDecimal;
 import java.util.List;
+import com.serhat.secondhand.order.contract.OrderCancelledKafkaEvent;
+import com.serhat.secondhand.order.outbox.OrderOutboxService;
+import com.serhat.secondhand.order.util.OrderBusinessConstants;
+import java.util.function.Predicate;
 
 @Service
 @RequiredArgsConstructor
@@ -33,19 +37,19 @@ public class OrderCancellationService {
 
     private static final String REFUND_FAILED_MESSAGE = "Failed to process refund. Please contact support.";
     static final String SHIP_DEADLINE_REASON = "Not shipped within "
-            + com.serhat.secondhand.order.util.OrderBusinessConstants.SHIP_DEADLINE_HOURS + " hours";
+            + OrderBusinessConstants.SHIP_DEADLINE_HOURS + " hours";
     static final String SELLER_RESTRICTED_REASON = "Seller account restricted";
     static final String MEETUP_EXPIRED_REASON = "Meetup handover not completed within "
-            + com.serhat.secondhand.order.util.OrderBusinessConstants.MEETUP_STALE_DAYS + " days";
+            + OrderBusinessConstants.MEETUP_STALE_DAYS + " days";
 
     private final OrderItemCompensationPlanner compensationPlanner;
     private final OrderCancellationValidationService validationService;
     private final OrderCompensationPersistenceService compensationPersistenceService;
-    private final EscrowService escrowService;
+    private final OrderEscrowPort orderEscrowPort;
     private final OrderLogService orderLog;
     private final OrderMapper orderMapper;
     private final ApplicationEventPublisher eventPublisher;
-    private final com.serhat.secondhand.order.outbox.OrderOutboxService orderOutboxService;
+    private final OrderOutboxService orderOutboxService;
 
     public Result<OrderDto> cancelOrder(Long orderId, OrderCancelRequest request, User user) {
         Order orderStub = new Order();
@@ -59,28 +63,7 @@ public class OrderCancellationService {
         Order order = validation.validatedOrder();
         List<OrderItem> itemsToCancel = validation.cancellableItems();
 
-        OrderItemCompensationPlanner.CancellationPlan cancellationPlan =
-                compensationPlanner.buildCancellationPlan(itemsToCancel, request);
-        BigDecimal totalRefundAmount = cancellationPlan.totalRefundAmount();
-        List<OrderItemCancel> cancelRecords = cancellationPlan.records();
-
-        if (cancelRecords.isEmpty()) {
-            return Result.error(OrderErrorCodes.ORDER_ITEM_ALREADY_CANCELLED);
-        }
-
-        compensationPersistenceService.persistCancellationRecordsAndRestoreStock(cancelRecords);
-
-        Result<Void> refundResult = processRefund(cancelRecords, totalRefundAmount, order);
-        if (refundResult.isError()) {
-            return refundResult.propagateError();
-        }
-
-        Result<Order> reloadedOrderResult = compensationPersistenceService.reloadOrderWithItems(order.getId());
-        if (reloadedOrderResult.isError()) {
-            return reloadedOrderResult.propagateError();
-        }
-
-        return finalizeCancellation(reloadedOrderResult.getData(), user,
+        return compensate(order, itemsToCancel, request, user,
                 OrderCancellationCause.PARTICIPANT_REQUEST, "User requested cancellation");
     }
 
@@ -124,7 +107,7 @@ public class OrderCancellationService {
                 && (order.getStatus() == OrderStatus.MEETUP_PENDING || order.getStatus() == OrderStatus.VERIFICATION_LOCKED);
     }
 
-    private Result<OrderDto> cancelBySystem(Long orderId, java.util.function.Predicate<Order> eligible,
+    private Result<OrderDto> cancelBySystem(Long orderId, Predicate<Order> eligible,
                                             OrderCancellationCause cause, CancelRefundReason refundReason,
                                             String reasonText) {
         Result<Order> orderResult = compensationPersistenceService.reloadOrderWithItems(orderId);
@@ -145,6 +128,12 @@ public class OrderCancellationService {
         OrderCancelRequest request = new OrderCancelRequest();
         request.setReason(refundReason);
         request.setReasonText(reasonText);
+        return compensate(order, items, request, order.getUser(), cause, reasonText);
+    }
+
+    /** Cancel records and stock, escrow refund, order status, events; the same for every cause. */
+    private Result<OrderDto> compensate(Order order, List<OrderItem> items, OrderCancelRequest request, User actor,
+                                        OrderCancellationCause cause, String reason) {
         OrderItemCompensationPlanner.CancellationPlan plan = compensationPlanner.buildCancellationPlan(items, request);
         if (plan.records().isEmpty()) {
             return Result.error(OrderErrorCodes.ORDER_ITEM_ALREADY_CANCELLED);
@@ -161,28 +150,28 @@ public class OrderCancellationService {
         if (reloaded.isError()) {
             return reloaded.propagateError();
         }
-        return finalizeCancellation(reloaded.getData(), reloaded.getData().getUser(), cause, reasonText);
+        return finalizeCancellation(reloaded.getData(), actor, cause, reason);
     }
 
     private Result<Void> processRefund(List<OrderItemCancel> cancelRecords, BigDecimal totalRefundAmount, Order order) {
         User buyer = order.getUser();
         List<OrderItem> itemsToCancel = cancelRecords.stream().map(OrderItemCancel::getOrderItem).toList();
 
-        Result<Void> orchestratorResult = escrowService.cancel(order, itemsToCancel);
+        Result<Void> orchestratorResult = orderEscrowPort.cancel(order, itemsToCancel);
         if (orchestratorResult.isError()) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return Result.error(REFUND_FAILED_MESSAGE, OrderErrorCodes.REFUND_FAILED.getCode());
         }
 
-        orderLog.logRefundProcessed(totalRefundAmount, buyer.getEmail(), order.getOrderNumber());
+        orderLog.logRefundProcessed(totalRefundAmount, buyer.getId(), order.getOrderNumber());
         return Result.success();
     }
 
     private Result<OrderDto> finalizeCancellation(Order order, User user, OrderCancellationCause cause, String reason) {
-        boolean allItemsCancelled = compensationPlanner.areAllItemsCancelled(order);
+        boolean allItemsCancelled = compensationPlanner.isFullyCompensated(order);
         order.applyCancellation(allItemsCancelled);
         if (allItemsCancelled) {
-            escrowService.refundShippingFee(order);
+            orderEscrowPort.refundShippingFee(order);
         }
 
         Result<Order> savedOrderResult = compensationPersistenceService.saveOrderAndReload(order);
@@ -194,15 +183,15 @@ public class OrderCancellationService {
         eventPublisher.publishEvent(new OrderCancelledEvent(finalOrder, user, cause));
         
         // Enqueue Transactional Outbox Event for Kafka
-        List<com.serhat.secondhand.order.contract.OrderCancelledKafkaEvent.CancelledItemDetail> itemDetails =
+        List<OrderCancelledKafkaEvent.CancelledItemDetail> itemDetails =
                 finalOrder.getOrderItems() != null ? finalOrder.getOrderItems().stream()
-                        .map(item -> new com.serhat.secondhand.order.contract.OrderCancelledKafkaEvent.CancelledItemDetail(
+                        .map(item -> new OrderCancelledKafkaEvent.CancelledItemDetail(
                                 item.getListing() != null ? item.getListing().getId() : null,
                                 item.getQuantity(),
                                 item.getTotalPrice()
                         )).toList() : List.of();
 
-        orderOutboxService.enqueueOrderCancelled(new com.serhat.secondhand.order.contract.OrderCancelledKafkaEvent(
+        orderOutboxService.enqueueOrderCancelled(new OrderCancelledKafkaEvent(
                 finalOrder.getId(),
                 finalOrder.getOrderNumber(),
                 finalOrder.getUser() != null ? finalOrder.getUser().getId() : null,
@@ -211,7 +200,7 @@ public class OrderCancellationService {
                 reason
         ));
 
-        orderLog.logOrderCancelled(order.getOrderNumber(), !allItemsCancelled, cause.isSystemCancellation() ? "SYSTEM" : user.getEmail());
+        orderLog.logOrderCancelled(order.getOrderNumber(), !allItemsCancelled, cause.isSystemCancellation() ? null : user.getId());
         return Result.success(orderMapper.toDto(finalOrder));
     }
 }

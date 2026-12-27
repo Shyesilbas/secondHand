@@ -13,7 +13,7 @@ import CheckoutStepFooter from './CheckoutStepFooter.jsx';
 import logger from '../../../common/utils/logger.js';
 
 const SECTION_LINK =
-  'shrink-0 rounded text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+  'shrink-0 rounded text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-ring';
 
 // Payment and review in one step: the wallet is the only method, so the buyer checks the delivery,
 // sees the wallet balance, accepts the agreements and asks for the verification code here.

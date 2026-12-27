@@ -70,4 +70,22 @@ class AccessRevocationServiceTest {
         assertThat(service.isRevoked(1L, new Date(revokedAt - 5_000), "jti")).isTrue();
         assertThat(service.isRevoked(1L, new Date(revokedAt + 5_000), "jti")).isFalse();
     }
+
+    @Test
+    void isAdminRevoked_failsClosedOnRedisError() {
+        when(redis.hasKey(anyString())).thenThrow(new RuntimeException("Redis down"));
+
+        assertThat(service.isAdminRevoked(1L, new Date(), "admin-jti")).isTrue();
+    }
+
+    @Test
+    void isAdminRevoked_rejectsRevokedTokenOrNullIssuedAt() {
+        long revokedAt = System.currentTimeMillis();
+        when(redis.hasKey("auth:access-token-revoked:admin-jti")).thenReturn(false);
+        when(ops.get("auth:admin-access-revoked:7")).thenReturn(Long.toString(revokedAt));
+
+        assertThat(service.isAdminRevoked(7L, new Date(revokedAt - 5_000), "admin-jti")).isTrue();
+        assertThat(service.isAdminRevoked(7L, null, "admin-jti")).isTrue();
+        assertThat(service.isAdminRevoked(7L, new Date(revokedAt + 5_000), "admin-jti")).isFalse();
+    }
 }

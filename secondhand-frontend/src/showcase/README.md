@@ -9,11 +9,12 @@
 
 | Path | Page | Access |
 |---|---|---|
+| `/showcases` | `ShowcasesPage` (every active showcase, page number in the URL) | Public |
 | `/my-showcases` | `MyShowcasesPage` | Protected |
 
 | Embedded entry | Where |
 |---|---|
-| `ShowcaseModal` | Buys or extends a showcase from the listing pages: days, backend quotes (`useShowcaseQuotes`, `/api/v1/showcases/quotes`), plan slot limit, code, payment. |
+| `ShowcaseModal` | Buys or extends a showcase from the listing pages: days, backend quotes (`useShowcaseQuotes`, `/api/v1/showcases/quotes`), plan slot limit, code, payment. State and requests live in `useShowcasePurchase`, each step in `components/purchase/`. |
 | `MyShowcasesPanel` | Running showcases with end date, extend and cancel; on `MyShowcasesPage` and `AccountHubPage`. |
 
 `maxDays` and daily costs come from `showcasePricingConfig` in `/api/v1/enums/all`.
@@ -30,8 +31,8 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 
 | Invalidated / updated key | By |
 |---|---|
-| `QUERY_KEYS.listings.all` | `ShowcaseModal.jsx` |
-| `QUERY_KEYS.showcases.all` | `ShowcaseModal.jsx`, `useMyShowcases.js`, `useShowcase.js` |
+| `QUERY_KEYS.ewallet.all`, `listings.all`, `payments.all` | `useShowcasePurchase.js` |
+| `QUERY_KEYS.showcases.all` | `useShowcasePurchase.js`, `useMyShowcases.js`, `useShowcase.js` |
 
 ## 3. Pricing & Invariants
 

@@ -73,7 +73,7 @@ const AdminActionReasonModal = ({
             autoFocus
           />
           {invalid && (
-            <p className="text-status-error-text text-xs mt-1">
+            <p className="text-status-error-text text-sm mt-1">
               {t('admin_reason_min_error', 'Lütfen en az 3 karakterlik bir gerekçe girin.')}
             </p>
           )}

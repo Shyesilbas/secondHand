@@ -66,7 +66,7 @@ const LogDetailModal = ({ selectedLog, setSelectedLog, getEventTypeDisplay, getB
               <button
                 type="button"
                 onClick={handleCopyIp}
-                className="rounded-full p-1.5 text-text-tertiary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="rounded-full p-1.5 text-text-tertiary transition-colors duration-150 hover:text-text-primary focus-ring"
                 aria-label="IP adresini kopyala"
               >
                 {copiedIp ? (

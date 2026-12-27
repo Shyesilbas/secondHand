@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, Check, ChevronRight, CircleHelp, Clock } from 'lucide-react';
 import { USER_ACCOUNT_STATUSES } from '../userConstants.js';
 import { ROUTES } from '../../common/constants/routes.js';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import { SwitchRow } from '../../common/components/forms/FormPrimitives.jsx';
 import { useUserSettings, useUpdateUserSettings } from '../hooks/useBlocking.js';
 
@@ -32,10 +32,7 @@ const RowText = ({ title, description }) => (
 );
 
 const LinkRow = ({ to, ...text }) => (
-  <Link
-    to={to}
-    className="group flex items-center gap-5 rounded py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-  >
+  <Link to={to} className="group flex items-center gap-5 rounded py-4 focus-ring">
     <RowText {...text} />
     <ChevronRight
       className="h-5 w-5 shrink-0 text-text-tertiary group-hover:text-text-primary"
@@ -59,19 +56,19 @@ const ProfileAccountStatus = ({ user }) => {
         return {
           label: t('account_status_active', 'Aktif'),
           variant: 'success',
-          description: t('account_active_desc', 'Hesabınız aktif ve kullanıma açık durumda.'),
+          description: t('account_active_desc', 'Hesabın aktif ve kullanıma açık durumda.'),
         };
       case USER_ACCOUNT_STATUSES.SUSPENDED:
         return {
           label: t('account_status_suspended', 'Askıya Alındı'),
           variant: 'error',
-          description: t('account_suspended_desc', 'Hesabınız askıya alınmıştır. Destek ekibiyle iletişime geçin.'),
+          description: t('account_suspended_desc', 'Hesabın askıya alındı. Destek ekibiyle iletişime geç.'),
         };
       case USER_ACCOUNT_STATUSES.PENDING:
         return {
           label: t('account_status_pending', 'İncelemede'),
           variant: 'warning',
-          description: t('account_pending_desc', 'Hesabınız onay incelemesindedir.'),
+          description: t('account_pending_desc', 'Hesabın onay incelemesinde.'),
         };
       default:
         return {
@@ -97,7 +94,7 @@ const ProfileAccountStatus = ({ user }) => {
           description={
             isVerified
               ? user?.email
-              : t('email_unverified_desc', 'Tüm özellikleri kullanabilmek için e-postanızı doğrulayın.')
+              : t('email_unverified_desc', 'Tüm özellikleri kullanabilmek için e-postanı doğrula.')
           }
         />
         {isVerified ? (

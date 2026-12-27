@@ -8,7 +8,6 @@ import com.serhat.secondhand.favoritelist.entity.FavoriteListItem;
 import com.serhat.secondhand.favoritelist.entity.FavoriteListLike;
 import com.serhat.secondhand.favoritelist.repository.projection.FavoriteListSummaryProjection;
 import com.serhat.secondhand.listing.domain.entity.Listing;
-import com.serhat.secondhand.user.domain.entity.User;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Component;
 
@@ -24,16 +23,16 @@ import java.util.stream.Collectors;
 public class FavoriteListMapper {
     private static final String DEFAULT_CURRENCY = "TRY";
 
-    public FavoriteListDto toDto(FavoriteList entity, User currentUser) {
+    public FavoriteListDto toDto(FavoriteList entity, Long currentUserId) {
         if (entity == null) return null;
 
         // Safely get items and likes - avoid ConcurrentModificationException
         List<FavoriteListItem> itemsCopy = safeGetItems(entity);
         List<FavoriteListLike> likesCopy = safeGetLikes(entity);
 
-        boolean isOwner = currentUser != null && entity.getOwner().getId().equals(currentUser.getId());
-        boolean isLiked = currentUser != null && likesCopy.stream()
-            .anyMatch(like -> like.getUser().getId().equals(currentUser.getId()));
+        boolean isOwner = currentUserId != null && entity.getOwner().getId().equals(currentUserId);
+        boolean isLiked = currentUserId != null && likesCopy.stream()
+            .anyMatch(like -> like.getUser().getId().equals(currentUserId));
 
         BigDecimal totalPrice = calculateTotalPrice(itemsCopy);
         String currency = getFirstCurrency(itemsCopy);

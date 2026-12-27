@@ -1,13 +1,10 @@
-# Veri Modeli ve ER Diyagramı
+# Veri modeli
 
-Bu doküman PostgreSQL şemasının ana varlık ilişkilerini gösterir. Diyagramlar `V1__*.sql` baseline'ındaki foreign key tanımlarından çıkarılmıştır; sonraki migration'lar kolon ve tablo ekler ([database-migration-and-seeding-guide.md](database-migration-and-seeding-guide.md)). Şema kaynağı her zaman `src/main/resources/db/migration` dizinidir; bu doküman özet haritadır, kolon listesi değildir.
+Ana tabloların birbirine nasıl bağlandığını gösterir. Kolon listesi değildir; şemanın aslı `src/main/resources/db/migration` altındaki migration'lardır ([kılavuz](database-migration-and-seeding-guide.md)).
 
-> [!NOTE]
-> Kimlik tipleri: `users`, `orders`, `order_items`, `addresses`, `escrows`, `ewallet` için `BIGINT`; `listings`, `coupons` ve tüm katalog tabloları için `UUID`.
+`users`, `orders`, `order_items`, `addresses`, `escrows` ve `ewallet` tablolarının id'si `BIGINT`; `listings`, `coupons` ve katalog tablolarınınki `UUID`'dir.
 
----
-
-## 1. Para ve Sipariş Hattı
+## 1. Para ve sipariş
 
 ```mermaid
 erDiagram
@@ -32,16 +29,25 @@ erDiagram
     users ||--o{ coupon_redemptions : "user_id"
 ```
 
-- `escrows` kalem başına tek satırdır ([ADR-0003](adr/0003-item-level-escrow.md)). `amount` alıcının ödediği (kupon sonrası) paydır, `platform_subsidy` platformun karşıladığı kupon payıdır; satıcıya `amount + platform_subsidy - commission_amount` ödenir. `commission_amount` ve `commission_rate` hold sırasında yazılan satış komisyonudur (V62). V62 ayrıca `orders.shipping_fee` / `shipping_fee_refunded` kolonlarını ve sistem kullanıcısını (`system@secondhand.internal`) ve cüzdanını ekler; ilan, vitrin, üyelik ve kargo ücretleri bu hesaba ödenir. `order_items.coupon_discount` bu payın kaynağıdır, `coupon_redemptions.discount_amount` ise checkout'un toplam kupon indirimi snapshot'ıdır (kuponlar sayfasındaki toplam tasarruf). `shipping_deduction` ücretsiz kargoda satıcının payından düşülen kargo bedelidir; `orders.seller_shipping_charge` bu bedelin sipariş anında sabitlenmiş halidir.
-- `shippings` siparişle bire bir ilişkilidir (`UNIQUE (order_id)`).
-- Para hareketleri `payment` tablosunda; satıcı bakiyesi `ewallet` üzerindedir.
+Para kolonları:
 
-### Outbox ve idempotency tabloları
-`payment_outbox_events`, `order_outbox_events`, `escrow_outbox_events` ve `processed_kafka_events` tablolarında diğer tablolara foreign key yoktur; ilgili kaydı `aggregate_type` / `aggregate_id` (ve payload) ile gösterirler. Böylece ana kayıt silinse bile event kaybolmaz. İşleyiş: [ADR-0001](adr/0001-transactional-outbox-with-polling.md), [operasyon runbook'u](operations-runbook.md).
+| Kolon | Anlamı |
+| :--- | :--- |
+| `escrows.amount` | Alıcının bu ürün için ödediği, kupon düşülmüş tutar |
+| `escrows.platform_subsidy` | Kuponun platform tarafından karşılanan kısmı |
+| `escrows.commission_amount`, `commission_rate` | Sipariş anında sabitlenen satış komisyonu |
+| `escrows.shipping_deduction` | Ücretsiz kargoda satıcıdan kesilen kargo bedeli |
+| `orders.seller_shipping_charge` | Aynı bedelin sipariş anındaki toplamı |
+| `orders.shipping_fee`, `shipping_fee_refunded` | Alıcının ödediği ve iade edilen kargo |
+| `order_items.coupon_discount` | Ürünün kupon payı |
+| `coupon_redemptions.discount_amount` | Siparişin toplam kupon indirimi |
 
----
+- Her sipariş kaleminin tek escrow kaydı vardır ([neden](adr/0003-item-level-escrow.md)). Satıcıya ne ödendiği: [escrow](escrow-lifecycle-and-state-machine.md).
+- Para hareketleri `payment`, bakiye `ewallet` tablosundadır. Platformun gelirleri sistem kullanıcısının (`system@secondhand.internal`) cüzdanına gider.
 
-## 2. Kullanıcı, İlan ve Etkileşim
+**Outbox tabloları:** `payment_outbox_events`, `order_outbox_events`, `escrow_outbox_events` ve `processed_kafka_events` başka tabloya foreign key ile bağlı değildir; ilgili kaydı `aggregate_type` ve `aggregate_id` ile gösterirler. İşleyiş: [Redis ve Kafka](redis-and-kafka-architecture.md).
+
+## 2. Kullanıcı, ilan ve etkileşim
 
 ```mermaid
 erDiagram
@@ -70,14 +76,11 @@ erDiagram
     users ||--o{ emails : "user_id"
 ```
 
-> [!NOTE]
-> Kullanıcılar arası sohbet `messages` tablosuna yazılır (`chat/entity/Message`). `chat_messages` tablosu ise Aura AI sohbet belleğidir (`ai/memory/ChatMessage`: `user_id`, `role`, `message`, `timestamp`). V1 baseline'ı bu tabloyu yanlışlıkla `chat_rooms`'a bağlı oluşturmuştu; V34 yalnızca `chat_room_id` ve `sender_id` kolonlarını nullable yaptı, foreign key'ler şemada kalmıştır ve kod bunları kullanmaz.
+**Karıştırmayın:** kullanıcılar arası sohbet `messages` tablosundadır. `chat_messages` Aura ile yapılan konuşmalardır; içindeki `chat_room_id` ve `sender_id` eskiden kalmadır, kullanılmaz.
 
----
+## 3. Kategori tabloları
 
-## 3. Polymorphic Listing
-
-`listings` ortak üst tablodur. Her vertical kendi alt tablosunu `id UUID PRIMARY KEY REFERENCES listings` ile bağlar (JPA joined inheritance). Alt tablolar kendi katalog (lookup) tablolarına referans verir. Davranış ve kurallar: [catalog-and-category-polymorphism.md](catalog-and-category-polymorphism.md).
+Her kategori tablosu `listings` ile aynı id'yi kullanır ve kendi katalog tablolarına bağlanır. Kurallar: [kategoriler ve katalog](catalog-and-category-polymorphism.md).
 
 ```mermaid
 erDiagram
@@ -121,10 +124,19 @@ erDiagram
     sport_conditions ||--o{ sports_listings : "sport_condition_id"
 ```
 
-Katalog verisi `src/main/resources/data` altındaki JSON dosyalarından seed edilir ([database-migration-and-seeding-guide.md](database-migration-and-seeding-guide.md)). Kitap tarafında ayrıca `book_works`, `book_editions`, `book_authors` ve `book_publishers` tabloları vardır; bu diyagramda yoktur.
+Diyagramda olmayan katalog tabloları: `book_works`, `book_editions`, `book_authors`, `book_publishers`, `book_work_authors`, `vehicle_version_trims`, `vehicle_model_body_types`, `electronic_model_variants`, `listing_attribute_definitions`, `listing_attribute_options`.
 
----
+## 4. Diyagramda olmayan diğer tablolar
 
-## 4. Diyagramda Olmayan Tablolar
+| Konu | Tablolar |
+| :--- | :--- |
+| Admin ve destek | `admins`, `admin_tokens`, `admin_tasks`, `support_requests`, `support_request_items`, `audit_logs` |
+| Moderasyon | `complaints`, `user_sanctions`, `user_blocks` |
+| Kampanya ve kupon | `campaigns`, `campaign_eligible_listings`, `campaign_eligible_types`, `coupon_eligible_users`, `coupon_eligible_types` |
+| İlan | `showcases`, `price_history`, `reviews` |
+| Sözleşmeler | `agreements`, `agreement_requirements`, `agreement_update_events`, `user_agreements` |
+| Forum | `forum_thread`, `forum_comment`, `forum_thread_reaction`, `forum_comment_reaction` |
+| Sohbet ve bildirim | `chat_room_participants`, `chat_room_hides`, `notification_event_reads` |
+| Aura belleği | `user_memories`, `user_memory_interests` |
 
-Aşağıdakilerin foreign key yapısı bu dokümanda doğrulanıp çizilmemiştir; gerektiğinde ilgili modül README'sine ve migration'a bakın: `campaigns`, `agreements`, `agreement_requirements`, `agreement_update_events`, `user_agreements`, `audit_logs`, `complaints`, `reviews`, `showcases`, `price_history`, `forum_thread`, `forum_comment`, `forum_comment_reaction`, `forum_thread_reaction`, `user_blocks`, `user_memories`, `chat_room_hides`, `notification_event_reads`, `listing_attribute_definitions`, `listing_attribute_options`, `user_sanctions`, `support_requests`, `support_request_items`, `admins`, `admin_tokens`, `admin_tasks`, `chat_room_participants`, `user_memory_interests`, `campaign_eligible_listings`, `campaign_eligible_types`, `coupon_eligible_users`, `coupon_eligible_types`, `book_work_authors`, `vehicle_versions`, `vehicle_version_trims`, `vehicle_model_body_types`, `electronic_model_variants`.
+Ayrıntı ilgili modülün README'sinde ve migration dosyalarındadır.

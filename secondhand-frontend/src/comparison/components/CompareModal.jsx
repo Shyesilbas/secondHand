@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useMemo, memo } from 'react';
 import { Link } from 'react-router-dom';
 import { X, ExternalLink, Image as ImageIcon, Award, TrendingDown, Check } from 'lucide-react';
-import { Button, Modal } from '../../common/components/ui/index.js';
+import { Button, Modal, IconButton } from '../../common/components/ui/index.js';
 import { useComparison } from '../hooks/useComparison.js';
 import { useEnums } from '../../common/hooks/useEnums.js';
 import { formatCurrency, formatDate, parsePrice } from '../../common/formatters.js';
@@ -159,14 +159,14 @@ const CompareModal = memo(() => {
                           </div>
                         )}
                       </div>
-                      <button
-                        type="button"
+                      <IconButton
+                        icon={X}
+                        label={t('remove_from_comparison')}
+                        variant="overlay"
+                        size="sm"
                         onClick={() => removeFromComparison(item.id)}
-                        className="absolute right-1.5 top-1.5 rounded-full bg-background-primary p-1.5 shadow-sm text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-                        aria-label={t('remove_from_comparison')}
-                      >
-                        <X className="h-4 w-4" strokeWidth={1.5} />
-                      </button>
+                        className="absolute right-1.5 top-1.5"
+                      />
                     </div>
                     <h3 className="text-base font-bold text-text-primary line-clamp-2 w-full" title={item.title}>
                       {item.title}

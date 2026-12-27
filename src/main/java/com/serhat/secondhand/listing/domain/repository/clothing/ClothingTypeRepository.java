@@ -10,7 +10,7 @@ import java.util.UUID;
 @Repository
 public interface ClothingTypeRepository extends JpaRepository<ClothingType, UUID> {
 
-    // Not cached: these are JPA entities (lazy proxies, mutable seed rows). EnumReadService caches its DTO output.
+    // Not cached: these are JPA entities (lazy proxies, mutable seed rows). CatalogBundleService caches the output.
     List<ClothingType> findAll();
 }
 

@@ -7,7 +7,7 @@ import com.serhat.secondhand.escrow.domain.entity.Escrow;
 import com.serhat.secondhand.escrow.domain.repository.EscrowRepository;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxService;
 import com.serhat.secondhand.ewallet.application.EWalletPaymentFactory;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.ewallet.dto.WalletTransactionReference;
 import com.serhat.secondhand.order.entity.Order;
 import com.serhat.secondhand.order.entity.OrderItem;
@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 class EscrowRefundReferenceTest {
 
     private final EscrowRepository escrowRepository = mock(EscrowRepository.class);
-    private final IEWalletService walletService = mock(IEWalletService.class);
+    private final EWalletService walletService = mock(EWalletService.class);
     private final EscrowService service = new EscrowService(escrowRepository, mock(PaymentRepository.class),
             walletService, mock(ApplicationEventPublisher.class), mock(EscrowOutboxService.class),
             mock(PaymentStatsCacheEvictor.class),

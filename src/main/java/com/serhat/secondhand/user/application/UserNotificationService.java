@@ -70,7 +70,7 @@ public class UserNotificationService {
                     "user",
                     "price-dropped:" + user.getId() + ":" + listingId + ":" + newPriceStr);
         } catch (Exception e) {
-            log.warn("Failed to publish price change notification for user {}: {}", user.getEmail(), e.getMessage());
+            log.warn("Failed to publish price change notification for userId {}: {}", user.getId(), e.getMessage());
         }
     }
 
@@ -82,8 +82,8 @@ public class UserNotificationService {
         try {
             emailEventPublisher.publish(event);
         } catch (Exception e) {
-            log.warn("Failed to publish {} email for user {}: {}",
-                    event.template(), event.recipient().getEmail(), e.getMessage());
+            log.warn("Failed to publish {} email for userId {}: {}",
+                    event.template(), event.recipient().getId(), e.getMessage());
         }
     }
 }

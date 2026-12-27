@@ -34,4 +34,5 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 - **Shared look:** auth pages are built from `AuthPrimitives.jsx` (`AuthCard`, `AuthHeader`, `AuthField`, `PasswordField`, `PasswordRules`, `GoogleButton`).
 - **`OAuthErrorPage`** shows fixed text and never renders the `message` URL parameter.
 - **Password policy:** `PASSWORD_RULES` / `getPasswordError` in `utils/passwordRules.js` mirror the backend `@Pattern` (min 8, upper, lower, digit, one of `@$!%*?&.`, no other characters). Change both sides together.
+- **After a password change** the backend has ended every session, so `ChangePasswordPage` logs out locally and opens the login page.
 - **Registration:** `useRegisterForm.js` formats `phone` (`formatPhoneNumber`) and `birthdate` (DD/MM/YYYY) while typing; required agreements come from `useRegisterAgreements`.

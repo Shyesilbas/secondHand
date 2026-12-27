@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 @Repository
 public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
@@ -28,7 +29,7 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
             countQuery = "SELECT COUNT(cr) FROM ChatRoom cr WHERE :userId MEMBER OF cr.participantIds " + NOT_HIDDEN_FOR_USER)
     Page<Long> findRoomIdPageByParticipantId(@Param("userId") Long userId, Pageable pageable);
 
-    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"participantIds"})
+    @EntityGraph(attributePaths = {"participantIds"})
     @Query("SELECT cr FROM ChatRoom cr WHERE cr.id IN :ids")
     List<ChatRoom> findAllWithParticipantsByIdIn(@Param("ids") Collection<Long> ids);
     
@@ -40,14 +41,14 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
         return rooms.isEmpty() ? Optional.empty() : Optional.of(rooms.get(0));
     }
 
-    @Query("""
-select r.id
-from ChatRoom r
-where :userId member of r.participantIds
-""")
-    List<Long> findRoomIdsByParticipantId(@Param("userId") Long userId);
-
     @Query("SELECT cr FROM ChatRoom cr WHERE cr.roomType = 'LISTING' AND cr.listingId = :listingId AND :userId MEMBER OF cr.participantIds ORDER BY cr.createdAt ASC")
     List<ChatRoom> findListingChatRooms(@Param("listingId") String listingId, @Param("userId") Long userId);
+
+    /**
+     * Makes requests that open the same conversation wait for each other until the transaction ends, so the
+     * second one finds the room the first one saved. Call it before looking the room up.
+     */
+    @Query(value = "SELECT CAST(pg_advisory_xact_lock(hashtextextended(:conversationKey, 0)) AS text)", nativeQuery = true)
+    String lockConversation(@Param("conversationKey") String conversationKey);
 
 }

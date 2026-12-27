@@ -41,7 +41,6 @@ public class BuyerDashboardDto {
     private Long reviewsGiven;
 
     // Priority Enrichment Metrics
-    private BigDecimal totalSavings;
     private BuyerOfferStatsDto offerStats;
     private List<ActiveDeliveryDto> activeDeliveries;
     private List<PriceDropAlertDto> priceDropAlerts;

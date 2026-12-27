@@ -7,6 +7,7 @@ import com.serhat.secondhand.listing.domain.entity.enums.clothing.ClothingPatter
 import com.serhat.secondhand.listing.domain.entity.enums.clothing.FabricType;
 import com.serhat.secondhand.listing.domain.entity.enums.common.Color;
 import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingCreateRequest;
+import com.serhat.secondhand.listing.domain.dto.request.common.ListingCreateRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -49,4 +50,4 @@ public record ClothingCreateRequest(
     FabricType fabricType,
 
     Map<String, Object> attributes
-) {}
+) implements ListingCreateRequest {}

@@ -1,5 +1,10 @@
 package com.serhat.secondhand.cart;
 
+import static org.mockito.Mockito.times;
+import static org.mockito.ArgumentMatchers.eq;
+import java.util.Map;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.PageImpl;
 import com.serhat.secondhand.cart.application.CartService;
 import com.serhat.secondhand.cart.application.CartSocialMetricService;
 import com.serhat.secondhand.cart.config.CartConfig;
@@ -20,14 +25,16 @@ import com.serhat.secondhand.listing.domain.entity.SportsListing;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.application.UserBlockService;
 import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.testsupport.RecordingTransactions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 import java.util.Optional;
@@ -46,7 +53,7 @@ class CartServiceTest {
 
     @Mock private CartRepository cartRepository;
     @Mock private CartMapper cartMapper;
-    @Mock private IUserService userService;
+    @Mock private UserService userService;
     @Mock private ListingEnrichmentService enrichmentService;
     @Mock private ListingRepository listingRepository;
     @Mock private InventoryService inventoryService;
@@ -74,7 +81,8 @@ class CartServiceTest {
                 listingRepository,
                 cartConfig,
                 cartSocialMetricService,
-                userBlockService
+                userBlockService,
+                inventoryService
         );
         buyer = User.builder().id(10L).build();
         seller = User.builder().id(20L).build();
@@ -85,6 +93,23 @@ class CartServiceTest {
                 .status(ListingStatus.ACTIVE)
                 .listingType(ListingType.SPORTS)
                 .build();
+    }
+
+    /** One stock query for the page; mapping each row on its own would query per listing. */
+    @Test
+    void getCartItems_readsTheStockOnce() {
+        Cart first = Cart.builder().id(1L).user(buyer).listing(listing).quantity(1).build();
+        Cart second = Cart.builder().id(2L).user(buyer).listing(SportsListing.builder().id(UUID.randomUUID()).build()).quantity(1).build();
+        Map<UUID, Integer> stock = Map.of(listingId, 4);
+        when(userService.findById(10L)).thenReturn(Result.success(buyer));
+        when(cartRepository.findByUserIdWithListing(eq(10L), any())).thenReturn(new PageImpl<>(List.of(first, second)));
+        when(inventoryService.getAvailableQuantities(List.of(listing, second.getListing()))).thenReturn(stock);
+        when(cartMapper.toDto(any(), eq(stock))).thenAnswer(inv -> CartDto.builder().build());
+
+        assertThat(cartService.getCartItems(10L, PageRequest.of(0, 20)).getData().getContent()).hasSize(2);
+
+        verify(inventoryService, times(1)).getAvailableQuantities(any());
+        verify(cartMapper, never()).toDto(any());
     }
 
     @Test
@@ -129,6 +154,22 @@ class CartServiceTest {
         assertThat(result.isError()).isTrue();
         assertThat(result.getErrorCode()).isEqualTo(CartErrorCodes.INSUFFICIENT_STOCK.getCode());
         verify(cartRepository, never()).save(any());
+    }
+
+    @Test
+    void addToCart_rollsBackWithReservationFailedWhenAParallelRequestWins() {
+        when(userService.findById(10L)).thenReturn(Result.success(buyer));
+        when(listingRepository.findById(listingId)).thenReturn(Optional.of(listing));
+        when(inventoryService.getAvailableQuantity(listingId)).thenReturn(5);
+        when(cartRepository.save(any(Cart.class))).thenThrow(new DataIntegrityViolationException("dup"));
+        RecordingTransactions transactions = new RecordingTransactions();
+        CartService transactional = transactions.proxy(cartService);
+
+        assertThatThrownBy(() -> transactional.addToCart(10L, AddToCartRequest.builder().listingId(listingId).quantity(1).build()))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(CartErrorCodes.RESERVATION_FAILED.getCode()));
+        assertThat(transactions.commits()).isZero();
+        assertThat(transactions.rollbacks()).isEqualTo(1);
     }
 
     @Test

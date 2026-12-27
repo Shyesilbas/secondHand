@@ -1,6 +1,7 @@
 package com.serhat.secondhand.admin.api;
 
-import com.serhat.secondhand.admin.application.AdminModerationService;
+import com.serhat.secondhand.admin.application.AdminAppealService;
+import com.serhat.secondhand.admin.application.AdminComplaintService;
 import com.serhat.secondhand.admin.dto.AdminAppealDecisionRequest;
 import com.serhat.secondhand.admin.dto.AdminAppealSummaryDto;
 import com.serhat.secondhand.admin.dto.AdminComplaintActionRequest;
@@ -30,7 +31,8 @@ import java.util.UUID;
 @Tag(name = "Admin Moderation", description = "Complaint overview and human-first appeal queue (2h Redis SLA before Aura AI fallback)")
 public class AdminModerationController {
 
-    private final AdminModerationService adminModerationService;
+    private final AdminComplaintService adminComplaintService;
+    private final AdminAppealService adminAppealService;
 
     @GetMapping("/complaints")
     @Operation(summary = "List complaints (status, party user and listing filters) with their task")
@@ -41,14 +43,14 @@ public class AdminModerationController {
             @RequestParam(required = false) UUID listingId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        var filter = new AdminModerationService.ComplaintFilter(status, open, userId, listingId);
-        return ResponseEntity.ok(adminModerationService.listComplaints(filter, page, size));
+        var filter = new AdminComplaintService.ComplaintFilter(status, open, userId, listingId);
+        return ResponseEntity.ok(adminComplaintService.listComplaints(filter, page, size));
     }
 
     @GetMapping("/complaints/{complaintId}")
     @Operation(summary = "Get the full complaint case: parties, listing, reported message, evidence, AI verdict, appeal, tasks, sanction ladder, admin actions")
     public ResponseEntity<AdminComplaintCaseDto> getComplaintCase(@PathVariable String complaintId) {
-        return ResponseEntity.ok(adminModerationService.getComplaintCase(complaintId));
+        return ResponseEntity.ok(adminComplaintService.getComplaintCase(complaintId));
     }
 
     @PostMapping("/complaints/{complaintId}/apply-next-step")
@@ -57,7 +59,7 @@ public class AdminModerationController {
             @PathVariable String complaintId,
             @Valid @RequestBody AdminComplaintActionRequest request,
             @AuthenticationPrincipal AdminAccount admin) {
-        return ResponseEntity.ok(adminModerationService.applyNextStep(complaintId, request, admin));
+        return ResponseEntity.ok(adminComplaintService.applyNextStep(complaintId, request, admin));
     }
 
     @GetMapping("/appeals")
@@ -67,7 +69,7 @@ public class AdminModerationController {
             @RequestParam(required = false) Long userId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ResponseEntity.ok(adminModerationService.listAppeals(status, userId, page, size));
+        return ResponseEntity.ok(adminAppealService.listAppeals(status, userId, page, size));
     }
 
     @PostMapping("/appeals/{complaintId}/decision")
@@ -76,6 +78,6 @@ public class AdminModerationController {
             @PathVariable String complaintId,
             @Valid @RequestBody AdminAppealDecisionRequest request,
             @AuthenticationPrincipal AdminAccount admin) {
-        return ResponseEntity.ok(adminModerationService.decideAppeal(complaintId, request, admin));
+        return ResponseEntity.ok(adminAppealService.decideAppeal(complaintId, request, admin));
     }
 }

@@ -32,10 +32,7 @@ const ListingSellerCard = ({ listing, isOwner }) => {
       aria-label={t('seller_information', 'Satıcı Bilgileri')}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          to={profilePath}
-          className="group flex min-w-0 items-center gap-3.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-        >
+        <Link to={profilePath} className="group flex min-w-0 items-center gap-3.5 rounded focus-ring">
           <span
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary-200 text-lg font-bold text-text-primary"
             aria-hidden

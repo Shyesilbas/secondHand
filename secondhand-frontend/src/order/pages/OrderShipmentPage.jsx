@@ -9,13 +9,12 @@ import { useEnums } from '../../common/hooks/useEnums.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { ORDER_TIME } from '../constants/orderUiConstants.js';
 import { orderService } from '../services/orderService.js';
-import { formatCurrency, formatDateTime } from '../../common/formatters.js';
+import { formatCurrency, formatDateTime, formatLongDate } from '../../common/formatters.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { getOrderStatusBadgeVariant, getOrderStatusLabel } from '../utils/statusPresentation.js';
 import { ShippingDetailsSection } from '../components/orderDetails/ShippingDetailsSection.jsx';
 import { Badge, Button, EmptyState, ErrorState, PageHeader, Skeleton } from '../../common/components/ui/index.js';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
-import { activeLocale } from '../../common/utils/locale.js';
 
 const Panel = ({ children }) => (
   <section className="rounded-lg border border-border-light bg-background-primary p-6 sm:p-8">{children}</section>
@@ -44,13 +43,7 @@ const OrderShipmentPage = () => {
   });
 
   const orderPath = isSellerView ? ROUTES.SOLD_ORDER_DETAIL(orderId) : ROUTES.MY_ORDER_DETAIL(orderId);
-  const formattedOrderDate = order?.createdAt
-    ? new Date(order.createdAt).toLocaleDateString(activeLocale(), {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
-    : '';
+  const formattedOrderDate = formatLongDate(order?.createdAt);
   const title =
     order?.name ||
     order?.orderItems?.[0]?.listing?.title ||
@@ -69,10 +62,7 @@ const OrderShipmentPage = () => {
         );
       })
       .catch(() => {
-        notification.showWarning(
-          t('clipboard', 'Pano'),
-          t('copy_failed_manual', 'Kopyalanamadı — numarayı elle seçin.'),
-        );
+        notification.showWarning(t('clipboard', 'Pano'), t('copy_failed_manual', 'Kopyalanamadı — numarayı elle seç.'));
       });
   };
 
@@ -88,7 +78,7 @@ const OrderShipmentPage = () => {
           back={
             <Link
               to={orderPath}
-              className="-ml-1 inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-sm font-semibold text-text-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="-ml-1 inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-sm font-semibold text-text-tertiary hover:text-text-primary focus-ring"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
               {t('back_to_order', 'Siparişe dön')}

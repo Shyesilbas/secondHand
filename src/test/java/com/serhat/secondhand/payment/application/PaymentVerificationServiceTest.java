@@ -3,11 +3,11 @@ package com.serhat.secondhand.payment.application;
 import com.serhat.secondhand.checkout.application.PaymentVerificationMessageBuilder;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.verification.CodeType;
-import com.serhat.secondhand.core.verification.IVerificationService;
+import com.serhat.secondhand.core.verification.VerificationService;
 import com.serhat.secondhand.core.verification.Verification;
 import com.serhat.secondhand.payment.dto.PaymentVerificationDto;
 import com.serhat.secondhand.payment.util.PaymentErrorCodes;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.AfterEach;
 import com.serhat.secondhand.core.redis.ExpiringCounter;
@@ -30,8 +30,8 @@ import static org.mockito.Mockito.*;
 
 class PaymentVerificationServiceTest {
 
-    private final IVerificationService verificationService = mock(IVerificationService.class);
-    private final IUserService userService = mock(IUserService.class);
+    private final VerificationService verificationService = mock(VerificationService.class);
+    private final UserService userService = mock(UserService.class);
     private final Map<String, String> redis = new HashMap<>();
     private PaymentVerificationService service;
     private final User user = User.builder().id(3L).email("a@b.c").build();

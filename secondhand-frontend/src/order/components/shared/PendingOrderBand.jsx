@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import ContactSellerButton from '../../../chat/components/ContactSellerButton.jsx';
-import Button, { buttonClasses } from '../../../common/components/ui/Button.jsx';
+import Button from '../../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../../common/components/ui/buttonStyles.js';
 import { formatDateTime } from '../../../common/formatters.js';
 import { ORDER_VIEW_MODES } from '../../constants/orderUiConstants.js';
 import { ORDER_NEXT_STEPS as STEP } from '../../utils/nextStep.js';
+import { getRefundNote } from '../../utils/orderHeadline.js';
 import { getBuyerName, getOrderTitle, orderDetailPath } from '../../utils/orderDisplay.js';
 import OrderPhoto from './OrderPhoto.jsx';
 import ShipDeadline from './ShipDeadline.jsx';
@@ -68,6 +70,7 @@ const PendingOrderBand = ({ order, step, viewMode, onComplete }) => {
   const isBuyer = viewMode === ORDER_VIEW_MODES.BUYER;
   const { title, body, action } = copyFor(step, order, t);
   const listing = order.orderItems?.[0]?.listing;
+  const refundNote = step === STEP.COMPLETE ? getRefundNote(order, t) : null;
 
   return (
     <section className="flex flex-col overflow-hidden rounded-lg border border-border-light bg-background-primary md:flex-row md:items-stretch">
@@ -77,6 +80,7 @@ const PendingOrderBand = ({ order, step, viewMode, onComplete }) => {
         {step === STEP.SHIP && order.shipDeadline && (
           <ShipDeadline deadline={order.shipDeadline} className="text-base" />
         )}
+        {refundNote && <p className="text-sm tabular-nums text-text-secondary">{refundNote}</p>}
         {step === STEP.COMPLETE && order.autoCompleteAt && (
           <p className="text-sm tabular-nums text-text-secondary">
             {t('order_auto_complete_note', {
@@ -102,6 +106,15 @@ const PendingOrderBand = ({ order, step, viewMode, onComplete }) => {
               size="xl"
               label={t('orders_write_seller', 'Satıcıya yaz')}
             />
+          )}
+          {refundNote && (
+            <Link
+              to={orderDetailPath(order.id, viewMode)}
+              state={{ openRefund: true }}
+              className={buttonClasses('ghost', 'xl')}
+            >
+              {t('request_refund', 'İade Talep Et')}
+            </Link>
           )}
           {!isBuyer && order.userId && (
             <ContactSellerButton

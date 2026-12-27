@@ -25,6 +25,7 @@ public class OrderViewPolicy {
     private final OrderRefundPolicy refundPolicy;
     private final OrderCompletionPolicy completionPolicy;
     private final OrderShippingPolicy shippingPolicy;
+    private final OrderReviewPolicy reviewPolicy;
 
     public record View(Set<OrderAction> allowedActions,
                        LocalDateTime refundDeadline,
@@ -42,7 +43,7 @@ public class OrderViewPolicy {
         if (refundPolicy.validateRefundable(order).isSuccess()) actions.add(OrderAction.REFUND);
         if (completionPolicy.validateCompletable(order).isSuccess()) actions.add(OrderAction.COMPLETE);
         if (status.isModifiable()) actions.add(OrderAction.EDIT);
-        if (order.isFulfilledForReview()) actions.add(OrderAction.REVIEW);
+        if (reviewPolicy.isReviewable(order)) actions.add(OrderAction.REVIEW);
         if (meetup && status == OrderStatus.MEETUP_PENDING) actions.add(OrderAction.SHOW_MEETUP_CODE);
         if (meetup && completionPolicy.validateHandoverConfirmable(order, true).isSuccess()) {
             actions.add(OrderAction.CONFIRM_HANDOVER);

@@ -10,7 +10,7 @@ import { getDetailListingId, hasCategoryBar } from './headerMenuConfig.js';
 const ALL_LISTINGS = 'ALL';
 
 const ITEM =
-  'inline-flex h-full items-center whitespace-nowrap border-b-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus';
+  'inline-flex h-full items-center whitespace-nowrap border-b-2 text-sm font-semibold transition-colors duration-150 focus-ring focus-visible:ring-inset';
 
 /**
  * Category links under the header on the home, listings and listing detail pages. A category opens its narrowing

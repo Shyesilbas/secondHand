@@ -52,7 +52,7 @@ const MyRestrictionsPage = () => {
       <PageContainer className="space-y-8 py-8">
         <PageHeader
           title={t('restrictions_title', 'Kısıtlamalarım')}
-          subtitle={t('restrictions_subtitle', 'Hesabınıza uygulanan kısıtlamalar, gerekçeleri ve süreleri.')}
+          subtitle={t('restrictions_subtitle', 'Hesabına uygulanan kısıtlamalar, gerekçeleri ve süreleri.')}
         />
 
         {query.isLoading ? (
@@ -69,10 +69,10 @@ const MyRestrictionsPage = () => {
         ) : rows.length === 0 ? (
           <EmptyState
             icon={ShieldCheck}
-            title={t('restrictions_empty', 'Hesabınızda kısıtlama yok')}
+            title={t('restrictions_empty', 'Hesabında kısıtlama yok')}
             description={t(
               'restrictions_empty_desc',
-              'Topluluk kurallarına uyduğunuz sürece tüm işlemleri kullanabilirsiniz.',
+              'Topluluk kurallarına uyduğun sürece tüm işlemleri kullanabilirsin.',
             )}
           />
         ) : (
@@ -117,7 +117,7 @@ const MyRestrictionsPage = () => {
                         </Button>
                       ) : (
                         <Link to={ROUTES.COMPLAINTS} className="text-sm text-text-link hover:underline">
-                          {t('restrictions_appeal_complaint', 'Şikayet kararına Şikayetlerim sayfasından itiraz edin')}
+                          {t('restrictions_appeal_complaint', 'Şikayet kararına Şikayetlerim sayfasından itiraz et')}
                         </Link>
                       )}
                     </div>

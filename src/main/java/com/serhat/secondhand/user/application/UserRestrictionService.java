@@ -27,6 +27,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import com.serhat.secondhand.user.dto.UserSanctionDto;
 
 /**
  * Moderation restrictions on the hot path. PostgreSQL is the source of truth: the ACTIVE rows of
@@ -96,7 +97,7 @@ public class UserRestrictionService {
         Restriction r = current(userId);
         LocalDateTime now = LocalDateTime.now();
         boolean active = r.active(now);
-        List<com.serhat.secondhand.user.dto.UserSanctionDto> sanctions = active
+        List<UserSanctionDto> sanctions = active
                 ? sanctionRepository.findByUser_IdAndStatus(userId, SanctionStatus.ACTIVE).stream()
                         .filter(s -> s.isEffective(now))
                         .sorted(Comparator.comparing(UserSanction::getStartsAt).reversed())

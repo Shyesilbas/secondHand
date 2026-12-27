@@ -33,7 +33,7 @@ const PriceField = ({
             value={currency}
             onChange={onCurrencyChange}
             aria-label={t('currency', 'Para Birimi')}
-            className="h-full cursor-pointer appearance-none rounded-md bg-transparent pl-3 pr-10 text-sm font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="h-full cursor-pointer appearance-none rounded-md bg-transparent pl-3 pr-10 text-sm font-bold text-text-primary focus-ring"
           >
             {currencies?.map((option) => (
               <option key={option.value} value={option.value}>

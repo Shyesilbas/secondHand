@@ -15,11 +15,10 @@ import com.serhat.secondhand.shipping.entity.Shipping;
 import com.serhat.secondhand.support.entity.SupportRequest;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
+import jakarta.persistence.Tuple;
 import com.serhat.secondhand.core.util.SearchText;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,56 +42,35 @@ public class AdminOrderService {
     @Transactional(readOnly = true)
     public Page<AdminOrderSummaryDto> listOrders(OrderFilter filter, int page, int size) {
         Pageable pageable = PageRequests.of(page, size);
-        StringBuilder where = new StringBuilder(" WHERE 1=1");
-        Map<String, Object> params = new HashMap<>();
+        AdminPageQuery query = new AdminPageQuery();
 
         String q = SearchText.fold(filter.orderNumber());
         if (q != null) {
             // Order no, buyer email or name, a seller's name, or an item title (Turkish letters folded).
             String like = " LIKE :q" + SearchText.ESCAPE;
-            where.append(" AND (LOWER(o.orderNumber)" + like + " OR LOWER(b.email)" + like
+            query.and("(LOWER(o.orderNumber)" + like + " OR LOWER(b.email)" + like
                     + " OR " + SearchText.fullNameSql("b") + like
                     + " OR EXISTS (SELECT 1 FROM OrderItem qi WHERE qi.order = o AND ("
                     + SearchText.foldSql("qi.listing.title") + like + " OR " + SearchText.fullNameSql("qi.seller") + like
                     + " OR LOWER(qi.seller.email)" + like + ")))");
-            params.put("q", SearchText.containsPattern(q));
+            query.param("q", SearchText.containsPattern(q));
         }
-        if (filter.status() != null) {
-            where.append(" AND o.status = :status");
-            params.put("status", filter.status());
-        }
-        if (filter.paymentStatus() != null) {
-            where.append(" AND o.paymentStatus = :paymentStatus");
-            params.put("paymentStatus", filter.paymentStatus());
-        }
-        if (filter.buyerId() != null) {
-            where.append(" AND o.user.id = :buyerId");
-            params.put("buyerId", filter.buyerId());
-        }
+        query.andEquals("o.status", "status", filter.status());
+        query.andEquals("o.paymentStatus", "paymentStatus", filter.paymentStatus());
+        query.andEquals("o.user.id", "buyerId", filter.buyerId());
         if (filter.sellerId() != null) {
-            where.append(" AND EXISTS (SELECT 1 FROM OrderItem oi WHERE oi.order = o AND oi.seller.id = :sellerId)");
-            params.put("sellerId", filter.sellerId());
+            query.and("EXISTS (SELECT 1 FROM OrderItem oi WHERE oi.order = o AND oi.seller.id = :sellerId)");
+            query.param("sellerId", filter.sellerId());
         }
 
-        TypedQuery<Order> dataQuery = entityManager.createQuery(
-                "SELECT o FROM Order o LEFT JOIN FETCH o.user b" + where + " ORDER BY o.createdAt DESC",
-                Order.class);
-        TypedQuery<Long> countQuery = entityManager.createQuery(
-                "SELECT COUNT(o) FROM Order o LEFT JOIN o.user b" + where, Long.class);
-        params.forEach((k, v) -> {
-            dataQuery.setParameter(k, v);
-            countQuery.setParameter(k, v);
-        });
-
-        dataQuery.setFirstResult((int) pageable.getOffset());
-        dataQuery.setMaxResults(pageable.getPageSize());
-
-        List<Order> orders = dataQuery.getResultList();
-        Map<Long, Long> itemCounts = itemCounts(orders.stream().map(Order::getId).toList());
-        List<AdminOrderSummaryDto> content = orders.stream()
-                .map(o -> AdminViewMapper.toOrderSummary(o, itemCounts.getOrDefault(o.getId(), 0L)))
-                .toList();
-        return new PageImpl<>(content, pageable, countQuery.getSingleResult());
+        return query.fetch(entityManager, Order.class,
+                "SELECT o FROM Order o LEFT JOIN FETCH o.user b", "SELECT COUNT(o) FROM Order o LEFT JOIN o.user b",
+                "ORDER BY o.createdAt DESC", pageable, orders -> {
+                    Map<Long, Long> itemCounts = itemCounts(orders.stream().map(Order::getId).toList());
+                    return orders.stream()
+                            .map(o -> AdminViewMapper.toOrderSummary(o, itemCounts.getOrDefault(o.getId(), 0L)))
+                            .toList();
+                });
     }
 
     @Transactional(readOnly = true)
@@ -179,11 +157,11 @@ public class AdminOrderService {
         }
         Map<Long, Long> counts = new HashMap<>();
         entityManager.createQuery(
-                        "SELECT oi.order.id, COUNT(oi) FROM OrderItem oi WHERE oi.order.id IN :ids GROUP BY oi.order.id",
-                        Object[].class)
+                        "SELECT oi.order.id AS orderId, COUNT(oi) AS itemCount FROM OrderItem oi WHERE oi.order.id IN :ids GROUP BY oi.order.id",
+                        Tuple.class)
                 .setParameter("ids", orderIds)
                 .getResultList()
-                .forEach(row -> counts.put((Long) row[0], (Long) row[1]));
+                .forEach(row -> counts.put(row.get("orderId", Long.class), row.get("itemCount", Long.class)));
         return counts;
     }
 

@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import com.serhat.secondhand.favorite.application.FavoriteStatsService;
 
 /**
  * Aggregates and produces unified social proof metrics from Redis (views and in-cart count) and favorite count.
@@ -26,7 +27,7 @@ public class ListingSocialProofService {
 
     private final ListingViewService listingViewService;
     private final CartSocialMetricService cartSocialMetricService;
-    private final com.serhat.secondhand.favorite.application.FavoriteStatsService favoriteStatsService;
+    private final FavoriteStatsService favoriteStatsService;
     private final FavoriteRepository favoriteRepository;
 
     /**
@@ -103,12 +104,12 @@ public class ListingSocialProofService {
         Map<UUID, Long> favoriteCounts = Collections.emptyMap();
         if (!missingFavoriteIds.isEmpty()) {
             try {
-                List<Object[]> favResults = favoriteRepository.countByListingIds(missingFavoriteIds);
+                var favResults = favoriteRepository.countByListingIds(missingFavoriteIds);
                 if (favResults != null) {
                     favoriteCounts = favResults.stream()
                             .collect(Collectors.toMap(
-                                    row -> (UUID) row[0],
-                                    row -> ((Number) row[1]).longValue(),
+                                    row -> row.listingId(),
+                                    row -> row.count(),
                                     (existing, replacement) -> existing
                             ));
                 }

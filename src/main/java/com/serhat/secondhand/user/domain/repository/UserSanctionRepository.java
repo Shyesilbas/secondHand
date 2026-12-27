@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.Collection;
 
 public interface UserSanctionRepository extends JpaRepository<UserSanction, UUID> {
 
@@ -31,23 +32,32 @@ public interface UserSanctionRepository extends JpaRepository<UserSanction, UUID
     long nextSanctionNoSequence();
 
     @Query("SELECT s FROM UserSanction s JOIN FETCH s.user WHERE s.id IN :ids")
-    List<UserSanction> findAllWithUser(@Param("ids") java.util.Collection<UUID> ids);
+    List<UserSanction> findAllWithUser(@Param("ids") Collection<UUID> ids);
 
     long countByStatus(SanctionStatus status);
 
-    long countByStatusAndAccountBlockTrue(SanctionStatus status);
+    /** The counters of the sanctions overview, read with one pass over the table. */
+    @Query("""
+            SELECT COUNT(CASE WHEN s.status = 'ACTIVE' THEN 1 END) AS activeTotal,
+                   COUNT(CASE WHEN s.status = 'ACTIVE' AND s.accountBlock = true THEN 1 END) AS activeAccountBlocks,
+                   COUNT(CASE WHEN s.status = 'PENDING_APPROVAL' THEN 1 END) AS pendingApproval,
+                   COUNT(CASE WHEN s.status = 'ACTIVE' AND s.endsAt > :now AND s.endsAt <= :endingUntil THEN 1 END) AS endingSoon,
+                   COUNT(CASE WHEN s.status NOT IN ('PENDING_APPROVAL', 'REJECTED') AND s.startsAt >= :recentSince THEN 1 END) AS recentlyApplied,
+                   COUNT(CASE WHEN s.liftedAt >= :recentSince THEN 1 END) AS recentlyLifted,
+                   COUNT(CASE WHEN s.policyFollowed = false AND s.createdAt >= :deviationsSince THEN 1 END) AS policyDeviations
+            FROM UserSanction s
+            """)
+    SanctionCounts countForOverview(@Param("now") LocalDateTime now, @Param("endingUntil") LocalDateTime endingUntil,
+                                    @Param("recentSince") LocalDateTime recentSince,
+                                    @Param("deviationsSince") LocalDateTime deviationsSince);
 
-    @Query("SELECT COUNT(s) FROM UserSanction s WHERE s.status = :status AND s.endsAt IS NOT NULL "
-            + "AND s.endsAt > :now AND s.endsAt <= :until")
-    long countEndingBetween(@Param("status") SanctionStatus status, @Param("now") LocalDateTime now,
-                            @Param("until") LocalDateTime until);
-
-    @Query("SELECT COUNT(s) FROM UserSanction s WHERE s.status <> :pending AND s.status <> :rejected "
-            + "AND s.startsAt >= :since")
-    long countStartedSince(@Param("pending") SanctionStatus pending, @Param("rejected") SanctionStatus rejected,
-                           @Param("since") LocalDateTime since);
-
-    long countByLiftedAtGreaterThanEqual(LocalDateTime since);
-
-    long countByPolicyFollowedFalseAndCreatedAtGreaterThanEqual(LocalDateTime since);
+    interface SanctionCounts {
+        long getActiveTotal();
+        long getActiveAccountBlocks();
+        long getPendingApproval();
+        long getEndingSoon();
+        long getRecentlyApplied();
+        long getRecentlyLifted();
+        long getPolicyDeviations();
+    }
 }

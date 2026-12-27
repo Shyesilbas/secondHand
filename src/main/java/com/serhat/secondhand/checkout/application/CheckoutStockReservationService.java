@@ -1,5 +1,6 @@
 package com.serhat.secondhand.checkout.application;
 
+import com.serhat.secondhand.core.util.AfterCommit;
 import com.serhat.secondhand.user.application.UserRestrictionService;
 import com.serhat.secondhand.user.domain.entity.enums.RestrictedAction;
 import com.serhat.secondhand.cart.entity.Cart;
@@ -26,6 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import com.serhat.secondhand.cart.repository.CartRepository;
 
 @Slf4j
 @Component
@@ -34,7 +36,7 @@ public class CheckoutStockReservationService {
 
     private final ListingRepository listingRepository;
     private final InventoryRedisReservationService redisReservationService;
-    private final com.serhat.secondhand.cart.repository.CartRepository cartRepository;
+    private final CartRepository cartRepository;
     private final UserRestrictionService userRestrictionService;
 
     /** How long a checkout holds stock for the buyer (anti-hoarding window). */
@@ -44,7 +46,7 @@ public class CheckoutStockReservationService {
     public Result<Map<UUID, Integer>> reserveUserCartStock(Long userId) {
         Result<Void> restriction = userRestrictionService.check(userId, RestrictedAction.CHECKOUT);
         if (restriction.isError()) {
-            return Result.error(restriction.getMessage(), restriction.getErrorCode());
+            return restriction.propagateError();
         }
         List<Cart> cartItems = cartRepository.findByUserIdWithListing(userId);
         if (cartItems.isEmpty()) {
@@ -159,16 +161,7 @@ public class CheckoutStockReservationService {
             lines.add(new PurchasedLine(item.getListing().getId(), item.getId(), quantity));
         }
 
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    consumeLines(userId, lines);
-                }
-            });
-        } else {
-            consumeLines(userId, lines);
-        }
+        AfterCommit.run(() -> consumeLines(userId, lines));
     }
 
     private void consumeLines(Long userId, List<PurchasedLine> lines) {

@@ -35,8 +35,8 @@ const BlockedUsersList = ({ isActive = true }) => {
     return (
       <EmptyState
         icon={Ban}
-        title={t('no_blocked_users', 'Engellediğiniz kullanıcı yok')}
-        description={t('no_blocked_users_desc', 'Bir kullanıcıyı engellediğinizde burada listelenir.')}
+        title={t('no_blocked_users', 'Engellediğin kullanıcı yok')}
+        description={t('no_blocked_users_desc', 'Bir kullanıcıyı engellediğinde burada listelenir.')}
       />
     );
   }
@@ -47,7 +47,7 @@ const BlockedUsersList = ({ isActive = true }) => {
           <div className="min-w-0">
             <Link
               to={ROUTES.USER_PROFILE(u.id)}
-              className="block truncate rounded text-base font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="block truncate rounded text-base font-semibold text-text-primary hover:underline focus-ring"
             >
               {u.name} {u.surname}
             </Link>

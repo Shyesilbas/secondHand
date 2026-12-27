@@ -9,7 +9,7 @@ import { handleError } from '../../common/errorHandler.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { extractSuccessMessage } from '../../common/successHandler.js';
 import logger from '../../common/utils/logger.js';
-import { Button } from '../../common/components/ui/index.js';
+import { IconButton } from '../../common/components/ui/index.js';
 import EmailListItem from '../components/EmailListItem.jsx';
 import EmailListToolbar from '../components/EmailListToolbar.jsx';
 import { EmailListSkeleton, EmailsPageFeedback } from '../components/EmailListFeedback.jsx';
@@ -310,27 +310,25 @@ const EmailsPage = ({ embedded = false }) => {
             <footer className="flex shrink-0 items-center justify-between pl-4 pt-3">
               <span className="text-sm tabular-nums text-text-tertiary">{pageInfo.totalElements}</span>
               <div className="flex items-center gap-1">
-                <Button
+                <IconButton
+                  icon={ChevronLeft}
+                  label={t('previous_page', 'Önceki Sayfa')}
                   variant="soft"
-                  size="icon"
+                  size="sm"
                   onClick={() => setPage((p) => p - 1)}
                   disabled={pageInfo.page === 0}
-                  aria-label={t('previous_page', 'Önceki Sayfa')}
-                >
-                  <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                </Button>
+                />
                 <span className="px-1 text-sm font-semibold tabular-nums text-text-primary">
                   {pageInfo.page + 1} / {Math.max(pageInfo.totalPages, 1)}
                 </span>
-                <Button
+                <IconButton
+                  icon={ChevronRight}
+                  label={t('next_page', 'Sonraki sayfa')}
                   variant="soft"
-                  size="icon"
+                  size="sm"
                   onClick={() => setPage((p) => p + 1)}
                   disabled={pageInfo.page + 1 >= pageInfo.totalPages}
-                  aria-label={t('next_page', 'Sonraki sayfa')}
-                >
-                  <ChevronRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                </Button>
+                />
               </div>
             </footer>
           )}

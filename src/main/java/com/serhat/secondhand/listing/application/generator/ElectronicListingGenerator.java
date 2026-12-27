@@ -24,6 +24,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Builds realistic electronics listings from catalog models with data: the seller picks a variant and an official
@@ -182,8 +184,8 @@ class ElectronicListingGenerator {
             return TV_SIZE_FACTOR.getOrDefault(v.screenSize(), 1.0);
         }
         if ("LAPTOP".equals(c.typeName())) {
-            int minRam = c.variants().stream().map(Variant::ram).filter(java.util.Objects::nonNull).min(Integer::compare).orElse(1);
-            int minStorage = c.variants().stream().map(Variant::storage).filter(java.util.Objects::nonNull).min(Integer::compare).orElse(1);
+            int minRam = c.variants().stream().map(Variant::ram).filter(Objects::nonNull).min(Integer::compare).orElse(1);
+            int minStorage = c.variants().stream().map(Variant::storage).filter(Objects::nonNull).min(Integer::compare).orElse(1);
             List<String> bins = c.variants().stream().map(Variant::chipset).distinct().toList();
             double f = Math.pow(1.06, log2((double) nz(v.ram(), minRam) / minRam))
                     * Math.pow(1.06, log2((double) nz(v.storage(), minStorage) / minStorage));
@@ -244,7 +246,7 @@ class ElectronicListingGenerator {
     private static String titleSuffix(Map<String, Object> a, ElectronicCondition condition) {
         if (a.get("batteryHealthPercent") instanceof Integer h) return " · pil %" + h;
         if (Boolean.TRUE.equals(a.get("hasBox")) && Boolean.TRUE.equals(a.get("hasInvoice"))) return " · kutulu, faturalı";
-        return " · " + condition.getLabel().toLowerCase(java.util.Locale.forLanguageTag("tr"));
+        return " · " + condition.getLabel().toLowerCase(Locale.forLanguageTag("tr"));
     }
 
     private String description(String label, ElectronicCondition condition, Map<String, Object> a, GeneratorRandom random) {
@@ -276,7 +278,7 @@ class ElectronicListingGenerator {
     }
 
     private static String capitalize(String s) {
-        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(java.util.Locale.forLanguageTag("tr")) + s.substring(1);
+        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.forLanguageTag("tr")) + s.substring(1);
     }
 
     private static int nz(Integer v, int fallback) {

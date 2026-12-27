@@ -6,7 +6,7 @@ import com.serhat.secondhand.auth.domain.dto.request.RegisterRequest;
 import com.serhat.secondhand.auth.domain.dto.response.RegisterResponse;
 import com.serhat.secondhand.auth.domain.validator.RegistrationValidator;
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.application.event.UserRegisteredEvent;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.mapper.UserMapper;
@@ -24,7 +24,7 @@ import java.util.UUID;
 @Slf4j
 public class RegistrationService {
 
-    private final IUserService userService;
+    private final UserService userService;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final UserAgreementService userAgreementService;
@@ -44,7 +44,7 @@ public class RegistrationService {
 
         Result<Void> validationResult = registrationValidator.validate(request);
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
 
         if (userService.validateUniqueUser(request.getEmail(), request.getPhoneNumber()).isError()) {
@@ -60,7 +60,7 @@ public class RegistrationService {
             if (USER_ALREADY_EXISTS.equals(saveResult.getErrorCode())) {
                 return Result.success(response(request));
             }
-            return Result.error(saveResult.getMessage(), saveResult.getErrorCode());
+            return saveResult.propagateError();
         }
 
         if (request.getAcceptedAgreementIds() != null) {

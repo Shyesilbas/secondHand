@@ -6,6 +6,7 @@ import com.serhat.secondhand.forum.entity.enums.ForumThreadStatus;
 
 import com.serhat.secondhand.forum.entity.enums.ForumReactionType;
 import java.util.List;
+import java.time.LocalDateTime;
 
 public record ForumThreadDto(
         Long id,
@@ -19,8 +20,8 @@ public record ForumThreadDto(
         long totalLikes,
         long totalDislikes,
         List<String> keywords,
-        java.time.LocalDateTime createdAt,
-        java.time.LocalDateTime updatedAt,
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt,
         Long version,
         ForumReactionType viewerReaction
 ) {}

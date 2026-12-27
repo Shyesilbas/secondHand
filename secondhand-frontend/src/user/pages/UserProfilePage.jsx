@@ -17,7 +17,8 @@ import UserReviews from '../components/UserReviews.jsx';
 import Pagination from '../../common/components/ui/Pagination.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
-import Button, { buttonClasses } from '../../common/components/ui/Button.jsx';
+import Button from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import Skeleton, { SkeletonGrid } from '../../common/components/ui/Skeleton.jsx';
 import Tabs from '../../common/components/ui/Tabs.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
@@ -128,7 +129,7 @@ const UserProfilePage = () => {
     return (
       <div className="bg-background-page">
         <PageContainer className="py-10">
-          <EmptyState icon={Ban} title={t('user_blocked_you', 'Bu kullanıcı sizi engelledi.')}>
+          <EmptyState icon={Ban} title={t('user_blocked_you', 'Bu kullanıcı seni engelledi.')}>
             {blockStatus.blockedByMe ? (
               <Button variant="secondary" disabled={unblockUser.isPending} onClick={() => unblockUser.mutate(userId)}>
                 {t('unblock', 'Engeli Kaldır')}
@@ -192,8 +193,8 @@ const UserProfilePage = () => {
               icon={Ban}
               title={
                 blockedMe
-                  ? t('user_blocked_you', 'Bu kullanıcı sizi engelledi.')
-                  : t('you_blocked_user', 'Bu kullanıcıyı engellediniz.')
+                  ? t('user_blocked_you', 'Bu kullanıcı seni engelledi.')
+                  : t('you_blocked_user', 'Bu kullanıcıyı engelledin.')
               }
             >
               {blockedByMe ? (

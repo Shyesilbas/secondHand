@@ -25,6 +25,8 @@ import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 import java.time.Duration;
+import com.serhat.secondhand.ai.application.AiSummaryService;
+import com.serhat.secondhand.listing.application.common.SellerListingsCacheVersion;
 
 /**
  * Tek noktada, deterministic ve <b>simetrik</b> Redis cache konfigürasyonu.
@@ -76,11 +78,8 @@ public class CacheConfig {
         // ── Tier 1: Statik Lookup — 24 saat ────────────────────────────
         RedisCacheConfiguration lookupConfig = defaultConfig.entryTtl(Duration.ofHours(24));
 
-        // ── Tier 1b: Favori İstatistikleri — 12 saat ────────────────────
-        RedisCacheConfiguration favoriteStatsConfig = defaultConfig.entryTtl(Duration.ofHours(12));
-
         // ── Tier 0b: AI Yorum Özetleri — 3 gün ────────────────────────────
-        RedisCacheConfiguration aiSummariesConfig = defaultConfig.entryTtl(com.serhat.secondhand.ai.application.AiSummaryService.CACHE_TTL);
+        RedisCacheConfiguration aiSummariesConfig = defaultConfig.entryTtl(AiSummaryService.CACHE_TTL);
 
         // ── Tier 2: Tamamlanmış İşlemler — 2 saat ──────────────────────
         RedisCacheConfiguration completedConfig = defaultConfig.entryTtl(Duration.ofHours(2));
@@ -99,7 +98,7 @@ public class CacheConfig {
 
         log.info("Redis cache manager initialized | typing=As.PROPERTY EVERYTHING | keyPrefix={}:", CACHE_VERSION);
 
-        // allEntries evictions (e.g. listing:userListings on listing writes) must not run KEYS,
+        // allEntries evictions (e.g. catalog caches after a seed, review stats on a new review) must not run KEYS,
         // which blocks Redis; SCAN deletes the cache's keys in batches instead.
         RedisCacheWriter cacheWriter = RedisCacheWriter.nonLockingRedisCacheWriter(
                 redisConnectionFactory, BatchStrategies.scan(1000));
@@ -116,15 +115,11 @@ public class CacheConfig {
                 // Tier 1 — Statik lookup tabloları (24 saat)
                 .withCacheConfiguration("catalog:enums", lookupConfig)
                 .withCacheConfiguration("catalog:attributeDefinitions", lookupConfig)
-                .withCacheConfiguration("catalog:vehicle", lookupConfig)
 
                 // Tier 2 — Tamamlanmış işlemler (2 saat)
                 .withCacheConfiguration("order:completed", completedConfig)
                 .withCacheConfiguration("payment:stats", completedConfig)
                 .withCacheConfiguration("payment:exchangeRates", completedConfig)
-
-                // Tier 1b — Favori istatistikleri (12 saat)
-                .withCacheConfiguration("user:stats:favorites", favoriteStatsConfig)
 
                 // Tier 2b — Kullanıcı profili (15 dakika)
                 .withCacheConfiguration("user:profile", profileConfig)
@@ -133,10 +128,10 @@ public class CacheConfig {
                 .withCacheConfiguration("user:stats:reviews", aggregationConfig)
                 .withCacheConfiguration("listing:views:seller", aggregationConfig)
                 .withCacheConfiguration("listing:userListings", aggregationConfig)
+                .withCacheConfiguration(SellerListingsCacheVersion.CACHE, aggregationConfig)
                 .withCacheConfiguration("listing:bestSellers", aggregationConfig)
 
                 // Tier 3b — Kısa süreli (5 dakika)
-                .withCacheConfiguration("listing:views:listing", shortConfig)
                 .withCacheConfiguration("listing:globalStats", shortConfig)
                 // ListingRepository count queries behind listing:globalStats; without an entry they took the 30 min default.
                 .withCacheConfiguration("listingStats", shortConfig)

@@ -4,7 +4,7 @@ import com.serhat.secondhand.user.domain.dto.PublicUserProfileDto;
 import com.serhat.secondhand.core.exception.AuthenticationNotFoundException;
 import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.user.domain.dto.UpdateEmailRequest;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import com.serhat.secondhand.user.domain.dto.UpdatePhoneRequest;
 import com.serhat.secondhand.user.domain.dto.UserDto;
 import com.serhat.secondhand.user.domain.entity.User;
@@ -12,10 +12,8 @@ import com.serhat.secondhand.user.domain.exception.UserAlreadyExistsException;
 import com.serhat.secondhand.user.domain.mapper.UserMapper;
 import com.serhat.secondhand.user.domain.repository.UserRepository;
 import com.serhat.secondhand.user.util.UserErrorCodes;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -26,23 +24,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 @Slf4j
-public class UserService implements IUserService {
+public class UserService {
 
     private final UserRepository userRepository;
     private final UserNotificationService userNotificationService;
     private final UserMapper userMapper;
-    private final UserService self;
-
-    public UserService(UserRepository userRepository,
-                       UserNotificationService userNotificationService,
-                       UserMapper userMapper,
-                       @Lazy UserService self) {
-        this.userRepository = userRepository;
-        this.userNotificationService = userNotificationService;
-        this.userMapper = userMapper;
-        this.self = self;
-    }
+    private final UserProfileCache userProfileCache;
 
     public User getAuthenticatedUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -50,6 +39,10 @@ public class UserService implements IUserService {
         }
         // The JWT principal carries the user id: a primary-key lookup is served from the persistence
         // context when called again in the same transaction, unlike the email query.
+        if (authentication.getPrincipal() instanceof AuthenticatedUser principal && principal.id() != null) {
+            return userRepository.findById(principal.id())
+                    .orElseThrow(() -> new BusinessException(UserErrorCodes.USER_NOT_FOUND_BY_EMAIL));
+        }
         if (authentication.getPrincipal() instanceof User principal && principal.getId() != null) {
             return userRepository.findById(principal.getId())
                     .orElseThrow(() -> new BusinessException(UserErrorCodes.USER_NOT_FOUND_BY_EMAIL));
@@ -65,13 +58,13 @@ public class UserService implements IUserService {
             return validationResult;
         }
         userRepository.save(user);
-        log.info("User saved with email: {}", user.getEmail());
+        log.info("User saved with userId: {}", user.getId());
         return Result.success();
     }
 
-    @CacheEvict(value = "user:profile", key = "#user.id")
     public void update(User user) {
         userRepository.save(user);
+        userProfileCache.evict(user.getId());
     }
 
     public Result<User> findByEmail(String email) {
@@ -108,29 +101,9 @@ public class UserService implements IUserService {
 
         user.setPhoneNumber(requestedPhone);
         update(user);
-        log.info("User phone number updated for user: {}, new phone number: {}", user.getEmail(), requestedPhone);
+        log.info("User phone number updated for userId: {}", user.getId());
         userNotificationService.sendPhoneNumberUpdatedNotification(user);
         return Result.success("Phone number updated successfully.");
-    }
-
-
-    public Result<String> updateEmail(UpdateEmailRequest updateEmailRequest, Authentication authentication) {
-        User user = getAuthenticatedUser(authentication);
-        String currentEmail = user.getEmail();
-        String requestedEmail = updateEmailRequest.newEmail();
-
-        if (currentEmail.equals(requestedEmail)) {
-            return Result.error(UserErrorCodes.EMAIL_UNCHANGED);
-        }
-
-        if (userRepository.existsByEmail(requestedEmail)) {
-            return Result.error(UserErrorCodes.EMAIL_ALREADY_IN_USE);
-        }
-
-        user.setEmail(requestedEmail);
-        update(user);
-        log.info("Email updated successfully from: {}, to: {}, by user: {}", currentEmail, requestedEmail, user.getId());
-        return Result.success("Email updated successfully.");
     }
 
     public UserDto getCurrentUserProfile(Authentication authentication) {
@@ -145,28 +118,19 @@ public class UserService implements IUserService {
     }
 
     public Result<UserDto> getById(Long id){
-        UserDto userDto = self.getCachedUserDto(id);
+        UserDto userDto = userProfileCache.getById(id);
         if (userDto == null) {
             return Result.error(UserErrorCodes.USER_NOT_FOUND_BY_ID);
         }
         return Result.success(userDto);
     }
 
-    @Override
     public Result<PublicUserProfileDto> getPublicProfile(Long id) {
-        UserDto userDto = self.getCachedUserDto(id);
+        UserDto userDto = userProfileCache.getById(id);
         if (userDto == null) {
             return Result.error(UserErrorCodes.USER_NOT_FOUND_BY_ID);
         }
         return Result.success(PublicUserProfileDto.from(userDto));
-    }
-
-    @Cacheable(value = "user:profile", key = "#id")
-    public UserDto getCachedUserDto(Long id) {
-        log.info("[CACHE MISS] user:profile:{}", id);
-        return userRepository.findById(id)
-                .map(userMapper::toDto)
-                .orElse(null);
     }
 
     /** Upper bound for user search results; keeps the endpoint from paging through the whole user base. */

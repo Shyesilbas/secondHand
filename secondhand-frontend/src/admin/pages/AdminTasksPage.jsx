@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, CheckCircle2, ClipboardList, Clock, Plus, UserCheck, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Alert, Button, Modal, PageHeader, Tabs } from '../../common/components/ui/index.js';
+import { Alert, Button, Modal, PageHeader, Tabs, IconButton } from '../../common/components/ui/index.js';
 import { inputNormal, selectCompact } from '../../common/components/forms/inputStyles.js';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { adminApi } from '../services/adminApi.js';
@@ -266,15 +266,13 @@ const AdminTasksPage = () => {
                 <AdminCell align="right" className="whitespace-nowrap">
                   <div className="inline-flex items-center gap-1">
                     {live && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
+                      <IconButton
+                        icon={UserPlus}
+                        label={t('admin_task_reassign', 'Yeniden ata')}
+                        size="sm"
                         onClick={() => setAssigningTask(task)}
-                        aria-label={t('admin_task_reassign', 'Yeniden ata')}
                         title={t('admin_task_reassign', 'Yeniden ata')}
-                      >
-                        <UserPlus className="h-4 w-4" strokeWidth={1.5} />
-                      </Button>
+                      />
                     )}
                     {canClaim && (
                       <Button

@@ -9,7 +9,7 @@ import { useEmails } from '../hooks/useEmails.js';
 import { useListingFeeQuoteQuery } from '../hooks/queries.js';
 import BackButton from '../../common/components/ui/BackButton.jsx';
 import PageHeader from '../../common/components/ui/PageHeader.jsx';
-import ErrorMessage from '../../common/components/ui/ErrorMessage.jsx';
+import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import EmptyState from '../../common/components/ui/EmptyState.jsx';
 import DraftListingsList from '../components/DraftListingsList.jsx';
 import PaymentPanel from '../components/PaymentPanel.jsx';
@@ -86,8 +86,7 @@ const PayListingFeePage = () => {
   return (
     <div className="pb-16">
       <PageContainer className="py-8">
-        {/* Header Navigation & Banner */}
-        <div className="mb-5">
+        <div className="mb-8">
           <PageHeader
             back={<BackButton onClick={() => navigate(-1)} />}
             title={t('listing_fee_payment')}
@@ -95,7 +94,6 @@ const PayListingFeePage = () => {
           />
         </div>
 
-        {/* Loading State */}
         {isLoading && (
           <div className="space-y-3" aria-busy="true" aria-label={t('loading_listings')}>
             {['a', 'b', 'c'].map((key) => (
@@ -104,15 +102,12 @@ const PayListingFeePage = () => {
           </div>
         )}
 
-        {/* Error State */}
         {!isLoading && error && (
-          <div>
-            <ErrorMessage message={error} />
-          </div>
+          <ErrorState title={t('draft_listings_load_failed', 'Taslak ilanlar yüklenemedi')} onRetry={refetchListings} />
         )}
 
-        {/* Main Content / Empty State */}
         {!isLoading &&
+          !error &&
           (draftListings.length === 0 && !selectedListing ? (
             <EmptyState
               title={t('no_draft_listings')}
@@ -120,12 +115,14 @@ const PayListingFeePage = () => {
                 'no_draft_listings_hint',
                 'Ücreti ödenmemiş taslak ilanın yok. Yeni bir ilan oluşturduğunda burada görünür.',
               )}
-              primaryAction={{ label: t('create_listing', 'İlan ver'), onClick: () => navigate(ROUTES.CREATE_LISTING) }}
+              primaryAction={{
+                label: t('create_listing', 'İlan ver'),
+                onClick: () => navigate(ROUTES.LISTINGS_PREFILTER_CREATE),
+              }}
             />
           ) : (
             <div>
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
-                {/* Left Column: Draft Listings Selector */}
                 <DraftListingsList
                   listings={draftListings}
                   selectedListing={selectedListing}
@@ -133,7 +130,6 @@ const PayListingFeePage = () => {
                   onListingChanged={refetchListings}
                 />
 
-                {/* Right Column: Checkout Panel */}
                 <PaymentPanel
                   selectedListing={selectedListing}
                   feeConfig={feeConfig}
@@ -153,7 +149,6 @@ const PayListingFeePage = () => {
             </div>
           ))}
 
-        {/* Verification & 3DS Modal */}
         {showConfirmModal && (
           <PaymentVerificationModal
             isOpen={showConfirmModal}

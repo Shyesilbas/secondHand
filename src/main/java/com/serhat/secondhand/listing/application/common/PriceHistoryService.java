@@ -1,14 +1,11 @@
 package com.serhat.secondhand.listing.application.common;
 
-import com.serhat.secondhand.favorite.domain.repository.FavoriteRepository;
 import com.serhat.secondhand.listing.domain.dto.PriceHistoryDto;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.entity.PriceHistory;
 import com.serhat.secondhand.listing.domain.entity.enums.base.Currency;
 import com.serhat.secondhand.listing.domain.mapper.PriceHistoryMapper;
 import com.serhat.secondhand.listing.domain.repository.PriceHistoryRepository;
-import com.serhat.secondhand.user.application.UserNotificationService;
-import com.serhat.secondhand.user.domain.entity.User;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,8 +24,6 @@ public class PriceHistoryService {
 
     private final PriceHistoryRepository priceHistoryRepository;
     private final PriceHistoryMapper priceHistoryMapper;
-    private final UserNotificationService userNotificationService;
-    private final FavoriteRepository favoriteRepository;
     private final EntityManager entityManager;
 
     public List<PriceHistoryDto> getPriceHistoryByListingId(UUID listingId) {
@@ -70,28 +65,8 @@ public class PriceHistoryService {
             
             priceHistoryRepository.save(priceHistory);
 
-            if (newPrice.compareTo(oldPrice) < 0) {
-                List<User> users = favoriteRepository.findUsersByListingId(listingId);
-
-                for (User user : users) {
-                    userNotificationService.sendPriceChangeNotification(user,
-                            listingTitle,
-                            oldPrice.toPlainString(),
-                            newPrice.toPlainString(),
-                            listingId);
-                }
-            }
             log.info("Price change recorded for listing: {}, from: {} to: {}", 
                     listingId, oldPrice, newPrice);
         }
-    }
-
-    public PriceHistoryDto getLatestPriceChange(UUID listingId) {
-        PriceHistory history = priceHistoryRepository.findFirstByListingIdOrderByChangeDateDesc(listingId);
-        return history != null ? priceHistoryMapper.toDto(history) : null;
-    }
-
-    public boolean hasPriceHistory(UUID listingId) {
-        return priceHistoryRepository.existsByListingId(listingId);
     }
 }

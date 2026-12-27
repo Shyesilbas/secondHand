@@ -1,8 +1,11 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { orderService } from '../../order/services/orderService.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
+import { useOrderRefresh } from '../../order/hooks/useOrderRefresh.js';
+import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 import { useEWallet } from '../../ewallet/hooks/useEWallet.js';
 import useAddresses from '../../user/hooks/useAddresses.js';
 import { useEmails } from '../../payments/hooks/useEmails.js';
@@ -17,8 +20,8 @@ export const useCheckout = (cartCount, calculateGoodsTotal, resetCartState, coup
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { showError, showSuccess } = useNotification();
-
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const queryClient = useQueryClient();
+  const refreshOrders = useOrderRefresh();
 
   const { addresses } = useAddresses();
   const { eWallet } = useEWallet();
@@ -107,64 +110,44 @@ export const useCheckout = (cartCount, calculateGoodsTotal, resetCartState, coup
     return false;
   }, [cartCount, offerId, selectedShippingAddressId, eWallet, calculateTotal]);
 
-  const handleCheckout = async () => {
-    if (isCheckingOut) return;
-
-    setIsCheckingOut(true);
-    try {
-      logger.info('Initiating checkout process...', { paymentType: selectedPaymentType, offerId });
-
-      const payload = {
-        shippingAddressId: selectedShippingAddressId,
-        billingAddressId: selectedBillingAddressId || selectedShippingAddressId,
-        notes: String(notes || '').trim() || null,
-        name: String(orderName || '').trim() || null,
-        paymentType: selectedPaymentType,
-        providerName: selectedPaymentType || 'EWALLET',
-        paymentVerificationCode: String(paymentVerificationCode || '').trim() || null,
-        agreementsAccepted: true,
-        acceptedAgreementIds: getAcceptedAgreementIds(),
-        couponCode: String(couponCode || '').trim() || null,
-        offerId: offerId || null,
-        deliveryMethod: deliveryMethod,
-        meetupLocation: deliveryMethod === 'SAFE_MEETUP' ? meetupLocation : null,
-      };
-
-      logger.debug('Checkout payload prepared:', payload);
-
-      const checkoutResult = await orderService.checkout(payload);
-
+  const placeOrder = useMutation({
+    mutationKey: ['placeOrder'],
+    mutationFn: (payload) => orderService.checkout(payload),
+    onSuccess: (checkoutResult) => {
       logger.info('Checkout successful', { orderCount: checkoutResult?.orders?.length ?? 0 });
-
       resetCartState?.();
+      // The wallet balance, the order lists and, for an accepted offer, the offer have changed.
+      refreshOrders();
+      if (offerId) queryClient.invalidateQueries({ queryKey: QUERY_KEYS.offers.all });
       showSuccess(
-        t('cart_msg_order_placed_title', 'Siparişiniz oluşturuldu'),
-        t('cart_msg_order_placed_description', 'Siparişiniz alındı. Kısa süre içinde onay e-postası alacaksınız.'),
+        t('cart_msg_order_placed_title', 'Siparişin oluşturuldu'),
+        t('cart_msg_order_placed_description', 'Siparişin alındı. Kısa süre içinde onay e-postası alacaksın.'),
       );
       navigateToOrderSuccess(checkoutResult);
-    } catch (e) {
+    },
+    onError: (e) => {
       logger.error('Checkout failed:', e);
       showError(
         t('cart_msg_checkout_failed_title', 'Ödeme başarısız'),
         getErrorMessage(e, t('cart_msg_checkout_failed', 'Ödeme işlemi tamamlanamadı')),
       );
-    } finally {
-      setIsCheckingOut(false);
-    }
-  };
+    },
+  });
 
-  const sendVerificationCode = async () => {
-    setIsCheckingOut(true);
-    const startTime = Date.now() - 3000; // 3 seconds buffer for clock skew
-    try {
+  const sendCode = useMutation({
+    mutationFn: async () => {
+      const startTime = Date.now() - 3000; // 3 seconds buffer for clock skew
       const verification = await orderService.initiatePaymentVerification({
         transactionType: CART_CHECKOUT_DEFAULTS.VERIFICATION_TRANSACTION_TYPE,
         couponCode: couponCode?.trim() || null,
         offerId: offerId || null,
       });
+      return { verification, startTime };
+    },
+    onSuccess: async ({ verification, startTime }) => {
       showSuccess(
         t('cart_msg_verification_sent_title', 'Doğrulama kodu gönderildi'),
-        t('cart_msg_verification_sent_description', 'Doğrulama kodu için e-postanızı kontrol edin.'),
+        t('cart_msg_verification_sent_description', 'Doğrulama kodu için e-postanı kontrol et.'),
       );
       setPaymentVerificationExpiresAtMs(new Date(verification.expiresAt).getTime());
       try {
@@ -172,17 +155,47 @@ export const useCheckout = (cartCount, calculateGoodsTotal, resetCartState, coup
       } catch (err) {
         logger.warn('Failed to fetch emails:', err);
       }
-      return true;
-    } catch (e) {
+    },
+    onError: (e) =>
       showError(
         t('cart_msg_verification_send_failed_title', 'Doğrulama başarısız'),
         getErrorMessage(e, t('cart_msg_verification_send_failed', 'Doğrulama kodu gönderilemedi')),
-      );
-      return false;
-    } finally {
-      setIsCheckingOut(false);
-    }
+      ),
+  });
+
+  const isCheckingOut = placeOrder.isPending || sendCode.isPending;
+
+  const handleCheckout = () => {
+    // The cache knows about a running order at once; `isCheckingOut` only after the next render.
+    if (isCheckingOut || queryClient.isMutating({ mutationKey: ['placeOrder'] }) > 0) return;
+    logger.info('Initiating checkout process...', { paymentType: selectedPaymentType, offerId });
+    const payload = {
+      shippingAddressId: selectedShippingAddressId,
+      billingAddressId: selectedBillingAddressId || selectedShippingAddressId,
+      notes: String(notes || '').trim() || null,
+      name: String(orderName || '').trim() || null,
+      paymentType: selectedPaymentType,
+      providerName: selectedPaymentType || 'EWALLET',
+      paymentVerificationCode: String(paymentVerificationCode || '').trim() || null,
+      agreementsAccepted: true,
+      acceptedAgreementIds: getAcceptedAgreementIds(),
+      couponCode: String(couponCode || '').trim() || null,
+      offerId: offerId || null,
+      deliveryMethod: deliveryMethod,
+      meetupLocation: deliveryMethod === 'SAFE_MEETUP' ? meetupLocation : null,
+    };
+
+    logger.debug('Checkout payload prepared:', payload);
+
+    placeOrder.mutate(payload);
   };
+
+  /** Resolves true when the code was sent, so the caller can open the code step. */
+  const sendVerificationCode = () =>
+    sendCode.mutateAsync().then(
+      () => true,
+      () => false,
+    );
 
   return {
     isCheckingOut,

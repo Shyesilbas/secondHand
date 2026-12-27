@@ -3,7 +3,6 @@ package com.serhat.secondhand.admin.application;
 import com.serhat.secondhand.admin.config.AdminAssignmentProperties;
 import com.serhat.secondhand.admin.entity.AdminAccount;
 import com.serhat.secondhand.admin.repository.AdminAccountRepository;
-import com.serhat.secondhand.admin.repository.AdminTaskRepository;
 import com.serhat.secondhand.core.audit.service.AuditLogService;
 import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.support.application.event.SupportRequestResolvedEvent;
@@ -43,7 +42,7 @@ class AdminSupportServiceResolveTest {
         when(accountRepository.getReferenceById(3L)).thenReturn(admin);
         // getDetail is re-run after resolve; spying keeps the test on the decision itself.
         service = spy(new AdminSupportService(supportRequestRepository, mock(SupportRequestMapper.class),
-                mock(AdminTaskRepository.class), accountRepository, adminTaskService,
+                accountRepository, adminTaskService, mock(AdminTaskQueryService.class), mock(AdminTaskCreationService.class),
                 new AdminAssignmentProperties(), auditLogService, eventPublisher, mock(AdminSanctionService.class)));
         doReturn(null).when(service).getDetail(anyLong());
     }
@@ -59,7 +58,7 @@ class AdminSupportServiceResolveTest {
 
         verify(supportRequestRepository).resolveIfOpen(eq(8L),
                 eq("Kargo firmasiyla gorustuk, paket yarin teslim edilecek."), eq(admin), any());
-        verify(adminTaskService).ensureNotHeldByOther(AdminTaskService.REF_SUPPORT, "8", admin);
+        verify(adminTaskService).ensureNotHeldByOther(AdminTaskReferences.REF_SUPPORT, "8", admin);
         verify(adminTaskService).closeSupportTaskByAdmin(eq(8L), eq(admin), anyString());
         verify(auditLogService).logAdminAction(eq(3L), eq("ops@secondhand.local"), eq("SUPPORT_REQUEST_RESOLVED"),
                 eq("support:SUP-2026-0008"), anyString());

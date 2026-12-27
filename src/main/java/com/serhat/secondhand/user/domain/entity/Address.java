@@ -3,6 +3,7 @@ package com.serhat.secondhand.user.domain.entity;
 import com.serhat.secondhand.user.domain.entity.enums.AddressType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Data
@@ -10,7 +11,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@org.hibernate.annotations.BatchSize(size = 20)
+@BatchSize(size = 20)
 @Table(name = "addresses",
     indexes = {
         @Index(name = "idx_addresses_user_id", columnList = "user_id")

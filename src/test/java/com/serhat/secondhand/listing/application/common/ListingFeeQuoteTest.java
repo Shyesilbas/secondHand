@@ -1,7 +1,7 @@
 package com.serhat.secondhand.listing.application.common;
 
 import com.serhat.secondhand.core.config.ListingConfig;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.listing.application.port.ListingFeePaymentPort;
 import com.serhat.secondhand.listing.validation.common.ListingFeePaymentValidation;
 import com.serhat.secondhand.payment.dto.ListingFeeQuoteDto;
@@ -17,7 +17,7 @@ class ListingFeeQuoteTest {
     @Test
     void quote_usesServerFeeAndWalletBalanceCheck() {
         ListingCommandService commandService = mock(ListingCommandService.class);
-        IEWalletService eWalletService = mock(IEWalletService.class);
+        EWalletService eWalletService = mock(EWalletService.class);
         ListingFeePaymentService service = new ListingFeePaymentService(mock(ListingConfig.class),
                 mock(ListingFeePaymentValidation.class), commandService, mock(ListingFeePaymentPort.class), eWalletService);
         BigDecimal fee = new BigDecimal("120.00");

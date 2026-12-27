@@ -1,200 +1,101 @@
-# Hata Yönetimi ve API Sözleşme Mimarisi (`/docs`)
+# Hata yönetimi
 
-Bu doküman, **secondHand** projesinde backend ile frontend arasındaki hata yönetimini, HTTP status çözümlemesini, RFC 7807 `ProblemDetail` ile `ResultResponses` arasındaki dual-track sözleşmeyi ve frontend güvenli hata ayrıştırma hattını kod ile doğrulanmış haliyle anlatır.
+Backend'in hatayı nasıl döndüğünü, HTTP durumunu kimin belirlediğini ve frontend'in mesajı nasıl gösterdiğini anlatır.
 
----
+## 1. Hata cevapları
 
-## 1. Tasarım ve Mimari Genel Bakış
+Bir hata iki yerden gelebilir. Hepsinde `message` ve `error` alanları vardır:
 
-Backend ve frontend arasındaki hata iletişimi, hem RFC 7807 standardına uyan API client'larını hem de frontend bileşenlerinin beklediği doğrudan hata alanlarını (`message`, `error`) kesintisiz destekleyen **Dual-Track Error Contract** prensibine dayanır:
+| Kaynak | Ne zaman | Cevap |
+| :--- | :--- | :--- |
+| Controller / servis (`Result.error(...)` veya exception) | Beklenen iş kuralı, geçersiz istek, yetki, beklenmeyen hata | `ProblemDetail` (RFC 7807, `error` ve `message` dahil) |
+| Security filtresi durdurur | Giriş yok, yetki yok, hız sınırı | `error`, `errorCode`, `message`, `path` |
 
-```mermaid
-flowchart TD
-    Req["HTTP İsteği (Client / Frontend)"] --> SecFilter["Spring Security Filter Chain"]
-    SecFilter -- "Filtre Hatası (401, 403, 429)" --> SecRes["JSON Error: { error, message, ... }"]
-    SecFilter -- "Geçerli İstek" --> MVC["Spring MVC (Controller / Service / Validator)"]
-
-    MVC -- "İş Kuralı İhlali (Track A)" --> Res["Result.error(ErrorCode)"]
-    Res --> ResResp["ResultResponses (ok / created / noContent)"]
-    ResResp --> ResBody["JSON: { error: CODE, message: ... }"]
-
-    MVC -- "Fırlatılan Exception (Track B)" --> GEx["GlobalExceptionHandler (@ControllerAdvice)"]
-    GEx --> ProbDetail["RFC 7807 ProblemDetail:
-    - detail, title, status, path
-    - message (detail kopyası)
-    - error (title kopyası)
-    - errors (validation haritası)"]
-
-    ResBody --> AxiosInter["Axios Response Interceptor (interceptors.js)"]
-    ProbDetail --> AxiosInter
-    SecRes --> AxiosInter
-
-    AxiosInter --> ErrorUtils["errorUtils.getErrorMessage(error, fallback)"]
-    ErrorUtils --> UI["UI Toast / Alert / Modal / Form Field"]
+```json
+{
+  "title": "ORDER_NOT_FOUND",
+  "status": 404,
+  "detail": "Order not found",
+  "message": "Order not found",
+  "error": "ORDER_NOT_FOUND",
+  "path": "/api/v1/orders/ORD-404"
+}
 ```
 
----
+```json
+{
+  "title": "Validation Failed",
+  "status": 400,
+  "detail": "Input validation failed",
+  "message": "Input validation failed",
+  "error": "Validation Failed",
+  "path": "/api/v1/auth/register",
+  "errors": { "email": "must be a well-formed email address" }
+}
+```
 
-## 2. Dual-Track Backend Hata Modeli
+Controller hata gövdesini elle yazmaz: `Result` için [`ResultResponses`](../src/main/java/com/serhat/secondhand/core/result/ResultResponses.java), exception için [`GlobalExceptionHandler`](../src/main/java/com/serhat/secondhand/core/exception/GlobalExceptionHandler.java) kullanılır.
 
-Sistemde iki ana hata üretim yolu bulunur:
+## 2. Hata kodları
 
-### Track A: Domain `Result<T>` Modeli (`ResultResponses`)
-* Katmanlı mimaride (`controller -> service -> validator`) beklenen iş kuralı ihlalleri exception fırlatmak yerine `Result.error(ErrorCode)` veya `Result.error(message, code)` döner.
-* Controller katmanında [`ResultResponses.java`](../src/main/java/com/serhat/secondhand/core/result/ResultResponses.java) metotları (`ok`, `created`, `noContent`, `of`) ile HTTP yanıtına çevrilir.
-* Gövde formatı:
-  ```json
-  {
-    "error": "ORDER_NOT_FOUND",
-    "message": "Order not found"
-  }
-  ```
-* **HTTP Status Çözümlemesi:** Status controller'da hardcoded verilmez; [`ErrorCodeStatuses.java`](../src/main/java/com/serhat/secondhand/core/result/ErrorCodeStatuses.java) tarafından, ilgili `ErrorCode` enum'ında deklare edilen status runtime'da taranarak belirlenir (404, 409, 403 vb.). Kod sistemde bulunamazsa güvenli fallback olarak `400 BAD_REQUEST` döner.
-
-### Track B: Exception Modeli (`GlobalExceptionHandler`)
-* Beklenmeyen durumlar, Jakarta Validation doğrulamaları (`@Valid`), entity durum geçiş ihlalleri veya yetkilendirme hataları exception olarak fırlatılır.
-* [`GlobalExceptionHandler.java`](../src/main/java/com/serhat/secondhand/core/exception/GlobalExceptionHandler.java) tüm MVC exception'larını yakalayarak Spring 6 / Boot 3 standardı olan **RFC 7807 `ProblemDetail`** döner.
-* **Çift Yönlü Uyumluluk Garantisi:** `createProblem` metodu, RFC 7807 standart alanlarının yanı sıra frontend'in doğrudan okuduğu alanları extension property olarak ekler:
-  ```json
-  {
-    "type": "about:blank",
-    "title": "Validation Failed",
-    "status": 400,
-    "detail": "Input validation failed",
-    "message": "Input validation failed",
-    "error": "Validation Failed",
-    "path": "/api/v1/auth/register",
-    "timestamp": "2026-11-10T12:00:00",
-    "errors": {
-      "email": "must be a well-formed email address"
-    }
-  }
-  ```
-  Bu sayede frontend ister `response.data.detail`, ister `response.data.message`, ister `response.data.error` okusun, hiçbir hata mesajı `undefined` kalmaz ve kaybolmaz.
-
----
-
-## 3. Explicit Exception Handler Matrisi
-
-İstemci kaynaklı hataların generic `Exception.class` (500 Internal Server Error) handler'ına düşüp sunucu çöküşü gibi loglanmasını engellemek için [`GlobalExceptionHandler.java`](../src/main/java/com/serhat/secondhand/core/exception/GlobalExceptionHandler.java) içinde aşağıdaki explicit handler'lar tanımlıdır:
-
-| Exception Sınıfı | HTTP Status | Title / Error | Açıklama |
-| :--- | :--- | :--- | :--- |
-| `MethodArgumentNotValidException` | `400 BAD_REQUEST` | `Validation Failed` | DTO `@Valid` anotasyon ihlalleri; field bazlı hatalar `errors` Map'inde döner. |
-| `ConstraintViolationException` | `400 BAD_REQUEST` | `Validation Failed` | Parametre veya servis seviyesindeki Jakarta constraint ihlalleri. |
-| `IllegalStateException` | `400 BAD_REQUEST` | `Bad Request` | Entity durum geçiş ihlalleri (örn: `Order.java` teslim edilmiş siparişi iptal etme denemesi). Mesaj sanitize edilir. |
-| `IllegalArgumentException` | `400 BAD_REQUEST` | `Bad Request` | Hatalı metod parametreleri veya geçersiz formatlar. Mesaj sanitize edilir. |
-| `HttpMessageNotReadableException` | `400 BAD_REQUEST` | `Bad Request` | Bozuk veya parse edilemeyen JSON gövdesi. |
-| `MissingServletRequestParameterException` | `400 BAD_REQUEST` | `Bad Request` | Eksik zorunlu sorgu parametresi (`@RequestParam`). |
-| `MethodArgumentTypeMismatchException` | `400 BAD_REQUEST` | `Bad Request` | Path variable veya query param tip uyuşmazlığı (örn: geçersiz UUID). |
-| `BadCredentialsException` | `401 UNAUTHORIZED` | `Authentication Failed` | Hatalı kullanıcı adı / şifre. |
-| `AccessDeniedException` | `403 FORBIDDEN` | `Access Denied` | Spring Security rol/yetki yetersizliği (`@PreAuthorize`). |
-| `SecurityException` | `403 FORBIDDEN` | `Forbidden` | Servis içi sahiplik ve güvenlik kontrol ihlalleri. |
-| `NoResourceFoundException` | `404 NOT_FOUND` | `Not Found` | Tanımsız statik dosya veya route istekleri. |
-| `HttpRequestMethodNotSupportedException` | `405 METHOD_NOT_ALLOWED` | `Method Not Allowed` | Desteklenmeyen HTTP fiili (örn: GET rotasına POST atılması). |
-| `ObjectOptimisticLockingFailureException` | `409 CONFLICT` | `CONCURRENT_MODIFICATION` | Eşzamanlı çakışma (Optimistic Lock). |
-| `DataIntegrityViolationException` | `409 CONFLICT` | `Conflict` | Veritabanı unique constraint veya FK ihlalleri. |
-| `MaxUploadSizeExceededException` | `413 PAYLOAD_TOO_LARGE` | `Payload Too Large` | Multipart dosya boyutu sınırı aşıldığında. |
-| `HttpMediaTypeNotSupportedException` | `415 UNSUPPORTED_MEDIA_TYPE`| `Unsupported Media Type`| Desteklenmeyen `Content-Type` başlığı. |
-| `BusinessException` | Dinamik (`getHttpStatus`) | Dinamik (`getErrorCode`) | Domain iş kuralı fırlatmaları; exception'ın kendi status'ü ile döner. |
-| `AsyncRequestNotUsableException` | Yanıt dönmez | — | Client yanıt gitmeden bağlantıyı kopardığında debug loglanır. |
-| `ResultFailureException` | `ErrorCodeStatuses` eşlemesi | `Result.error` kaynaklı Track A `{"error": CODE, "message": "..."}` yanıtı |
-| `Exception` | `500 INTERNAL_SERVER_ERROR` | `Internal Server Error` | Öngörülemeyen sistem hataları. İstemciye stack trace sızdırılmaz. |
-
----
-
-## 4. ErrorCode ve Status Çözümleme Disiplini
-
-Tüm hata kodları merkezi [`ErrorCode`](../src/main/java/com/serhat/secondhand/core/exception/ErrorCode.java) interface'ini implement eden `enum` sınıflarında tutulur:
+Her modülün kodları `ErrorCode` arayüzünü uygulayan bir enum'dadır (`OrderErrorCodes`, `PaymentErrorCodes` ...). Kod, mesaj ve HTTP durumu birlikte yazılır; controller'da durum yazılmaz.
 
 ```java
-public interface ErrorCode {
-    String getCode();
-    String getMessage();
-    HttpStatus getHttpStatus();
-}
+ORDER_NOT_FOUND("ORDER_NOT_FOUND", "Order not found", HttpStatus.NOT_FOUND)
 ```
 
-### Kurallar:
-1. **Enum Zorunluluğu:** Static string sabitleri taşıyan `class` tanımı yasaktır (örn: eski `FavoriteListErrorCodes` ve `FollowErrorCodes` enum'a dönüştürülmüştür).
-2. **Çakışma Kontrolü (`ErrorCodeStatuses`):**
-   - [`ErrorCodeStatuses.java`](../src/main/java/com/serhat/secondhand/core/result/ErrorCodeStatuses.java), uygulama başlarken `com.serhat.secondhand` paketindeki tüm `ErrorCode` enum'larını tarar ve bellek içi bir map (`BY_CODE`) oluşturur.
-   - İki farklı enum aynı string kodu farklı HTTP status ile tanımlarsa (`putIfAbsent` kontrolü), uygulama startup aşamasında `IllegalStateException` fırlatarak çöker. Çakışan kodların üretime sızması engellenir.
-3. **Özel Exception Sınıfları:** [`BusinessException`](../src/main/java/com/serhat/secondhand/core/exception/BusinessException.java) çekirdek sınıfından türeyen 5 uzmanlaşmış sınıf (`AccountNotActiveException`, `InvalidRefreshTokenException`, `UserAlreadyExistsException`, `UserAlreadyLoggedOutException`, `AuthenticationNotFoundException`) bulunur. Bunlar da `HttpStatus` ve `ErrorCode` taşır.
+[`ErrorCodeStatuses`](../src/main/java/com/serhat/secondhand/core/result/ErrorCodeStatuses.java) açılışta bütün enum'ları okur. İki enum aynı kodu farklı durumla tanımlarsa uygulama açılmaz. Enum'da olmayan bir kod 400 döner.
 
----
+## 3. Hata ve transaction
 
-## 5. Security Filtre Seviyesi Hata Yakalama
+Spring normalde yalnızca exception'da transaction'ı geri alır. Bizde `Result.error` dönen `@Transactional` metot da geri alınır; bunu [`ResultRollbackAspect`](../src/main/java/com/serhat/secondhand/core/result/ResultRollbackAspect.java) yapar.
 
-Spring MVC katmanına ulaşmadan önce servlet filtrelerinde oluşan hatalar Spring Security entry point'leri tarafından yakalanır:
+- **İç içe metotlar:** kararı en dıştaki verir. İçteki hata yutulursa işlem commit olur, iletilirse geri alınır.
+- **Hatanın kendisini kaydetmek gerekiyorsa** `Result.errorKeepingChanges(...)` dönün. Şu an hatalı buluşma kodu, hatalı şifre sıfırlama kodu ve süresi dolmuş teklif bunu kullanır.
+- **`TransactionTemplate`** içinde bu kural çalışmaz; `setRollbackOnly()` çağırmanız gerekir.
 
-* **Kimlik Doğrulama Hatası (401):** [`customAuthenticationEntryPoint`](../src/main/java/com/serhat/secondhand/core/config/SecurityConfig.java) API isteklerinde JSON döner:
-  `{"error":"UNAUTHORIZED","message":"Token expired or invalid","timestamp":"...","path":"..."}`
-* **Yetki Hatası (403):** [`customAccessDeniedHandler`](../src/main/java/com/serhat/secondhand/core/config/SecurityConfig.java):
-  `{"error":"FORBIDDEN","message":"Access denied","timestamp":"...","path":"..."}`
-* **Hız Sınırı (429):** [`RateLimitingFilter`](../src/main/java/com/serhat/secondhand/core/security/RateLimitingFilter.java):
-  `{"timestamp":"...","status":429,"error":"Too Many Requests","message":"...","retryAfter":X}`
-* **Oturum / Token İptali (401):** [`AuthenticationFilter`](../src/main/java/com/serhat/secondhand/core/jwt/AuthenticationFilter.java): Token revoked veya expired ise `SESSION_REVOKED` / `SESSION_EXPIRED` kodları ile 401 yazar.
+## 4. Exception ve HTTP durumu
 
----
+| Durum | Exception |
+| :--- | :--- |
+| 400 | `MethodArgumentNotValidException`, `ConstraintViolationException` (alan hataları `errors` içinde), `IllegalArgumentException`, `IllegalStateException`, bozuk JSON, eksik ya da yanlış tipte parametre |
+| 401 | `BadCredentialsException` |
+| 403 | `AccessDeniedException`, `SecurityException` |
+| 404 | `NoResourceFoundException` |
+| 405 / 415 | Yanlış HTTP metodu / yanlış `Content-Type` |
+| 409 | `ObjectOptimisticLockingFailureException` (`CONCURRENT_MODIFICATION`), `DataIntegrityViolationException` |
+| 413 | `MaxUploadSizeExceededException` |
+| Kendi durumu | `BusinessException`, `ResultFailureException` |
+| 500 | Geri kalan her şey |
 
-## 6. Asenkron, Kuyruk ve Arka Plan Hata Yönetimi
+Kullanıcının hatası 500 olmamalıdır; yeni bir exception türü gerekiyorsa handler'ını ekleyin.
 
-* **Kafka Listener Hataları:** [`KafkaConfig.java`](../src/main/java/com/serhat/secondhand/core/config/KafkaConfig.java) içinde `DeadLetterPublishingRecoverer` kullanan bir `DefaultErrorHandler` bean'i tanımlıdır; Spring Boot'un listener container factory'si onu kullanır. 1 saniye aralıkla 2 tekrar denemesi sonrası hata devam ederse mesaj ilgili konunun `.DLT` topic'ine (Dead Letter Topic) aktarılır.
-* **Transactional Outbox Worker'lar:** ([`PaymentOutboxWorker`](../src/main/java/com/serhat/secondhand/payment/outbox/PaymentOutboxWorker.java), `OrderOutboxWorker`, `EscrowOutboxWorker`) Scheduled task içinde try-catch ile çalışır. Hata durumunda `attemptCount` artırılır, `lastError` kaydedilir ve üst sınıra ulaşınca `FAILED` statüsüne alınır; ana thread çökmez.
-* **`@Async` ThreadPool Hataları:** [`AsyncConfig.java`](../src/main/java/com/serhat/secondhand/core/config/AsyncConfig.java) üzerinde `CustomAsyncExceptionHandler` tanımlıdır; dönüş tipi `void` olan asenkron metotların fırlattığı hatalar unhandled kalmaz, loglanır.
-* **Redis Cache Hataları:** [`CacheErrorHandlerConfig.java`](../src/main/java/com/serhat/secondhand/core/config/CacheErrorHandlerConfig.java) ile Redis deserialization veya bağlantı hataları yutulur (fail-safe), bozuk key temizlenir ve istek PostgreSQL veritabanına yönlendirilir.
+Mesajlar temizlenir: paket adı, SQL ya da stack trace içeriyorsa yerine genel bir cümle konur, 200 karakterden uzunsa kısaltılır.
 
----
+## 5. Security filtreleri
 
-## 7. Frontend Hata Normalizasyonu ve Gösterim Mimarisi
+Bu hatalar controller'a ulaşmadan oluşur ve [`ErrorResponseWriter`](../src/main/java/com/serhat/secondhand/core/security/ErrorResponseWriter.java) ile yazılır. Kodda `errorCode` alanına bakın.
 
-Frontend, gelen HTTP hatalarını üç aşamalı bir süzgeçten geçirerek ekrana yansıtır:
+| Durum | `errorCode` |
+| :--- | :--- |
+| 401 | `UNAUTHORIZED`, `SESSION_EXPIRED`, `SESSION_REVOKED`, `SESSION_INVALID` |
+| 403 | `FORBIDDEN` |
+| 429 | `RATE_LIMIT_EXCEEDED` (`retryAfter` saniyesiyle) |
+| 503 | `RATE_LIMITER_UNAVAILABLE` |
 
-```
-[Axios Hata Yanıtı]
-         │
-         ▼
-1. interceptors.js (Hata Zenginleştirme)
-   - errorData.message yoksa detail atanır
-   - errorData.error yoksa title atanır
-   - error.userMessage = detail || message
-         │
-         ▼
-2. errorUtils.getErrorMessage(error, fallback)
-   - Öncelik: userMessage -> data.message -> data.detail -> data.error
-   - Axios teknik mesajı ("Request failed with status code...") filtrelenir
-         │
-         ▼
-3. UI Gösterimi (NotificationContext / Alert / Modal)
-   - Kullanıcıya temiz, anlaşılır ve lokalize hata metni sunulur
-```
+## 6. Arka plandaki hatalar
 
-### 1. Interceptor Seviyesi Normalizasyon (`interceptors.js`)
-[`interceptors.js`](../secondhand-frontend/src/common/services/api/interceptors.js) response interceptor'ı, backend'den gelen gövdeyi zenginleştirir:
-```javascript
-if (errorData) {
-  if (!errorData.message && errorData.detail) errorData.message = errorData.detail;
-  if (!errorData.error && errorData.title) errorData.error = errorData.title;
-  error.userMessage = errorData.detail || errorData.message || null;
-  error.errorCode = errorData.errorCode || errorData.title || errorData.error || errorData.code;
-  error.validationErrors = errorData.validationErrors ?? errorData.errors;
-}
-```
+| Nerede | Ne olur |
+| :--- | :--- |
+| Kafka consumer | İki kez daha denenir, sonra mesaj `.DLT` topic'ine gider |
+| Outbox | Artan aralıklarla yeniden denenir, sonunda `FAILED` olur ([ayrıntı](redis-and-kafka-architecture.md)) |
+| `@Async` metot | Loglanır |
+| Redis cache | Bozuk kayıt silinir, veri PostgreSQL'den okunur |
 
-### 2. Güvenli Mesaj Çözümleyici (`errorUtils.js`)
-[`errorUtils.js`](../secondhand-frontend/src/common/utils/errorUtils.js) içindeki `getErrorMessage(error, fallback)` fonksiyonu, kullanıcıya ham teknik hataların yansımasını önler:
-* Öncelik: `error.userMessage` -> `error.response?.data?.message` -> `error.response?.data?.detail` -> `error.response?.data?.error`.
-* **Axios Filtresi:** `error.message` alanı yalnızca `"Request failed with status code"` ile **başlamıyorsa** kullanılır. Böylece kullanıcılar ekranda `"Request failed with status code 409"` yerine gerçek hata sebebini veya fallback metnini görür.
+## 7. Frontend
 
-### 3. Merkezi Bildirim Entegrasyonu (`errorHandler.js`)
-[`errorHandler.js`](../secondhand-frontend/src/common/errorHandler.js) içindeki `showError` çağrıları `showError(titleToShow, messageToShow)` olarak iki parametreyle çalışır; mesajın başlık alanına kayması engellenir.
+1. [`interceptors.js`](../secondhand-frontend/src/common/services/api/interceptors.js) farklı cevapları aynı alanlara çevirir: `error.userMessage`, `error.errorCode`, `error.validationErrors`.
+2. Ekranda mesaj için her zaman `getErrorMessage(error, fallback)` kullanın ([`errorUtils.js`](../secondhand-frontend/src/common/utils/errorUtils.js)). "Request failed with status code 409" gibi teknik metinleri göstermez.
+3. Bildirim için `showError(title, message)`. Alan hatalarını (`error.validationErrors`) formda ilgili alanın altında gösterin.
 
----
-
-## 8. Güvenlik ve Hata Sanitization Kuralları
-
-1. **Stack Trace ve SQL Sızıntısı Engeli:** `GlobalExceptionHandler.sanitizeMessage` fonksiyonu ile `java.`, `org.`, `com.serhat`, `SQLException`, `Caused by` içeren metinler filtrelenir ve kullanıcıya `"Invalid request. Please check your input."` generic mesajı verilir.
-2. **Karakter Sınırı:** 200 karakterden uzun hata mesajları otomatik kırpılır.
-3. **URL Parametresi Yansıtma Yasağı:** `OAuthErrorPage` gibi harici yönlendirme sayfalarında URL `message` parametresi doğrudan okunup ekrana basılmaz (XSS ve phishing koruması).
-
+URL'den gelen hata metni ekrana basılmaz (`OAuthErrorPage`); biri sahte mesajlı link hazırlayabilir.

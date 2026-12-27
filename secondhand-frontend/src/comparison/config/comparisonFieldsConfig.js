@@ -1,3 +1,4 @@
+import { listingPricing } from '../../listing/utils/listingPricing.js';
 export const HIGHLIGHT_RULES = {
   LOWEST: 'lowest',
   HIGHEST: 'highest',
@@ -22,7 +23,7 @@ const commonFields = [
     label: 'Price',
     type: 'currency',
     highlight: HIGHLIGHT_RULES.LOWEST,
-    getValue: (item) => item.campaignPrice || item.price,
+    getValue: (item) => listingPricing(item).currentPrice,
     priority: 1,
   },
   {

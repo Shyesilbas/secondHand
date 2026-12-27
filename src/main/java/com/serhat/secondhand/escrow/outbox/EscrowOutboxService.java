@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.serhat.secondhand.escrow.contract.EscrowReleasedKafkaEvent;
 import com.serhat.secondhand.escrow.domain.entity.Escrow;
-import com.serhat.secondhand.payment.outbox.OutboxStatus;
+import com.serhat.secondhand.core.outbox.OutboxStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

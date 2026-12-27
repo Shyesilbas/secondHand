@@ -1,5 +1,6 @@
 package com.serhat.secondhand.showcase;
 
+import com.serhat.secondhand.inventory.application.InventoryService;
 import com.serhat.secondhand.listing.application.common.ListingEnrichmentService;
 import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
 import com.serhat.secondhand.listing.domain.entity.Listing;
@@ -15,6 +16,9 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.Objects;
 
 @Component
 @RequiredArgsConstructor
@@ -23,6 +27,7 @@ public class ShowcaseMapper {
     
     private final ListingMapper listingMapper;
     private final ListingEnrichmentService listingEnrichmentService;
+    private final InventoryService inventoryService;
     
     public ShowcaseDto toDto(Showcase showcase) {
         var listingDto = sanitizeListingDto(listingMapper.toDynamicDto(showcase.getListing()), showcase.getId());
@@ -44,9 +49,11 @@ public class ShowcaseMapper {
     }
 
     public List<ShowcaseDto> toDtos(List<Showcase> showcases, Long userId) {
+        Map<UUID, Integer> stock = inventoryService.getAvailableQuantities(
+                showcases.stream().map(Showcase::getListing).toList());
         List<ShowcaseDto> dtos = showcases.stream()
                 .map(showcase -> {
-                    var listingDto = sanitizeListingDto(listingMapper.toDynamicDto(showcase.getListing()), showcase.getId());
+                    var listingDto = sanitizeListingDto(listingMapper.toDynamicDto(showcase.getListing(), stock), showcase.getId());
                     return ShowcaseDto.builder()
                             .id(showcase.getId())
                             .listingId(showcase.getListing().getId())
@@ -65,14 +72,14 @@ public class ShowcaseMapper {
 
         List<ListingDto> listingDtos = dtos.stream()
                 .map(ShowcaseDto::listing)
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .toList();
 
         listingEnrichmentService.enrich(listingDtos, userId);
         return dtos;
     }
 
-    private ListingDto sanitizeListingDto(ListingDto listingDto, java.util.UUID showcaseId) {
+    private ListingDto sanitizeListingDto(ListingDto listingDto, UUID showcaseId) {
         if (listingDto != null && listingDto.getType() == null) {
             log.warn("Showcase {} mapped listing without type; listing removed from response/cache", showcaseId);
             return null;

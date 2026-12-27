@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 /** Read-only chat excerpts for other modules (complaint moderation). Callers own the access check. */
 @Service
@@ -33,7 +34,7 @@ public class ChatTranscriptService {
     }
 
     @Transactional(readOnly = true)
-    public java.util.Optional<TranscriptMessage> findMessage(Long roomId, Long messageId) {
+    public Optional<TranscriptMessage> findMessage(Long roomId, Long messageId) {
         return messageRepository.findById(messageId)
                 .filter(m -> roomId.equals(m.getChatRoomId()))
                 .map(ChatTranscriptService::toTranscript);

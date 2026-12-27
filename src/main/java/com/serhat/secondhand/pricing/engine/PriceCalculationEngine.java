@@ -1,6 +1,6 @@
 package com.serhat.secondhand.pricing.engine;
 
-import com.serhat.secondhand.pricing.util.DiscountEligibility;
+import com.serhat.secondhand.listing.util.DiscountEligibility;
 import com.serhat.secondhand.campaign.entity.Campaign;
 import com.serhat.secondhand.campaign.mapper.CampaignMapper;
 import com.serhat.secondhand.cart.entity.Cart;

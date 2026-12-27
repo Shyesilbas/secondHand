@@ -39,6 +39,8 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 - Sending, deleting and marking as read go over REST (`chatService`); failures are shown as a notification.
 - Rooms and messages are infinite queries; older pages load on demand.
 
+- `MessageList` separates days and groups messages one person sends within five minutes under one time. Delete and report sit beside the bubble and stay visible on touch.
+
 ## 4. Offers in Chat (`InChatOfferCard`)
 - An `OFFER` message renders as a card. The receiver can accept or reject it there; the buyer of an accepted offer gets the checkout button (hidden while a sanction blocks checkout).
 - Counter-offers are made on `/offers`. Hold and deadline rules: [`offer`](../offer/README.md).

@@ -23,7 +23,6 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +34,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.stream.Collectors;
+import com.serhat.secondhand.user.application.UserBlockService;
 
 @Service
 @RequiredArgsConstructor
@@ -52,19 +51,13 @@ public class ListingSearchService {
     private final EntityManager entityManager;
     private final ListingMapper listingMapper;
     private final ListingEnrichmentService enrichmentService;
-    private final com.serhat.secondhand.user.application.UserBlockService userBlockService;
+    private final UserBlockService userBlockService;
 
-    @Lazy
     private final BooksListingService booksListingService;
-    @Lazy
     private final ClothingListingService clothingListingService;
-    @Lazy
     private final ElectronicListingService electronicListingService;
-    @Lazy
     private final RealEstateListingService realEstateListingService;
-    @Lazy
     private final SportsListingService sportsListingService;
-    @Lazy
     private final VehicleListingService vehicleListingService;
 
     private Map<Class<?>, Function<ListingFilterDto, Page<ListingDto>>> filterStrategyMap;
@@ -82,11 +75,19 @@ public class ListingSearchService {
     }
 
     public Page<ListingDto> filterByCategory(ListingFilterDto filters, Long userId) {
+        return enrichPage(findByCategory(filters, userId), userId);
+    }
+
+    /** {@link #filterByCategory} without favorites, reviews and badges: the listings carry only their prices. */
+    public List<ListingDto> findPricedByCategory(ListingFilterDto filters, Long userId) {
+        return enrichmentService.enrichWithPrices(findByCategory(filters, userId).getContent());
+    }
+
+    private Page<ListingDto> findByCategory(ListingFilterDto filters, Long userId) {
         Function<ListingFilterDto, Page<ListingDto>> strategy = filterStrategyMap.get(filters.getClass());
         if (strategy == null) return Page.empty();
         filters.setExcludedSellerIds(userBlockService.getMutuallyHiddenUserIds(userId));
-        Page<ListingDto> result = strategy.apply(filters);
-        return enrichPage(result, userId);
+        return strategy.apply(filters);
     }
 
     public Page<ListingDto> globalSearch(String query, int page, int size, Long userId) {
@@ -144,9 +145,7 @@ public class ListingSearchService {
         log.debug("ListingSearchService DB token search returned {} page items out of {} total matches",
                 paginated.size(), totalMatches);
 
-        List<ListingDto> dtos = paginated.stream()
-                .map(listingMapper::toDynamicDto)
-                .collect(Collectors.toList());
+        List<ListingDto> dtos = listingMapper.toDynamicDtos(paginated);
 
         return new PageImpl<>(enrichmentService.enrich(dtos, userId), pageable, totalMatches);
     }
@@ -198,7 +197,7 @@ public class ListingSearchService {
         List<Listing> found = entityManager.createQuery(dataQuery).setMaxResults(safeSize).getResultList();
         log.debug("ListingSearchService best-match search tokens={} returned {} items", tokens, found.size());
 
-        List<ListingDto> dtos = found.stream().map(listingMapper::toDynamicDto).collect(Collectors.toList());
+        List<ListingDto> dtos = listingMapper.toDynamicDtos(found);
         return new PageImpl<>(enrichmentService.enrich(dtos, userId), PageRequest.of(0, safeSize), dtos.size());
     }
 

@@ -1,11 +1,12 @@
 package com.serhat.secondhand.core.config;
 
+import org.springframework.http.HttpStatus;
+import com.serhat.secondhand.core.security.ErrorResponseWriter;
 import com.serhat.secondhand.core.jwt.AuthenticationFilter;
 import com.serhat.secondhand.core.security.CsrfCookieFilter;
 import com.serhat.secondhand.core.security.PublicEndpointRegistry;
 import com.serhat.secondhand.core.security.PublicRouteRequestMatcher;
 import com.serhat.secondhand.core.security.RateLimitingFilter;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,11 +39,11 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.HashSet;
 
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -95,7 +96,7 @@ public class SecurityConfig {
         // /actuator/prometheus kasıtlı olarak listede DEĞİL: prod'da metrik scrape'ı için
         // ayrı management.server.port kullanılmalı veya gateway/network politikasıyla erişim
         // sınırlandırılmalı. Health/info k8s probe'ları için açık tutulur.
-        Set<String> additionalPublicPaths = new java.util.HashSet<>(Arrays.asList(
+        Set<String> additionalPublicPaths = new HashSet<>(Arrays.asList(
                 "/oauth2/**",
                 "/login/oauth2/**",
                 "/swagger-ui/**",
@@ -171,16 +172,7 @@ public class SecurityConfig {
                     (acceptHeader != null && acceptHeader.contains("application/json")) ||
                     (userAgent != null && userAgent.toLowerCase().contains("axios"))) {
 
-                response.setContentType("application/json;charset=UTF-8");
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-
-                String jsonResponse = String.format(
-                        "{\"error\":\"UNAUTHORIZED\",\"message\":\"Token expired or invalid\",\"timestamp\":\"%s\",\"path\":\"%s\"}",
-                        Instant.now().toString(),
-                        requestURI
-                );
-
-                response.getWriter().write(jsonResponse);
+                ErrorResponseWriter.write(request, response, HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Token expired or invalid");
                 log.info("Sent JSON unauthorized response for API endpoint: {}", requestURI);
                 return;
             }
@@ -201,16 +193,7 @@ public class SecurityConfig {
             if (requestURI.startsWith("/api/") ||
                     (acceptHeader != null && acceptHeader.contains("application/json"))) {
 
-                response.setContentType("application/json;charset=UTF-8");
-                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-
-                String jsonResponse = String.format(
-                        "{\"error\":\"FORBIDDEN\",\"message\":\"Access denied\",\"timestamp\":\"%s\",\"path\":\"%s\"}",
-                        Instant.now().toString(),
-                        requestURI
-                );
-
-                response.getWriter().write(jsonResponse);
+                ErrorResponseWriter.write(request, response, HttpStatus.FORBIDDEN, "FORBIDDEN", "Access denied");
                 return;
             }
 

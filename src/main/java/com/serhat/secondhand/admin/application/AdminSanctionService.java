@@ -12,9 +12,7 @@ import com.serhat.secondhand.user.domain.entity.enums.SanctionReasonCategory;
 import com.serhat.secondhand.user.domain.entity.enums.SanctionStatus;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import com.serhat.secondhand.admin.dto.AdminSanctionDto;
 import com.serhat.secondhand.admin.dto.AdminSanctionLiftRequest;
@@ -47,9 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -86,6 +82,7 @@ public class AdminSanctionService {
     private final AuditLogService auditLogService;
     private final SanctionEscalationPolicy sanctionPolicy;
     private final AdminTaskService adminTaskService;
+    private final AdminTaskCreationService adminTaskCreationService;
     private final AdminSanctionProperties properties;
 
     @PersistenceContext
@@ -142,76 +139,48 @@ public class AdminSanctionService {
     public Page<AdminSanctionDto> search(SanctionFilter filter, int page, int size) {
         Pageable pageable = PageRequests.of(page, size);
         LocalDateTime now = LocalDateTime.now();
-        StringBuilder where = new StringBuilder(" WHERE 1=1");
-        Map<String, Object> params = new HashMap<>();
-        if (filter.status() != null) {
-            where.append(" AND s.status = :status");
-            params.put("status", filter.status());
-        }
-        if (filter.source() != null) {
-            where.append(" AND s.source = :source");
-            params.put("source", filter.source());
-        }
-        if (filter.reasonCategory() != null) {
-            where.append(" AND s.reasonCategory = :reason");
-            params.put("reason", filter.reasonCategory());
-        }
-        if (filter.accountBlock() != null) {
-            where.append(" AND s.accountBlock = :accountBlock");
-            params.put("accountBlock", filter.accountBlock());
-        }
+        AdminPageQuery query = new AdminPageQuery();
+        query.andEquals("s.status", "status", filter.status());
+        query.andEquals("s.source", "source", filter.source());
+        query.andEquals("s.reasonCategory", "reason", filter.reasonCategory());
+        query.andEquals("s.accountBlock", "accountBlock", filter.accountBlock());
         if (Boolean.TRUE.equals(filter.endingSoon())) {
-            where.append(" AND s.status = :activeStatus AND s.endsAt IS NOT NULL AND s.endsAt > :now AND s.endsAt <= :soon");
-            params.put("activeStatus", SanctionStatus.ACTIVE);
-            params.put("now", now);
-            params.put("soon", now.plusHours(ENDING_SOON_HOURS));
+            query.and("s.status = :activeStatus AND s.endsAt IS NOT NULL AND s.endsAt > :now AND s.endsAt <= :soon");
+            query.param("activeStatus", SanctionStatus.ACTIVE);
+            query.param("now", now);
+            query.param("soon", now.plusHours(ENDING_SOON_HOURS));
         }
         if (Boolean.TRUE.equals(filter.policyDeviation())) {
-            where.append(" AND s.policyFollowed = false");
+            query.and("s.policyFollowed = false");
         }
         String q = SearchText.fold(filter.query());
         if (q != null) {
             String like = " LIKE :q" + SearchText.ESCAPE;
-            where.append(" AND (LOWER(s.sanctionNo)" + like + " OR LOWER(u.email)" + like
+            StringBuilder match = new StringBuilder("(LOWER(s.sanctionNo)" + like + " OR LOWER(u.email)" + like
                     + " OR " + SearchText.fullNameSql("u") + like);
-            params.put("q", SearchText.containsPattern(q));
+            query.param("q", SearchText.containsPattern(q));
             Long id = SearchText.asLong(q);
             if (id != null) {
-                where.append(" OR u.id = :userId");
-                params.put("userId", id);
+                match.append(" OR u.id = :userId");
+                query.param("userId", id);
             }
-            where.append(")");
+            query.and(match.append(")").toString());
         }
-        TypedQuery<UserSanction> data = entityManager.createQuery(
-                "SELECT s FROM UserSanction s JOIN FETCH s.user u" + where
-                        + " ORDER BY CASE WHEN s.status = :pendingOrder THEN 0 ELSE 1 END, s.createdAt DESC",
-                UserSanction.class);
-        TypedQuery<Long> count = entityManager.createQuery(
-                "SELECT COUNT(s) FROM UserSanction s JOIN s.user u" + where, Long.class);
-        params.forEach((k, v) -> {
-            data.setParameter(k, v);
-            count.setParameter(k, v);
-        });
-        data.setParameter("pendingOrder", SanctionStatus.PENDING_APPROVAL);
-        data.setFirstResult((int) pageable.getOffset());
-        data.setMaxResults(pageable.getPageSize());
-        List<AdminSanctionDto> content = data.getResultList().stream()
-                .map(s -> AdminViewMapper.toSanction(s, now)).toList();
-        return new PageImpl<>(content, pageable, count.getSingleResult());
+        query.orderParam("pendingOrder", SanctionStatus.PENDING_APPROVAL);
+        return query.fetch(entityManager, UserSanction.class,
+                "SELECT s FROM UserSanction s JOIN FETCH s.user u", "SELECT COUNT(s) FROM UserSanction s JOIN s.user u",
+                "ORDER BY CASE WHEN s.status = :pendingOrder THEN 0 ELSE 1 END, s.createdAt DESC", pageable,
+                rows -> rows.stream().map(row -> AdminViewMapper.toSanction(row, now)).toList());
     }
 
     @Transactional(readOnly = true)
     public AdminSanctionStatsDto stats() {
         LocalDateTime now = LocalDateTime.now();
-        return new AdminSanctionStatsDto(
-                sanctionRepository.countByStatus(SanctionStatus.ACTIVE),
-                sanctionRepository.countByStatusAndAccountBlockTrue(SanctionStatus.ACTIVE),
-                sanctionRepository.countByStatus(SanctionStatus.PENDING_APPROVAL),
-                sanctionRepository.countEndingBetween(SanctionStatus.ACTIVE, now, now.plusHours(ENDING_SOON_HOURS)),
-                sanctionRepository.countStartedSince(SanctionStatus.PENDING_APPROVAL, SanctionStatus.REJECTED,
-                        now.minusDays(7)),
-                sanctionRepository.countByLiftedAtGreaterThanEqual(now.minusDays(7)),
-                sanctionRepository.countByPolicyFollowedFalseAndCreatedAtGreaterThanEqual(now.minusDays(30)));
+        UserSanctionRepository.SanctionCounts counts = sanctionRepository.countForOverview(
+                now, now.plusHours(ENDING_SOON_HOURS), now.minusDays(7), now.minusDays(30));
+        return new AdminSanctionStatsDto(counts.getActiveTotal(), counts.getActiveAccountBlocks(),
+                counts.getPendingApproval(), counts.getEndingSoon(), counts.getRecentlyApplied(),
+                counts.getRecentlyLifted(), counts.getPolicyDeviations());
     }
 
     @Transactional
@@ -251,7 +220,7 @@ public class AdminSanctionService {
                 request.endsAt(), now));
 
         if (needsApproval) {
-            adminTaskService.createSanctionApprovalTask(sanction.getId(), sanction.getSanctionNo(),
+            adminTaskCreationService.createSanctionApprovalTask(sanction.getId(), sanction.getSanctionNo(),
                     userLabel(user), request.reasonCategory().name(), admin.getId(),
                     now.plus(properties.getApprovalWindow()));
             audit(admin, "USER_SANCTION_REQUESTED:" + sanction.getSanctionNo(), user, request.internalNote());
@@ -274,7 +243,7 @@ public class AdminSanctionService {
         if (sanction.getEndsAt() != null && !sanction.getEndsAt().isAfter(now)) {
             throw new BusinessException(AdminErrorCodes.ADMIN_RESTRICTION_END_REQUIRED);
         }
-        adminTaskService.ensureNotHeldByOther(AdminTaskService.REF_SANCTION_APPROVAL, sanctionId.toString(), admin);
+        adminTaskService.ensureNotHeldByOther(AdminTaskReferences.REF_SANCTION_APPROVAL, sanctionId.toString(), admin);
         userSanctionService.approve(sanction, admin.getId(), label(admin), request.note(), now);
         startEffects(sanction, sanction.getUser());
         adminTaskService.closeSanctionApprovalTaskByAdmin(sanctionId, admin, "Onaylandı: " + request.note().trim());
@@ -290,7 +259,7 @@ public class AdminSanctionService {
         validator.requirePending(sanction);
         boolean withdrawal = Objects.equals(sanction.getCreatedByAdminId(), admin.getId());
         if (!withdrawal) {
-            adminTaskService.ensureNotHeldByOther(AdminTaskService.REF_SANCTION_APPROVAL, sanctionId.toString(), admin);
+            adminTaskService.ensureNotHeldByOther(AdminTaskReferences.REF_SANCTION_APPROVAL, sanctionId.toString(), admin);
         }
         userSanctionService.reject(sanction, admin.getId(), label(admin), request.note(), now);
         adminTaskService.closeSanctionApprovalTaskByAdmin(sanctionId, admin,

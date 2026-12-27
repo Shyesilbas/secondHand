@@ -6,6 +6,6 @@ export const orderDetailPath = (orderId, viewMode) =>
 
 /** The buyer's own name for the order, else its first item. */
 export const getOrderTitle = (order, t) =>
-  order?.name || order?.orderItems?.[0]?.listing?.title || t('orders_ui_title_fallback', 'Siparişiniz');
+  order?.name || order?.orderItems?.[0]?.listing?.title || t('orders_ui_title_fallback', 'Siparişin');
 
 export const getBuyerName = (order) => [order?.buyerName, order?.buyerSurname].filter(Boolean).join(' ');

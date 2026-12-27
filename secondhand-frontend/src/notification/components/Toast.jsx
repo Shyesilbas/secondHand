@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
+import IconButton from '../../common/components/ui/IconButton.jsx';
 
 const TYPE_ICON = {
   success: [CheckCircle2, 'text-status-success-text'],
@@ -35,14 +36,7 @@ const Toast = ({ id, type = 'success', message, title, onClose, autoClose = true
         {title && <p className="text-base font-bold tracking-tight text-text-primary">{title}</p>}
         {message && <p className="text-sm text-text-secondary">{message}</p>}
       </div>
-      <button
-        type="button"
-        onClick={() => onClose(id)}
-        className="-mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-text-tertiary transition-colors hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-        aria-label={t('close')}
-      >
-        <X className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-      </button>
+      <IconButton icon={X} label={t('close')} size="sm" onClick={() => onClose(id)} className="-mt-1" />
     </div>
   );
 };

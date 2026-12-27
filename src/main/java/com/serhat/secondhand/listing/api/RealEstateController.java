@@ -8,17 +8,14 @@ import com.serhat.secondhand.core.result.ResultResponses;
 import com.serhat.secondhand.listing.api.support.CategoryListingControllerSupport;
 import com.serhat.secondhand.listing.domain.dto.request.realestate.RealEstateCreateRequest;
 import com.serhat.secondhand.listing.domain.dto.request.realestate.RealEstateUpdateRequest;
-import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
-import com.serhat.secondhand.listing.domain.dto.response.listing.RealEstateFilterDto;
 import com.serhat.secondhand.listing.domain.dto.response.realestate.RealEstateListingDto;
 import com.serhat.secondhand.listing.application.realestate.RealEstateListingService;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -39,20 +36,11 @@ public class RealEstateController {
     @Operation(summary = "Create a new real estate listing")
     public ResponseEntity<Map<String, UUID>> createRealEstateListing(
             @Valid @RequestBody RealEstateCreateRequest request,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.info("Request to create real estate listing by user: {}", currentUser.getId());
-        var result = realEstateListingService.createRealEstateListing(request, currentUser.getId());
+        log.info("Request to create real estate listing by user: {}", currentUser.id());
+        var result = realEstateListingService.createRealEstateListing(request, currentUser.id());
         return CategoryListingControllerSupport.buildCreateResponse(result, "/api/v1/real-estates");
-    }
-
-    @PublicEndpoint
-    @PostMapping("/filter")
-    @Operation(summary = "Filter Real Estate listings")
-    public ResponseEntity<Page<ListingDto>> filterRealEstates(@RequestBody RealEstateFilterDto filters) {
-        log.info("Filtering real estate with criteria: {}", filters);
-        Page<ListingDto> result = realEstateListingService.filterRealEstate(filters);
-        return ResultResponses.ok(Result.success(result));
     }
 
     @PutMapping("/{id}")
@@ -60,18 +48,21 @@ public class RealEstateController {
     public ResponseEntity<Void> updateRealEstateListing(
             @PathVariable UUID id,
             @Valid @RequestBody RealEstateUpdateRequest request,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.info("Request to update real estate listing: {} by user: {}", id, currentUser.getId());
+        log.info("Request to update real estate listing: {} by user: {}", id, currentUser.id());
 
-        return ResultResponses.ok(realEstateListingService.updateRealEstateListing(id, request, currentUser.getId()));
+        return ResultResponses.ok(realEstateListingService.updateRealEstateListing(id, request, currentUser.id()));
     }
 
     @PublicEndpoint
     @GetMapping("/{id}")
     @Operation(summary = "Get real estate listing details")
-    public ResponseEntity<RealEstateListingDto> getRealEstateDetails(@PathVariable UUID id) {
-        RealEstateListingDto realEstateListingDto = realEstateListingService.getRealEstateDetails(id);
+    public ResponseEntity<RealEstateListingDto> getRealEstateDetails(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        Long viewerId = currentUser != null ? currentUser.id() : null;
+        RealEstateListingDto realEstateListingDto = realEstateListingService.getRealEstateDetails(id, viewerId);
         return ResultResponses.ok(Result.success(realEstateListingDto));
     }
 }

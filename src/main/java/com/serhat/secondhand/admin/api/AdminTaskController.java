@@ -1,5 +1,7 @@
 package com.serhat.secondhand.admin.api;
 
+import com.serhat.secondhand.admin.application.AdminTaskCreationService;
+import com.serhat.secondhand.admin.application.AdminTaskQueryService;
 import com.serhat.secondhand.admin.application.AdminTaskService;
 import com.serhat.secondhand.admin.dto.AdminAssignTaskRequest;
 import com.serhat.secondhand.admin.dto.AdminCloseTaskRequest;
@@ -29,6 +31,8 @@ import org.springframework.web.bind.annotation.*;
 public class AdminTaskController {
 
     private final AdminTaskService adminTaskService;
+    private final AdminTaskQueryService adminTaskQueryService;
+    private final AdminTaskCreationService adminTaskCreationService;
 
     @GetMapping
     @Operation(summary = "List admin tasks (status, type, mine, unassigned, assignee and referenced record filters)")
@@ -44,15 +48,15 @@ public class AdminTaskController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @AuthenticationPrincipal AdminAccount admin) {
-        var filter = new AdminTaskService.TaskFilter(
+        var filter = new AdminTaskQueryService.TaskFilter(
                 status, open, taskType, mineOnly, unassignedOnly, assignedAdminId, referenceType, referenceId);
-        return ResponseEntity.ok(adminTaskService.listTasks(filter, admin.getId(), page, size));
+        return ResponseEntity.ok(adminTaskQueryService.listTasks(filter, admin.getId(), page, size));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get one task with its referenced record summary")
     public ResponseEntity<AdminTaskDto> getTask(@PathVariable Long id) {
-        return ResponseEntity.ok(adminTaskService.getTask(id));
+        return ResponseEntity.ok(adminTaskQueryService.getTask(id));
     }
 
     @PostMapping
@@ -61,7 +65,7 @@ public class AdminTaskController {
             @Valid @RequestBody AdminCreateTaskRequest request,
             @AuthenticationPrincipal AdminAccount admin) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(adminTaskService.createManualTask(request, admin));
+                .body(adminTaskCreationService.createManualTask(request, admin));
     }
 
     @PostMapping("/{id}/claim")

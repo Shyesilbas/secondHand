@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
+import com.serhat.secondhand.user.application.SystemAccountService;
 
 @Component
 @RequiredArgsConstructor
@@ -27,7 +28,7 @@ public class PaymentModuleAdapter implements ListingFeePaymentPort {
     private final PaymentProcessor paymentProcessor;
     private final PaymentRepository paymentRepository;
     private final ListingRepository listingRepository;
-    private final com.serhat.secondhand.user.application.SystemAccountService systemAccountService;
+    private final SystemAccountService systemAccountService;
 
     @Override
     public Result<UUID> processListingFee(ListingFeePaymentRequest request) {
@@ -38,7 +39,7 @@ public class PaymentModuleAdapter implements ListingFeePaymentPort {
         
         if (result.isError()) {
             log.error("Listing fee payment failed: {}", result.getMessage());
-            return Result.error(result.getMessage(), result.getErrorCode());
+            return result.propagateError();
         }
         
         UUID paymentId = result.getData().paymentId();

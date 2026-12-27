@@ -21,6 +21,10 @@ const queryClient = new QueryClient({
       refetchOnReconnect: false,
       staleTime: 5 * MINUTE_MS,
     },
+    // The default queues a mutation while offline and sends it on reconnect; a payment must fail instead.
+    mutations: {
+      networkMode: 'always',
+    },
   },
 });
 

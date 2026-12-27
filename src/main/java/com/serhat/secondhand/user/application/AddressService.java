@@ -22,7 +22,7 @@ public class AddressService {
 
     private final AddressRepository addressRepository;
     private final AddressMapper addressMapper;
-    private final IUserService userService;
+    private final UserService userService;
 
     public List<AddressDto> getAddressesByUserId(Long userId) {
         return addressRepository.findByUserId(userId).stream()
@@ -38,7 +38,7 @@ public class AddressService {
         var userResult = userService.findById(userId);
 
         if (userResult.isError()) {
-            return Result.error(userResult.getMessage(), userResult.getErrorCode());
+            return userResult.propagateError();
         }
 
         User user = userResult.getData();

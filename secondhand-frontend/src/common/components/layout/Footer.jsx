@@ -18,7 +18,7 @@ const AgreementModal = lazy(() => import('../../../agreements/components/Agreeme
 const LINK_BASE =
   'rounded text-left text-secondary-300 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-300 disabled:opacity-50';
 const LINK = `text-sm ${LINK_BASE}`;
-const LEGAL_LINK = `text-xs ${LINK_BASE}`;
+const LEGAL_LINK = `text-sm ${LINK_BASE}`;
 
 const Footer = () => {
   const { t } = useTranslation();
@@ -30,7 +30,7 @@ const Footer = () => {
 
   // The texts are long and rarely read, so they are requested on the first click instead of on every page.
   const openLegalDocument = async (type) => {
-    const failed = t('footer_document_failed', 'Belge açılamadı. Lütfen tekrar dene.');
+    const failed = t('footer_document_failed', 'Belge açılamadı. Tekrar dene.');
     setLoadingType(type);
     try {
       const agreements = await queryClient.fetchQuery(agreementsQuery);
@@ -77,7 +77,7 @@ const Footer = () => {
           </nav>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2 border-t border-primary-600 pt-3.5 text-xs text-secondary-400 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-2 border-t border-primary-600 pt-3.5 text-sm text-secondary-400 sm:flex-row sm:items-center sm:justify-between">
           <p className="tabular-nums">
             &copy; {new Date().getFullYear()} secondHand. {t('footer_rights', 'Tüm hakları saklıdır.')}
           </p>

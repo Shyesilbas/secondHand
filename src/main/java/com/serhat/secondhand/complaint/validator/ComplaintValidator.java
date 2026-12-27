@@ -36,7 +36,7 @@ public class ComplaintValidator {
     private final ComplaintModerationProperties moderationProperties;
 
     /**
-     * Trust and safety doc, section 5.6: only the penalized user, only an appealable penalty, only once and only
+     * Trust and safety doc: only the penalized user, only an appealable penalty, only once and only
      * within {@code app.moderation.review.appeal-window} of the decision.
      */
     public Result<Void> validateAppeal(Complaint complaint, Long userId, LocalDateTime now) {
@@ -98,7 +98,7 @@ public class ComplaintValidator {
         Result<ChatRoom> roomResult =
                 chatAuthorizationService.authorizeRoomAccess(request.chatRoomId(), complainer.getId());
         if (roomResult.isError()) {
-            return Result.error(roomResult.getMessage(), roomResult.getErrorCode());
+            return roomResult.propagateError();
         }
         if (!roomResult.getData().getParticipantIds().contains(complainedUser.getId())) {
             return Result.error(ComplaintErrorCodes.COMPLAINT_CHAT_NOT_SHARED);
@@ -109,7 +109,7 @@ public class ComplaintValidator {
         Result<Message> messageResult =
                 chatAuthorizationService.findMessageInRoom(request.reportedMessageId(), request.chatRoomId());
         if (messageResult.isError()) {
-            return Result.error(messageResult.getMessage(), messageResult.getErrorCode());
+            return messageResult.propagateError();
         }
         if (!complainedUser.getId().equals(messageResult.getData().getSender().getId())) {
             return Result.error(ComplaintErrorCodes.COMPLAINT_MESSAGE_NOT_FROM_USER);

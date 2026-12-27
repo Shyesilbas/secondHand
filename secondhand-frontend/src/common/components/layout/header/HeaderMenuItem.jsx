@@ -9,7 +9,7 @@ const HeaderMenuItem = ({ to, onClick, icon: Icon, labelKey, count = 0, countLab
     <Link
       to={to}
       onClick={onClick}
-      className="flex min-h-10 items-center gap-3 rounded px-3 py-2 text-sm transition-colors duration-150 hover:bg-background-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="flex min-h-10 items-center gap-3 rounded px-3 py-2 text-sm transition-colors duration-150 hover:bg-background-tertiary focus-ring"
     >
       <Icon className="h-5 w-5 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
       <span className="min-w-0 flex-1 truncate font-medium text-text-primary">{t(labelKey)}</span>

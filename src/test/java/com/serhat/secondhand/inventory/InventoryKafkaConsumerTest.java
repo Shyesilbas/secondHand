@@ -1,5 +1,9 @@
 package com.serhat.secondhand.inventory;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import org.springframework.cache.annotation.CacheEvict;
+import java.util.Optional;
+import com.serhat.secondhand.listing.application.common.SellerListingsCacheVersion;
 import com.serhat.secondhand.core.idempotency.ProcessedKafkaEventRepository;
 import com.serhat.secondhand.inventory.application.InventoryKafkaConsumer;
 import com.serhat.secondhand.inventory.application.InventoryRedisReservationService;
@@ -21,12 +25,15 @@ import static org.mockito.Mockito.*;
 
 class InventoryKafkaConsumerTest {
 
+    private static final Long SELLER = 9L;
+
     private final InventoryService inventoryService = mock(InventoryService.class);
     private final ListingRepository listingRepository = mock(ListingRepository.class);
     private final ProcessedKafkaEventRepository processed = mock(ProcessedKafkaEventRepository.class);
     private final InventoryRedisReservationService redisReservations = mock(InventoryRedisReservationService.class);
+    private final SellerListingsCacheVersion sellerListings = mock(SellerListingsCacheVersion.class);
     private final InventoryKafkaConsumer consumer =
-            new InventoryKafkaConsumer(inventoryService, listingRepository, processed, redisReservations);
+            new InventoryKafkaConsumer(inventoryService, listingRepository, processed, redisReservations, sellerListings);
 
     @AfterEach
     void clearSynchronization() {
@@ -61,16 +68,36 @@ class InventoryKafkaConsumerTest {
     @Test
     void itemPurchaseDeductsStock() {
         when(processed.insertIfNotExists(any(), any())).thenReturn(1);
-        when(listingRepository.existsById(any())).thenReturn(true);
+        when(listingRepository.findSellerIdById(any())).thenReturn(Optional.of(SELLER));
         when(inventoryService.getAvailableQuantity(any())).thenReturn(5);
         consumer.consumePaymentCompleted(event("ITEM_PURCHASE"));
         verify(inventoryService).reserveQuantity(any(), anyInt());
+        // Only the seller whose stock changed loses cached pages.
+        verify(sellerListings).invalidate(SELLER);
+        verifyNoMoreInteractions(sellerListings);
+    }
+
+    @Test
+    void platformFeesLeaveTheCachedListingPagesAlone() throws Exception {
+        consumer.consumePaymentCompleted(event("LISTING_CREATION"));
+        consumer.consumePaymentCompleted(event("SHOWCASE_PAYMENT"));
+        verifyNoInteractions(sellerListings);
+        assertThat(InventoryKafkaConsumer.class.getMethod("consumePaymentCompleted", PaymentCompletedKafkaEvent.class)
+                .getAnnotation(CacheEvict.class)).isNull();
+    }
+
+    @Test
+    void purchaseOfAListingThatIsGone_deductsNothing() {
+        when(processed.insertIfNotExists(any(), any())).thenReturn(1);
+        when(listingRepository.findSellerIdById(any())).thenReturn(Optional.empty());
+        consumer.consumePaymentCompleted(event("ITEM_PURCHASE"));
+        verifyNoInteractions(inventoryService, sellerListings);
     }
 
     @Test
     void pendingPurchaseMarker_isClearedOnlyAfterDeductionCommits() {
         when(processed.insertIfNotExists(any(), any())).thenReturn(1);
-        when(listingRepository.existsById(any())).thenReturn(true);
+        when(listingRepository.findSellerIdById(any())).thenReturn(Optional.of(SELLER));
         when(inventoryService.getAvailableQuantity(any())).thenReturn(5);
         PaymentCompletedKafkaEvent purchase = event("ITEM_PURCHASE", 77L);
         TransactionSynchronizationManager.initSynchronization();
@@ -85,7 +112,7 @@ class InventoryKafkaConsumerTest {
     @Test
     void failedDeduction_keepsPendingPurchaseMarker() {
         when(processed.insertIfNotExists(any(), any())).thenReturn(1);
-        when(listingRepository.existsById(any())).thenReturn(true);
+        when(listingRepository.findSellerIdById(any())).thenReturn(Optional.of(SELLER));
         doThrow(new IllegalStateException("db down")).when(inventoryService).reserveQuantity(any(), anyInt());
         TransactionSynchronizationManager.initSynchronization();
 

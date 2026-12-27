@@ -1,8 +1,10 @@
 package com.serhat.secondhand.listing.domain.dto.request.books;
 
 import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingCreateRequest;
+import com.serhat.secondhand.listing.domain.dto.request.common.ListingCreateRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import java.util.Map;
 import java.util.UUID;
 
 public record BooksCreateRequest(
@@ -21,7 +23,7 @@ public record BooksCreateRequest(
         UUID editionId,
         String publisher,
         String translator,
-        java.util.Map<String, Object> attributes
-) {}
+        Map<String, Object> attributes
+) implements ListingCreateRequest {}
 
 

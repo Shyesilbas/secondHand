@@ -1,8 +1,11 @@
 package com.serhat.secondhand.dashboard.mapper;
 
+import com.serhat.secondhand.dashboard.application.port.CategorySalesRow;
+import com.serhat.secondhand.dashboard.application.port.ListingSummary;
+import com.serhat.secondhand.dashboard.application.port.StatusCount;
+import com.serhat.secondhand.dashboard.application.port.TopListingRow;
 import com.serhat.secondhand.dashboard.dto.BuyerDashboardDto;
 import com.serhat.secondhand.dashboard.dto.SellerDashboardDto;
-import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.review.dto.ReviewStatsDto;
 import org.springframework.stereotype.Component;
 
@@ -11,7 +14,6 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @Component
 public class DashboardMapper {
@@ -30,49 +32,43 @@ public class DashboardMapper {
                 .build();
     }
 
-    public SellerDashboardDto.TopListingDto toTopListingDto(Object[] result, Listing listing, Long favoriteCount, Double averageRating) {
-        UUID listingId = (UUID) result[0];
-        BigDecimal revenue = (BigDecimal) result[1];
-        Long orderCount = ((Number) result[2]).longValue();
-
+    public SellerDashboardDto.TopListingDto toTopListingDto(TopListingRow row, ListingSummary listing, Long favoriteCount, Double averageRating) {
         return SellerDashboardDto.TopListingDto.builder()
-                .listingId(listingId.toString())
-                .listingNo(listing != null ? listing.getListingNo() : "")
-                .title(listing != null ? listing.getTitle() : "")
-                .mainImageUrl(listing != null ? listing.getImageUrl() : null)
-                .revenue(revenue != null ? revenue : BigDecimal.ZERO)
-                .orderCount(orderCount != null ? orderCount : 0L)
+                .listingId(row.listingId().toString())
+                .listingNo(listing != null ? listing.listingNo() : "")
+                .title(listing != null ? listing.title() : "")
+                .mainImageUrl(listing != null ? listing.imageUrl() : null)
+                .revenue(row.revenue() != null ? row.revenue() : BigDecimal.ZERO)
+                .orderCount(row.orderCount())
                 .favoriteCount(favoriteCount != null ? favoriteCount : 0L)
                 .averageRating(averageRating != null ? averageRating : 0.0)
                 .build();
     }
 
-    public Map<String, Long> mapStatusCounts(List<Object[]> statusCounts) {
+    public Map<String, Long> mapStatusCounts(List<StatusCount> statusCounts) {
         Map<String, Long> result = new HashMap<>();
-        for (Object[] row : statusCounts) {
-            String status = row[0].toString();
-            Long count = ((Number) row[1]).longValue();
-            result.put(status, count);
+        for (StatusCount row : statusCounts) {
+            result.put(row.status(), row.count());
         }
         return result;
     }
 
-    public Map<String, BigDecimal> mapCategoryRevenue(List<Object[]> categoryRevenue) {
+    /** A category without a paid order has no amount entry. */
+    public Map<String, BigDecimal> mapCategoryAmounts(List<CategorySalesRow> categoryRows) {
         Map<String, BigDecimal> result = new HashMap<>();
-        for (Object[] row : categoryRevenue) {
-            String category = row[0].toString();
-            BigDecimal revenue = (BigDecimal) row[1];
-            result.put(category, revenue != null ? revenue : BigDecimal.ZERO);
+        for (CategorySalesRow row : categoryRows) {
+            if (row.amount() != null) {
+                result.put(row.category(), row.amount());
+            }
         }
         return result;
     }
 
-    public Map<String, Long> mapCategoryOrderCount(List<Object[]> categoryOrders) {
+    /** Order counts of the same rows, in any order state. */
+    public Map<String, Long> mapCategoryOrderCounts(List<CategorySalesRow> categoryRows) {
         Map<String, Long> result = new HashMap<>();
-        for (Object[] row : categoryOrders) {
-            String category = row[0].toString();
-            Long count = ((Number) row[1]).longValue();
-            result.put(category, count);
+        for (CategorySalesRow row : categoryRows) {
+            result.put(row.category(), row.orderCount());
         }
         return result;
     }

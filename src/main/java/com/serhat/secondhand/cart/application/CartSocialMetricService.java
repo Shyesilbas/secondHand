@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.Collections;
@@ -14,6 +15,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.HashMap;
+import org.springframework.data.redis.core.RedisCallback;
 
 /**
  * High-performance, zero-DB Redis Set based tracker for "Active In Carts" social proof metrics.
@@ -97,15 +100,15 @@ public class CartSocialMetricService {
     public Map<UUID, Integer> getInCartCounts(List<UUID> listingIds) {
         if (listingIds == null || listingIds.isEmpty()) return Collections.emptyMap();
         try {
-            List<Object> results = redisTemplate.executePipelined((org.springframework.data.redis.core.RedisCallback<Object>) connection -> {
+            List<Object> results = redisTemplate.executePipelined((RedisCallback<Object>) connection -> {
                 for (UUID id : listingIds) {
-                    byte[] rawKey = getKey(id).getBytes();
-                    connection.sCard(rawKey);
+                    byte[] rawKey = getKey(id).getBytes(StandardCharsets.UTF_8);
+                    connection.setCommands().sCard(rawKey);
                 }
                 return null;
             });
 
-            Map<UUID, Integer> map = new java.util.HashMap<>();
+            Map<UUID, Integer> map = new HashMap<>();
             for (int i = 0; i < listingIds.size(); i++) {
                 Object res = (i < results.size()) ? results.get(i) : null;
                 int count = 0;

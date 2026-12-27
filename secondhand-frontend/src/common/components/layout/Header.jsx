@@ -19,7 +19,7 @@ import { useEscapeKey } from '../../hooks/useEscapeKey.js';
 import { useBadgeCounts } from '../../hooks/useBadgeCounts.js';
 import { AlertTriangle, Menu, Plus, X } from 'lucide-react';
 import BrandMark from './BrandMark.jsx';
-import { buttonClasses } from '../ui/Button.jsx';
+import { buttonClasses } from '../ui/buttonStyles.js';
 
 const Header = () => {
   const { t } = useTranslation();
@@ -53,7 +53,7 @@ const Header = () => {
   const handleLogout = async () => {
     notification.showConfirmation(
       t('sign_out', 'Çıkış Yap'),
-      t('sign_out_confirm', 'Hesabınızdan çıkış yapmak istediğinize emin misiniz?'),
+      t('sign_out_confirm', 'Hesabından çıkış yapmak istediğine emin misin?'),
       async () => {
         await logout();
         navigate(ROUTES.HOME);
@@ -67,13 +67,13 @@ const Header = () => {
       {isAuthenticated && user && user.accountVerified === false && (
         <div
           role="status"
-          className="flex items-center justify-center gap-2 border-b border-status-warning-border bg-status-warning-bg px-4 py-1.5 text-center text-xs font-medium text-status-warning-text"
+          className="flex items-center justify-center gap-2 border-b border-status-warning-border bg-status-warning-bg px-4 py-1.5 text-center text-sm font-medium text-status-warning-text"
         >
           <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-status-warning-icon" strokeWidth={1.5} aria-hidden />
           <span>
             {t(
               'account_unverified_bar',
-              'Hesabınız henüz doğrulanmadı. Tüm özellikleri aktif kullanabilmek için e-postanızı doğrulayın.',
+              'Hesabın henüz doğrulanmadı. Tüm özellikleri kullanabilmek için e-postanı doğrula.',
             )}
           </span>
           <Link

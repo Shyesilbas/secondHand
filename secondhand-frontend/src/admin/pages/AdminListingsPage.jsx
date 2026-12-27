@@ -1,3 +1,4 @@
+import { LISTING_STATUS } from '../../listing/types/index.js';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -19,7 +20,7 @@ import AdminSearchField from '../components/AdminSearchField.jsx';
 import AdminActionReasonModal from '../components/AdminActionReasonModal.jsx';
 import { AdminListingLink, AdminUserLink, adminLinkClass } from '../components/AdminEntityLink.jsx';
 
-const DEFAULTS = { query: '', status: 'ACTIVE', type: '', sellerId: '', page: 0 };
+const DEFAULTS = { query: '', status: LISTING_STATUS.ACTIVE, type: '', sellerId: '', page: 0 };
 
 /**
  * Listing moderation. Deactivating a listing opens an appealable moderation record and emails the seller,
@@ -152,7 +153,7 @@ const AdminListingsPage = () => {
                 )}
               </AdminCell>
               <AdminCell align="right">
-                {l.status === 'ACTIVE' && (
+                {l.status === LISTING_STATUS.ACTIVE && (
                   <Button variant="danger" size="sm" onClick={() => setTarget(l)}>
                     <EyeOff className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                     {t('admin_deactivate_listing', 'Pasife al')}

@@ -15,7 +15,7 @@ import com.serhat.secondhand.ewallet.validator.EWalletValidator;
 import com.serhat.secondhand.payment.entity.Payment;
 import com.serhat.secondhand.payment.entity.PaymentTransactionType;
 import com.serhat.secondhand.payment.repository.PaymentRepository;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,7 +36,7 @@ class EWalletServiceIdempotencyTest {
     private final EWalletRepository eWalletRepository = mock(EWalletRepository.class);
     private final PaymentRepository paymentRepository = mock(PaymentRepository.class);
     private final EWalletValidator validator = mock(EWalletValidator.class);
-    private final IUserService userService = mock(IUserService.class);
+    private final UserService userService = mock(UserService.class);
     private final EWalletPaymentFactory paymentFactory = mock(EWalletPaymentFactory.class);
     private EWalletService service;
     private EWallet wallet;
@@ -82,7 +82,7 @@ class EWalletServiceIdempotencyTest {
 
     @Test
     void deposit_firstRequest_creditsWalletAndStoresKey() {
-        when(paymentRepository.findByIdempotencyKeyAndFromUserId(KEY, 5L)).thenReturn(Optional.empty());
+        when(paymentRepository.findSuccessfulByIdempotencyKey(KEY, 5L)).thenReturn(Optional.empty());
 
         service.deposit(deposit("10"), KEY);
 
@@ -92,7 +92,7 @@ class EWalletServiceIdempotencyTest {
 
     @Test
     void deposit_repeatedKey_isNoOp() {
-        when(paymentRepository.findByIdempotencyKeyAndFromUserId(KEY, 5L))
+        when(paymentRepository.findSuccessfulByIdempotencyKey(KEY, 5L))
                 .thenReturn(Optional.of(existing(PaymentTransactionType.EWALLET_DEPOSIT, "10.00")));
 
         service.deposit(deposit("10"), KEY);
@@ -104,7 +104,7 @@ class EWalletServiceIdempotencyTest {
 
     @Test
     void sameKey_withOtherAmountOrOperation_isConflict() {
-        when(paymentRepository.findByIdempotencyKeyAndFromUserId(KEY, 5L))
+        when(paymentRepository.findSuccessfulByIdempotencyKey(KEY, 5L))
                 .thenReturn(Optional.of(existing(PaymentTransactionType.EWALLET_DEPOSIT, "10")));
 
         assertThatThrownBy(() -> service.deposit(deposit("20"), KEY))

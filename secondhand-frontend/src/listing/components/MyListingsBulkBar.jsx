@@ -1,11 +1,13 @@
+import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { CheckCircle2, EyeOff, PlayCircle, X } from 'lucide-react';
 import Button from '../../common/components/ui/Button.jsx';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { parseError } from '../../common/errorHandler.js';
 import { listingService } from '../services/listingService.js';
 import { LISTING_STATUS } from '../types/index.js';
+import IconButton from '../../common/components/ui/IconButton.jsx';
 
 // Source statuses each batch action accepts; mirrors the Listing entity transitions on the backend
 // (deactivate, reactivate, markAsSold). An action is offered only when every selected listing allows it,
@@ -35,7 +37,7 @@ const ACTIONS = [
 ];
 
 const LINK =
-  'rounded text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50';
+  'rounded text-sm font-medium text-text-link transition-colors duration-150 hover:text-text-linkHover focus-ring disabled:opacity-50';
 
 /**
  * Floating bar for My Listings select mode: the count, select this page / select all my listings / clear,
@@ -56,7 +58,6 @@ const MyListingsBulkBar = ({
 }) => {
   const { t } = useTranslation();
   const notification = useNotification();
-  const [pending, setPending] = useState(null);
 
   const count = selectedItems.size;
   const statuses = useMemo(() => new Set(selectedItems.values()), [selectedItems]);
@@ -67,23 +68,23 @@ const MyListingsBulkBar = ({
     [count, statuses],
   );
 
-  const run = async ({ action, done }) => {
-    setPending(action);
-    try {
-      await listingService.updateBatchStatus([...selectedItems.keys()], action);
-      notification.showSuccess(t('success'), t(done, { count }));
+  const { mutate, isPending, variables } = useMutation({
+    mutationFn: ({ action, ids }) => listingService.updateBatchStatus(ids, action),
+    onSuccess: (_data, { done, ids }) => {
+      notification.showSuccess(t('success'), t(done, { count: ids.length }));
       onDone();
-    } catch (err) {
+    },
+    onError: (err) => {
       const parsed = parseError(err);
       notification.showError(t('bulk_status_failed'), parsed.message, {
         errorCode: parsed.errorCode,
         validationErrors: parsed.validationErrors,
         autoClose: false,
       });
-    } finally {
-      setPending(null);
-    }
-  };
+    },
+  });
+  const pending = isPending ? variables.action : null;
+  const run = (item) => mutate({ ...item, ids: [...selectedItems.keys()] });
 
   const handle = (item) => {
     if (item.action !== 'MARK_SOLD') {
@@ -134,9 +135,7 @@ const MyListingsBulkBar = ({
                 </button>
               )}
             </div>
-            <Button variant="ghost" size="sm" onClick={onClose} className="w-9 !px-0" aria-label={t('bulk_exit')}>
-              <X className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            </Button>
+            <IconButton icon={X} label={t('bulk_exit')} onClick={onClose} />
           </div>
 
           <div className="flex flex-wrap items-center gap-2 px-4 py-3">

@@ -123,7 +123,7 @@ const CheckoutPage = () => {
       : couponDropped
         ? t(
             'checkout_coupon_no_longer_applies',
-            'Kuponunuz artık geçerli değil. Devam etmek için sepete dönüp kuponu kaldırın.',
+            'Kuponun artık geçerli değil. Devam etmek için sepete dönüp kuponu kaldır.',
           )
         : null;
 
@@ -178,9 +178,9 @@ const CheckoutPage = () => {
       <div className="flex min-h-dvh items-center justify-center p-4">
         <EmptyState
           icon={ShoppingCart}
-          title={t('empty_cart_title', 'Sepetiniz boş')}
+          title={t('empty_cart_title', 'Sepetin boş')}
           titleAs="h1"
-          description={t('empty_cart_description', 'Beğendiğiniz ürünleri sepete ekleyerek başlayabilirsiniz.')}
+          description={t('empty_cart_description', 'Beğendiğin ürünleri sepete ekleyerek başlayabilirsin.')}
           primaryAction={{
             label: t('browse_listings', 'İlanlara Gözat'),
             onClick: () => navigate(ROUTES.LISTINGS),
@@ -211,7 +211,7 @@ const CheckoutPage = () => {
           <Link
             to={ROUTES.SHOPPING_CART}
             aria-label={t('back_to_cart', 'Sepete dön')}
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full text-sm font-semibold text-text-primary hover:text-text-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full text-sm font-semibold text-text-primary hover:text-text-link focus-ring"
           >
             <ArrowLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden />
             {t('cart', 'Sepet')}
@@ -233,7 +233,7 @@ const CheckoutPage = () => {
           type="button"
           onClick={() => setIsOrderSummaryExpanded(!isOrderSummaryExpanded)}
           aria-expanded={isOrderSummaryExpanded}
-          className="flex min-h-10 w-full items-center justify-between rounded text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="flex min-h-10 w-full items-center justify-between rounded text-sm focus-ring"
         >
           <span className="flex items-center gap-1.5 text-text-secondary">
             {isOrderSummaryExpanded

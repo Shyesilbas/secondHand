@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -18,33 +19,33 @@ const AdminLoginPage = () => {
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  const target = location.state?.from?.pathname || ROUTES.ADMIN;
+  const signIn = useMutation({
+    gcTime: 0,
+    mutationFn: () => login({ identifier: identifier.trim(), password }),
+    onMutate: () => setErrorMessage(''),
+    onSuccess: () => navigate(target, { replace: true }),
+    onError: (err) =>
+      setErrorMessage(
+        getErrorMessage(err, t('admin_login_failed', 'Yönetici girişi başarısız. Bilgilerinizi kontrol edin.')),
+      ),
+  });
+  const submitting = signIn.isPending;
+
   if (!isLoading && isAuthenticated) {
-    const target = location.state?.from?.pathname || ROUTES.ADMIN;
     return <Navigate to={target} replace />;
   }
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
+    if (submitting) return;
     if (!identifier.trim() || !password) {
       setErrorMessage(t('admin_login_missing_fields', 'Lütfen e-posta/Admin No ve şifrenizi girin.'));
       return;
     }
-    setSubmitting(true);
-    setErrorMessage('');
-    try {
-      await login({ identifier: identifier.trim(), password });
-      const target = location.state?.from?.pathname || ROUTES.ADMIN;
-      navigate(target, { replace: true });
-    } catch (err) {
-      setErrorMessage(
-        getErrorMessage(err, t('admin_login_failed', 'Yönetici girişi başarısız. Bilgilerinizi kontrol edin.')),
-      );
-    } finally {
-      setSubmitting(false);
-    }
+    signIn.mutate();
   };
 
   return (
@@ -52,7 +53,7 @@ const AdminLoginPage = () => {
       <div className="w-full max-w-md bg-background-primary border border-border-light rounded p-6 shadow-sm sm:p-8 space-y-6">
         <div className="flex items-center justify-between">
           <BrandMark />
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-sm bg-background-secondary text-text-secondary">
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium px-2.5 py-1 rounded-sm bg-background-secondary text-text-secondary">
             <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.5} />
             {t('admin_login_badge', 'Yönetim paneli')}
           </span>
@@ -101,7 +102,7 @@ const AdminLoginPage = () => {
           </Button>
         </form>
 
-        <div className="pt-4 border-t border-border-light flex items-center justify-end text-xs">
+        <div className="pt-4 border-t border-border-light flex items-center justify-end text-sm">
           <Link
             to={ROUTES.HOME}
             className="inline-flex items-center gap-1 text-text-secondary hover:text-text-primary font-medium"

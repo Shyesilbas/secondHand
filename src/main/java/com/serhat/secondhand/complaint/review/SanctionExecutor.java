@@ -25,11 +25,13 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
+import com.serhat.secondhand.complaint.ViolationCategory;
+import java.util.EnumSet;
 
 /**
  * Applies one ladder step to the reported user inside the review transaction. Session revocation for
  * a permanent ban runs only after commit. A ban publishes {@link UserBannedEvent}; the order module
- * cancels the seller's unshipped orders after commit (trust and safety doc, section 5.2).
+ * cancels the seller's unshipped orders after commit (trust and safety doc).
  */
 @Component
 @Slf4j
@@ -94,7 +96,7 @@ public class SanctionExecutor {
     }
 
     /**
-     * Sanctions the complainer of a bad-faith report (trust and safety doc, section 5.3); only bans are allowed.
+     * Sanctions the complainer of a bad-faith report (trust and safety doc); only bans are allowed.
      * Returns the end of the restriction for a temporary ban, otherwise null.
      */
     public LocalDateTime applyToComplainer(Complaint complaint, PenaltyAction penalty, int effectiveWarnings,
@@ -103,12 +105,12 @@ public class SanctionExecutor {
             throw new IllegalArgumentException("A bad-faith complainer gets a ban, not " + penalty);
         }
         return applyTo(complaint.getComplainer(), complaint, penalty, effectiveWarnings,
-                com.serhat.secondhand.complaint.ViolationCategory.MALICIOUS_REPORT.name(), now);
+                ViolationCategory.MALICIOUS_REPORT.name(), now);
     }
 
     private LocalDateTime applyTo(User user, Complaint complaint, PenaltyAction penalty, int effectiveWarnings,
                                   String reason, LocalDateTime now) {
-        // Lazy strike decay (trust and safety doc, section 5.4): persist the reset before counting this penalty.
+        // Lazy strike decay (trust and safety doc): persist the reset before counting this penalty.
         user.setWarningCount(effectiveWarnings);
         switch (penalty) {
             case NONE -> {
@@ -142,9 +144,9 @@ public class SanctionExecutor {
     }
 
     /**
-     * Undoes the penalty of an approved appeal (trust and safety doc, section 5.6). A warning is taken back; a
+     * Undoes the penalty of an approved appeal (trust and safety doc). A warning is taken back; a
      * temporary ban is lifted unless a later ban extends past it. Listings taken down stay INACTIVE and
-     * are republished by the seller (section 5.5). Returns false when nothing could be lifted.
+     * are republished by the seller. Returns false when nothing could be lifted.
      */
     public boolean reverse(Complaint complaint, LocalDateTime now) {
         User user = complaint.getComplainedUser();
@@ -187,7 +189,7 @@ public class SanctionExecutor {
                 : "Şikayet incelemesi sonucunda topluluk kurallarına aykırı davranış tespit edildi.";
         return new UserSanctionService.SanctionCommand(
                 user,
-                java.util.EnumSet.allOf(RestrictedAction.class),
+                EnumSet.allOf(RestrictedAction.class),
                 accountBlock,
                 endsAt,
                 SanctionSource.COMPLAINT,

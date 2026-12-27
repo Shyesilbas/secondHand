@@ -14,6 +14,8 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
+import com.serhat.secondhand.listing.domain.entity.events.PriceDroppedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 
 @Aspect
 @Component
@@ -23,7 +25,7 @@ public class PriceHistoryAspect {
     
     private final ListingRepository listingRepository;
     private final PriceHistoryService priceHistoryService;
-    private final org.springframework.context.ApplicationEventPublisher eventPublisher;
+    private final ApplicationEventPublisher eventPublisher;
     
     @Around("@annotation(trackPriceChange)")
     public Object trackPriceChange(ProceedingJoinPoint joinPoint, TrackPriceChange trackPriceChange) throws Throwable {
@@ -62,7 +64,7 @@ public class PriceHistoryAspect {
 
     private void publishPriceDroppedEvent(UUID listingId, BigDecimal oldPrice, BigDecimal newPrice) {
         listingRepository.findById(listingId).ifPresent(listing -> {
-            eventPublisher.publishEvent(new com.serhat.secondhand.listing.domain.entity.events.PriceDroppedEvent(
+            eventPublisher.publishEvent(new PriceDroppedEvent(
                 this,
                 listingId,
                 listing.getTitle(),

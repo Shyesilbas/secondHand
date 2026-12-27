@@ -255,7 +255,7 @@ const PaymentVerificationModal = ({
                   type="button"
                   onClick={handleResend}
                   disabled={isResendingCode}
-                  className="text-sm font-semibold rounded-sm text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+                  className="text-sm font-semibold rounded-sm text-text-link transition-colors duration-150 hover:text-text-linkHover focus-ring disabled:opacity-50"
                 >
                   {isResendingCode
                     ? t('sending_code', 'Kod Gönderiliyor…')

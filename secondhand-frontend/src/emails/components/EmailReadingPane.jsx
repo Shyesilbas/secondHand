@@ -47,11 +47,8 @@ const EmailReadingPane = ({
         <div className="flex flex-1 items-center justify-center p-6">
           <EmptyState
             icon={MailOpen}
-            title={t('select_an_item_to_read', 'Okumak için bir öğe seçin')}
-            description={t(
-              'nothing_is_selected_choose_a_message_in_',
-              'Hiçbir şey seçilmedi. Listeden bir mesaj seçin.',
-            )}
+            title={t('select_an_item_to_read', 'Okumak için bir öğe seç')}
+            description={t('nothing_is_selected_choose_a_message_in_', 'Hiçbir şey seçilmedi. Listeden bir mesaj seç.')}
           />
         </div>
       )}

@@ -16,7 +16,9 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "order_item_cancels")
+@Table(name = "order_item_cancels", indexes = {
+        @Index(name = "idx_order_item_cancels_order_item", columnList = "order_item_id")
+})
 @EntityListeners(AuditingEntityListener.class)
 public class OrderItemCancel {
 

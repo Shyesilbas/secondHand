@@ -28,7 +28,7 @@ export const useCompareToggle = (listing) => {
           showWarning(
             t('category_mismatch_title', 'Kategori Uyuşmazlığı'),
             t('category_mismatch_desc', {
-              defaultValue: 'Yalnızca aynı kategorideki ürünleri karşılaştırabilirsiniz. Mevcut: {{category}}',
+              defaultValue: 'Yalnızca aynı kategorideki ürünleri karşılaştırabilirsin. Mevcut: {{category}}',
               category: getListingTypeLabel(result.currentCategory),
             }),
           );
@@ -37,7 +37,7 @@ export const useCompareToggle = (listing) => {
           showWarning(
             t('limit_reached_title', 'Limit Aşıldı'),
             t('limit_reached_desc', {
-              defaultValue: 'Aynı anda en fazla {{limit}} ürün karşılaştırabilirsiniz.',
+              defaultValue: 'Aynı anda en fazla {{limit}} ürün karşılaştırabilirsin.',
               limit: result.limit,
             }),
           );
@@ -58,7 +58,7 @@ export const useCompareToggle = (listing) => {
     ? t('remove_from_comparison', 'Karşılaştırmadan çıkar')
     : isOtherCategory
       ? t('can_only_compare_category', {
-          defaultValue: 'Yalnızca {{category}} ürünlerini karşılaştırabilirsiniz',
+          defaultValue: 'Yalnızca {{category}} ürünlerini karşılaştırabilirsin',
           category: getListingTypeLabel(category),
         })
       : isLimitReached

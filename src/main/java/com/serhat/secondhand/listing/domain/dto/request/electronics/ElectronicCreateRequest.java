@@ -5,10 +5,12 @@ import com.serhat.secondhand.listing.domain.entity.enums.electronic.ElectronicCo
 import com.serhat.secondhand.listing.domain.entity.enums.electronic.Processor;
 import com.serhat.secondhand.listing.domain.entity.enums.electronic.StorageType;
 import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingCreateRequest;
+import com.serhat.secondhand.listing.domain.dto.request.common.ListingCreateRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import com.serhat.secondhand.listing.domain.entity.enums.electronic.ElectronicCondition;
+import java.util.Map;
 import java.util.UUID;
 
 public record ElectronicCreateRequest(
@@ -45,5 +47,5 @@ public record ElectronicCreateRequest(
         Integer batteryLifeHours,
         @NotNull(message = "Condition is required")
         ElectronicCondition condition,
-        java.util.Map<String, Object> attributes
-) {}
+        Map<String, Object> attributes
+) implements ListingCreateRequest {}

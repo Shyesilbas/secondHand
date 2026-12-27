@@ -1,6 +1,6 @@
 package com.serhat.secondhand.core.outbox;
 
-import com.serhat.secondhand.payment.outbox.OutboxStatus;
+import com.serhat.secondhand.core.outbox.OutboxStatus;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

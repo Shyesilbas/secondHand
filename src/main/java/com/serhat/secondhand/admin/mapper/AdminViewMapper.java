@@ -13,6 +13,8 @@ import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
 
 import java.time.LocalDateTime;
+import com.serhat.secondhand.admin.dto.AdminSanctionDto;
+import com.serhat.secondhand.user.domain.entity.UserSanction;
 
 /** Shared entity-to-DTO mapping for admin read models, so every admin view links records the same way. */
 public final class AdminViewMapper {
@@ -54,9 +56,9 @@ public final class AdminViewMapper {
         );
     }
 
-    public static com.serhat.secondhand.admin.dto.AdminSanctionDto toSanction(
-            com.serhat.secondhand.user.domain.entity.UserSanction s, LocalDateTime now) {
-        return new com.serhat.secondhand.admin.dto.AdminSanctionDto(
+    public static AdminSanctionDto toSanction(
+            UserSanction s, LocalDateTime now) {
+        return new AdminSanctionDto(
                 s.getId(),
                 s.getSanctionNo(),
                 s.getUser() != null ? s.getUser().getId() : null,

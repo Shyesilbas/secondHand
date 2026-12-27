@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Trust and safety doc, section 5.2: once a seller ban commits, their paid but unshipped cargo orders are cancelled
+ * Trust and safety doc: once a seller ban commits, their paid but unshipped cargo orders are cancelled
  * and refunded. Each order runs in its own transaction, so one failed refund rolls back only that order;
  * anything left over is still caught by the ship-deadline scheduler. Meetup orders keep their own path.
  */
@@ -77,6 +77,7 @@ public class BannedSellerOrderCancellationListener {
                 var result = orderCancellationService.cancelForRestrictedSeller(orderId);
                 if (result.isError()) {
                     log.warn("Order {} of banned seller {} was not cancelled: {}", orderId, sellerId, result.getErrorCode());
+                    tx.setRollbackOnly();
                     return false;
                 }
                 return true;

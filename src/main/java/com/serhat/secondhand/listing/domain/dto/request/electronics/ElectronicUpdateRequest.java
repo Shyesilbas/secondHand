@@ -9,6 +9,7 @@ import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingUpdate
 import com.serhat.secondhand.listing.domain.entity.enums.electronic.ElectronicCondition;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.Map;
 
 public record ElectronicUpdateRequest(
         BaseListingUpdateRequest base,
@@ -41,5 +42,5 @@ public record ElectronicUpdateRequest(
         Optional<Boolean> hasMicrophone,
         Optional<Integer> batteryLifeHours,
         Optional<ElectronicCondition> condition,
-        Optional<java.util.Map<String, Object>> attributes
+        Optional<Map<String, Object>> attributes
 ) {}

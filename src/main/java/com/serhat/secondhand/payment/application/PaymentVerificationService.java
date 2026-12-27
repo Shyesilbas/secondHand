@@ -5,13 +5,13 @@ import com.serhat.secondhand.core.redis.ExpiringCounter;
 import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.verification.CodeType;
-import com.serhat.secondhand.core.verification.IVerificationService;
+import com.serhat.secondhand.core.verification.VerificationService;
 import com.serhat.secondhand.payment.dto.InitiateVerificationRequest;
 import com.serhat.secondhand.payment.dto.PaymentVerificationDto;
 import com.serhat.secondhand.payment.entity.PaymentTransactionType;
 import com.serhat.secondhand.checkout.application.PaymentVerificationMessageBuilder;
 import com.serhat.secondhand.payment.util.PaymentErrorCodes;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,11 +21,12 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Duration;
+import org.springframework.http.HttpStatus;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class PaymentVerificationService implements IPaymentVerificationService {
+public class PaymentVerificationService {
 
     /** Wrong codes allowed per issued code; the next attempt needs a new code. */
     static final int MAX_FAILED_ATTEMPTS = 3;
@@ -34,22 +35,21 @@ public class PaymentVerificationService implements IPaymentVerificationService {
     /** Transaction resource holding the code this transaction already consumed for a user. */
     private static final String CONSUMED_CODE_RESOURCE_PREFIX = PaymentVerificationService.class.getName() + ".consumed:";
 
-    private final IVerificationService verificationService;
-    private final IUserService userService;
+    private final VerificationService verificationService;
+    private final UserService userService;
     private final PaymentNotificationService paymentNotificationService;
     private final PaymentVerificationMessageBuilder paymentVerificationMessageBuilder;
     private final StringRedisTemplate redisTemplate;
     private final ExpiringCounter expiringCounter;
 
-    @Override
     public PaymentVerificationDto initiatePaymentVerification(Long userId, InitiateVerificationRequest req) {
         var userResult = userService.findById(userId);
         if (userResult.isError()) {
-            throw new BusinessException(userResult.getMessage(), org.springframework.http.HttpStatus.NOT_FOUND, "USER_NOT_FOUND");
+            throw new BusinessException(userResult.getMessage(), HttpStatus.NOT_FOUND, "USER_NOT_FOUND");
         }
         User user = userResult.getData();
 
-        log.info("Initiating payment verification for user: {}, transactionType: {}", user.getEmail(),
+        log.info("Initiating payment verification for userId: {}, transactionType: {}", user.getId(),
                 req != null ? req.getTransactionType() : "NULL");
 
         String code = verificationService.generateCode();
@@ -63,26 +63,24 @@ public class PaymentVerificationService implements IPaymentVerificationService {
 
         try {
             paymentNotificationService.sendPaymentVerificationNotification(user, code, details);
-            log.info("Payment verification notification sent to user: {}", user.getEmail());
+            log.info("Payment verification notification sent to userId: {}", user.getId());
         } catch (RuntimeException e) {
-            log.error("Failed to send notification to user: {}", user.getEmail(), e);
+            log.error("Failed to send notification to userId: {}", user.getId(), e);
             throw e;
         }
         return new PaymentVerificationDto(verification.getCodeExpiresAt());
     }
 
-    @Override
     public boolean isVerificationRequired(String code) {
         return code == null || code.isBlank();
     }
 
-    @Override
     public void generateAndSendVerification(User user) {
         String code = verificationService.generateCode();
         verificationService.generateVerification(user, code, CodeType.PAYMENT_VERIFICATION);
         resetFailedAttempts(user);
         paymentNotificationService.sendPaymentVerificationNotification(user, code, null);
-        log.info("Payment verification code generated and sent to user: {}", user.getEmail());
+        log.info("Payment verification code generated and sent to userId: {}", user.getId());
     }
 
     /**
@@ -91,7 +89,6 @@ public class PaymentVerificationService implements IPaymentVerificationService {
      * the consumption. Wrong codes are counted in Redis, outside the transaction, so a rolled-back checkout
      * cannot reset the counter.
      */
-    @Override
     public Result<Void> validateCode(User user, String code) {
         String consumedKey = CONSUMED_CODE_RESOURCE_PREFIX + user.getId();
         if (TransactionSynchronizationManager.isSynchronizationActive()

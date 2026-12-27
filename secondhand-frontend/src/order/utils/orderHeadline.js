@@ -1,5 +1,6 @@
 import { formatDateTime, formatLongDate, resolveEnumLabel } from '../../common/formatters.js';
-import { ORDER_STATUSES as S } from '../constants/orderUiConstants.js';
+import { ORDER_ACTIONS, ORDER_STATUSES as S } from '../constants/orderUiConstants.js';
+import { hasOrderAction } from '../orderConstants.js';
 
 const buyerTitles = (t) => ({
   [S.PENDING]: t('order_head_buyer_pending', 'Siparişin onay bekliyor'),
@@ -33,6 +34,15 @@ const sharedTitles = (t) => ({
 export const getOrderHeadline = (order, isSeller, t) =>
   ({ ...sharedTitles(t), ...(isSeller ? sellerTitles(t) : buyerTitles(t)) })[order.status];
 
+/** Until when the buyer can ask for a refund; null when the backend does not allow one. */
+export const getRefundNote = (order, t) =>
+  hasOrderAction(order, ORDER_ACTIONS.REFUND) && order.refundDeadline
+    ? t('order_note_refund', {
+        defaultValue: 'İade talebini {{date}} tarihine kadar, siparişi onaylamadan önce oluşturabilirsin.',
+        date: formatDateTime(order.refundDeadline),
+      })
+    : null;
+
 /** Short facts under the headline; every date comes from the backend. */
 export const getOrderHeadlineNotes = (order, isSeller, enums, t) => {
   const { shipping, status } = order;
@@ -53,6 +63,8 @@ export const getOrderHeadlineNotes = (order, isSeller, enums, t) => {
       }),
     );
   }
+  const refundNote = isSeller ? null : getRefundNote(order, t);
+  if (refundNote) notes.push(refundNote);
   if (order.autoCompleteAt) {
     notes.push(
       isSeller

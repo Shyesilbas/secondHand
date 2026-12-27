@@ -62,25 +62,6 @@ public class EWalletPaymentFactory {
                 .build();
     }
 
-    public Payment buildRefundDebitPayment(User seller, User buyer, BigDecimal amount, WalletTransactionReference reference) {
-        return Payment.builder()
-                .fromUser(seller)
-                .toUser(buyer)
-                .amount(amount)
-                .providerName("EWALLET")
-                .transactionType(PaymentTransactionType.REFUND)
-                .paymentDirection(PaymentDirection.OUTGOING)
-                .listingId(reference.listingId())
-                .listingTitle(reference.listingTitle())
-                .listingNo(reference.listingNo())
-                .orderId(reference.orderExternalId())
-                .orderItemId(reference.orderItemId())
-                .description(String.format("Refund debit for item: %s (%s)", reference.listingTitle(), reference.listingNo()))
-                .processedAt(LocalDateTime.now())
-                .isSuccess(true)
-                .build();
-    }
-
     public Payment buildItemSalePayment(User buyer, User seller, BigDecimal amount, WalletTransactionReference reference) {
         return Payment.builder()
                 .fromUser(buyer)

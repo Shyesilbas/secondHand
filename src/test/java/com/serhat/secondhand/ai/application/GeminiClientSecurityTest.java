@@ -113,8 +113,11 @@ class GeminiClientSecurityTest {
         when(restTemplate.postForObject(anyString(), any(HttpEntity.class), eq(GeminiResponse.class)))
                 .thenReturn(safetyFiltered);
 
-        String reply = geminiClient.generateText("hello");
-        assertThat(reply).isEqualTo("Empty response from AI.");
+        // An empty reply is a failure, so callers never store or show it as Aura's answer.
+        assertThatThrownBy(() -> geminiClient.generateText("hello"))
+                .isInstanceOf(BusinessException.class)
+                .extracting(e -> ((BusinessException) e).getErrorCode())
+                .isEqualTo(AiErrorCodes.AI_EMPTY_RESPONSE.getCode());
 
         GeminiResponse emptyParts = new GeminiResponse(List.of(
                 new GeminiResponse.Candidate(new GeminiResponse.Content(null))

@@ -67,14 +67,14 @@ const AdminClosedTasksPage = () => {
           <div className="grid grid-cols-6 items-end gap-2">
             {months.data.map((m) => (
               <div key={m.yearMonth} className="flex flex-col items-center gap-1">
-                <span className="text-xs tabular-nums text-text-secondary">{m.closedCount}</span>
+                <span className="text-sm tabular-nums text-text-secondary">{m.closedCount}</span>
                 <div className="flex h-16 w-full items-end rounded-sm bg-background-secondary">
                   <div
                     className="w-full rounded-sm bg-accent-teal"
                     style={{ height: `${Math.round((m.closedCount / maxMonth) * 100)}%` }}
                   />
                 </div>
-                <span className="text-xs tabular-nums text-text-tertiary">{m.yearMonth}</span>
+                <span className="text-sm tabular-nums text-text-tertiary">{m.yearMonth}</span>
               </div>
             ))}
           </div>

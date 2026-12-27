@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { formatDateTime, formatSmartEmailDate } from '../../common/formatters.js';
 import { Trash2 } from 'lucide-react';
-import { Button } from '../../common/components/ui/index.js';
+import { IconButton } from '../../common/components/ui/index.js';
 import { EMAIL_TYPE_LABELS, extractEmailPreview, stripEmailEmojis } from '../emails.js';
 
 const EmailListItem = ({ email, isSelected, onSelect, onDelete, isDeleting }) => {
@@ -18,7 +18,7 @@ const EmailListItem = ({ email, isSelected, onSelect, onDelete, isDeleting }) =>
         type="button"
         aria-current={isSelected ? 'true' : undefined}
         onClick={() => onSelect(email)}
-        className={`block w-full rounded-lg px-4 py-3.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus ${
+        className={`block w-full rounded-lg px-4 py-3.5 text-left transition-colors duration-150 focus-ring focus-visible:ring-inset ${
           isSelected ? 'bg-secondary-200' : 'hover:bg-background-tertiary'
         }`}
       >
@@ -50,16 +50,15 @@ const EmailListItem = ({ email, isSelected, onSelect, onDelete, isDeleting }) =>
       </button>
 
       <div className="pointer-events-none absolute right-2.5 top-2.5 hidden opacity-0 transition-opacity duration-150 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 md:block">
-        <Button
+        <IconButton
+          icon={Trash2}
+          label={`${t('delete_email', 'E-postayı sil')}: ${cleanSubject}`}
           variant="danger"
-          size="icon"
+          size="sm"
           onClick={() => onDelete(email.id, cleanSubject)}
           disabled={isDeleting}
           title={t('delete', 'Sil')}
-          aria-label={`${t('delete_email', 'E-postayı sil')}: ${cleanSubject}`}
-        >
-          <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-        </Button>
+        />
       </div>
     </li>
   );

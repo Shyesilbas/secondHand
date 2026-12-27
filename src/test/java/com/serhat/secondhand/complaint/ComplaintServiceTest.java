@@ -11,7 +11,7 @@ import com.serhat.secondhand.complaint.validator.ComplaintValidator;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.application.common.ListingQueryService;
 import com.serhat.secondhand.listing.domain.entity.Listing;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -32,7 +32,7 @@ class ComplaintServiceTest {
     private static final long COMPLAINED = 2L;
 
     private final ComplaintRepository repository = mock(ComplaintRepository.class);
-    private final IUserService userService = mock(IUserService.class);
+    private final UserService userService = mock(UserService.class);
     private final ListingQueryService listingQueryService = mock(ListingQueryService.class);
     private final ComplaintModerationProperties properties = new ComplaintModerationProperties();
     private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
@@ -188,9 +188,9 @@ class ComplaintServiceTest {
                 .aiConfidenceScore(new java.math.BigDecimal("0.93")).badFaithReport(false)
                 .status(ComplaintStatus.RESOLVED).penaltyAction(PenaltyAction.WARNING)
                 .appealStatus(AppealStatus.NONE).build();
-        when(repository.findByComplainedUserWithDetails(reported)).thenReturn(java.util.List.of(c));
+        when(repository.findByComplainedUserIdWithDetails(COMPLAINED)).thenReturn(java.util.List.of(c));
 
-        java.util.List<ReceivedComplaintDto> received = service.getComplaintsAboutUser(reported);
+        java.util.List<ReceivedComplaintDto> received = service.getComplaintsAboutUser(COMPLAINED);
 
         assertThat(received).singleElement().satisfies(dto -> {
             assertThat(dto.complaintId()).isEqualTo("c-7");

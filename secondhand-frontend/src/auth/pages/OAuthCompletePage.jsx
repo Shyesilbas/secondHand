@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -34,7 +35,6 @@ const OAuthCompletePage = () => {
     gender: '',
     birthdate: '',
   });
-  const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
   const [registrationToken] = useState(readRegistrationTokenFromHash);
   const {
@@ -115,24 +115,10 @@ const OAuthCompletePage = () => {
     setErrors(next);
     return Object.keys(next).length === 0;
   };
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-    if (!baseInfo.registrationToken) {
-      setErrors({
-        submit: t('google_session_not_found', 'Google oturumu bulunamadı. Lütfen Google ile yeniden giriş yap.'),
-      });
-      return;
-    }
-    if (!baseInfo.email) {
-      setErrors({
-        submit: t('google_email_missing', 'Google hesabından e-posta adresi alınamadı.'),
-      });
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const payload = {
+  const complete = useMutation({
+    gcTime: 0,
+    mutationFn: async () => {
+      const loginResponse = await authService.completeOAuth({
         registrationToken: baseInfo.registrationToken,
         name: baseInfo.name,
         surname: baseInfo.surname,
@@ -141,19 +127,29 @@ const OAuthCompletePage = () => {
         gender: form.gender,
         birthdate: form.birthdate,
         acceptedAgreementIds: Array.from(acceptedAgreements),
-      };
-      const loginResponse = await authService.completeOAuth(payload);
+      });
       await login(loginResponse);
-      navigate(ROUTES.DASHBOARD, {
-        replace: true,
-      });
-    } catch (err) {
+    },
+    onSuccess: () => navigate(ROUTES.DASHBOARD, { replace: true }),
+    onError: (err) =>
       setErrors({
-        submit: getErrorMessage(err, t('registration_failed_retry', 'Kayıt tamamlanamadı. Lütfen tekrar dene.')),
-      });
-    } finally {
-      setSubmitting(false);
+        submit: getErrorMessage(err, t('registration_failed_retry', 'Kayıt tamamlanamadı. Tekrar dene.')),
+      }),
+  });
+  const submitting = complete.isPending;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (submitting || !validate()) return;
+    if (!baseInfo.registrationToken) {
+      setErrors({ submit: t('google_session_not_found', 'Google oturumu bulunamadı. Google ile yeniden giriş yap.') });
+      return;
     }
+    if (!baseInfo.email) {
+      setErrors({ submit: t('google_email_missing', 'Google hesabından e-posta adresi alınamadı.') });
+      return;
+    }
+    complete.mutate();
   };
   const fullName = [baseInfo.name, baseInfo.surname].filter(Boolean).join(' ');
   return (
@@ -179,7 +175,7 @@ const OAuthCompletePage = () => {
         )}
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-text-primary">{fullName || '—'}</p>
-          <p className="truncate text-xs text-text-tertiary">{baseInfo.email || '—'}</p>
+          <p className="truncate text-sm text-text-tertiary">{baseInfo.email || '—'}</p>
         </div>
       </div>
 

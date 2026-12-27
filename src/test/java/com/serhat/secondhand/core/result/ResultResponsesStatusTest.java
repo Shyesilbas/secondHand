@@ -59,19 +59,27 @@ class ResultResponsesStatusTest {
     }
 
     @Test
-    void globalExceptionHandlerRendersTrackAErrorEnvelope() throws Exception {
+    void globalExceptionHandlerRendersProblemDetailForResultFailure() throws Exception {
         mockMvc.perform(get("/probe/ok"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").value("hello"));
 
         mockMvc.perform(get("/probe/not-found"))
                 .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.title").value("OFFER_NOT_FOUND"))
+                .andExpect(jsonPath("$.detail").value("Offer not found"))
                 .andExpect(jsonPath("$.error").value("OFFER_NOT_FOUND"))
-                .andExpect(jsonPath("$.message").value("Offer not found"));
+                .andExpect(jsonPath("$.message").value("Offer not found"))
+                .andExpect(jsonPath("$.path").value("/probe/not-found"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
 
         mockMvc.perform(get("/probe/forbidden"))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error").value("OFFER_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.title").value("OFFER_NOT_ALLOWED"))
+                .andExpect(jsonPath("$.error").value("OFFER_NOT_ALLOWED"))
+                .andExpect(jsonPath("$.path").value("/probe/forbidden"));
     }
 
     @Test

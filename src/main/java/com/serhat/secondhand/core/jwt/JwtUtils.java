@@ -26,6 +26,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import com.serhat.secondhand.admin.entity.AdminAccount;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 
 @Slf4j
 @Component
@@ -131,7 +134,7 @@ public class JwtUtils {
         return null;
     }
 
-    public String generateAdminAccessToken(com.serhat.secondhand.admin.entity.AdminAccount admin) {
+    public String generateAdminAccessToken(AdminAccount admin) {
         Map<String, Object> extraClaims = new HashMap<>();
         extraClaims.put(CLAIM_PRINCIPAL_TYPE, PRINCIPAL_ADMIN);
         extraClaims.put("adminId", admin.getId());
@@ -141,7 +144,7 @@ public class JwtUtils {
         return buildToken(extraClaims, admin, getAccessTokenExpiration(), TYPE_ACCESS);
     }
 
-    public String generateAdminRefreshToken(com.serhat.secondhand.admin.entity.AdminAccount admin) {
+    public String generateAdminRefreshToken(AdminAccount admin) {
         Map<String, Object> extraClaims = new HashMap<>();
         extraClaims.put(CLAIM_PRINCIPAL_TYPE, PRINCIPAL_ADMIN);
         extraClaims.put("adminId", admin.getId());
@@ -254,9 +257,9 @@ public class JwtUtils {
             try {
                 javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
                 mac.init(getSigningKey());
-                byte[] derived = mac.doFinal("secondhand:oauth-registration-token:v1".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                byte[] derived = mac.doFinal("secondhand:oauth-registration-token:v1".getBytes(StandardCharsets.UTF_8));
                 current = Keys.hmacShaKeyFor(derived);
-            } catch (java.security.GeneralSecurityException e) {
+            } catch (GeneralSecurityException e) {
                 throw new IllegalStateException("Cannot derive OAuth registration signing key", e);
             }
             registrationSigningKey = current;

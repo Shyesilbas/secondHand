@@ -6,6 +6,7 @@ import Badge from '../ui/Badge.jsx';
 import Button from '../ui/Button.jsx';
 import Modal from '../ui/Modal.jsx';
 import SupportRequestButton from '../../../support/components/SupportRequestButton.jsx';
+import IconButton from '../ui/IconButton.jsx';
 
 const StatusText = ({ status, isSuccess }) => {
   const { t } = useTranslation();
@@ -29,14 +30,13 @@ const InfoRow = ({ label, value, isCopyable, copyLabel }) => (
     <dd className="flex min-w-0 items-center gap-2 text-right font-semibold text-text-primary">
       <span className="break-all tabular-nums">{value || '-'}</span>
       {isCopyable && value && (
-        <button
-          type="button"
+        <IconButton
+          icon={Copy}
+          label={copyLabel}
+          size="sm"
           onClick={() => navigator.clipboard.writeText(value)}
-          aria-label={copyLabel}
-          className="rounded-full p-1.5 text-text-tertiary transition-colors hover:text-text-primary print:hidden"
-        >
-          <Copy className="h-4 w-4" strokeWidth={1.5} />
-        </button>
+          className="print:hidden"
+        />
       )}
     </dd>
   </div>
@@ -123,13 +123,13 @@ const PaymentReceiptModal = ({ isOpen, onClose, payment }) => {
                 value={`-${formatCurrency(breakdown.shippingDeduction)}`}
               />
             )}
-            <InfoRow label={t('receipt_net_payout', 'Size aktarılan')} value={formatCurrency(breakdown.netAmount)} />
+            <InfoRow label={t('receipt_net_payout', 'Sana aktarılan')} value={formatCurrency(breakdown.netAmount)} />
           </>
         )}
         <InfoRow label={t('sender')} value={payment.senderDisplayName || t('anonymous', 'Anonim')} />
         <InfoRow label={t('recipient')} value={payment.receiverDisplayName || t('anonymous', 'Anonim')} />
       </dl>
-      <p className="mt-4 text-xs leading-relaxed text-text-tertiary">
+      <p className="mt-4 text-sm leading-relaxed text-text-tertiary">
         {t('verified_by_secondhand_pay')}. {t('this_digital_invoice_is_a_confirmation_o')}
       </p>
     </Modal>

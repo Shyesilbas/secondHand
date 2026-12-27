@@ -3,7 +3,7 @@ package com.serhat.secondhand.dashboard.application.adapter;
 import com.serhat.secondhand.dashboard.application.port.ReviewStatisticsPort;
 import com.serhat.secondhand.review.dto.ReviewStatsDto;
 import com.serhat.secondhand.review.repository.ReviewRepository;
-import com.serhat.secondhand.review.application.IReviewService;
+import com.serhat.secondhand.review.application.ReviewService;
 import com.serhat.secondhand.review.repository.projection.ReviewStatsProjection;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -17,12 +17,7 @@ import java.util.UUID;
 public class ReviewStatisticsAdapter implements ReviewStatisticsPort {
 
     private final ReviewRepository reviewRepository;
-    private final IReviewService reviewService;
-
-    @Override
-    public Double getUserAverageRating(Long userId) {
-        return reviewRepository.getUserAverageRating(userId);
-    }
+    private final ReviewService reviewService;
 
     @Override
     public ReviewStatsDto getUserReviewStats(Long userId) {

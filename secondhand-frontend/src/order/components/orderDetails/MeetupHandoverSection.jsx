@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { CheckCircle, MapPin, Phone } from 'lucide-react';
 import { formatDateTime } from '../../../common/formatters.js';
 import { orderService } from '../../services/orderService.js';
@@ -12,7 +12,7 @@ import { FieldError } from '../../../common/components/forms/FormPrimitives.jsx'
 import { inputError, inputNormal } from '../../../common/components/forms/inputStyles.js';
 import { getErrorMessage } from '../../../common/utils/errorUtils.js';
 import { hasOrderAction } from '../../orderConstants.js';
-import { ORDER_ACTIONS } from '../../constants/orderUiConstants.js';
+import { ORDER_ACTIONS, ORDER_STATUSES } from '../../constants/orderUiConstants.js';
 import { QUERY_KEYS } from '../../../common/constants/queryKeys.js';
 
 // The section sits inside the white status panel, so its one inner surface is a light fill.
@@ -39,9 +39,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
   const pinInputId = useId();
   const pinErrorId = useId();
   const [pinCode, setPinCode] = useState('');
-  const [isVerifying, setIsVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState('');
-  const [isConfirming, setIsConfirming] = useState(false);
   const [confirmCheckbox, setConfirmCheckbox] = useState(false);
   const [confirmError, setConfirmError] = useState('');
 
@@ -104,59 +102,58 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
     [qrImageUrl],
   );
 
-  const handleRegenerateCode = async () => {
-    try {
-      await orderService.regenerateMeetupCode(order.orderNumber);
+  const { mutate: regenerateCode, isPending: isRegenerating } = useMutation({
+    mutationFn: () => orderService.regenerateMeetupCode(order.orderNumber),
+    onSuccess: () => {
       setQrCountdown(300);
       refetchQr();
       onActionSuccess();
-    } catch (err) {
-      setConfirmError(getErrorMessage(err, t('error_refreshing_code', 'Kod yenilenirken hata oluştu.')));
-    }
-  };
+    },
+    onError: (err) =>
+      setConfirmError(getErrorMessage(err, t('error_refreshing_code', 'Kod yenilenirken hata oluştu.'))),
+  });
 
-  const handleVerify = async (e) => {
-    e.preventDefault();
-    if (!pinCode || pinCode.trim().length !== 6) {
-      setVerifyError(t('enter_6_digit_code', 'Lütfen 6 haneli kodu eksiksiz girin.'));
-      return;
-    }
-    setIsVerifying(true);
-    setVerifyError('');
-    try {
-      const res = await orderService.verifyMeetupCode(order.orderNumber, pinCode.trim());
+  const { mutate: verifyCode, isPending: isVerifying } = useMutation({
+    mutationFn: (code) => orderService.verifyMeetupCode(order.orderNumber, code),
+    onSuccess: (res) => {
       if (res.error) {
         setVerifyError(res.message || t('code_verification_failed', 'Kod doğrulama başarısız.'));
-      } else {
-        setPinCode('');
-        onActionSuccess();
+        return;
       }
-    } catch (err) {
-      setVerifyError(getErrorMessage(err, t('verification_error_occurred', 'Doğrulama hatası oluştu.')));
-    } finally {
-      setIsVerifying(false);
-    }
-  };
+      setPinCode('');
+      onActionSuccess();
+    },
+    onError: (err) =>
+      setVerifyError(getErrorMessage(err, t('verification_error_occurred', 'Doğrulama hatası oluştu.'))),
+  });
 
-  const handleConfirmCompletion = async () => {
-    if (!confirmCheckbox) {
-      setConfirmError(t('please_check_confirmation_box', 'Lütfen onay kutusunu işaretleyin.'));
+  const { mutate: confirmHandover, isPending: isConfirming } = useMutation({
+    mutationFn: () => orderService.confirmHandoverCompletion(order.orderNumber, true),
+    onSuccess: (res) => {
+      if (res.error) setConfirmError(res.message || t('operation_failed', 'İşlem tamamlanamadı.'));
+      else onActionSuccess();
+    },
+    onError: (err) =>
+      setConfirmError(getErrorMessage(err, t('error_completing_operation', 'İşlem tamamlanırken hata oluştu.'))),
+  });
+
+  const handleVerify = (e) => {
+    e.preventDefault();
+    if (!pinCode || pinCode.trim().length !== 6) {
+      setVerifyError(t('enter_6_digit_code', '6 haneli kodu eksiksiz gir.'));
       return;
     }
-    setIsConfirming(true);
-    setConfirmError('');
-    try {
-      const res = await orderService.confirmHandoverCompletion(order.orderNumber, true);
-      if (res.error) {
-        setConfirmError(res.message || t('operation_failed', 'İşlem tamamlanamadı.'));
-      } else {
-        onActionSuccess();
-      }
-    } catch (err) {
-      setConfirmError(getErrorMessage(err, t('error_completing_operation', 'İşlem tamamlanırken hata oluştu.')));
-    } finally {
-      setIsConfirming(false);
+    setVerifyError('');
+    verifyCode(pinCode.trim());
+  };
+
+  const handleConfirmCompletion = () => {
+    if (!confirmCheckbox) {
+      setConfirmError(t('please_check_confirmation_box', 'Onay kutusunu işaretle.'));
+      return;
     }
+    setConfirmError('');
+    confirmHandover();
   };
 
   const formatTime = (secs) => {
@@ -224,7 +221,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
                   <p className="text-sm text-text-secondary">
                     {t(
                       'alternative_delivery_desc',
-                      'Satıcı kodu sisteme giremezse, ürünü teslim aldıktan sonra doğrudan buradan onaylayabilirsiniz.',
+                      'Satıcı kodu sisteme giremezse, ürünü teslim aldıktan sonra doğrudan buradan onaylayabilirsin.',
                     )}
                   </p>
                   <ConfirmCheckbox
@@ -253,7 +250,9 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
               <p className="mb-3 text-sm text-text-secondary">
                 {t('code_expired_message', 'Kodun geçerlilik süresi doldu.')}
               </p>
-              <Button onClick={handleRegenerateCode}>{t('kodu_yenile', 'Kodu Yenile')}</Button>
+              <Button onClick={() => regenerateCode()} disabled={isRegenerating}>
+                {t('kodu_yenile', 'Kodu Yenile')}
+              </Button>
             </div>
           )}
         </div>
@@ -271,7 +270,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
               </p>
               <p className="mt-1 text-sm tabular-nums text-text-secondary">
                 {t('please_retry_after', {
-                  defaultValue: 'Lütfen {{time}} sonra tekrar deneyin.',
+                  defaultValue: '{{time}} sonra tekrar dene.',
                   time: formatTime(lockCountdown),
                 })}
               </p>
@@ -279,7 +278,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
           ) : (
             <form onSubmit={handleVerify} className="space-y-3" noValidate>
               <label htmlFor={pinInputId} className="block text-sm text-text-secondary">
-                {t('enter_6_digit_buyer_pin', 'Alıcının ekranındaki 6 haneli güvenlik PIN kodunu giriniz:')}
+                {t('enter_6_digit_buyer_pin', 'Alıcının ekranındaki 6 haneli güvenlik PIN kodunu gir:')}
               </label>
               <div className="flex gap-2">
                 <input
@@ -314,7 +313,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
           <p className="text-sm text-text-secondary">
             {t(
               'delivery_verified_desc',
-              'Teslimat onaylandı. Siparişi tamamlayarak Escrow bakiyesini satıcıya aktarabilirsiniz.',
+              'Teslimat onaylandı. Siparişi tamamlayarak Escrow bakiyesini satıcıya aktarabilirsin.',
             )}
           </p>
           <ConfirmCheckbox
@@ -332,7 +331,7 @@ const MeetupHandoverSection = ({ order, isSeller, onActionSuccess }) => {
         </div>
       )}
 
-      {order.status === 'COMPLETED' && (
+      {order.status === ORDER_STATUSES.COMPLETED && (
         <div className={`${INNER_PANEL} flex items-start gap-3`}>
           <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-status-success" strokeWidth={1.5} aria-hidden />
           <div>

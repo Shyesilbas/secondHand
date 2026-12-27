@@ -1,100 +1,35 @@
 package com.serhat.secondhand.escrow.outbox;
 
-import com.serhat.secondhand.core.outbox.OutboxProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.serhat.secondhand.core.outbox.OutboxProperties;
+import com.serhat.secondhand.core.outbox.OutboxWorker;
 import com.serhat.secondhand.escrow.application.EscrowKafkaProducer;
 import com.serhat.secondhand.escrow.contract.EscrowReleasedKafkaEvent;
-import com.serhat.secondhand.payment.outbox.OutboxStatus;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
+/** Publishes {@code escrow_outbox_events}: the seller payout of each released escrow. */
 @Component
-@RequiredArgsConstructor
-@Slf4j
-public class EscrowOutboxWorker {
+public class EscrowOutboxWorker extends OutboxWorker<EscrowOutboxEvent> {
 
-    private final EscrowOutboxRepository escrowOutboxRepository;
     private final EscrowKafkaProducer escrowKafkaProducer;
     private final ObjectMapper objectMapper;
-    private final OutboxProperties outboxProperties;
 
-    @Lazy
-    @Autowired
-    private EscrowOutboxWorker self;
-
-    @Scheduled(fixedDelayString = "${app.outbox.poll-delay}", initialDelayString = "${app.outbox.poll-delay}")
-    public void processPendingEvents() {
-        List<EscrowOutboxEvent> events = escrowOutboxRepository
-                .findByStatusInAndNextAttemptAtLessThanEqualOrderByCreatedAtAsc(
-                        List.of(OutboxStatus.PENDING),
-                        LocalDateTime.now(),
-                        PageRequest.of(0, outboxProperties.batchSize())
-                );
-
-        for (EscrowOutboxEvent event : events) {
-            if (Thread.currentThread().isInterrupted()) {
-                break;
-            }
-            self.processEvent(event.getId());
-        }
+    public EscrowOutboxWorker(EscrowOutboxRepository escrowOutboxRepository, EscrowKafkaProducer escrowKafkaProducer,
+                             ObjectMapper objectMapper,
+                             OutboxProperties outboxProperties,
+                             PlatformTransactionManager transactionManager) {
+        super(escrowOutboxRepository, outboxProperties, transactionManager);
+        this.escrowKafkaProducer = escrowKafkaProducer;
+        this.objectMapper = objectMapper;
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void processEvent(UUID eventId) {
-        EscrowOutboxEvent event = escrowOutboxRepository.findByIdForUpdate(eventId).orElse(null);
-        if (event == null || event.getStatus() == OutboxStatus.PROCESSED) {
-            return;
-        }
-
-        try {
-            event.setStatus(OutboxStatus.PROCESSING);
-            escrowOutboxRepository.save(event);
-
-            EscrowReleasedKafkaEvent releasedEvent = objectMapper.readValue(event.getPayload(), EscrowReleasedKafkaEvent.class);
-            escrowKafkaProducer.sendEscrowReleased(releasedEvent).get(outboxProperties.publishTimeout().toMillis(), TimeUnit.MILLISECONDS);
-
-            event.setStatus(OutboxStatus.PROCESSED);
-            event.setProcessedAt(LocalDateTime.now());
-            event.setLastError(null);
-            escrowOutboxRepository.save(event);
-            log.info("Successfully processed and published escrow outbox event ID: {}", eventId);
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            recordFailure(event, eventId, ex);
-        } catch (JsonProcessingException | ExecutionException | TimeoutException | RuntimeException ex) {
-            recordFailure(event, eventId, ex);
-        }
-    }
-
-    private void recordFailure(EscrowOutboxEvent event, UUID eventId, Exception ex) {
-        log.error("Failed to process escrow outbox event ID: {}", eventId, ex);
-        int attempts = event.getAttemptCount() + 1;
-        event.setAttemptCount(attempts);
-        event.setLastError(ex.getMessage());
-
-        if (attempts >= event.getMaxAttempts()) {
-            event.setStatus(OutboxStatus.FAILED);
-            log.error("Escrow outbox event ID: {} max attempts reached ({})", eventId, attempts);
-        } else {
-            event.setStatus(OutboxStatus.PENDING);
-            long delaySeconds = (long) Math.min(300, Math.pow(2, attempts) * 5);
-            event.setNextAttemptAt(LocalDateTime.now().plusSeconds(delaySeconds));
-        }
-        escrowOutboxRepository.save(event);
+    @Override
+    protected CompletableFuture<?> publish(EscrowOutboxEvent event) throws JsonProcessingException {
+        return escrowKafkaProducer.sendEscrowReleased(
+                objectMapper.readValue(event.getPayload(), EscrowReleasedKafkaEvent.class));
     }
 }

@@ -2,7 +2,7 @@ package com.serhat.secondhand.showcase;
 
 import com.serhat.secondhand.core.config.ShowcaseConfig;
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.listing.application.common.ListingQueryService;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.util.ListingErrorCodes;
@@ -11,13 +11,12 @@ import com.serhat.secondhand.payment.application.PaymentRequestFactory;
 import com.serhat.secondhand.payment.dto.PaymentDto;
 import com.serhat.secondhand.payment.dto.PaymentRequest;
 import com.serhat.secondhand.showcase.application.ShowcasePricingCalculator;
-import com.serhat.secondhand.showcase.application.ShowcaseRedisManagerService;
 import com.serhat.secondhand.showcase.application.ShowcaseService;
 import com.serhat.secondhand.showcase.dto.ShowcaseDto;
 import com.serhat.secondhand.showcase.dto.ShowcasePaymentRequest;
 import com.serhat.secondhand.showcase.repository.ShowcaseRepository;
 import com.serhat.secondhand.showcase.validator.ShowcaseValidator;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.application.PlanValidator;
 import com.serhat.secondhand.user.application.UserBlockService;
 import com.serhat.secondhand.user.domain.entity.User;
@@ -45,7 +44,7 @@ class ShowcaseCreateEligibilityTest {
     private ListingQueryService listingService;
     private PaymentProcessor paymentProcessor;
     private PaymentRequestFactory paymentRequestFactory;
-    private IUserService userService;
+    private UserService userService;
     private ShowcaseService service;
     private Listing listing;
     private final UUID listingId = UUID.randomUUID();
@@ -66,12 +65,12 @@ class ShowcaseCreateEligibilityTest {
         listingService = mock(ListingQueryService.class);
         paymentProcessor = mock(PaymentProcessor.class);
         paymentRequestFactory = mock(PaymentRequestFactory.class);
-        userService = mock(IUserService.class);
+        userService = mock(UserService.class);
         service = new ShowcaseService(config, showcaseRepository, showcaseMapper,
                 listingService, paymentProcessor, userService,
                 new ShowcaseValidator(config), paymentRequestFactory, mock(PlanValidator.class),
-                mock(ShowcaseRedisManagerService.class), new ShowcasePricingCalculator(config),
-                mock(IEWalletService.class), mock(UserBlockService.class));
+                new ShowcasePricingCalculator(config),
+                mock(EWalletService.class), mock(UserBlockService.class));
 
         User owner = mock(User.class);
         when(owner.getId()).thenReturn(OWNER_ID);

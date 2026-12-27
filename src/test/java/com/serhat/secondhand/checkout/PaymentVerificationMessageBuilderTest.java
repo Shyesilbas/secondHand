@@ -19,9 +19,11 @@ import com.serhat.secondhand.listing.application.common.ListingCommandService;
 import com.serhat.secondhand.listing.application.common.ListingQueryService;
 import com.serhat.secondhand.payment.dto.InitiateVerificationRequest;
 import com.serhat.secondhand.payment.entity.PaymentTransactionType;
-import com.serhat.secondhand.pricing.application.IPricingService;
+import com.serhat.secondhand.pricing.application.PricingService;
 import com.serhat.secondhand.showcase.application.ShowcasePricingCalculator;
 import com.serhat.secondhand.showcase.validator.ShowcaseValidator;
+import com.serhat.secondhand.offer.application.OfferService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,11 +37,12 @@ import static org.mockito.Mockito.*;
 class PaymentVerificationMessageBuilderTest {
 
     private final ListingQueryService listingQueryService = mock(ListingQueryService.class);
-    private final IPricingService pricingService = mock(IPricingService.class);
+    private final PricingService pricingService = mock(PricingService.class);
     private ListingCommandService listingCommandService;
     private AppConfigProperties appConfigProperties;
     private PaymentVerificationMessageBuilder builder;
     private final User user = mock(User.class);
+    private final UserService userService = mock(UserService.class);
 
     @BeforeEach
     void setUp() {
@@ -57,8 +60,9 @@ class PaymentVerificationMessageBuilderTest {
 
         builder = new PaymentVerificationMessageBuilder(listingQueryService, listingCommandService,
                 new ShowcasePricingCalculator(showcaseConfig), new ShowcaseValidator(showcaseConfig),
-                appConfigProperties, pricingService, mock(CheckoutPricingContextFactory.class),
-                mock(CartRepository.class));
+                appConfigProperties,
+                new CheckoutPricingContextFactory(mock(CartRepository.class), mock(OfferService.class), pricingService, userService));
+        when(userService.findById(any())).thenReturn(Result.success(user));
     }
 
     private static InitiateVerificationRequest request(PaymentTransactionType type, Integer days) {

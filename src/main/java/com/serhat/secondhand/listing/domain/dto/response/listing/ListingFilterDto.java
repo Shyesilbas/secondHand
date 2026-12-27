@@ -11,6 +11,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.Set;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Getter
 @Setter
@@ -32,7 +33,7 @@ import java.util.Set;
 public abstract class ListingFilterDto {
 
     /** Set by the search service from the viewer's blocks; never read from the request body. */
-    @com.fasterxml.jackson.annotation.JsonIgnore
+    @JsonIgnore
     private Set<Long> excludedSellerIds;
 
     private ListingType listingType;

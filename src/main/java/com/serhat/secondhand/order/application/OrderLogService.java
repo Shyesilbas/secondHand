@@ -22,16 +22,16 @@ public class OrderLogService {
 
     // ==================== Order Lifecycle ====================
 
-    public void logOrderCreated(String orderNumber, Long userId, String email) {
-        log.info("{} [CREATED] orderNumber={} userId={} email={}", PREFIX, orderNumber, userId, email);
+    public void logOrderCreated(String orderNumber, Long userId) {
+        log.info("{} [CREATED] orderNumber={} userId={}", PREFIX, orderNumber, userId);
     }
 
-    public void logOrderCancelled(String orderNumber, boolean partial, String buyerEmail) {
-        log.info("{} [CANCELLED] orderNumber={} partial={} buyer={}", PREFIX, orderNumber, partial, buyerEmail);
+    public void logOrderCancelled(String orderNumber, boolean partial, Long userId) {
+        log.info("{} [CANCELLED] orderNumber={} partial={} userId={}", PREFIX, orderNumber, partial, userId);
     }
 
-    public void logOrderRefunded(String orderNumber, BigDecimal amount, boolean partial, String buyerEmail) {
-        log.info("{} [REFUNDED] orderNumber={} amount={} partial={} buyer={}", PREFIX, orderNumber, amount, partial, buyerEmail);
+    public void logOrderRefunded(String orderNumber, BigDecimal amount, boolean partial, Long userId) {
+        log.info("{} [REFUNDED] orderNumber={} amount={} partial={} userId={}", PREFIX, orderNumber, amount, partial, userId);
     }
 
     public void logOrderCompleted(String orderNumber, boolean isAutomatic) {
@@ -46,8 +46,8 @@ public class OrderLogService {
 
     // ==================== Refund / Payment ====================
 
-    public void logRefundProcessed(BigDecimal amount, String buyerEmail, String orderNumber) {
-        log.info("{} [REFUND_PROCESSED] amount={} buyer={} orderNumber={}", PREFIX, amount, buyerEmail, orderNumber);
+    public void logRefundProcessed(BigDecimal amount, Long buyerId, String orderNumber) {
+        log.info("{} [REFUND_PROCESSED] amount={} buyerId={} orderNumber={}", PREFIX, amount, buyerId, orderNumber);
     }
 
     public void logRefundFailed(String orderNumber, String errorMsg) {
@@ -68,12 +68,12 @@ public class OrderLogService {
 
     // ==================== API Requests ====================
 
-    public void logApiRequest(String action, String userEmail) {
-        log.debug("{} [API] action={} user={}", PREFIX, action, userEmail);
+    public void logApiRequest(String action, Long userId) {
+        log.debug("{} [API] action={} userId={}", PREFIX, action, userId);
     }
 
-    public void logApiMutation(String action, Long orderId, String userEmail) {
-        log.info("{} [API] action={} orderId={} user={}", PREFIX, action, orderId, userEmail);
+    public void logApiMutation(String action, Long orderId, Long userId) {
+        log.info("{} [API] action={} orderId={} userId={}", PREFIX, action, orderId, userId);
     }
 
     // ==================== Notifications ====================

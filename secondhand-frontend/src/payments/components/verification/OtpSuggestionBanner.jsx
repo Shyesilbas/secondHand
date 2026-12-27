@@ -6,7 +6,8 @@ import { OTP_CODE_LENGTH } from '../../../common/constants/otp.js';
 import Button from '../../../common/components/ui/Button.jsx';
 import { getProcessedContent } from '../../../emails/emails.js';
 import { useColorScheme } from '../../../common/hooks/useColorScheme.js';
-import { activeLocale } from '../../../common/utils/locale.js';
+import { formatTime } from '../../../common/utils/dateFormat.js';
+import IconButton from '../../../common/components/ui/IconButton.jsx';
 
 const looksLikeHtml = (text) => /<\/?[a-z][\s\S]*>/i.test(text);
 
@@ -64,9 +65,7 @@ const OtpSuggestionBanner = ({ suggestedCode, sourceEmail, onApply, appliedCode 
 
   const content = sourceEmail?.content || sourceEmail?.body || '';
   const sentAt = sourceEmail?.sentAt || sourceEmail?.createdAt || null;
-  const sentAtText = sentAt
-    ? new Date(sentAt).toLocaleTimeString(activeLocale(), { hour: '2-digit', minute: '2-digit' })
-    : null;
+  const sentAtText = formatTime(sentAt);
   const isApplied = appliedCode === code;
 
   return (
@@ -85,15 +84,7 @@ const OtpSuggestionBanner = ({ suggestedCode, sourceEmail, onApply, appliedCode 
           </p>
         </div>
         <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={copy}
-            aria-label={t('copy', 'Kopyala')}
-            className="!w-9 !px-0 hover:bg-secondary-200"
-          >
-            <Copy className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-          </Button>
+          <IconButton icon={Copy} variant="onFill" label={t('copy', 'Kopyala')} onClick={copy} />
           <Button
             variant={isApplied ? 'secondary' : 'primary'}
             size="sm"

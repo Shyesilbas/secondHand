@@ -3,7 +3,7 @@ package com.serhat.secondhand.core.outbox;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxRepository;
 import com.serhat.secondhand.order.outbox.OrderOutboxRepository;
-import com.serhat.secondhand.payment.outbox.OutboxStatus;
+import com.serhat.secondhand.core.outbox.OutboxStatus;
 import com.serhat.secondhand.payment.outbox.PaymentOutboxRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import com.serhat.secondhand.core.dto.PageRequests;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 /** Operator actions on the outbox tables. Requeue is only allowed for events that exhausted their attempts. */
 @Slf4j
@@ -30,11 +33,7 @@ public class OutboxAdminService {
     @Transactional
     public Result<Void> requeueFailed(OutboxType type, UUID eventId) {
         LocalDateTime now = LocalDateTime.now();
-        int updated = switch (type) {
-            case PAYMENT -> paymentOutboxRepository.requeueByIdAndStatus(eventId, OutboxStatus.FAILED, OutboxStatus.PENDING, now);
-            case ORDER -> orderOutboxRepository.requeueByIdAndStatus(eventId, OutboxStatus.FAILED, OutboxStatus.PENDING, now);
-            case ESCROW -> escrowOutboxRepository.requeueByIdAndStatus(eventId, OutboxStatus.FAILED, OutboxStatus.PENDING, now);
-        };
+        int updated = repositoryOf(type).requeueByIdAndStatus(eventId, OutboxStatus.FAILED, OutboxStatus.PENDING, now);
         if (updated == 0) {
             return Result.error(OutboxErrorCodes.OUTBOX_EVENT_NOT_REQUEUEABLE);
         }
@@ -43,7 +42,7 @@ public class OutboxAdminService {
     }
 
     @Transactional(readOnly = true)
-    public org.springframework.data.domain.Page<OutboxEventSummaryDto> listEvents(
+    public Page<OutboxEventSummaryDto> listEvents(
             OutboxType type,
             OutboxStatus status,
             int page,
@@ -52,54 +51,36 @@ public class OutboxAdminService {
     }
 
     @Transactional(readOnly = true)
-    public org.springframework.data.domain.Page<OutboxEventSummaryDto> listEvents(
+    public Page<OutboxEventSummaryDto> listEvents(
             OutboxType type,
             OutboxStatus status,
             String aggregateId,
             int page,
             int size) {
-        org.springframework.data.domain.Pageable pageable = com.serhat.secondhand.core.dto.PageRequests.of(page, size);
+        Pageable pageable = PageRequests.of(page, size);
         String trimmedAgg = (aggregateId != null && !aggregateId.isBlank()) ? aggregateId.trim() : null;
+        OutboxEventRepository<? extends OutboxEvent> repository = repositoryOf(type);
+        Page<? extends OutboxEvent> rows;
+        if (trimmedAgg != null) {
+            rows = status != null
+                    ? repository.findByStatusAndAggregateIdOrderByCreatedAtDesc(status, trimmedAgg, pageable)
+                    : repository.findByAggregateIdOrderByCreatedAtDesc(trimmedAgg, pageable);
+        } else {
+            rows = status != null
+                    ? repository.findByStatusOrderByCreatedAtDesc(status, pageable)
+                    : repository.findAllByOrderByCreatedAtDesc(pageable);
+        }
+        return rows.map(e -> new OutboxEventSummaryDto(
+                e.getId(), type, e.getEventType(), e.getAggregateType(), e.getAggregateId(),
+                e.getStatus(), e.getAttemptCount(), e.getMaxAttempts(), e.getLastError(),
+                e.getNextAttemptAt(), e.getProcessedAt(), e.getCreatedAt()));
+    }
+
+    private OutboxEventRepository<? extends OutboxEvent> repositoryOf(OutboxType type) {
         return switch (type) {
-            case PAYMENT -> {
-                var rows = trimmedAgg != null
-                        ? (status != null
-                            ? paymentOutboxRepository.findByStatusAndAggregateIdOrderByCreatedAtDesc(status, trimmedAgg, pageable)
-                            : paymentOutboxRepository.findByAggregateIdOrderByCreatedAtDesc(trimmedAgg, pageable))
-                        : (status != null
-                            ? paymentOutboxRepository.findByStatusOrderByCreatedAtDesc(status, pageable)
-                            : paymentOutboxRepository.findAllByOrderByCreatedAtDesc(pageable));
-                yield rows.map(e -> new OutboxEventSummaryDto(
-                        e.getId(), OutboxType.PAYMENT, e.getEventType(), e.getAggregateType(), e.getAggregateId(),
-                        e.getStatus(), e.getAttemptCount(), e.getMaxAttempts(), e.getLastError(),
-                        e.getNextAttemptAt(), e.getProcessedAt(), e.getCreatedAt()));
-            }
-            case ORDER -> {
-                var rows = trimmedAgg != null
-                        ? (status != null
-                            ? orderOutboxRepository.findByStatusAndAggregateIdOrderByCreatedAtDesc(status, trimmedAgg, pageable)
-                            : orderOutboxRepository.findByAggregateIdOrderByCreatedAtDesc(trimmedAgg, pageable))
-                        : (status != null
-                            ? orderOutboxRepository.findByStatusOrderByCreatedAtDesc(status, pageable)
-                            : orderOutboxRepository.findAllByOrderByCreatedAtDesc(pageable));
-                yield rows.map(e -> new OutboxEventSummaryDto(
-                        e.getId(), OutboxType.ORDER, e.getEventType(), e.getAggregateType(), e.getAggregateId(),
-                        e.getStatus(), e.getAttemptCount(), e.getMaxAttempts(), e.getLastError(),
-                        e.getNextAttemptAt(), e.getProcessedAt(), e.getCreatedAt()));
-            }
-            case ESCROW -> {
-                var rows = trimmedAgg != null
-                        ? (status != null
-                            ? escrowOutboxRepository.findByStatusAndAggregateIdOrderByCreatedAtDesc(status, trimmedAgg, pageable)
-                            : escrowOutboxRepository.findByAggregateIdOrderByCreatedAtDesc(trimmedAgg, pageable))
-                        : (status != null
-                            ? escrowOutboxRepository.findByStatusOrderByCreatedAtDesc(status, pageable)
-                            : escrowOutboxRepository.findAllByOrderByCreatedAtDesc(pageable));
-                yield rows.map(e -> new OutboxEventSummaryDto(
-                        e.getId(), OutboxType.ESCROW, e.getEventType(), e.getAggregateType(), e.getAggregateId(),
-                        e.getStatus(), e.getAttemptCount(), e.getMaxAttempts(), e.getLastError(),
-                        e.getNextAttemptAt(), e.getProcessedAt(), e.getCreatedAt()));
-            }
+            case PAYMENT -> paymentOutboxRepository;
+            case ORDER -> orderOutboxRepository;
+            case ESCROW -> escrowOutboxRepository;
         };
     }
 

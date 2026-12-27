@@ -4,11 +4,11 @@ import com.serhat.secondhand.cart.entity.Cart;
 import com.serhat.secondhand.cart.repository.CartRepository;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.offer.entity.Offer;
-import com.serhat.secondhand.offer.application.IOfferService;
+import com.serhat.secondhand.offer.application.OfferService;
 import com.serhat.secondhand.order.dto.CheckoutRequest;
 import com.serhat.secondhand.pricing.dto.PricingResultDto;
-import com.serhat.secondhand.pricing.application.IPricingService;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.pricing.application.PricingService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -22,34 +22,35 @@ import java.util.UUID;
 public class CheckoutPricingContextFactory {
 
     private final CartRepository cartRepository;
-    private final IOfferService offerService;
-    private final IPricingService pricingService;
-    private final IUserService userService;
+    private final OfferService offerService;
+    private final PricingService pricingService;
+    private final UserService userService;
 
     public Result<CheckoutPricingContext> build(Long userId, CheckoutRequest request) {
         var userResult = userService.findById(userId);
         if (userResult.isError()) {
-            return Result.error(userResult.getMessage(), userResult.getErrorCode());
+            return userResult.propagateError();
         }
         User user = userResult.getData();
 
         List<Cart> cartItems = cartRepository.findByUserIdWithListing(userId);
         Result<Offer> offerResult = resolveAcceptedOffer(userId, request);
         if (offerResult.isError()) {
-            return Result.error(offerResult.getMessage(), offerResult.getErrorCode());
+            return offerResult.propagateError();
         }
 
         Offer acceptedOffer = offerResult.getData();
         List<Cart> effectiveCartItems = buildEffectiveCartItems(cartItems, acceptedOffer, user);
         Result<PricingResultDto> pricingResult = calculatePricing(user, effectiveCartItems, request, acceptedOffer);
         if (pricingResult.isError()) {
-            return Result.error(pricingResult.getMessage(), pricingResult.getErrorCode());
+            return pricingResult.propagateError();
         }
 
         return Result.success(new CheckoutPricingContext(user, effectiveCartItems, acceptedOffer, pricingResult.getData()));
     }
 
-    public List<Cart> buildEffectiveCartItems(List<Cart> cartItems, Offer acceptedOffer, User user) {
+    /** The cart as it will be paid: an accepted offer replaces the cart line of its listing. */
+    public static List<Cart> buildEffectiveCartItems(List<Cart> cartItems, Offer acceptedOffer, User user) {
         if (acceptedOffer == null) {
             return cartItems;
         }

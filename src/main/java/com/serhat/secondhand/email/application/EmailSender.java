@@ -41,6 +41,7 @@ public class EmailSender {
         }
 
         emailMetrics.recordSuccess(email.getEmailType());
-        log.info("Email delivered to in-app inbox: to={}, type={}", email.getRecipientEmail(), email.getEmailType());
+        log.info("Email delivered to in-app inbox: userId={}, type={}",
+                email.getUser() != null ? email.getUser().getId() : null, email.getEmailType());
     }
 }

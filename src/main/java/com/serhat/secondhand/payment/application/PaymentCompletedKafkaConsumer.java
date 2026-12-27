@@ -6,12 +6,13 @@ import com.serhat.secondhand.payment.contract.PaymentCompletedKafkaEvent;
 import com.serhat.secondhand.payment.dto.PaymentDto;
 import com.serhat.secondhand.payment.mapper.PaymentMapper;
 import com.serhat.secondhand.payment.repository.PaymentRepository;
-import com.serhat.secondhand.user.domain.repository.UserRepository;
+import com.serhat.secondhand.user.application.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.serhat.secondhand.payment.entity.PaymentTransactionType;
 
 @Service
 @RequiredArgsConstructor
@@ -21,7 +22,7 @@ public class PaymentCompletedKafkaConsumer {
     private final PaymentNotificationService paymentNotificationService;
     private final PaymentCompletedHandlerRegistry handlerRegistry;
     private final PaymentRepository paymentRepository;
-    private final UserRepository userRepository;
+    private final UserService userService;
     private final PaymentMapper paymentMapper;
     private final ProcessedKafkaEventRepository processedKafkaEventRepository;
 
@@ -49,14 +50,16 @@ public class PaymentCompletedKafkaConsumer {
                 PaymentDto paymentDto = paymentMapper.toDto(payment);
 
                 // The order confirmation already covers the cargo fee; no separate receipt.
-                if (payment.getTransactionType() == com.serhat.secondhand.payment.entity.PaymentTransactionType.SHIPPING_FEE) {
+                if (payment.getTransactionType() == PaymentTransactionType.SHIPPING_FEE) {
                     return;
                 }
                 if (event.fromUserId() != null) {
-                    userRepository.findById(event.fromUserId()).ifPresent(sender -> {
+                    var senderResult = userService.findById(event.fromUserId());
+                    if (senderResult.isSuccess() && senderResult.getData() != null) {
+                        var sender = senderResult.getData();
                         paymentNotificationService.sendPaymentSuccessNotification(sender, paymentDto);
                         log.info("Payment success notification sent to payer ID: {}", sender.getId());
-                    });
+                    }
                 }
             });
         } catch (RuntimeException ex) {

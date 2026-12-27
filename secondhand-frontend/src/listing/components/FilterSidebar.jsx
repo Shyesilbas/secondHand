@@ -8,8 +8,9 @@ import PriceLocationFields from './filters/shared/PriceLocationFields.jsx';
 import FilterRenderer from './filters/FilterRenderer.jsx';
 import { getListingConfig } from '../config/listingConfig.js';
 import { getDefaultFiltersForType } from '../hooks/utils/filterDefaults.js';
-import { LISTING_STATUSES } from '../types/index.js';
+import { LISTING_STATUS, listingStatusLabel } from '../types/index.js';
 import Button from '../../common/components/ui/Button.jsx';
+import IconButton from '../../common/components/ui/IconButton.jsx';
 
 // Below `lg` a drawer over the page. From `lg` up a plain column beside the results that is always visible and sticks
 // under the header and, on the browse page, the category bar.
@@ -123,14 +124,7 @@ const FilterSidebar = ({
           <h2 id="listing-filters-title" className="text-xl font-semibold tracking-tight text-text-primary">
             {t('filters')}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-tertiary transition-colors hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus lg:hidden"
-            aria-label={t('close_filters')}
-          >
-            <X className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-          </button>
+          <IconButton icon={X} label={t('close_filters')} onClick={onClose} className="lg:hidden" />
         </header>
 
         {/* The inner padding leaves room for focus rings, which the scroll container would cut off. */}
@@ -143,12 +137,12 @@ const FilterSidebar = ({
                   active={selectedStatus === null}
                   onClick={() => handleStatusChange(null)}
                 />
-                {LISTING_STATUSES.map((s) => (
+                {Object.values(LISTING_STATUS).map((status) => (
                   <OptionRow
-                    key={s.value}
-                    label={t(s.labelKey, s.label)}
-                    active={selectedStatus === s.value}
-                    onClick={() => handleStatusChange(s.value)}
+                    key={status}
+                    label={listingStatusLabel(t, status)}
+                    active={selectedStatus === status}
+                    onClick={() => handleStatusChange(status)}
                   />
                 ))}
               </FilterSection>
@@ -211,7 +205,7 @@ const OptionRow = ({ label, active, onClick }) => (
     type="button"
     onClick={onClick}
     aria-pressed={active}
-    className={`block w-full rounded py-2 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus lg:py-1.5 ${active ? 'font-bold text-text-primary' : 'text-text-tertiary hover:text-text-primary'}`}
+    className={`block w-full rounded py-2 text-left text-sm transition-colors duration-150 focus-ring lg:py-1.5 ${active ? 'font-bold text-text-primary' : 'text-text-tertiary hover:text-text-primary'}`}
   >
     {label}
   </button>

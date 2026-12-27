@@ -50,12 +50,12 @@ const ListingsContent = React.memo(
                   hasSearch
                     ? t(
                         'try_different_keywords',
-                        'Farklı anahtar kelimeler deneyebilir veya filtreleri temizleyebilirsiniz.',
+                        'Farklı anahtar kelimeler deneyebilir veya filtreleri temizleyebilirsin.',
                       )
                     : hasActiveFilters
                       ? t(
                           'try_adjusting_filters',
-                          'Seçili filtrelere uygun ilan bulunamadı. Filtreleri temizleyerek veya kriterlerinizi genişleterek tekrar deneyebilirsiniz.',
+                          'Seçili filtrelere uygun ilan bulunamadı. Filtreleri temizleyerek veya kriterlerini genişleterek tekrar deneyebilirsin.',
                         )
                       : categoryLabel
                         ? t('no_listings_in_category', {

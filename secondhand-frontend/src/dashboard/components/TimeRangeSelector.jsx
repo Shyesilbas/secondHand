@@ -56,7 +56,7 @@ const TimeRangeSelector = ({ startDate, endDate, onStartDateChange, onEndDateCha
               type="button"
               aria-pressed={active}
               onClick={() => handlePresetClick(preset.days)}
-              className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+              className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors duration-150 focus-ring ${
                 active
                   ? 'bg-background-primary text-text-primary shadow-sm'
                   : 'text-text-secondary hover:text-text-primary'

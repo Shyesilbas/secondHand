@@ -24,5 +24,5 @@ Manages platform promotional coupons (`coupons`, `coupon_eligible_users`, `coupo
 - Lua scripts (`src/main/resources/scripts/`): `apply_coupon_with_limit.lua` (`-1` global limit, `-2` user limit) and `release_coupon_usage.lua`.
 
 ## API
-- **User (`CouponController`, `/api/v1/coupons`):** `POST /preview` · `GET /active` · `GET /redemptions`.
+- **User (`CouponController`, `/api/v1/coupons`):** `POST /preview` (read only; checks an offer with `getAcceptedOfferForPreview`, without the checkout lock) · `GET /active` · `GET /redemptions`.
 - **Admin (`AdminCouponController`, `/api/v1/admin/coupons`, `ROLE_ADMIN`):** `GET /` · `POST /` · `PUT /{id}` · `GET /audience-stats?audience=`.

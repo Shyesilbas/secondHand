@@ -2,7 +2,7 @@ package com.serhat.secondhand.listing.util;
 
 import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
 import com.serhat.secondhand.review.dto.ReviewStatsDto;
-import com.serhat.secondhand.review.application.IReviewService;
+import com.serhat.secondhand.review.application.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +15,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ListingReviewStatsUtil {
 
-    private final IReviewService reviewService;
+    private final ReviewService reviewService;
 
 
     public ListingDto enrichWithReviewStats(ListingDto dto) {

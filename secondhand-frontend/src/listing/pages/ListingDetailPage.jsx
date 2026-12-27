@@ -1,3 +1,4 @@
+import { listingPricing } from '../utils/listingPricing.js';
 import PageContainer from '@/common/components/layout/PageContainer';
 import { useTranslation } from 'react-i18next';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -13,7 +14,8 @@ import { trackView } from '../services/listingAddonService.js';
 import { getOrCreateSessionId } from '../../common/utils/sessionId.js';
 import { getListingFavoriteCount } from '../../favorites/favorites.js';
 import { ArrowLeft, ChevronRight, Sparkles } from 'lucide-react';
-import Button, { buttonClasses } from '../../common/components/ui/Button.jsx';
+import Button from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
 import Alert from '../../common/components/ui/Alert.jsx';
@@ -42,13 +44,6 @@ const MakeOfferModal = lazy(() => import('../../offer/components/MakeOfferModal.
 
 const LOW_STOCK_LIMIT = 10;
 const DESCRIPTION_CLAMP_CHARS = 400;
-
-const discountPercent = (original, sale) => {
-  const o = parseFloat(original);
-  const s = parseFloat(sale);
-  if (!o || !s || o <= s) return null;
-  return Math.round(((o - s) / o) * 100);
-};
 
 /* ── Sub-components ──────────────────────────────────────── */
 
@@ -140,12 +135,8 @@ const ListingDetailPage = () => {
   }, [listing?.imageUrls, listing?.imageUrl]);
 
   const isOwner = isAuthenticated && user?.id === listing?.sellerId;
-  const hasCampaign =
-    listing?.campaignId &&
-    listing?.campaignPrice != null &&
-    parseFloat(listing?.campaignPrice) < parseFloat(listing?.price);
-  const displayPrice = hasCampaign ? listing?.campaignPrice : listing?.price;
-  const discount = hasCampaign ? discountPercent(listing?.price, listing?.campaignPrice) : null;
+  const { currentPrice: displayPrice, isDiscounted: hasCampaign, discountPercent } = listingPricing(listing);
+  const discount = discountPercent || null;
   const favoriteCount = getListingFavoriteCount(listing);
 
   const { addRecentlyViewed } = useRecentlyViewed();
@@ -375,7 +366,7 @@ const ListingDetailPage = () => {
                   type="button"
                   onClick={() => setIsDescriptionExpanded((v) => !v)}
                   aria-expanded={isDescriptionExpanded}
-                  className="mt-3 rounded text-sm font-semibold text-text-link hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                  className="mt-3 rounded text-sm font-semibold text-text-link hover:text-text-linkHover focus-ring"
                 >
                   {isDescriptionExpanded ? t('show_less', 'Daha az göster') : t('read_more', 'Daha fazla oku')}
                 </button>

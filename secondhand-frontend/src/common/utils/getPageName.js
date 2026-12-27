@@ -26,6 +26,7 @@ const PATH_MATCHERS = [
   { test: (p) => p === '/favorites', page: 'FavoritesPage' },
   { test: (p) => p === '/payments/listing-fee', page: 'PayListingFeePage' },
   { test: (p) => p === '/payment-methods' || p === '/ewallet', page: 'PaymentMethodsPage' },
+  { test: (p) => p === '/showcases', page: 'ShowcasesPage' },
   { test: (p) => p === '/my-showcases', page: 'MyShowcasesPage' },
   { test: (p) => p === '/payments', page: 'PaymentsPage' },
   { test: (p) => p === '/inbox', page: 'InboxPage' },

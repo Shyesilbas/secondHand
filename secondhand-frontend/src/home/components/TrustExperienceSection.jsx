@@ -9,7 +9,7 @@ const TRUST_FEATURES = [
     titleKey: 'trust_feat_meetup_title',
     descKey: 'trust_feat_meetup_desc',
     title: 'Güvenli Buluşma Doğrulaması',
-    desc: 'Yüz yüze teslimatları güvenle gerçekleştirin. İşlemler benzersiz işlem QR kodu veya PIN kodu ile anında sistem tarafından doğrulanır.',
+    desc: 'Yüz yüze teslimatları güvenle gerçekleştir. İşlemler benzersiz QR kodu veya PIN kodu ile anında sistem tarafından doğrulanır.',
   },
   {
     id: 'wallet',
@@ -17,7 +17,7 @@ const TRUST_FEATURES = [
     titleKey: 'trust_feat_wallet_title',
     descKey: 'trust_feat_wallet_desc',
     title: 'Güvenli Cüzdan Bakiyesi',
-    desc: 'Bakiyenizi platform E-Cüzdanında güvende tutun. Güvenli yükleme ve çekimleri yönetin, bütçenizi korumak için otomatik harcama uyarıları ayarlayın.',
+    desc: 'Bakiyeni platform E-Cüzdanında güvende tut. Güvenli yükleme ve çekimleri yönet, bütçeni korumak için otomatik harcama uyarıları ayarla.',
   },
   {
     id: 'chat',
@@ -25,7 +25,7 @@ const TRUST_FEATURES = [
     titleKey: 'trust_feat_chat_title',
     descKey: 'trust_feat_chat_desc',
     title: 'Anlık Pazarlık ve Sohbet',
-    desc: 'Alıcı ve satıcılarla anında bağlantı kurun. İlanlara doğrudan bağlı anlık mesaj odalarında teklif verin, soru sorun ve teslimatı planlayın.',
+    desc: 'Alıcı ve satıcılarla anında bağlantı kur. İlanlara doğrudan bağlı mesaj odalarında teklif ver, soru sor ve teslimatı planla.',
   },
   {
     id: 'reviews',
@@ -33,7 +33,7 @@ const TRUST_FEATURES = [
     titleKey: 'trust_feat_reviews_title',
     descKey: 'trust_feat_reviews_desc',
     title: 'İtibar ve Değerlendirmeler',
-    desc: 'Güvenle alışveriş yapın. Satıcı geçmişini incelemek için tamamlanan işlemlerden şeffaf puanları ve gerçek geri bildirimleri görün.',
+    desc: 'Güvenle alışveriş yap. Satıcı geçmişini incelemek için tamamlanan işlemlerden şeffaf puanları ve gerçek geri bildirimleri gör.',
   },
   {
     id: 'verified',

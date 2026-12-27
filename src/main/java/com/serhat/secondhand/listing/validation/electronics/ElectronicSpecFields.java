@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.Locale;
 
 /**
  * The listing spec fields an electronic type rules over (data/electronics/types.json "fields").
@@ -45,7 +46,7 @@ public final class ElectronicSpecFields {
 
     private static void add(String name, String label,
                             Function<ElectronicListing, Object> getter, Consumer<ElectronicListing> clearer) {
-        String code = "ELECTRONIC_" + name.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toUpperCase(java.util.Locale.ROOT) + "_REQUIRED";
+        String code = "ELECTRONIC_" + name.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toUpperCase(Locale.ROOT) + "_REQUIRED";
         ALL.put(name, new Field(name, label, code, getter, clearer));
     }
 }

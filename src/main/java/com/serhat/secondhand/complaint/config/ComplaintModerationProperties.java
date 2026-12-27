@@ -6,6 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Duration;
+import java.math.BigDecimal;
 
 @Getter
 @Setter
@@ -35,7 +36,7 @@ public class ComplaintModerationProperties {
     @Setter
     public static class Review {
         /** Below this Aura confidence no sanction heavier than WARNING is applied. */
-        private java.math.BigDecimal minConfidence = new java.math.BigDecimal("0.66");
+        private BigDecimal minConfidence = new BigDecimal("0.66");
 
         /** Chat messages given to Aura as context. */
         private int transcriptSize = 25;
@@ -55,7 +56,7 @@ public class ComplaintModerationProperties {
         private Duration staleInvestigation = Duration.ofMinutes(30);
 
         /** Aura confidence needed before a complainer is sanctioned for a bad-faith report. */
-        private java.math.BigDecimal badFaithMinConfidence = new java.math.BigDecimal("0.85");
+        private BigDecimal badFaithMinConfidence = new BigDecimal("0.85");
 
         /** Window for the brigade signals: complaints against the reported user in this period. */
         private Duration brigadeWindow = Duration.ofHours(72);

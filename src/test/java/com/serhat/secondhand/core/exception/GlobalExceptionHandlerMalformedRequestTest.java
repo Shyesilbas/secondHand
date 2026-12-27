@@ -44,9 +44,41 @@ class GlobalExceptionHandlerMalformedRequestTest {
             throw new IllegalStateException("Only pending orders can be confirmed");
         }
 
+        @GetMapping("/probe/illegal-argument")
+        String illegalArgument(@RequestParam String message) {
+            throw new IllegalArgumentException(message);
+        }
+
+        @PostMapping("/probe/class-rule")
+        String classRule(@jakarta.validation.Valid @RequestBody ClassRuleBody body) {
+            return "ok";
+        }
+
         @GetMapping("/probe/upload-limit")
         String uploadLimit() {
             throw new org.springframework.web.multipart.MaxUploadSizeExceededException(1024L);
+        }
+    }
+
+    @SameValues
+    record ClassRuleBody(String first, String second) {
+    }
+
+    @java.lang.annotation.Target(java.lang.annotation.ElementType.TYPE)
+    @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
+    @jakarta.validation.Constraint(validatedBy = SameValuesValidator.class)
+    @interface SameValues {
+        String message() default "Values must match";
+
+        Class<?>[] groups() default {};
+
+        Class<? extends jakarta.validation.Payload>[] payload() default {};
+    }
+
+    public static class SameValuesValidator implements jakarta.validation.ConstraintValidator<SameValues, ClassRuleBody> {
+        @Override
+        public boolean isValid(ClassRuleBody body, jakarta.validation.ConstraintValidatorContext context) {
+            return body.first().equals(body.second());
         }
     }
 
@@ -99,5 +131,30 @@ class GlobalExceptionHandlerMalformedRequestTest {
                 .andExpect(status().isPayloadTooLarge())
                 .andExpect(jsonPath("$.error").value("Payload Too Large"))
                 .andExpect(jsonPath("$.message").value("Uploaded file exceeds the maximum allowed size"));
+    }
+
+    /** A class-level rule has no field; casting it to FieldError failed inside the handler. */
+    @Test
+    void classLevelValidationReturns400WithTheObjectName() throws Exception {
+        mockMvc.perform(post("/probe/class-rule").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"first\":\"a\",\"second\":\"b\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.classRuleBody").value("Values must match"));
+    }
+
+    @Test
+    void ordinarySentenceWithAtReachesTheClient() throws Exception {
+        mockMvc.perform(get("/probe/illegal-argument").param("message", "Pick at least one item that fits"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Pick at least one item that fits"));
+    }
+
+    @Test
+    void stackFramesStayHidden() throws Exception {
+        for (String leak : new String[]{"boom at net.foo.Bar.baz(Bar.java:12)", "boom\n\tat net.foo.Bar.<init>(Bar.java:3)"}) {
+            mockMvc.perform(get("/probe/illegal-argument").param("message", leak))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.message").value("Invalid request. Please check your input."));
+        }
     }
 }

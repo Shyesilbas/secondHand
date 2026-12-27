@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.common;
 
+import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
@@ -18,11 +19,13 @@ import static org.mockito.Mockito.*;
 class ListingModerationServiceTest {
 
     private final ListingRepository repository = mock(ListingRepository.class);
-    private final ListingModerationService service = new ListingModerationService(repository);
+    private final SellerListingsCacheVersion sellerListings = mock(SellerListingsCacheVersion.class);
+    private final ListingModerationService service = new ListingModerationService(repository, sellerListings);
 
     private static Listing listing(ListingStatus status) {
         Listing listing = mock(Listing.class);
         when(listing.getStatus()).thenReturn(status);
+        when(listing.getSeller()).thenReturn(User.builder().id(7L).build());
         return listing;
     }
 
@@ -35,6 +38,7 @@ class ListingModerationServiceTest {
         assertThat(service.suspend(id)).isTrue();
         verify(active).deactivate();
         verify(repository).save(active);
+        verify(sellerListings).invalidate(7L);
     }
 
     @Test
@@ -45,6 +49,7 @@ class ListingModerationServiceTest {
 
         assertThat(service.suspend(id)).isFalse();
         verify(sold, never()).deactivate();
+        verifyNoInteractions(sellerListings);
     }
 
     @Test

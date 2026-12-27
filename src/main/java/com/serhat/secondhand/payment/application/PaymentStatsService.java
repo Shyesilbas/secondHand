@@ -9,6 +9,8 @@ import com.serhat.secondhand.payment.entity.Payment;
 import com.serhat.secondhand.payment.entity.PaymentStatus;
 import com.serhat.secondhand.payment.mapper.PaymentMapper;
 import com.serhat.secondhand.payment.repository.PaymentRepository;
+import com.serhat.secondhand.payment.repository.projection.PaymentStatsRow;
+import com.serhat.secondhand.payment.repository.spec.PaymentSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
@@ -51,21 +53,19 @@ public class PaymentStatsService {
         String provider = normalizeProvider(providerName);
         log.info("[CACHE MISS] payment:stats for userId: {}", userId);
 
-        List<Object[]> statsRows = paymentRepository.getPaymentStats(userId, provider);
-        Object[] stats = statsRows.isEmpty()
-                ? new Object[] { 0L, 0L, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO }
-                : statsRows.get(0);
+        List<PaymentStatsRow> statsRows = paymentRepository.getPaymentStats(userId, provider);
+        PaymentStatsRow stats = statsRows.isEmpty() ? PaymentStatsRow.EMPTY : statsRows.get(0);
 
-        long total = stats[0] != null ? ((Number) stats[0]).longValue() : 0;
-        long successful = stats[1] != null ? ((Number) stats[1]).longValue() : 0;
-        BigDecimal incomingAmount = stats[2] != null ? (BigDecimal) stats[2] : BigDecimal.ZERO;
-        BigDecimal outgoingAmount = stats[3] != null ? (BigDecimal) stats[3] : BigDecimal.ZERO;
+        long total = stats.totalPayments();
+        long successful = stats.successfulPayments();
+        BigDecimal incomingAmount = stats.incomingAmount();
+        BigDecimal outgoingAmount = stats.outgoingAmount();
         BigDecimal escrowAmount;
         if (provider == null) {
             BigDecimal pendingEscrow = escrowRepository.sumAmountBySellerIdAndStatus(userId, PaymentStatus.ESCROW);
             escrowAmount = pendingEscrow != null ? pendingEscrow : BigDecimal.ZERO;
         } else {
-            escrowAmount = stats[4] != null ? (BigDecimal) stats[4] : BigDecimal.ZERO;
+            escrowAmount = stats.escrowAmount();
         }
 
         return new PaymentStatisticsDto(
@@ -98,7 +98,7 @@ public class PaymentStatsService {
     public Page<PaymentDto> getMyPayments(Long userId, Pageable pageable, PaymentFilter filter) {
         Page<Payment> paymentsPage;
         if (isFilterPresent(filter)) {
-            var spec = com.serhat.secondhand.payment.repository.spec.PaymentSpecification.withFilters(
+            var spec = PaymentSpecification.withFilters(
                     userId,
                     filter.transactionType(),
                     filter.providerName(),

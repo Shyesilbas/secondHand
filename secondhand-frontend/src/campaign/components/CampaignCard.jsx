@@ -29,7 +29,7 @@ const ListingScope = ({ ids, listingsById }) => {
                 to={ROUTES.LISTING_DETAIL(listing.id)}
                 aria-label={listing.title}
                 title={listing.title}
-                className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-md bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-md bg-secondary-200 focus-ring"
               >
                 {listing.imageUrl ? (
                   <img

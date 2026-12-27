@@ -63,7 +63,7 @@ export const EMAIL_TYPE_LABELS = {
   [EMAIL_TYPES.VERIFICATION]: 'Doğrulama Kodu',
   [EMAIL_TYPES.VERIFICATION_CODE]: 'Doğrulama Kodu',
   [EMAIL_TYPES.PASSWORD_RESET]: 'Şifre Sıfırlama',
-  [EMAIL_TYPES.WELCOME]: 'Hoş Geldiniz',
+  [EMAIL_TYPES.WELCOME]: 'Hoş Geldin',
   [EMAIL_TYPES.PHONE_UPDATE]: 'Telefon Güncelleme',
   [EMAIL_TYPES.NOTIFICATION]: 'Bildirim',
   [EMAIL_TYPES.OFFER_RECEIVED]: 'Yeni Teklif Geldi',

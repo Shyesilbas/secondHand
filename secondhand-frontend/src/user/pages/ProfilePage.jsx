@@ -63,7 +63,7 @@ const ProfilePage = () => {
                   replace
                   aria-current={key === activeTab ? 'page' : undefined}
                   onClick={key === 'addresses' ? refreshAddresses : undefined}
-                  className={`flex min-h-11 items-center whitespace-nowrap rounded-md px-4 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                  className={`flex min-h-11 items-center whitespace-nowrap rounded-md px-4 text-sm transition-colors duration-150 focus-ring ${
                     key === activeTab
                       ? 'bg-background-tertiary font-semibold text-text-primary'
                       : 'font-medium text-text-secondary hover:bg-background-secondary hover:text-text-primary'

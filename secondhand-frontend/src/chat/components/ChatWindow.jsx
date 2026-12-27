@@ -39,7 +39,7 @@ const ChatWindow = ({
   };
   let inputDisabledReason = null;
   if (!canSendMessages) {
-    inputDisabledReason = t('chat_lock_restricted', 'Hesabınızdaki kısıtlama nedeniyle mesaj gönderemezsiniz.');
+    inputDisabledReason = t('chat_lock_restricted', 'Hesabındaki kısıtlama nedeniyle mesaj gönderemezsin.');
   } else if (selectedChatRoom?.messagingDisabled) {
     inputDisabledReason =
       roomLockReasons[selectedChatRoom.messagingDisabledReason] || roomLockReasons.LISTING_MESSAGING_DISABLED;
@@ -97,7 +97,6 @@ const ChatWindow = ({
         handleKeyPress={handleKeyPress}
         handleSendMessage={handleSendMessage}
         inputRef={inputRef}
-        isEmbedded={isEmbedded}
         disabledReason={inputDisabledReason}
       />
       {reportModal}
@@ -109,10 +108,7 @@ const ChatWindow = ({
   }
 
   return (
-    <div
-      style={{ height: '31rem' }}
-      className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-dropdown flex w-96 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-md border border-border bg-background-primary shadow-md"
-    >
+    <div className="fixed bottom-3 right-3 z-dropdown flex h-[31rem] max-h-[calc(100dvh-1.5rem)] w-96 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-xl border border-border-light bg-background-primary shadow-lg sm:bottom-4 sm:right-4">
       {content}
     </div>
   );

@@ -1,5 +1,6 @@
 package com.serhat.secondhand.admin.application;
 
+import com.serhat.secondhand.core.util.Hashing;
 import com.serhat.secondhand.admin.dto.AdminLoginRequest;
 import com.serhat.secondhand.admin.dto.AdminProfileDto;
 import com.serhat.secondhand.admin.entity.AdminAccount;
@@ -12,6 +13,7 @@ import com.serhat.secondhand.auth.application.AccessRevocationService;
 import com.serhat.secondhand.auth.application.LoginAttemptService;
 import com.serhat.secondhand.auth.domain.entity.enums.TokenStatus;
 import com.serhat.secondhand.core.exception.BusinessException;
+import com.serhat.secondhand.admin.exception.AdminRefreshTokenException;
 import com.serhat.secondhand.admin.util.AdminErrorCodes;
 import com.serhat.secondhand.core.jwt.JwtUtils;
 import lombok.RequiredArgsConstructor;
@@ -20,11 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
-import java.util.HexFormat;
 import java.util.UUID;
 
 @Service
@@ -70,12 +68,13 @@ public class AdminAuthService {
         return issueTokens(admin, UUID.randomUUID().toString());
     }
 
-    @Transactional
+    // The family revocation and the EXPIRED status must survive the exception that rejects the request.
+    @Transactional(noRollbackFor = AdminRefreshTokenException.class)
     public AdminAuthTokens refresh(String rawRefreshToken) {
         if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
             throw new BusinessException(AdminErrorCodes.ADMIN_REFRESH_TOKEN_MISSING);
         }
-        String hash = sha256(rawRefreshToken);
+        String hash = Hashing.sha256Hex(rawRefreshToken);
         AdminToken stored = adminTokenRepository.findByTokenHash(hash)
                 .orElseThrow(() -> new BusinessException(AdminErrorCodes.ADMIN_REFRESH_TOKEN_INVALID));
 
@@ -83,13 +82,13 @@ public class AdminAuthService {
             // Replay theft detection: revoke the entire admin token family immediately
             adminTokenRepository.revokeFamily(stored.getFamilyId(), TokenStatus.ACTIVE, TokenStatus.REVOKED);
             accessRevocationService.revokeAllAdminAccess(stored.getAdmin().getId());
-            throw new BusinessException(AdminErrorCodes.ADMIN_REFRESH_TOKEN_REVOKED);
+            throw new AdminRefreshTokenException(AdminErrorCodes.ADMIN_REFRESH_TOKEN_REVOKED);
         }
 
         if (stored.getExpiresAt().isBefore(LocalDateTime.now())) {
             stored.setTokenStatus(TokenStatus.EXPIRED);
             adminTokenRepository.save(stored);
-            throw new BusinessException(AdminErrorCodes.ADMIN_REFRESH_TOKEN_EXPIRED);
+            throw new AdminRefreshTokenException(AdminErrorCodes.ADMIN_REFRESH_TOKEN_EXPIRED);
         }
 
         AdminAccount admin = stored.getAdmin();
@@ -97,8 +96,12 @@ public class AdminAuthService {
             throw new BusinessException(AdminErrorCodes.ADMIN_ACCOUNT_SUSPENDED);
         }
 
-        stored.setTokenStatus(TokenStatus.REVOKED);
-        adminTokenRepository.save(stored);
+        // Two concurrent refreshes with the same token both pass the checks above; only one may rotate.
+        // The loser is rejected without revoking the family: two tabs of the same admin can race.
+        if (adminTokenRepository.revokeIfActive(stored.getId(), TokenStatus.ACTIVE, TokenStatus.REVOKED) == 0) {
+            log.warn("Concurrent admin refresh rejected for admin id {}: token already rotated", admin.getId());
+            throw new AdminRefreshTokenException(AdminErrorCodes.ADMIN_REFRESH_TOKEN_REVOKED);
+        }
 
         return issueTokens(admin, stored.getFamilyId());
     }
@@ -106,7 +109,7 @@ public class AdminAuthService {
     @Transactional
     public void logout(Long adminId, String rawRefreshToken, String rawAccessToken) {
         if (rawRefreshToken != null && !rawRefreshToken.isBlank()) {
-            adminTokenRepository.findByTokenHash(sha256(rawRefreshToken)).ifPresent(token -> {
+            adminTokenRepository.findByTokenHash(Hashing.sha256Hex(rawRefreshToken)).ifPresent(token -> {
                 token.setTokenStatus(TokenStatus.REVOKED);
                 adminTokenRepository.save(token);
             });
@@ -128,7 +131,7 @@ public class AdminAuthService {
 
         AdminToken tokenRow = AdminToken.builder()
                 .admin(admin)
-                .tokenHash(sha256(refreshToken))
+                .tokenHash(Hashing.sha256Hex(refreshToken))
                 .familyId(familyId)
                 .tokenStatus(TokenStatus.ACTIVE)
                 .expiresAt(expiresAt)
@@ -136,14 +139,5 @@ public class AdminAuthService {
         adminTokenRepository.save(tokenRow);
 
         return new AdminAuthTokens(adminAccountService.toProfileWithMetrics(admin), accessToken, refreshToken);
-    }
-
-    static String sha256(String raw) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(md.digest(raw.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 unavailable", e);
-        }
     }
 }

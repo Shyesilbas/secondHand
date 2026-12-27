@@ -6,8 +6,8 @@ import org.springframework.http.HttpStatus;
 
 @Getter
 public enum AiErrorCodes implements ErrorCode {
-    AURA_LIMIT_EXCEEDED("AURA_LIMIT_EXCEEDED", "Günlük Aura AI kullanım limitinize ulaştınız.", HttpStatus.FORBIDDEN),
-    AI_DAILY_BUDGET_EXCEEDED("AI_DAILY_BUDGET_EXCEEDED", "Platformun günlük AI kullanım kapasitesi dolmuştur. Lütfen daha sonra tekrar deneyiniz.", HttpStatus.TOO_MANY_REQUESTS),
+    AURA_LIMIT_EXCEEDED("AURA_LIMIT_EXCEEDED", "Günlük Aura kullanım sınırına ulaştın.", HttpStatus.FORBIDDEN),
+    AI_DAILY_BUDGET_EXCEEDED("AI_DAILY_BUDGET_EXCEEDED", "Aura'nın bugünkü kapasitesi doldu. Lütfen daha sonra tekrar dene.", HttpStatus.TOO_MANY_REQUESTS),
     AI_RATE_LIMIT_EXCEEDED("AI_RATE_LIMIT_EXCEEDED", "The AI service is temporarily unavailable. Please try again in a few minutes.", HttpStatus.TOO_MANY_REQUESTS),
     AI_SERVICE_ERROR("AI_SERVICE_ERROR", "The AI service encountered an error. Please try again later.", HttpStatus.BAD_GATEWAY),
     AI_TIMEOUT("AI_TIMEOUT", "Aura şu an yanıt veremiyor. Lütfen birazdan tekrar dene.", HttpStatus.GATEWAY_TIMEOUT),

@@ -4,12 +4,19 @@ import com.serhat.secondhand.inventory.domain.entity.Inventory;
 import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.inventory.domain.repository.InventoryRepository;
 import com.serhat.secondhand.inventory.util.InventoryErrorCodes;
+import com.serhat.secondhand.listing.domain.entity.Listing;
+import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -17,7 +24,7 @@ import java.util.UUID;
 public class InventoryService {
 
     private final InventoryRepository inventoryRepository;
-    private final com.serhat.secondhand.listing.domain.repository.listing.ListingRepository listingRepository;
+    private final ListingRepository listingRepository;
 
     @Transactional
     public void createInventory(UUID listingId, Integer initialQuantity) {
@@ -42,10 +49,30 @@ public class InventoryService {
                 .orElseGet(() -> {
                     // If no inventory record exists, check if listing exists and is ACTIVE
                     return listingRepository.findById(listingId)
-                            .filter(l -> l.getStatus() == com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus.ACTIVE)
+                            .filter(l -> l.getStatus() == ListingStatus.ACTIVE)
                             .map(l -> 1)
                             .orElse(0); // If not ACTIVE (SOLD/INACTIVE) or not found, stock is strictly 0!
                 });
+    }
+
+    /**
+     * Same rule as {@link #getAvailableQuantity} for many listings with one stock query. The fallback for a
+     * listing without a stock row reads the status of the given entity, so it needs no query either.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, Integer> getAvailableQuantities(Collection<? extends Listing> listings) {
+        Map<UUID, Integer> quantities = new HashMap<>();
+        for (Listing listing : listings) {
+            if (listing != null && listing.getId() != null) {
+                quantities.put(listing.getId(), listing.getStatus() == ListingStatus.ACTIVE ? 1 : 0);
+            }
+        }
+        if (!quantities.isEmpty()) {
+            inventoryRepository.findByListingIdIn(List.copyOf(quantities.keySet())).stream()
+                    .filter(inventory -> inventory.getAvailableQuantity() != null)
+                    .forEach(inventory -> quantities.put(inventory.getListingId(), inventory.getAvailableQuantity()));
+        }
+        return quantities;
     }
 
     @Transactional

@@ -61,7 +61,6 @@ export const ComparisonProvider = ({ children }) => {
         id: listing.id,
         title: listing.title,
         price: listing.price,
-        campaignPrice: listing.campaignPrice,
         currency: listing.currency,
         imageUrl: listing.imageUrl,
         type: listing.type,

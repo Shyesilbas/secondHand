@@ -1,6 +1,6 @@
 package com.serhat.secondhand.listing.util;
 
-import com.serhat.secondhand.campaign.application.ICampaignService;
+import com.serhat.secondhand.campaign.application.CampaignService;
 import com.serhat.secondhand.campaign.entity.Campaign;
 import com.serhat.secondhand.campaign.entity.CampaignDiscountKind;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
@@ -25,7 +25,7 @@ class ListingCampaignPricingUtilTest {
     private static final UUID OTHER = UUID.randomUUID();
 
     @Mock
-    private ICampaignService campaignService;
+    private CampaignService campaignService;
 
     private ListingCampaignPricingUtil util;
 

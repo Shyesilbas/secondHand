@@ -53,7 +53,7 @@ export const PriceInput = ({
     onBlur?.();
   }, [display, onBlur, onChange]);
 
-  const baseCls = compact ? 'w-20 px-2 py-1.5 text-xs' : 'w-full px-3.5 py-2 text-sm';
+  const baseCls = compact ? 'w-20 px-2 py-1.5 text-sm' : 'w-full px-3.5 py-2 text-sm';
   return (
     <input
       type="text"

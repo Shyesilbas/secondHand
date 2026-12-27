@@ -10,6 +10,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import com.serhat.secondhand.listing.domain.entity.enums.clothing.ClothingFit;
+import com.serhat.secondhand.listing.domain.entity.enums.clothing.ClothingPattern;
+import com.serhat.secondhand.listing.domain.entity.enums.clothing.FabricType;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "clothing_listings",
@@ -23,7 +27,7 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @NoArgsConstructor
 @SuperBuilder
-@org.hibernate.annotations.BatchSize(size = 20)
+@BatchSize(size = 20)
 public class ClothingListing extends Listing {
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -58,15 +62,15 @@ public class ClothingListing extends Listing {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "clothing_fit", length = 30)
-    private com.serhat.secondhand.listing.domain.entity.enums.clothing.ClothingFit fit;
+    private ClothingFit fit;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "clothing_pattern", length = 30)
-    private com.serhat.secondhand.listing.domain.entity.enums.clothing.ClothingPattern pattern;
+    private ClothingPattern pattern;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "fabric_type", length = 30)
-    private com.serhat.secondhand.listing.domain.entity.enums.clothing.FabricType fabricType;
+    private FabricType fabricType;
 
     /** Condition attributes are defined per type group (data/attributes/clothing.json scopes). */
     @Override

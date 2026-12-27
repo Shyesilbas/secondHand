@@ -9,12 +9,14 @@ import com.serhat.secondhand.cart.mapper.CartMapper;
 import com.serhat.secondhand.cart.repository.CartRepository;
 import com.serhat.secondhand.cart.util.CartErrorCodes;
 import com.serhat.secondhand.cart.validator.CartValidator;
+import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
+import com.serhat.secondhand.inventory.application.InventoryService;
 import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
 import com.serhat.secondhand.listing.application.common.ListingEnrichmentService;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.util.UserErrorCodes;
 import lombok.RequiredArgsConstructor;
@@ -27,9 +29,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import com.serhat.secondhand.user.application.UserBlockService;
 
 @Service
 @RequiredArgsConstructor
@@ -39,13 +43,14 @@ public class CartService {
 
     private final CartRepository cartRepository;
     private final CartMapper cartMapper;
-    private final IUserService userService;
+    private final UserService userService;
     private final CartValidator cartValidator;
     private final ListingEnrichmentService enrichmentService;
     private final ListingRepository listingRepository;
     private final CartConfig cartConfig;
     private final CartSocialMetricService cartSocialMetricService;
-    private final com.serhat.secondhand.user.application.UserBlockService userBlockService;
+    private final UserBlockService userBlockService;
+    private final InventoryService inventoryService;
 
     @Transactional(readOnly = true)
     public Result<Page<CartDto>> getCartItems(Long userId, Pageable pageable) {
@@ -56,7 +61,9 @@ public class CartService {
 
         Page<Cart> cartPage = cartRepository.findByUserIdWithListing(userId, pageable);
 
-        Page<CartDto> dtoPage = cartPage.map(cartMapper::toDto);
+        Map<UUID, Integer> stock = inventoryService.getAvailableQuantities(
+                cartPage.getContent().stream().map(Cart::getListing).toList());
+        Page<CartDto> dtoPage = cartPage.map(cart -> cartMapper.toDto(cart, stock));
 
         List<CartDto> content = dtoPage.getContent();
         if (!content.isEmpty()) {
@@ -132,12 +139,10 @@ public class CartService {
         Cart savedCart;
         try {
             savedCart = cartRepository.save(cartItem);
-        } catch (DataIntegrityViolationException ex) {
+        } catch (DataIntegrityViolationException | ObjectOptimisticLockingFailureException ex) {
+            // The transaction can no longer commit after a failed write, so throw instead of returning a Result.
             log.warn("Concurrent cart write conflict for user {} and listing {}", userId, listingId, ex);
-            return Result.error(CartErrorCodes.RESERVATION_FAILED);
-        } catch (ObjectOptimisticLockingFailureException ex) {
-            log.warn("Optimistic cart write conflict for user {} and listing {}", userId, listingId, ex);
-            return Result.error(CartErrorCodes.RESERVATION_FAILED);
+            throw new BusinessException(CartErrorCodes.RESERVATION_FAILED);
         }
         CartDto dto = cartMapper.toDto(savedCart);
         cartSocialMetricService.recordListingAddedToCart(listingId, userId);
@@ -183,21 +188,9 @@ public class CartService {
         return Result.success();
     }
 
-
-    @Transactional(readOnly = true)
-    public Result<Long> getCartItemCount(Long userId) {
-        return Result.success(cartRepository.sumQuantityByUserId(userId));
-    }
-
     @Transactional(readOnly = true)
     public Result<Boolean> isInCart(Long userId, UUID listingId) {
         return Result.success(cartRepository.existsByUserIdAndListingId(userId, listingId));
-    }
-
-    @Transactional(readOnly = true)
-    public Result<Integer> getActiveReservationCount(UUID listingId) {
-        int count = cartSocialMetricService.getInCartCount(listingId);
-        return Result.success(count);
     }
 
     private int resolveTargetQuantity(Integer requestedQty, boolean isUpdate, int currentInCartQty) {

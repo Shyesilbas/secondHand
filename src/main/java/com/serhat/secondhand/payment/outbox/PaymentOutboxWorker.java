@@ -1,91 +1,35 @@
 package com.serhat.secondhand.payment.outbox;
 
-import org.springframework.scheduling.annotation.Scheduled;
 import com.serhat.secondhand.core.outbox.OutboxProperties;
+import com.serhat.secondhand.core.outbox.OutboxWorker;
 import com.serhat.secondhand.payment.application.PaymentKafkaProducer;
 import com.serhat.secondhand.payment.entity.Payment;
 import com.serhat.secondhand.payment.repository.PaymentRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
+/** Publishes {@code payment_outbox_events}. The payload is the payment id; the event is built from the stored row. */
 @Component
-@RequiredArgsConstructor
-@Slf4j
-public class PaymentOutboxWorker {
+public class PaymentOutboxWorker extends OutboxWorker<PaymentOutboxEvent> {
 
-    private final PaymentOutboxRepository paymentOutboxRepository;
     private final PaymentRepository paymentRepository;
     private final PaymentKafkaProducer paymentKafkaProducer;
-    private final OutboxProperties outboxProperties;
 
-    @Lazy
-    @Autowired
-    private PaymentOutboxWorker self;
-
-    @Scheduled(fixedDelayString = "${app.outbox.poll-delay}", initialDelayString = "${app.outbox.poll-delay}")
-    public void processPendingEvents() {
-        List<PaymentOutboxEvent> events = paymentOutboxRepository
-                .findByStatusInAndNextAttemptAtLessThanEqualOrderByCreatedAtAsc(
-                        List.of(OutboxStatus.PENDING),
-                        LocalDateTime.now(),
-                        PageRequest.of(0, outboxProperties.batchSize())
-                );
-
-        for (PaymentOutboxEvent event : events) {
-            if (Thread.currentThread().isInterrupted()) {
-                break;
-            }
-            self.processEvent(event.getId());
-        }
+    public PaymentOutboxWorker(PaymentOutboxRepository paymentOutboxRepository, PaymentRepository paymentRepository,
+                             PaymentKafkaProducer paymentKafkaProducer,
+                             OutboxProperties outboxProperties,
+                             PlatformTransactionManager transactionManager) {
+        super(paymentOutboxRepository, outboxProperties, transactionManager);
+        this.paymentRepository = paymentRepository;
+        this.paymentKafkaProducer = paymentKafkaProducer;
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void processEvent(UUID eventId) {
-        PaymentOutboxEvent event = paymentOutboxRepository.findByIdForUpdate(eventId).orElse(null);
-        if (event == null || event.getStatus() == OutboxStatus.PROCESSED) {
-            return;
-        }
-
-        try {
-            event.setStatus(OutboxStatus.PROCESSING);
-            paymentOutboxRepository.save(event);
-
-            UUID paymentId = UUID.fromString(event.getPayload());
-            Payment payment = paymentRepository.findById(paymentId).orElseThrow();
-            paymentKafkaProducer.sendPaymentCompleted(payment).get(outboxProperties.publishTimeout().toMillis(), TimeUnit.MILLISECONDS);
-
-            event.setStatus(OutboxStatus.PROCESSED);
-            event.setProcessedAt(LocalDateTime.now());
-            event.setLastError(null);
-            paymentOutboxRepository.save(event);
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            recordFailure(event, eventId, ex);
-        } catch (ExecutionException | TimeoutException | RuntimeException ex) {
-            recordFailure(event, eventId, ex);
-        }
-    }
-
-    private void recordFailure(PaymentOutboxEvent event, UUID eventId, Exception ex) {
-        int newAttempt = event.getAttemptCount() + 1;
-        event.setAttemptCount(newAttempt);
-        event.setLastError(ex.getMessage());
-        event.setNextAttemptAt(LocalDateTime.now().plusSeconds(Math.min(300, newAttempt * 10L)));
-        event.setStatus(newAttempt >= event.getMaxAttempts() ? OutboxStatus.FAILED : OutboxStatus.PENDING);
-        paymentOutboxRepository.save(event);
-        log.error("Payment outbox processing failed for event {}", eventId, ex);
+    @Override
+    protected CompletableFuture<?> publish(PaymentOutboxEvent event) {
+        Payment payment = paymentRepository.findById(UUID.fromString(event.getPayload())).orElseThrow();
+        return paymentKafkaProducer.sendPaymentCompleted(payment);
     }
 }

@@ -2,14 +2,13 @@ package com.serhat.secondhand.moderation;
 
 import com.serhat.secondhand.cart.repository.CartRepository;
 import com.serhat.secondhand.chat.application.ChatAuthorizationService;
+import com.serhat.secondhand.chat.application.ChatMessageService;
+import com.serhat.secondhand.chat.application.ChatMessagingPolicy;
 import com.serhat.secondhand.chat.application.ChatRoomUpdater;
-import com.serhat.secondhand.chat.application.ChatService;
 import com.serhat.secondhand.chat.dto.ChatMessageDto;
-import com.serhat.secondhand.chat.enricher.ChatRoomEnricher;
 import com.serhat.secondhand.chat.mapper.ChatMessageMapper;
-import com.serhat.secondhand.chat.mapper.ChatRoomMapper;
 import com.serhat.secondhand.chat.notification.ChatNotificationService;
-import com.serhat.secondhand.chat.repository.ChatRoomRepository;
+import com.serhat.secondhand.chat.repository.ChatRoomHideRepository;
 import com.serhat.secondhand.chat.repository.MessageRepository;
 import com.serhat.secondhand.checkout.application.CheckoutOrchestrator;
 import com.serhat.secondhand.checkout.application.CheckoutPricingContextFactory;
@@ -26,7 +25,6 @@ import com.serhat.secondhand.listing.application.common.ListingQueryService;
 import com.serhat.secondhand.listing.application.common.ListingValidationService;
 import com.serhat.secondhand.listing.application.common.PriceHistoryService;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
-import com.serhat.secondhand.offer.application.IOfferService;
 import com.serhat.secondhand.offer.application.OfferService;
 import com.serhat.secondhand.offer.application.OfferStockHoldService;
 import com.serhat.secondhand.offer.config.OfferConfigProperties;
@@ -40,8 +38,8 @@ import com.serhat.secondhand.order.application.OrderCreationService;
 import com.serhat.secondhand.order.dto.CheckoutRequest;
 import com.serhat.secondhand.order.mapper.OrderMapper;
 import com.serhat.secondhand.order.repository.OrderRepository;
-import com.serhat.secondhand.payment.application.OrderPaymentService;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.checkout.application.OrderPaymentService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.application.UserRestrictionService;
 import com.serhat.secondhand.user.domain.entity.enums.RestrictedAction;
 import com.serhat.secondhand.user.util.RestrictionErrorCodes;
@@ -49,7 +47,6 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -74,7 +71,7 @@ class RestrictionGuardsTest {
     void offersCannotBeMadeOrCountered() {
         restricted(RestrictedAction.MAKE_OFFER, RestrictionErrorCodes.ACCOUNT_RESTRICTED_OFFER);
         OfferRepository offers = mock(OfferRepository.class);
-        IUserService users = mock(IUserService.class);
+        UserService users = mock(UserService.class);
         OfferService service = new OfferService(offers, mock(ListingQueryService.class), users,
                 mock(OfferEmailNotificationService.class), mock(OfferValidator.class), mock(OfferMapper.class),
                 new OfferStockHoldService(mock(InventoryRedisReservationService.class)), new OfferConfigProperties(),
@@ -82,8 +79,6 @@ class RestrictionGuardsTest {
 
         assertThat(service.create(USER, new CreateOfferRequest()).getErrorCode()).isEqualTo("ACCOUNT_RESTRICTED_OFFER");
         assertThat(service.counter(USER, UUID.randomUUID(), new CounterOfferRequest()).getErrorCode())
-                .isEqualTo("ACCOUNT_RESTRICTED_OFFER");
-        assertThat(service.createSellerOffer(USER, 2L, UUID.randomUUID(), BigDecimal.TEN, 24).getErrorCode())
                 .isEqualTo("ACCOUNT_RESTRICTED_OFFER");
         verifyNoInteractions(offers, users);
     }
@@ -94,7 +89,7 @@ class RestrictionGuardsTest {
         CheckoutPricingContextFactory pricing = mock(CheckoutPricingContextFactory.class);
         CheckoutOrchestrator orchestrator = new CheckoutOrchestrator(mock(CartRepository.class),
                 mock(OrderCreationService.class), mock(OrderPaymentService.class), mock(OrderRepository.class),
-                mock(OrderMapper.class), mock(CouponService.class), mock(IOfferService.class), mock(EscrowService.class),
+                mock(OrderMapper.class), mock(CouponService.class), mock(OfferService.class), mock(EscrowService.class),
                 pricing, mock(CheckoutStockReservationService.class), mock(ApplicationEventPublisher.class), restrictions, mock(com.serhat.secondhand.user.application.UserBlockService.class));
         CartRepository carts = mock(CartRepository.class);
         CheckoutStockReservationService reservation = new CheckoutStockReservationService(
@@ -124,12 +119,9 @@ class RestrictionGuardsTest {
         restricted(RestrictedAction.SEND_MESSAGE, RestrictionErrorCodes.ACCOUNT_RESTRICTED_CHAT);
         MessageRepository messages = mock(MessageRepository.class);
         ChatAuthorizationService authorization = mock(ChatAuthorizationService.class);
-        ChatService chat = new ChatService(restrictions, mock(ChatRoomRepository.class), messages,
-                mock(ListingRepository.class), mock(IUserService.class), new ChatRoomMapper(),
-                mock(ChatMessageMapper.class), mock(ChatRoomEnricher.class), mock(ChatNotificationService.class),
-                mock(ChatRoomUpdater.class), authorization, mock(IOfferService.class), mock(OfferRepository.class),
-                mock(com.serhat.secondhand.user.application.UserBlockService.class),
-                mock(com.serhat.secondhand.chat.repository.ChatRoomHideRepository.class));
+        ChatMessageService chat = new ChatMessageService(restrictions, messages, mock(ChatRoomHideRepository.class),
+                mock(OfferRepository.class), mock(UserService.class), authorization, mock(ChatMessagingPolicy.class),
+                mock(ChatMessageMapper.class), mock(ChatRoomUpdater.class), mock(ChatNotificationService.class));
         ChatMessageDto dto = new ChatMessageDto();
         dto.setSenderId(USER);
         dto.setContent("hi");
@@ -142,7 +134,7 @@ class RestrictionGuardsTest {
     @SuppressWarnings("unchecked")
     void newListingsCannotBeCreated() {
         restricted(RestrictedAction.CREATE_LISTING, RestrictionErrorCodes.ACCOUNT_RESTRICTED_LISTING);
-        IUserService users = mock(IUserService.class);
+        UserService users = mock(UserService.class);
         com.serhat.secondhand.inventory.application.InventoryService inventory =
                 mock(com.serhat.secondhand.inventory.application.InventoryService.class);
         var service = (com.serhat.secondhand.listing.application.category.AbstractListingService<

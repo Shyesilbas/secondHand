@@ -4,6 +4,12 @@ import com.serhat.secondhand.listing.domain.entity.enums.base.Currency;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
 import com.serhat.secondhand.order.entity.OrderItem;
 import com.serhat.secondhand.order.entity.enums.OrderStatus;
+import com.serhat.secondhand.order.repository.projection.CategorySalesProjection;
+import com.serhat.secondhand.order.repository.projection.DailyRevenueProjection;
+import com.serhat.secondhand.order.repository.projection.DailySpendingProjection;
+import com.serhat.secondhand.order.repository.projection.OrderStatusCount;
+import com.serhat.secondhand.order.repository.projection.SellerSalesCount;
+import com.serhat.secondhand.order.repository.projection.TopListingRevenueRow;
 import com.serhat.secondhand.payment.entity.PaymentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -60,7 +66,8 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
     /** İlan yanıtında Great Seller rozeti: aynı kurallarla toplu satış sayısı. */
     @Query("""
-            SELECT oi.seller.id, COUNT(oi) FROM OrderItem oi
+            SELECT new com.serhat.secondhand.order.repository.projection.SellerSalesCount(oi.seller.id, COUNT(oi))
+            FROM OrderItem oi
             WHERE oi.seller.id IN :sellerIds
               AND oi.order.paymentStatus = :completed
               AND oi.order.status <> :cancelled
@@ -71,7 +78,7 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
               AND oi.currency = :currency
             GROUP BY oi.seller.id
             """)
-    List<Object[]> countGreatSellerEligibleSalesBySellerIds(
+    List<SellerSalesCount> countGreatSellerEligibleSalesBySellerIds(
             @Param("sellerIds") Collection<Long> sellerIds,
             @Param("completed") PaymentStatus completed,
             @Param("cancelled") OrderStatus cancelled,
@@ -83,7 +90,7 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
     /** Aynı filtreler {@link #countGreatSellerEligibleSales} ile; liste için tek GROUP BY (N kez COUNT çalıştırmamak). */
     @Query("""
-            SELECT oi.seller.id, COUNT(oi)
+            SELECT new com.serhat.secondhand.order.repository.projection.SellerSalesCount(oi.seller.id, COUNT(oi))
             FROM OrderItem oi
             WHERE oi.order.paymentStatus = :completed
               AND oi.order.status <> :cancelled
@@ -96,7 +103,7 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
             HAVING COUNT(oi) >= :minSales
             ORDER BY COUNT(oi) DESC
             """)
-    List<Object[]> findSellerIdsWithGreatSellerEligibleSalesVolume(
+    List<SellerSalesCount> findSellerIdsWithGreatSellerEligibleSalesVolume(
             @Param("completed") PaymentStatus completed,
             @Param("cancelled") OrderStatus cancelled,
             @Param("refunded") OrderStatus refunded,
@@ -107,62 +114,74 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
             @Param("minSales") long minSales,
             Pageable pageable);
 
-    @Query("SELECT oi.listing.listingType, COUNT(DISTINCT oi.order) FROM OrderItem oi " +
-            "WHERE oi.listing.seller.id = :sellerId " +
-            "AND oi.order.createdAt BETWEEN :startDate AND :endDate " +
-            "GROUP BY oi.listing.listingType")
-    List<Object[]> countOrdersBySellerAndCategory(@Param("sellerId") Long sellerId,
-                                                  @Param("startDate") LocalDateTime startDate,
-                                                  @Param("endDate") LocalDateTime endDate);
 
+    // Seller dashboard. A sale counts as revenue when its order is paid and neither cancelled nor refunded.
 
-    @Query("SELECT COUNT(DISTINCT oi.listing) FROM OrderItem oi " +
-            "WHERE oi.listing.seller.id = :sellerId " +
-            "AND oi.order.paymentStatus = 'COMPLETED' " +
-            "AND oi.order.status != 'CANCELLED' " +
-            "AND oi.order.status != 'REFUNDED' " +
-            "AND oi.order.createdAt BETWEEN :startDate AND :endDate")
-    long countDistinctListingsSoldBySellerAndDateRange(@Param("sellerId") Long sellerId,
-                                                       @Param("startDate") LocalDateTime startDate,
-                                                       @Param("endDate") LocalDateTime endDate);
-
-    @Query("SELECT oi.order.status, COUNT(DISTINCT oi.order) FROM OrderItem oi " +
-            "WHERE oi.listing.seller.id = :sellerId " +
-            "AND oi.order.createdAt BETWEEN :startDate AND :endDate " +
-            "GROUP BY oi.order.status")
-    List<Object[]> countDistinctOrdersBySellerAndStatusGrouped(@Param("sellerId") Long sellerId,
-                                                               @Param("startDate") LocalDateTime startDate,
-                                                               @Param("endDate") LocalDateTime endDate);
-
-
-    @Query(value = "SELECT CAST(o.created_at AS DATE), SUM(oi.total_price) " +
-            "FROM order_items oi " +
-            "JOIN orders o ON oi.order_id = o.id " +
-            "JOIN listings l ON oi.listing_id = l.id " +
-            "WHERE l.seller_id = :sellerId " +
-            "AND o.payment_status = 'COMPLETED' " +
-            "AND o.status != 'CANCELLED' " +
-            "AND o.status != 'REFUNDED' " +
-            "AND o.created_at BETWEEN :startDate AND :endDate " +
-            "GROUP BY CAST(o.created_at AS DATE) " +
-            "ORDER BY CAST(o.created_at AS DATE)", nativeQuery = true)
-    List<Object[]> getDailyRevenueTrend(@Param("sellerId") Long sellerId,
-                                        @Param("startDate") LocalDateTime startDate,
-                                        @Param("endDate") LocalDateTime endDate);
-
-    // Buyer Dashboard Queries
-    @Query("SELECT oi.listing.listingType, SUM(oi.totalPrice) FROM OrderItem oi " +
-            "WHERE oi.order.user.id = :buyerId " +
-            "AND oi.order.paymentStatus = 'COMPLETED' " +
-            "AND oi.order.status != 'CANCELLED' " +
-            "AND oi.order.status != 'REFUNDED' " +
-            "AND oi.order.createdAt BETWEEN :startDate AND :endDate " +
-            "GROUP BY oi.listing.listingType")
-    List<Object[]> sumSpendingByBuyerAndCategory(@Param("buyerId") Long buyerId,
+    /**
+     * Rows of (day, revenue in the period, revenue in the previous period). The period sums are null on days
+     * without a sale in that period; an order placed exactly at {@code startDate} counts in both.
+     */
+    @Query(value = """
+            SELECT CAST(o.created_at AS DATE) AS orderDate,
+                   SUM(oi.total_price) FILTER (WHERE o.created_at BETWEEN :startDate AND :endDate) AS currentRevenue,
+                   SUM(oi.total_price) FILTER (WHERE o.created_at BETWEEN :previousStart AND :startDate) AS previousRevenue
+            FROM order_items oi
+            JOIN orders o ON oi.order_id = o.id
+            WHERE oi.seller_id = :sellerId
+              AND o.payment_status = 'COMPLETED'
+              AND o.status NOT IN ('CANCELLED', 'REFUNDED')
+              AND o.created_at BETWEEN :previousStart AND :endDate
+            GROUP BY CAST(o.created_at AS DATE)
+            ORDER BY CAST(o.created_at AS DATE)
+            """, nativeQuery = true)
+    List<DailyRevenueProjection> getDailyRevenue(@Param("sellerId") Long sellerId,
+                                                 @Param("previousStart") LocalDateTime previousStart,
                                                  @Param("startDate") LocalDateTime startDate,
                                                  @Param("endDate") LocalDateTime endDate);
 
-    @Query(value = "SELECT CAST(o.created_at AS DATE), SUM(oi.total_price) " +
+    /** Rows of (listing type, revenue, orders). Orders count in any state; revenue is null without a sale. */
+    @Query("""
+            SELECT new com.serhat.secondhand.order.repository.projection.CategorySalesProjection(
+                   oi.listingType,
+                   SUM(CASE WHEN o.paymentStatus = 'COMPLETED' AND o.status NOT IN ('CANCELLED', 'REFUNDED')
+                            THEN oi.totalPrice END),
+                   COUNT(DISTINCT o.id))
+            FROM OrderItem oi JOIN oi.order o
+            WHERE oi.seller.id = :sellerId AND o.createdAt BETWEEN :startDate AND :endDate
+            GROUP BY oi.listingType
+            """)
+    List<CategorySalesProjection> summarizeSellerSalesByCategory(@Param("sellerId") Long sellerId,
+                                                                 @Param("startDate") LocalDateTime startDate,
+                                                                 @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT new com.serhat.secondhand.order.repository.projection.OrderStatusCount(oi.order.status, COUNT(DISTINCT oi.order)) " +
+            "FROM OrderItem oi " +
+            "WHERE oi.listing.seller.id = :sellerId " +
+            "AND oi.order.createdAt BETWEEN :startDate AND :endDate " +
+            "GROUP BY oi.order.status")
+    List<OrderStatusCount> countDistinctOrdersBySellerAndStatusGrouped(@Param("sellerId") Long sellerId,
+                                                                       @Param("startDate") LocalDateTime startDate,
+                                                                       @Param("endDate") LocalDateTime endDate);
+
+
+    // Buyer dashboard
+
+    /** Rows of (listing type, spending, orders). Orders count in any state; spending is null without a paid order. */
+    @Query("""
+            SELECT new com.serhat.secondhand.order.repository.projection.CategorySalesProjection(
+                   l.listingType,
+                   SUM(CASE WHEN o.paymentStatus = 'COMPLETED' AND o.status NOT IN ('CANCELLED', 'REFUNDED')
+                            THEN oi.totalPrice END),
+                   COUNT(DISTINCT o.id))
+            FROM OrderItem oi JOIN oi.order o JOIN oi.listing l
+            WHERE o.user.id = :buyerId AND o.createdAt BETWEEN :startDate AND :endDate
+            GROUP BY l.listingType
+            """)
+    List<CategorySalesProjection> summarizeBuyerSpendingByCategory(@Param("buyerId") Long buyerId,
+                                                                   @Param("startDate") LocalDateTime startDate,
+                                                                   @Param("endDate") LocalDateTime endDate);
+
+    @Query(value = "SELECT CAST(o.created_at AS DATE) AS orderDate, SUM(oi.total_price) AS totalSpending " +
             "FROM order_items oi " +
             "JOIN orders o ON oi.order_id = o.id " +
             "WHERE o.user_id = :buyerId " +
@@ -172,40 +191,11 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
             "AND o.created_at BETWEEN :startDate AND :endDate " +
             "GROUP BY CAST(o.created_at AS DATE) " +
             "ORDER BY CAST(o.created_at AS DATE)", nativeQuery = true)
-    List<Object[]> getDailySpendingTrend(@Param("buyerId") Long buyerId,
-                                         @Param("startDate") LocalDateTime startDate,
-                                         @Param("endDate") LocalDateTime endDate);
+    List<DailySpendingProjection> getDailySpendingTrend(@Param("buyerId") Long buyerId,
+                                                        @Param("startDate") LocalDateTime startDate,
+                                                        @Param("endDate") LocalDateTime endDate);
 
-    @Query("SELECT oi.listing.listingType, COUNT(DISTINCT oi.order) FROM OrderItem oi " +
-            "WHERE oi.order.user.id = :buyerId " +
-            "AND oi.order.createdAt BETWEEN :startDate AND :endDate " +
-            "GROUP BY oi.listing.listingType")
-    List<Object[]> countOrdersByBuyerAndCategory(@Param("buyerId") Long buyerId,
-                                                 @Param("startDate") LocalDateTime startDate,
-                                                 @Param("endDate") LocalDateTime endDate);
-
-    @Query("SELECT SUM(oi.totalPrice) FROM OrderItem oi " +
-            "WHERE oi.seller.id = :sellerId " + 
-            "AND oi.order.paymentStatus = 'COMPLETED' " +
-            "AND oi.order.status != 'CANCELLED' " +
-            "AND oi.order.status != 'REFUNDED' " +
-            "AND oi.order.createdAt BETWEEN :startDate AND :endDate")
-    BigDecimal sumRevenueBySellerAndDateRange(@Param("sellerId") Long sellerId,
-                                              @Param("startDate") LocalDateTime startDate,
-                                              @Param("endDate") LocalDateTime endDate);
-
-    @Query("SELECT oi.listingType, SUM(oi.totalPrice) FROM OrderItem oi " +
-            "WHERE oi.seller.id = :sellerId " + 
-            "AND oi.order.paymentStatus = 'COMPLETED' " +
-            "AND oi.order.status != 'CANCELLED' " +
-            "AND oi.order.status != 'REFUNDED' " +
-            "AND oi.order.createdAt BETWEEN :startDate AND :endDate " +
-            "GROUP BY oi.listingType")
-    List<Object[]> sumRevenueBySellerAndCategory(@Param("sellerId") Long sellerId,
-                                                 @Param("startDate") LocalDateTime startDate,
-                                                 @Param("endDate") LocalDateTime endDate);
-
-    @Query("SELECT oi.listing.id, SUM(oi.totalPrice) as revenue, COUNT(DISTINCT oi.order) as orderCount " +
+    @Query("SELECT new com.serhat.secondhand.order.repository.projection.TopListingRevenueRow(oi.listing.id, SUM(oi.totalPrice), COUNT(DISTINCT oi.order)) " +
             "FROM OrderItem oi " +
             "WHERE oi.seller.id = :sellerId " +
             "AND oi.order.paymentStatus = 'COMPLETED' " +
@@ -213,10 +203,10 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
             "AND oi.order.status != 'REFUNDED' " +
             "AND oi.order.createdAt BETWEEN :startDate AND :endDate " +
             "GROUP BY oi.listing.id " +
-            "ORDER BY revenue DESC")
-    List<Object[]> findTopListingsByRevenue(@Param("sellerId") Long sellerId,
-                                            @Param("startDate") LocalDateTime startDate,
-                                            @Param("endDate") LocalDateTime endDate);
+            "ORDER BY SUM(oi.totalPrice) DESC")
+    List<TopListingRevenueRow> findTopListingsByRevenue(@Param("sellerId") Long sellerId,
+                                                        @Param("startDate") LocalDateTime startDate,
+                                                        @Param("endDate") LocalDateTime endDate);
 
 
 }

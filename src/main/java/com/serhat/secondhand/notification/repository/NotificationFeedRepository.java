@@ -8,9 +8,10 @@ import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
 import java.util.UUID;
+import com.serhat.secondhand.notification.entity.Notification;
 
 @org.springframework.stereotype.Repository
-public interface NotificationFeedRepository extends Repository<com.serhat.secondhand.notification.entity.Notification, UUID> {
+public interface NotificationFeedRepository extends Repository<Notification, UUID> {
 
     @Query(
             value = """

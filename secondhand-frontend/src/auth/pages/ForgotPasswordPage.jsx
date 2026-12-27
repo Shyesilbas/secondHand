@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -32,43 +33,45 @@ const ForgotPasswordPage = () => {
   const [passwords, setPasswords] = useState({ newPassword: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [isResending, setIsResending] = useState(false);
 
-  const requestCode = async () => {
-    await authService.forgotPassword(email.trim());
-    setCodeSent(true);
-  };
+  const requestCode = useMutation({
+    mutationFn: () => authService.forgotPassword(email.trim()),
+    onMutate: () => setSubmitError(''),
+    onSuccess: () => setCodeSent(true),
+    onError: (error) =>
+      setSubmitError(getErrorMessage(error, t('auth_reset_request_failed', 'Kod gönderilemedi. Tekrar dene.'))),
+  });
+  const resetPassword = useMutation({
+    gcTime: 0,
+    mutationFn: () => authService.resetPassword({ email: email.trim(), verificationCode: code, ...passwords }),
+    onMutate: () => setSubmitError(''),
+    onSuccess: () =>
+      navigate(ROUTES.LOGIN, {
+        replace: true,
+        state: { message: t('auth_reset_done', 'Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.') },
+      }),
+    onError: (error) =>
+      setSubmitError(
+        getErrorMessage(error, t('auth_reset_failed', 'Şifre güncellenemedi. Kodu kontrol edip tekrar dene.')),
+      ),
+  });
 
-  const handleRequest = async (e) => {
+  const handleRequest = (e) => {
     e.preventDefault();
-    if (!email.trim()) return setErrors({ email: t('auth_email_required', 'E-posta adresini gir.') });
-    if (!isValidEmail(email)) return setErrors({ email: t('auth_email_invalid', 'Geçerli bir e-posta adresi gir.') });
+    if (requestCode.isPending) return;
+    if (!email.trim()) {
+      setErrors({ email: t('auth_email_required', 'E-posta adresini gir.') });
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setErrors({ email: t('auth_email_invalid', 'Geçerli bir e-posta adresi gir.') });
+      return;
+    }
     setErrors({});
-    setSubmitError('');
-    setIsLoading(true);
-    try {
-      await requestCode();
-    } catch (error) {
-      setSubmitError(getErrorMessage(error, t('auth_reset_request_failed', 'Kod gönderilemedi. Lütfen tekrar dene.')));
-    } finally {
-      setIsLoading(false);
-    }
+    requestCode.mutate();
   };
 
-  const handleResend = async () => {
-    setIsResending(true);
-    setSubmitError('');
-    try {
-      await requestCode();
-    } catch (error) {
-      setSubmitError(getErrorMessage(error, t('auth_reset_request_failed', 'Kod gönderilemedi. Lütfen tekrar dene.')));
-    } finally {
-      setIsResending(false);
-    }
-  };
-
-  const handleReset = async (e) => {
+  const handleReset = (e) => {
     e.preventDefault();
     const next = {};
     if (code.length !== OTP_CODE_LENGTH) next.code = t('auth_code_incomplete', 'E-postandaki 6 haneli kodu gir.');
@@ -79,23 +82,8 @@ const ForgotPasswordPage = () => {
     else if (passwords.newPassword !== passwords.confirmPassword)
       next.confirmPassword = t('auth_password_mismatch', 'Şifreler eşleşmiyor.');
     setErrors(next);
-    if (Object.keys(next).length > 0) return;
-
-    setSubmitError('');
-    setIsLoading(true);
-    try {
-      await authService.resetPassword({ email: email.trim(), verificationCode: code, ...passwords });
-      navigate(ROUTES.LOGIN, {
-        replace: true,
-        state: { message: t('auth_reset_done', 'Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.') },
-      });
-    } catch (error) {
-      setSubmitError(
-        getErrorMessage(error, t('auth_reset_failed', 'Şifre güncellenemedi. Kodu kontrol edip tekrar dene.')),
-      );
-    } finally {
-      setIsLoading(false);
-    }
+    if (Object.keys(next).length > 0 || resetPassword.isPending) return;
+    resetPassword.mutate();
   };
 
   const setPassword = (e) => {
@@ -138,8 +126,8 @@ const ForgotPasswordPage = () => {
             autoComplete="email"
             autoFocus
           />
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            <SubmitLabel loading={isLoading} loadingText={t('auth_sending', 'Gönderiliyor…')}>
+          <Button type="submit" className="w-full" disabled={requestCode.isPending}>
+            <SubmitLabel loading={requestCode.isPending} loadingText={t('auth_sending', 'Gönderiliyor…')}>
               {t('auth_send_code', 'Kod gönder')}
             </SubmitLabel>
           </Button>
@@ -184,14 +172,14 @@ const ForgotPasswordPage = () => {
             }}
             dataSlotPrefix="reset"
           />
-          {errors.code && <p className="mt-1.5 text-xs text-status-error-text">{errors.code}</p>}
+          {errors.code && <p className="mt-1.5 text-sm text-status-error-text">{errors.code}</p>}
           <button
             type="button"
-            onClick={handleResend}
-            disabled={isResending}
+            onClick={() => requestCode.mutate()}
+            disabled={requestCode.isPending}
             className="mt-2 text-sm text-text-secondary underline hover:text-text-primary disabled:no-underline disabled:opacity-50"
           >
-            {isResending ? t('auth_sending', 'Gönderiliyor…') : t('auth_resend_code', 'Kodu tekrar gönder')}
+            {requestCode.isPending ? t('auth_sending', 'Gönderiliyor…') : t('auth_resend_code', 'Kodu tekrar gönder')}
           </button>
         </div>
 
@@ -217,8 +205,8 @@ const ForgotPasswordPage = () => {
           autoComplete="new-password"
         />
 
-        <Button type="submit" className="w-full" disabled={isLoading}>
-          <SubmitLabel loading={isLoading} loadingText={t('auth_saving', 'Kaydediliyor…')}>
+        <Button type="submit" className="w-full" disabled={resetPassword.isPending}>
+          <SubmitLabel loading={resetPassword.isPending} loadingText={t('auth_saving', 'Kaydediliyor…')}>
             {t('auth_save_password', 'Şifreyi güncelle')}
           </SubmitLabel>
         </Button>

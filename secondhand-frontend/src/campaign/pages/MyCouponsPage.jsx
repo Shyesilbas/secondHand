@@ -78,7 +78,7 @@ const MyCouponsPage = () => {
     onError: (e) =>
       showError(
         t('campaign_delete_failed', 'Silinemedi'),
-        getErrorMessage(e, t('campaign_delete_failed_text', 'Kampanya silinemedi. Lütfen tekrar dene.')),
+        getErrorMessage(e, t('campaign_delete_failed_text', 'Kampanya silinemedi. Tekrar dene.')),
       ),
   });
 

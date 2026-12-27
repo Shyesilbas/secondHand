@@ -17,6 +17,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "books_listings",
@@ -27,7 +28,7 @@ import lombok.experimental.SuperBuilder;
 @Getter @Setter
 @NoArgsConstructor
 @SuperBuilder
-@org.hibernate.annotations.BatchSize(size = 20)
+@BatchSize(size = 20)
 public class BooksListing extends Listing {
 
     private String author;

@@ -1,6 +1,7 @@
 package com.serhat.secondhand.payment;
 
 import com.serhat.secondhand.payment.application.PaymentStatsCacheEvictor;
+import com.serhat.secondhand.payment.application.PaymentTransactionExecutor;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.payment.application.PaymentPreCheckService;
 import com.serhat.secondhand.payment.application.PaymentProcessor;
@@ -18,7 +19,6 @@ import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -50,14 +50,15 @@ class PaymentProcessorTest {
 
     @BeforeEach
     void setUp() {
-        processor = new PaymentProcessor(List.of(provider), paymentRepository, paymentMapper,
-                idempotencyHelper, preCheck, outbox, redisIdempotency, statsCacheEvictor);
-        ReflectionTestUtils.setField(processor, "self", processor);
+        PaymentTransactionExecutor transactionExecutor = new PaymentTransactionExecutor(
+                List.of(provider), paymentRepository, paymentMapper, preCheck, outbox, statsCacheEvictor);
+        processor = new PaymentProcessor(paymentRepository, paymentMapper,
+                idempotencyHelper, redisIdempotency, transactionExecutor);
         when(idempotencyHelper.withIdempotencyKey(request, "k1")).thenReturn(request);
         when(redisIdempotency.claim(eq("k1"), anyString()))
                 .thenReturn(PaymentRedisIdempotencyService.ClaimResult.ACQUIRED);
 
-        when(paymentRepository.findByIdempotencyKeyAndFromUserId("k1", 1L)).thenReturn(Optional.empty());
+        when(paymentRepository.findSuccessfulByIdempotencyKey("k1", 1L)).thenReturn(Optional.empty());
         when(preCheck.preCheck(1L, request))
                 .thenReturn(Result.success(new PaymentPreCheckService.PreCheckContext(from, to)));
         when(provider.supports("EWALLET")).thenReturn(true);
@@ -143,5 +144,16 @@ class PaymentProcessorTest {
             TransactionSynchronizationManager.setActualTransactionActive(false);
             TransactionSynchronizationManager.clearSynchronization();
         }
+    }
+
+    @Test
+    void repeatedKeyReturnsThePaymentWithoutCharging() {
+        Payment paid = Payment.builder().amount(BigDecimal.TEN).providerName("EWALLET").fromUser(from).build();
+        from.setId(1L);
+        when(paymentRepository.findSuccessfulByIdempotencyKey("k1", 1L)).thenReturn(Optional.of(paid));
+
+        assertThat(processor.executePaymentWithTransaction(1L, request).isSuccess()).isTrue();
+
+        verify(provider, never()).process(any(), any(), any(), any(), any());
     }
 }

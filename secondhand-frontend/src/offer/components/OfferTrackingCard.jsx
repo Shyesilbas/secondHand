@@ -60,7 +60,7 @@ const OfferTrackingCard = ({
         onClick={() => o.listingId && onOpenListing?.(o.listingId)}
         disabled={!o.listingId}
         aria-label={title}
-        className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-default sm:h-24 sm:w-24"
+        className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary-200 focus-ring disabled:cursor-default sm:h-24 sm:w-24"
       >
         {o.listingImageUrl ? (
           <img
@@ -86,7 +86,7 @@ const OfferTrackingCard = ({
             <button
               type="button"
               onClick={() => onOpenListing(o.listingId)}
-              className="line-clamp-2 rounded-sm text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="line-clamp-2 rounded-sm text-left hover:underline focus-ring"
             >
               {title}
             </button>

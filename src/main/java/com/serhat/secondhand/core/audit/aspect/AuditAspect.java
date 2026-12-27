@@ -1,6 +1,10 @@
 package com.serhat.secondhand.core.audit.aspect;
 
+import com.serhat.secondhand.auth.domain.dto.request.LoginRequest;
 import com.serhat.secondhand.core.audit.service.AuditLogService;
+import com.serhat.secondhand.core.result.Result;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
+import com.serhat.secondhand.user.domain.entity.User;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,125 +17,96 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-
+/**
+ * Writes login, logout and password changes to the audit log. A call fails either by throwing or by
+ * returning a {@link Result} error; both are recorded as failures.
+ */
 @Aspect
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class AuditAspect {
 
+    private static final String UNKNOWN = "unknown";
+
     private final AuditLogService auditLogService;
+
+    private record Client(String ipAddress, String userAgent) {}
+
+    private record Actor(String email, Long userId) {}
 
     @Around("execution(* com.serhat.secondhand.auth.application.LoginService.login(..))")
     public Object auditLogin(ProceedingJoinPoint joinPoint) throws Throwable {
-        Object[] args = joinPoint.getArgs();
-        String userEmail = null;
-        String ipAddress = "unknown";
-        String userAgent = "unknown";
+        String email = joinPoint.getArgs()[0] instanceof LoginRequest request ? request.email() : null;
+        Client client = currentClient();
+        String error = null;
         boolean success = false;
-        String errorMessage = null;
-
         try {
-                        if (args.length > 0 && args[0] != null) {
-                Object loginRequest = args[0];
-                userEmail = (String) loginRequest.getClass().getMethod("email").invoke(loginRequest);
-            }
-
-                        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if (attributes != null) {
-                HttpServletRequest request = attributes.getRequest();
-                ipAddress = auditLogService.getClientIpAddress(request);
-                userAgent = auditLogService.getClientUserAgent(request);
-            }
-
-                        Object result = joinPoint.proceed();
+            Object result = joinPoint.proceed();
             success = true;
-            
-            log.info("Login successful for user: {} from IP: {}", userEmail, ipAddress);
             return result;
-
         } catch (Exception e) {
-            success = false;
-            errorMessage = e.getMessage();
-            log.warn("Login failed for user: {} from IP: {} - Error: {}", userEmail, ipAddress, errorMessage);
+            error = e.getMessage();
             throw e;
         } finally {
-                        auditLogService.logLogin(userEmail, ipAddress, userAgent, success, errorMessage);
+            auditLogService.logLogin(email, client.ipAddress(), client.userAgent(), success, error);
         }
     }
 
     @Around("execution(* com.serhat.secondhand.auth.application.LoginService.logout(..))")
     public Object auditLogout(ProceedingJoinPoint joinPoint) throws Throwable {
-        String userEmail = null;
-        Long userId = null;
-        String ipAddress = "unknown";
-        String userAgent = "unknown";
-
+        Actor actor = currentActor();
+        Client client = currentClient();
         try {
-                        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication != null) {
-                userEmail = authentication.getName();
-                                if (authentication.getPrincipal() instanceof org.springframework.security.core.userdetails.UserDetails) {
-                                                        }
-            }
-
-                        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if (attributes != null) {
-                HttpServletRequest request = attributes.getRequest();
-                ipAddress = auditLogService.getClientIpAddress(request);
-                userAgent = auditLogService.getClientUserAgent(request);
-            }
-
-                        Object result = joinPoint.proceed();
-            
-            log.info("Logout successful for user: {} from IP: {}", userEmail, ipAddress);
-            return result;
-
-        } catch (Exception e) {
-            log.error("Logout failed for user: {} from IP: {} - Error: {}", userEmail, ipAddress, e.getMessage());
-            throw e;
+            return joinPoint.proceed();
         } finally {
-                        auditLogService.logLogout(userEmail, userId, ipAddress, userAgent);
+            auditLogService.logLogout(actor.email(), actor.userId(), client.ipAddress(), client.userAgent());
         }
     }
 
     @Around("execution(* com.serhat.secondhand.auth.application.PasswordService.changePassword(..))")
     public Object auditPasswordChange(ProceedingJoinPoint joinPoint) throws Throwable {
-        String userEmail = null;
-        Long userId = null;
-        String ipAddress = "unknown";
-        String userAgent = "unknown";
+        Actor actor = currentActor();
+        Client client = currentClient();
+        String error = null;
         boolean success = false;
-        String errorMessage = null;
-
         try {
-                        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication != null) {
-                userEmail = authentication.getName();
-                                if (authentication.getPrincipal() instanceof org.springframework.security.core.userdetails.UserDetails) {
-                                                        }
+            Object result = joinPoint.proceed();
+            if (result instanceof Result<?> outcome && outcome.isError()) {
+                error = outcome.getMessage();
+            } else {
+                success = true;
             }
-
-                        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if (attributes != null) {
-                HttpServletRequest request = attributes.getRequest();
-                ipAddress = auditLogService.getClientIpAddress(request);
-                userAgent = auditLogService.getClientUserAgent(request);
-            }
-
-                        Object result = joinPoint.proceed();
-            success = true;
-            
-            log.info("Password change successful for user: {} from IP: {}", userEmail, ipAddress);
             return result;
-
         } catch (Exception e) {
-            success = false;
-            errorMessage = e.getMessage();
-            log.warn("Password change failed for user: {} from IP: {} - Error: {}", userEmail, ipAddress, errorMessage);
+            error = e.getMessage();
             throw e;
         } finally {
-                        auditLogService.logPasswordChange(userEmail, userId, ipAddress, userAgent, success, errorMessage);
+            auditLogService.logPasswordChange(actor.email(), actor.userId(),
+                    client.ipAddress(), client.userAgent(), success, error);
         }
+    }
+
+    private Actor currentActor() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            return new Actor(null, null);
+        }
+        Object principal = authentication.getPrincipal();
+        Long userId = null;
+        if (principal instanceof AuthenticatedUser authUser) {
+            userId = authUser.id();
+        } else if (principal instanceof User user) {
+            userId = user.getId();
+        }
+        return new Actor(authentication.getName(), userId);
+    }
+
+    private Client currentClient() {
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
+            HttpServletRequest request = attributes.getRequest();
+            return new Client(auditLogService.getClientIpAddress(request), auditLogService.getClientUserAgent(request));
+        }
+        return new Client(UNKNOWN, UNKNOWN);
     }
 }

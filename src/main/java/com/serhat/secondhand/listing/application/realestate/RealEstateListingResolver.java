@@ -37,7 +37,7 @@ public class RealEstateListingResolver {
         }
 
         Result<BuildingCondition> condition = buildingCondition(buildingCondition);
-        if (condition.isError()) return Result.error(condition.getMessage(), condition.getErrorCode());
+        if (condition.isError()) return condition.propagateError();
 
         return Result.success(new RealEstateResolution(adType, realEstateType, heatingType, ownerType, condition.getData()));
     }
@@ -74,7 +74,7 @@ public class RealEstateListingResolver {
 
         if (buildingCondition != null) {
             Result<BuildingCondition> condition = buildingCondition(buildingCondition.orElse(null));
-            if (condition.isError()) return Result.error(condition.getMessage(), condition.getErrorCode());
+            if (condition.isError()) return condition.propagateError();
             listing.setBuildingCondition(condition.getData());
         }
 

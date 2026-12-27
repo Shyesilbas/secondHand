@@ -2,14 +2,16 @@ package com.serhat.secondhand.showcase.application;
 
 import com.serhat.secondhand.core.config.ShowcaseConfig;
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.ewallet.dto.BalanceCheckDto;
 import com.serhat.secondhand.listing.application.common.ListingQueryService;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.util.ListingErrorCodes;
 import com.serhat.secondhand.payment.application.PaymentProcessor;
 import com.serhat.secondhand.payment.application.PaymentRequestFactory;
+import com.serhat.secondhand.payment.dto.PaymentDto;
 import com.serhat.secondhand.payment.dto.PaymentRequest;
+import com.serhat.secondhand.payment.util.PaymentErrorCodes;
 import com.serhat.secondhand.showcase.Showcase;
 import com.serhat.secondhand.showcase.ShowcaseErrorCodes;
 import com.serhat.secondhand.showcase.ShowcaseMapper;
@@ -20,7 +22,7 @@ import com.serhat.secondhand.showcase.dto.ShowcasePricingDto;
 import com.serhat.secondhand.showcase.dto.ShowcaseQuoteDto;
 import com.serhat.secondhand.showcase.repository.ShowcaseRepository;
 import com.serhat.secondhand.showcase.validator.ShowcaseValidator;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.application.PlanValidator;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
@@ -35,38 +37,45 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import com.serhat.secondhand.core.dto.CachedPage;
+import com.serhat.secondhand.user.application.UserBlockService;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.PageImpl;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 @Slf4j
-public class ShowcaseService implements IShowcaseService {
+public class ShowcaseService {
 
     private final ShowcaseConfig showcaseConfig;
     private final ShowcaseRepository showcaseRepository;
     private final ShowcaseMapper showcaseMapper;
     private final ListingQueryService listingService;
     private final PaymentProcessor paymentProcessor;
-    private final IUserService userService;
+    private final UserService userService;
     private final ShowcaseValidator showcaseValidator;
     private final PaymentRequestFactory paymentRequestFactory;
     private final PlanValidator planValidator;
-    private final ShowcaseRedisManagerService showcaseRedisManagerService;
     private final ShowcasePricingCalculator showcasePricingCalculator;
-    private final IEWalletService eWalletService;
-    private final com.serhat.secondhand.user.application.UserBlockService userBlockService;
+    private final EWalletService eWalletService;
+    private final UserBlockService userBlockService;
 
     private <T> Result<T> validateShowcaseDays(int days) {
         Result<Void> validationResult = showcaseValidator.validateDaysCount(days);
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
         return null;
     }
 
-    @Override
-    @org.springframework.cache.annotation.CacheEvict(value = "showcase:active:public", allEntries = true)
+    @CacheEvict(value = "showcase:active:public", allEntries = true)
     public Result<ShowcaseDto> createShowcase(Long userId, ShowcasePaymentRequest request) {
         log.info("Creating showcase for user ID: {} and listing ID: {}", userId, request.listingId());
 
@@ -74,10 +83,16 @@ public class ShowcaseService implements IShowcaseService {
         Result<ShowcaseDto> daysError = validateShowcaseDays(request.days());
         if (daysError != null) return daysError;
 
+        // A repeated request (its first answer was lost) must neither charge nor create a second time.
+        Optional<PaymentDto> earlierPayment = paymentProcessor.findCompletedPayment(userId, request.idempotencyKey());
+        if (earlierPayment.isPresent()) {
+            return replayCreate(earlierPayment.get(), userId, request);
+        }
+
         // 2. Resolve User & Listing
         var userResult = userService.findById(userId);
         if (userResult.isError()) {
-            return Result.error(userResult.getMessage(), userResult.getErrorCode());
+            return userResult.propagateError();
         }
         User user = userResult.getData();
 
@@ -89,12 +104,26 @@ public class ShowcaseService implements IShowcaseService {
                 .orElseGet(() -> Result.error("Listing not found", ListingErrorCodes.LISTING_NOT_FOUND.toString()));
     }
 
+    private Result<ShowcaseDto> replayCreate(PaymentDto payment, Long userId, ShowcasePaymentRequest request) {
+        return showcaseRepository.findByUserIdAndStatusWithListing(userId, ShowcaseStatus.ACTIVE).stream()
+                .filter(showcase -> isChargeFor(payment, showcase.getListing(), request))
+                .findFirst()
+                .map(showcase -> Result.success(showcaseMapper.toDto(showcase)))
+                .orElseGet(() -> Result.error(PaymentErrorCodes.IDEMPOTENCY_KEY_CONFLICT));
+    }
+
+    private boolean isChargeFor(PaymentDto payment, Listing listing, ShowcasePaymentRequest request) {
+        return listing.getId().equals(request.listingId())
+                && listing.getId().equals(payment.listingId())
+                && payment.amount().compareTo(showcasePricingCalculator.totalCost(request.days())) == 0;
+    }
+
     private Result<ShowcaseDto> createShowcaseInternal(ShowcasePaymentRequest request, User user, Listing listing,
             Long userId) {
         boolean alreadyShowcased = showcaseRepository.existsByListingIdAndEndDateAfter(listing.getId(), LocalDateTime.now());
         Result<Void> eligibility = showcaseValidator.validateCanShowcase(listing, userId, alreadyShowcased);
         if (eligibility.isError()) {
-            return Result.error(eligibility.getMessage(), eligibility.getErrorCode());
+            return eligibility.propagateError();
         }
 
         // Pricing Calculation
@@ -117,27 +146,24 @@ public class ShowcaseService implements IShowcaseService {
         Showcase showcase = showcaseMapper.fromCreateRequest(request, user, listing, showcaseDailyCost, totalCost,
                 startDate, endDate);
         Showcase saved = showcaseRepository.save(showcase);
-        showcaseRedisManagerService.registerActiveShowcase(saved.getId(), listing.getId(), endDate);
         // Map inside @Transactional while the Hibernate session is open so lazy listing associations initialize safely.
         return Result.success(showcaseMapper.toDto(saved));
     }
 
-    @Override
-    @org.springframework.cache.annotation.Cacheable(
+    @Cacheable(
             value = "showcase:active:public",
             key = "#page + ':' + #size"
     )
     @Transactional(readOnly = true)
-    public com.serhat.secondhand.core.dto.CachedPage<ShowcaseDto> getCachedPublicActiveShowcases(int page, int size) {
-        return com.serhat.secondhand.core.dto.CachedPage.from(getActiveShowcases(page, size, null));
+    public CachedPage<ShowcaseDto> getCachedPublicActiveShowcases(int page, int size) {
+        return CachedPage.from(getActiveShowcases(page, size, null));
     }
 
-    @Override
     @Transactional(readOnly = true)
     public Page<ShowcaseDto> getActiveShowcases(int page, int size, Long viewerId) {
         log.info("Fetching active showcases from database | page={}, size={}", page, size);
         Pageable pageable = PageRequests.of(page, size);
-        java.util.Set<Long> hidden = new java.util.HashSet<>(userBlockService.getMutuallyHiddenUserIds(viewerId));
+        Set<Long> hidden = new HashSet<>(userBlockService.getMutuallyHiddenUserIds(viewerId));
         Page<Showcase> activeShowcases;
         if (hidden.isEmpty()) {
             activeShowcases = showcaseRepository.findActiveShowcasesPage(ShowcaseStatus.ACTIVE,
@@ -158,10 +184,9 @@ public class ShowcaseService implements IShowcaseService {
                     dtoList.size() - safeDtoList.size());
         }
 
-        return new org.springframework.data.domain.PageImpl<>(safeDtoList, pageable, activeShowcases.getTotalElements());
+        return new PageImpl<>(safeDtoList, pageable, activeShowcases.getTotalElements());
     }
 
-    @Override
     @Transactional(readOnly = true)
     public List<ShowcaseDto> getUserShowcases(Long userId) {
         List<Showcase> activeShowcases = showcaseRepository.findByUserIdAndStatusWithListing(userId,
@@ -169,13 +194,12 @@ public class ShowcaseService implements IShowcaseService {
         return showcaseMapper.toDtos(activeShowcases, userId);
     }
 
-    @Override
-    @org.springframework.cache.annotation.CacheEvict(value = "showcase:active:public", allEntries = true)
+    @CacheEvict(value = "showcase:active:public", allEntries = true)
     public Result<Void> extendShowcase(Long userId, UUID showcaseId, ShowcasePaymentRequest request) {
         Result<Void> daysError = validateShowcaseDays(request.days());
         if (daysError != null) return daysError;
 
-        return showcaseRepository.findById(showcaseId)
+        return showcaseRepository.findByIdWithLock(showcaseId)
                 .map(showcase -> performExtension(showcase, userId, request))
                 .orElseGet(() -> Result.error(ShowcaseErrorCodes.SHOWCASE_NOT_FOUND));
     }
@@ -185,9 +209,17 @@ public class ShowcaseService implements IShowcaseService {
             return Result.error(ListingErrorCodes.NOT_LISTING_OWNER);
         }
 
+        // The payment and the new end date commit together, so a paid key means the days were already added.
+        Optional<PaymentDto> earlierPayment = paymentProcessor.findCompletedPayment(userId, request.idempotencyKey());
+        if (earlierPayment.isPresent()) {
+            return isChargeFor(earlierPayment.get(), showcase.getListing(), request)
+                    ? Result.success()
+                    : Result.error(PaymentErrorCodes.IDEMPOTENCY_KEY_CONFLICT);
+        }
+
         Result<Void> validationResult = showcaseValidator.validateIsActive(showcase);
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
 
         // Pricing Calculation for extension
@@ -209,13 +241,11 @@ public class ShowcaseService implements IShowcaseService {
         showcase.setTotalCost(showcase.getTotalCost().add(additionalCost));
 
         showcaseRepository.save(showcase);
-        showcaseRedisManagerService.registerActiveShowcase(showcase.getId(), showcase.getListing().getId(), newEndDate);
         log.info("Successfully extended showcase {} by {} days for user {}", showcase.getId(), request.days(), userId);
         return Result.success();
     }
 
-    @Override
-    @org.springframework.cache.annotation.CacheEvict(value = "showcase:active:public", allEntries = true)
+    @CacheEvict(value = "showcase:active:public", allEntries = true)
     public Result<Void> cancelShowcase(Long userId, UUID showcaseId) {
         return showcaseRepository.findById(showcaseId)
                 .map(showcase -> {
@@ -224,15 +254,13 @@ public class ShowcaseService implements IShowcaseService {
                     }
                     showcase.setStatus(ShowcaseStatus.CANCELLED);
                     showcaseRepository.save(showcase);
-                    showcaseRedisManagerService.removeShowcase(showcase.getListing().getId());
                     return Result.<Void>success();
                 })
                 .orElseGet(() -> Result.error(ShowcaseErrorCodes.SHOWCASE_NOT_FOUND));
     }
 
-    @Override
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = "showcase:active:public", allEntries = true)
+    @CacheEvict(value = "showcase:active:public", allEntries = true)
     public void expireShowcases() {
         List<Showcase> expiredShowcases = showcaseRepository.findByStatusAndEndDateLessThanEqual(
                 ShowcaseStatus.ACTIVE, LocalDateTime.now());
@@ -241,7 +269,6 @@ public class ShowcaseService implements IShowcaseService {
         showcaseRepository.saveAll(expiredShowcases);
     }
 
-    @Override
     public ShowcasePricingDto getShowcasePricingConfig() {
         log.info("Getting showcase pricing configuration");
         return showcaseMapper.toPricingDto(
@@ -251,13 +278,12 @@ public class ShowcaseService implements IShowcaseService {
                 showcasePricingCalculator.maxDays());
     }
 
-    @Override
     @Transactional(readOnly = true)
     public Result<List<ShowcaseQuoteDto>> getShowcaseQuotes(Long userId, List<Integer> daysOptions) {
         if (daysOptions == null || daysOptions.isEmpty()) {
             return Result.error(ShowcaseErrorCodes.INVALID_DAYS_COUNT);
         }
-        if (daysOptions.stream().anyMatch(java.util.Objects::isNull)) {
+        if (daysOptions.stream().anyMatch(Objects::isNull)) {
             return Result.error(ShowcaseErrorCodes.INVALID_DAYS_COUNT);
         }
         List<Integer> durations = daysOptions.stream().distinct().sorted().toList();

@@ -1,6 +1,7 @@
 package com.serhat.secondhand.listing.application.books;
 
 import java.util.Optional;
+import java.util.Locale;
 
 /** ISBN-10 / ISBN-13 checks. Hyphens and spaces are ignored; an ISBN-10 is converted to its 978 ISBN-13. */
 public final class Isbn {
@@ -13,7 +14,7 @@ public final class Isbn {
         if (raw == null) {
             return Optional.empty();
         }
-        String s = raw.replaceAll("[\\s-]", "").toUpperCase(java.util.Locale.ROOT);
+        String s = raw.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
         if (s.length() == 13 && s.chars().allMatch(Character::isDigit)
                 && (s.startsWith("978") || s.startsWith("979"))) {
             return checkDigit13(s.substring(0, 12)) == s.charAt(12) - '0' ? Optional.of(s) : Optional.empty();

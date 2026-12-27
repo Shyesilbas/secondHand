@@ -6,10 +6,7 @@ import com.serhat.secondhand.favorite.config.FavoriteApiConfig;
 import com.serhat.secondhand.favorite.domain.dto.FavoriteDto;
 import com.serhat.secondhand.favorite.domain.dto.FavoriteRequest;
 import com.serhat.secondhand.favorite.domain.dto.FavoriteStatsDto;
-import com.serhat.secondhand.favorite.domain.dto.FavoriterBroadcastRequest;
-import com.serhat.secondhand.favorite.domain.dto.FavoriterBroadcastResponseDto;
-import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,8 +21,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -42,12 +37,13 @@ public class FavoriteController {
     @PostMapping
     @Operation(summary = "Add listing to favorites", description = "Add a listing to the current user's favorites")
     @ApiResponse(responseCode = "200", description = "Listing added to favorites successfully")
-    @ApiResponse(responseCode = "400", description = "Listing already in favorites or invalid request")
+    @ApiResponse(responseCode = "400", description = "Invalid request")
+    @ApiResponse(responseCode = "409", description = "Listing already in favorites")
     @ApiResponse(responseCode = "404", description = "Listing not found")
     public ResponseEntity<FavoriteDto> addToFavorites(
             @Valid @RequestBody FavoriteRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(favoriteService.addToFavorites(currentUser.getId(), request.getListingId()));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(favoriteService.addToFavorites(currentUser.id(), request.getListingId()));
     }
     
     @DeleteMapping("/{listing-id}")
@@ -56,8 +52,8 @@ public class FavoriteController {
     @ApiResponse(responseCode = "400", description = "Listing not in favorites")
     public ResponseEntity<Void> removeFromFavorites(
             @PathVariable("listing-id") UUID listingId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.noContent(favoriteService.removeFromFavorites(currentUser.getId(), listingId));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.noContent(favoriteService.removeFromFavorites(currentUser.id(), listingId));
     }
     
     @PostMapping("/toggle")
@@ -65,8 +61,8 @@ public class FavoriteController {
     @ApiResponse(responseCode = "200", description = "Favorite status toggled successfully")
     public ResponseEntity<FavoriteStatsDto> toggleFavorite(
             @Valid @RequestBody FavoriteRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(favoriteService.toggleFavorite(currentUser.getId(), request.getListingId()));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(favoriteService.toggleFavorite(currentUser.id(), request.getListingId()));
     }
     
     @GetMapping
@@ -75,86 +71,19 @@ public class FavoriteController {
     public ResponseEntity<Page<FavoriteDto>> getUserFavorites(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
         int resolvedPage = page == null || page < 0 ? 0 : page;
         int resolvedSize = favoriteApiConfig.resolveUserFavoritesSize(size);
         Pageable pageable = PageRequest.of(resolvedPage, resolvedSize);
-        return ResultResponses.ok(favoriteService.getUserFavorites(currentUser.getId(), pageable));
+        return ResultResponses.ok(favoriteService.getUserFavorites(currentUser.id(), pageable));
     }
-    
-    @GetMapping("/stats/{listing-id}")
-    @Operation(summary = "Get favorite stats for listing", description = "Get favorite count and user's favorite status for a listing")
-    @ApiResponse(responseCode = "200", description = "Stats retrieved successfully")
-    public ResponseEntity<FavoriteStatsDto> getFavoriteStats(
-            @PathVariable("listing-id") UUID listingId,
-            @AuthenticationPrincipal User currentUser) {
-        Long userId = currentUser != null ? currentUser.getId() : null;
-        return ResultResponses.ok(favoriteService.getFavoriteStats(listingId, userId));
-    }
-    
-    @PostMapping("/stats")
-    @Operation(summary = "Get favorite stats for multiple listings", description = "Get favorite statistics for multiple listings")
-    @ApiResponse(responseCode = "200", description = "Stats retrieved successfully")
-    public ResponseEntity<Map<UUID, FavoriteStatsDto>> getFavoriteStatsForListings(
-            @RequestBody List<UUID> listingIds,
-            @AuthenticationPrincipal User currentUser) {
-        Long userId = currentUser != null ? currentUser.getId() : null;
-        return ResultResponses.ok(favoriteService.getFavoriteStatsForListings(listingIds, userId));
-    }
-    
+
     @GetMapping("/check/{listing-id}")
     @Operation(summary = "Check if listing is favorited", description = "Check if current user has favorited a specific listing")
     @ApiResponse(responseCode = "200", description = "Check completed successfully")
     public ResponseEntity<Boolean> isFavorited(
             @PathVariable("listing-id") UUID listingId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(favoriteService.isFavorited(currentUser.getId(), listingId));
-    }
-    
-    @GetMapping("/count/{listing-id}")
-    @Operation(summary = "Get favorite count", description = "Get total number of users who favorited a listing")
-    @ApiResponse(responseCode = "200", description = "Count retrieved successfully")
-    public ResponseEntity<Long> getFavoriteCount(@PathVariable("listing-id") UUID listingId) {
-        return ResultResponses.ok(favoriteService.getFavoriteCount(listingId));
-    }
-    
-    @GetMapping("/ids")
-    @Operation(summary = "Get user's favorite listing IDs", description = "Get list of listing IDs that user has favorited")
-    @ApiResponse(responseCode = "200", description = "IDs retrieved successfully")
-    public ResponseEntity<List<UUID>> getUserFavoriteIds(@AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(favoriteService.getUserFavoriteIds(currentUser.getId()));
-    }
-    
-    @GetMapping("/top")
-    @Operation(summary = "Get top favorited listings", description = "Get most favorited listings")
-    @ApiResponse(responseCode = "200", description = "Top favorites retrieved successfully")
-    public ResponseEntity<Page<Object[]>> getTopFavoritedListings(
-            @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size) {
-        int resolvedPage = page == null || page < 0 ? 0 : page;
-        int resolvedSize = favoriteApiConfig.resolveTopSize(size);
-        Pageable pageable = PageRequest.of(resolvedPage, resolvedSize);
-        return ResultResponses.ok(favoriteService.getTopFavoritedListings(pageable));
-    }
-
-    @GetMapping("/top-listings")
-    @Operation(summary = "Get top favorited listings with details", description = "Get most favorited listings with full listing details")
-    @ApiResponse(responseCode = "200", description = "Top favorites with details retrieved successfully")
-    public ResponseEntity<List<ListingDto>> getTopFavoritedListingsWithDetails(
-            @RequestParam(required = false) Integer size,
-            @AuthenticationPrincipal User currentUser) {
-        int resolvedSize = favoriteApiConfig.resolveTopListingsSize(size);
-        Long userId = currentUser != null ? currentUser.getId() : null;
-        return ResultResponses.ok(favoriteService.getTopFavoritedListingsWithDetails(resolvedSize, userId));
-    }
-
-    @PostMapping("/listings/{listing-id}/broadcast-offer")
-    @Operation(summary = "Broadcast private offer to favoriters", description = "Seller sends a special discounted offer to all users who favorited this listing")
-    public ResponseEntity<FavoriterBroadcastResponseDto> broadcastOfferToFavoriters(
-            @PathVariable("listing-id") UUID listingId,
-            @Valid @RequestBody FavoriterBroadcastRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        log.info("Seller {} broadcasting offer for listing {} with price {}", currentUser.getId(), listingId, request.getDiscountedPrice());
-        return ResultResponses.ok(favoriteService.broadcastOfferToFavoriters(currentUser.getId(), listingId, request));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(favoriteService.isFavorited(currentUser.id(), listingId));
     }
 }

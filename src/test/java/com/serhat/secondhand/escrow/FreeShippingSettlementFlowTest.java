@@ -12,7 +12,7 @@ import com.serhat.secondhand.escrow.domain.repository.EscrowRepository;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxEvent;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxRepository;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxService;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.order.application.OrderCreationService;
 import com.serhat.secondhand.order.application.OrderLogService;
@@ -72,7 +72,7 @@ class FreeShippingSettlementFlowTest {
     private final AddressService addressService = mock(AddressService.class);
     private final EscrowRepository escrowRepository = mock(EscrowRepository.class);
     private final EscrowOutboxRepository outboxRepository = mock(EscrowOutboxRepository.class);
-    private final IEWalletService walletService = mock(IEWalletService.class);
+    private final EWalletService walletService = mock(EWalletService.class);
     private final SystemAccountService systemAccountService = mock(SystemAccountService.class);
     private final UserRepository userRepository = mock(UserRepository.class);
     private final ProcessedKafkaEventRepository processedEvents = mock(ProcessedKafkaEventRepository.class);

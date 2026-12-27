@@ -1,3 +1,4 @@
+import { LISTING_STATUS } from '../types/index.js';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -90,8 +91,8 @@ const EditListingPage = ({ service = null, type = null }) => {
       const isOwner = user?.id === data?.sellerId;
       if (!isOwner) {
         notification.showError(
-          t('listing_edit_denied_title', 'Bu ilanı düzenleyemezsiniz'),
-          t('listing_edit_denied_body', 'Yalnızca kendi ilanlarınızı düzenleyebilirsiniz.'),
+          t('listing_edit_denied_title', 'Bu ilanı düzenleyemezsin'),
+          t('listing_edit_denied_body', 'Yalnızca kendi ilanlarını düzenleyebilirsin.'),
         );
         navigate(ROUTES.MY_LISTINGS, {
           replace: true,
@@ -139,7 +140,7 @@ const EditListingPage = ({ service = null, type = null }) => {
     <EditComponent
       initialData={data}
       isEdit={true}
-      isDraft={data.status === 'DRAFT'}
+      isDraft={data.status === LISTING_STATUS.DRAFT}
       onUpdate={handleUpdate}
       onBack={() => navigate(-1)}
     />

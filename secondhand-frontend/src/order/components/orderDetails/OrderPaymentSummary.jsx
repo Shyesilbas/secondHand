@@ -113,7 +113,7 @@ export const OrderPaymentSummary = React.memo(
 
           <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-border-light pt-4">
             <span className="text-base font-bold text-text-primary">
-              {isSellerView && hasSellerDeductions ? t('od_net_payout', 'Size aktarılan') : t('od_total', 'Toplam')}
+              {isSellerView && hasSellerDeductions ? t('od_net_payout', 'Sana aktarılan') : t('od_total', 'Toplam')}
             </span>
             <span className="text-2xl font-bold tabular-nums tracking-tight text-text-primary sm:text-3xl">
               {total != null ? formatCurrency(total, currency) : '—'}
@@ -129,7 +129,7 @@ export const OrderPaymentSummary = React.memo(
 
           {!isSellerView && agreements.length > 0 && (
             <details className="group mt-5 border-t border-border-light pt-3">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm text-sm font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm text-sm font-semibold text-text-primary focus-ring [&::-webkit-details-marker]:hidden">
                 {t('od_accepted_agreements', 'Onaylanan sözleşmeler')}
                 <ChevronDown
                   className="h-4 w-4 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
@@ -144,7 +144,7 @@ export const OrderPaymentSummary = React.memo(
                     <button
                       type="button"
                       onClick={() => setSelectedAgreement(agreement)}
-                      className="rounded-sm text-left text-text-link underline-offset-2 transition-colors duration-150 hover:text-text-linkHover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                      className="rounded-sm text-left text-text-link underline-offset-2 transition-colors duration-150 hover:text-text-linkHover hover:underline focus-ring"
                     >
                       {agreementLabel(t, agreement.agreementType)}
                     </button>

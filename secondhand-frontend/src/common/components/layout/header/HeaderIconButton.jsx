@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 // Shared trigger sizing for every utility icon button in the header so hit boxes, icons and focus rings match.
 // eslint-disable-next-line react-refresh/only-export-components
 export const headerIconTriggerClass = (active = false) =>
-  `relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+  `relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 focus-ring ${
     active ? 'bg-background-tertiary text-text-primary' : 'text-text-primary hover:bg-background-tertiary'
   }`;
 

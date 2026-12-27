@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.hibernate.annotations.BatchSize;
 
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
@@ -34,7 +35,7 @@ import java.util.UUID;
         @Index(name = "idx_listings_status_type", columnList = "status, listing_type")
     })
 @Inheritance(strategy = InheritanceType.JOINED)
-@org.hibernate.annotations.BatchSize(size = 20)
+@BatchSize(size = 20)
 public class Listing {
 
     @Id

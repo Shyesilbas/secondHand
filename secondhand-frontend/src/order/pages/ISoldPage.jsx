@@ -15,7 +15,7 @@ const ISoldPage = () => {
       flow={flow}
       enums={enums}
       viewMode={ORDER_VIEW_MODES.SELLER}
-      emptyText={t('sold_empty_title', 'Henüz satışınız yok')}
+      emptyText={t('sold_empty_title', 'Henüz satışın yok')}
       analyticsPath={ROUTES.SELLER_DASHBOARD}
       analyticsLabel={t('orders_seller_analytics', 'Satış analizi')}
     />

@@ -44,7 +44,7 @@ public class OfferValidator {
         if (listing.getStatus() != ListingStatus.ACTIVE) {
             return Result.error(OfferErrorCodes.LISTING_NOT_ACTIVE);
         }
-        if (listing.getListingType() == ListingType.VEHICLE || listing.getListingType() == ListingType.REAL_ESTATE) {
+        if (listing.getListingType() != null && listing.getListingType().chargesCreationFee()) {
             return Result.error(OfferErrorCodes.LISTING_TYPE_NOT_ALLOWED);
         }
         if (listing.getSeller() != null && listing.getSeller().getId() != null
@@ -58,7 +58,7 @@ public class OfferValidator {
         if (listing.getStatus() != ListingStatus.ACTIVE) {
             return Result.error(OfferErrorCodes.LISTING_NOT_ACTIVE);
         }
-        if (listing.getListingType() == ListingType.VEHICLE || listing.getListingType() == ListingType.REAL_ESTATE) {
+        if (listing.getListingType() != null && listing.getListingType().chargesCreationFee()) {
             return Result.error(OfferErrorCodes.LISTING_TYPE_NOT_ALLOWED);
         }
         return Result.success();

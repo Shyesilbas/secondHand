@@ -8,7 +8,7 @@ import { HOUR_MS, SECOND_MS } from '../../../common/constants/time.js';
 import { ROUTES } from '../../../common/constants/routes.js';
 import { formatCurrency, formatLongDate } from '../../../common/formatters.js';
 import { Badge, Skeleton } from '../../../common/components/ui/index.js';
-import { buttonClasses } from '../../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../../common/components/ui/buttonStyles.js';
 import { orderService } from '../../services/orderService.js';
 import { ORDER_STATUSES, ORDER_VIEW_MODES, SELLER_TO_SHIP_STATUSES } from '../../constants/orderUiConstants.js';
 import { ORDER_NEXT_STEPS as STEP, getOrderNextStep } from '../../utils/nextStep.js';

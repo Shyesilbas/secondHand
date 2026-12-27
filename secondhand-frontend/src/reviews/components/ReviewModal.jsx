@@ -18,9 +18,9 @@ const ReviewModal = ({ isOpen, onClose, orderItem, onReviewCreated, fallbackOrde
       clearError();
     }
   }, [isOpen, clearError]);
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    await submitReview({
+    submitReview({
       orderItemId: orderItem.id,
       rating,
       comment,
@@ -66,7 +66,7 @@ const ReviewModal = ({ isOpen, onClose, orderItem, onReviewCreated, fallbackOrde
           <InteractiveStarRating value={rating} onChange={setRating} variant="modal" allowDeselect className="gap-2" />
           <p className="mt-1 text-sm tabular-nums text-text-secondary">
             {rating === REVIEW_DEFAULTS.INITIAL_RATING
-              ? t('click_stars_to_rate', 'Puanlamak için yıldızlara tıklayın')
+              ? t('click_stars_to_rate', 'Puanlamak için yıldızlara tıkla')
               : `${rating}/${REVIEW_LIMITS.MAX_RATING} ${t('stars', 'yıldız')}`}
           </p>
         </fieldset>
@@ -84,7 +84,7 @@ const ReviewModal = ({ isOpen, onClose, orderItem, onReviewCreated, fallbackOrde
             className={`${error ? inputError : inputNormal} resize-none`}
             placeholder={t('share_your_thoughts_about_this_product')}
           />
-          <p className="mt-1 text-right text-xs tabular-nums text-text-tertiary">
+          <p className="mt-1 text-right text-sm tabular-nums text-text-tertiary">
             {comment.length}/{REVIEW_LIMITS.MAX_COMMENT_LENGTH}
             {t('characters')}
           </p>

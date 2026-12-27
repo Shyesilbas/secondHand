@@ -29,6 +29,7 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 | Invalidated / updated key | By |
 |---|---|
 | `QUERY_KEYS.cart.itemLists` | `useCart.js` |
+| `QUERY_KEYS.offers.all` | `useCheckout.js` (offer checkout); orders, payments and wallet through `useOrderRefresh` |
 
 ## 3. Form & Business Invariants
 

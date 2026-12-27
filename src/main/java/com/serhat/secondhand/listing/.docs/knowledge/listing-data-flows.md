@@ -30,7 +30,7 @@ Detailed documentation of the internal execution paths and data flows for listin
 ### 3. Listing Search and Filtering
 - Global Search uses `ListingSearchService.globalSearch()` with JPA Criteria database-level token filtering (`title`, `description`, `listingNo` backed by `pg_trgm` GIN indexes; tokens shorter than 2 chars are dropped, 2-char tokens are matched but cannot use the trigram index), deterministic `ORDER BY createdAt DESC, id DESC`, DB pagination, and N+1 prevention (`LEFT JOIN FETCH seller`). The search transaction sets `plan_cache_mode = force_custom_plan` (transaction-local) because PostgreSQL's generic plan for the prepared statement ignores the LIKE pattern and skips the trigram indexes.
 - Category filtering uses `GenericListingFilterService.filter()` with JPA Criteria API and dynamic fetching.
-- Enrichment runs asynchronously via `CompletableFuture` to fetch reviews, campaigns, and favorites.
+- `ListingEnrichmentService.enrich` adds favorites, reviews, campaign prices and badges with one batch query each, on the request's thread. `ListingSearchService.findPricedByCategory` adds campaign prices only (Aura price benchmark).
 
 ### 4. View Tracking Flow
 `ListingViewController` -> `ListingViewService.trackView()` [@Async]
@@ -41,7 +41,7 @@ Controller -> Service -> `@TrackPriceChange` -> Repository.save() -> `PriceHisto
 
 ## Pitfalls
 - Breaking the `@Async` behavior in view tracking, causing request blocking.
-- Adding synchronous enrichment calls instead of `CompletableFuture`.
+- Adding an enrichment or a mapping that queries per listing instead of once per list, or that runs on another thread (each thread takes its own database connection).
 
 ## Related Files
 - `src/main/java/com/serhat/secondhand/listing/application/common/ListingCommandService.java`

@@ -15,7 +15,7 @@ public class PlanValidator {
     public void checkShowcaseSlot(User user, int currentSlotCount) {
         int maxSlots = user.getEffectivePlan().getMaxShowcaseSlots();
         if (currentSlotCount >= maxSlots) {
-            throw new BusinessException("Mevcut planınız (" + user.getEffectivePlan() + ") bu kadar vitrin ilanına izin vermiyor.", HttpStatus.FORBIDDEN, SHOWCASE_LIMIT_EXCEEDED);
+            throw new BusinessException("Mevcut planın (" + user.getEffectivePlan() + ") bu kadar vitrin ilanına izin vermiyor.", HttpStatus.FORBIDDEN, SHOWCASE_LIMIT_EXCEEDED);
         }
     }
 }

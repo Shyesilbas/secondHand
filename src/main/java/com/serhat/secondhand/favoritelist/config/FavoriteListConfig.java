@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Configuration;
 public class FavoriteListConfig {
     private int myListsDefaultSize = 5;
     private int userPublicListsDefaultSize = 5;
-    private int popularDefaultSize = 10;
     private int maxListsPerUser = 20;
     private int maxItemsPerList = 100;
 }

@@ -5,8 +5,11 @@ import com.serhat.secondhand.chat.entity.Message;
 import com.serhat.secondhand.chat.repository.ChatRoomRepository;
 import com.serhat.secondhand.chat.repository.MessageRepository;
 import com.serhat.secondhand.chat.util.ChatErrorCodes;
+import com.serhat.secondhand.core.exception.BusinessException;
+import com.serhat.secondhand.core.exception.ErrorCode;
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.core.result.ResultFailureException;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -21,13 +24,13 @@ public class ChatAuthorizationService {
 
     private final ChatRoomRepository chatRoomRepository;
     private final MessageRepository messageRepository;
-    private final IUserService userService;
+    private final UserService userService;
 
     public Result<Void> validateUsersExist(Long... userIds) {
         for (Long id : userIds) {
             Result<User> userResult = userService.findById(id);
             if (userResult.isError()) {
-                return Result.error(userResult.getMessage(), userResult.getErrorCode());
+                return userResult.propagateError();
             }
         }
         return Result.success();
@@ -119,5 +122,13 @@ public class ChatAuthorizationService {
             return Result.error(ChatErrorCodes.MESSAGE_TOO_LONG);
         }
         return Result.success();
+    }
+
+    static BusinessException toBusinessException(Result<?> result, ErrorCode fallback) {
+        if (result.getErrorCode() == null) {
+            return new BusinessException(fallback);
+        }
+        ResultFailureException failure = ResultFailureException.from(result, fallback.getHttpStatus());
+        return new BusinessException(failure.getMessage(), failure.getStatus(), failure.getErrorCode());
     }
 }

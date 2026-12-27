@@ -2,7 +2,8 @@ package com.serhat.secondhand.order.application;
 
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.order.dto.OrderDto;
-import com.serhat.secondhand.escrow.application.EscrowService;
+import com.serhat.secondhand.order.application.port.OrderEscrowPort;
+import com.serhat.secondhand.inventory.application.InventoryService;
 import com.serhat.secondhand.order.dto.OrderItemDto;
 import com.serhat.secondhand.order.dto.OrderListFilter;
 import com.serhat.secondhand.order.dto.OrderStatusCountDto;
@@ -16,13 +17,10 @@ import com.serhat.secondhand.order.repository.OrderItemCancelRepository;
 import com.serhat.secondhand.order.repository.OrderItemRefundRepository;
 import com.serhat.secondhand.order.repository.OrderRepository;
 import com.serhat.secondhand.order.util.OrderErrorCodes;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -33,41 +31,26 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
+import com.serhat.secondhand.order.entity.OrderItemCancel;
+import com.serhat.secondhand.order.entity.OrderItemRefund;
+import java.util.HashMap;
 
 @Service
+@RequiredArgsConstructor
 @Slf4j
 @Transactional(readOnly = true)
 public class OrderQueryService {
 
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
-    private final EscrowService escrowService;
-    private final IUserService userService;
+    private final OrderEscrowPort orderEscrowPort;
+    private final UserService userService;
     private final OrderValidationService orderValidationService;
     private final OrderItemCancelRepository orderItemCancelRepository;
     private final OrderItemRefundRepository orderItemRefundRepository;
     private final OrderViewPolicy orderViewPolicy;
-    private final OrderQueryService self;
-
-    public OrderQueryService(OrderRepository orderRepository,
-                             OrderMapper orderMapper,
-                             EscrowService escrowService,
-                             IUserService userService,
-                             OrderValidationService orderValidationService,
-                             OrderItemCancelRepository orderItemCancelRepository,
-                             OrderItemRefundRepository orderItemRefundRepository,
-                             OrderViewPolicy orderViewPolicy,
-                             @Lazy OrderQueryService self) {
-        this.orderRepository = orderRepository;
-        this.orderMapper = orderMapper;
-        this.escrowService = escrowService;
-        this.userService = userService;
-        this.orderValidationService = orderValidationService;
-        this.orderItemCancelRepository = orderItemCancelRepository;
-        this.orderItemRefundRepository = orderItemRefundRepository;
-        this.orderViewPolicy = orderViewPolicy;
-        this.self = self;
-    }
+    private final InventoryService inventoryService;
+    private final CompletedOrderCache completedOrderCache;
 
     public Result<Page<OrderDto>> getUserOrders(Long userId, OrderListFilter filter, Pageable pageable) {
         Pageable finalPageable = ensureSort(pageable);
@@ -76,12 +59,12 @@ public class OrderQueryService {
         
         List<Order> orderList = orders.getContent();
         if (orderList.isEmpty()) {
-            return Result.success(orders.map(order -> orderMapper.toDto(order, Map.of(), Map.of())));
+            return Result.success(orders.map(orderMapper::toDto));
         }
 
         MetadataContext metadata = fetchBulkMetadata(orderList);
 
-        return Result.success(orders.map(order -> applyBuyerView(orderMapper.toDto(order, 
+        return Result.success(orders.map(order -> applyBuyerView(orderMapper.toDto(order, metadata.stock(),
                 metadata.cancelled(), metadata.refunded(),
                 metadata.cancelReasons(), metadata.cancelReasonTexts(),
                 metadata.refundReasons(), metadata.refundReasonTexts()), order)));
@@ -95,26 +78,16 @@ public class OrderQueryService {
         // Tamamlanmış siparişler cache'den döner (statüsü artık değişmez)
         // The view fields are applied after the cache so they never depend on a cached copy.
         if (TERMINAL_STATUSES.contains(order.getStatus())) {
-            return Result.success(applyBuyerView(self.getCachedCompletedOrder(orderId, order), order));
+            OrderDto cached = completedOrderCache.getOrCompute(orderId, () -> mapOrderWithMetadata(order));
+            return Result.success(applyBuyerView(cached, order));
         }
 
-        MetadataContext metadata = fetchMetadata(order);
-
-        return Result.success(applyBuyerView(orderMapper.toDto(order, 
-                metadata.cancelled(), metadata.refunded(),
-                metadata.cancelReasons(), metadata.cancelReasonTexts(),
-                metadata.refundReasons(), metadata.refundReasonTexts()), order));
+        return Result.success(applyBuyerView(mapOrderWithMetadata(order), order));
     }
 
-    /**
-     * Statüsü artık değişmeyecek siparişleri cache'ler.
-     * COMPLETED, CANCELLED, REFUNDED → 2 saat TTL
-     */
-    @Cacheable(value = "order:completed", key = "#orderId")
-    public OrderDto getCachedCompletedOrder(Long orderId, Order order) {
-        log.info("[CACHE MISS] order:completed:{}", orderId);
+    private OrderDto mapOrderWithMetadata(Order order) {
         MetadataContext metadata = fetchMetadata(order);
-        return orderMapper.toDto(order, 
+        return orderMapper.toDto(order, metadata.stock(),
                 metadata.cancelled(), metadata.refunded(),
                 metadata.cancelReasons(), metadata.cancelReasonTexts(),
                 metadata.refundReasons(), metadata.refundReasonTexts());
@@ -131,7 +104,7 @@ public class OrderQueryService {
                 .map(order -> {
                     MetadataContext metadata = fetchMetadata(order);
                     OrderDto orderDto = buildSellerOrderDto(order, sellerId, metadata);
-                    applySellerEarnings(orderDto, escrowService.sellerEarningsByOrderIds(List.of(order.getId()), sellerId)
+                    applySellerEarnings(orderDto, orderEscrowPort.sellerEarningsByOrderIds(List.of(order.getId()), sellerId)
                             .get(order.getId()));
                     return orderDto;
                 })
@@ -141,7 +114,7 @@ public class OrderQueryService {
 
     public Result<Page<OrderDto>> getSellerOrders(Long sellerId, OrderListFilter filter, Pageable pageable) {
         var userResult = userService.findById(sellerId);
-        if (userResult.isError()) return Result.error(userResult.getMessage(), userResult.getErrorCode());
+        if (userResult.isError()) return userResult.propagateError();
 
         Pageable finalPageable = ensureSort(pageable);
         Page<Order> orders = orderRepository.findOrdersBySellerIdAndDeliveryMethod(
@@ -149,12 +122,12 @@ public class OrderQueryService {
         
         List<Order> orderList = orders.getContent();
         if (orderList.isEmpty()) {
-            return Result.success(orders.map(order -> orderMapper.toDto(order, Map.of(), Map.of())));
+            return Result.success(orders.map(orderMapper::toDto));
         }
 
         List<Long> orderIds = orderList.stream().map(Order::getId).toList();
-        Map<Long, BigDecimal> escrowAmounts = escrowService.sumPendingAmountsByOrderIds(orderIds, sellerId);
-        Map<Long, EscrowService.SellerEarnings> sellerEarnings = escrowService.sellerEarningsByOrderIds(orderIds, sellerId);
+        Map<Long, BigDecimal> escrowAmounts = orderEscrowPort.sumPendingAmountsByOrderIds(orderIds, sellerId);
+        Map<Long, OrderEscrowPort.SellerOrderEarnings> sellerEarnings = orderEscrowPort.sellerEarningsByOrderIds(orderIds, sellerId);
         
         MetadataContext metadata = fetchBulkMetadata(orderList);
 
@@ -166,7 +139,7 @@ public class OrderQueryService {
         }));
     }
 
-    private static void applySellerEarnings(OrderDto orderDto, EscrowService.SellerEarnings earnings) {
+    private static void applySellerEarnings(OrderDto orderDto, OrderEscrowPort.SellerOrderEarnings earnings) {
         orderDto.setSellerTotal(earnings != null ? earnings.payout() : BigDecimal.ZERO);
         orderDto.setSellerGross(earnings != null ? earnings.gross() : BigDecimal.ZERO);
         orderDto.setSellerCommission(earnings != null ? earnings.commission() : BigDecimal.ZERO);
@@ -174,6 +147,7 @@ public class OrderQueryService {
     }
 
     private record MetadataContext(
+            Map<UUID, Integer> stock,
             Map<Long, Integer> cancelled, 
             Map<Long, Integer> refunded,
             Map<Long, String> cancelReasons,
@@ -186,6 +160,7 @@ public class OrderQueryService {
     }
 
     private MetadataContext fetchBulkMetadata(List<Order> orders) {
+        Map<UUID, Integer> stock = inventoryService.getAvailableQuantities(OrderMapper.listingsOf(orders));
         Set<Long> itemIds = orders.stream()
                 .flatMap(o -> o.getOrderItems().stream())
                 .map(OrderItem::getId)
@@ -193,7 +168,7 @@ public class OrderQueryService {
                 .collect(Collectors.toSet());
 
         if (itemIds.isEmpty()) {
-            return new MetadataContext(Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
+            return new MetadataContext(stock, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
         }
 
         var cancels = orderItemCancelRepository.findAllByOrderItemIdIn(itemIds);
@@ -201,11 +176,11 @@ public class OrderQueryService {
 
         Map<Long, Integer> cancelled = cancels.stream()
                 .collect(Collectors.groupingBy(c -> c.getOrderItem().getId(), 
-                        Collectors.summingInt(com.serhat.secondhand.order.entity.OrderItemCancel::getCancelledQuantity)));
+                        Collectors.summingInt(OrderItemCancel::getCancelledQuantity)));
 
         Map<Long, Integer> refunded = refunds.stream()
                 .collect(Collectors.groupingBy(r -> r.getOrderItem().getId(), 
-                        Collectors.summingInt(com.serhat.secondhand.order.entity.OrderItemRefund::getRefundedQuantity)));
+                        Collectors.summingInt(OrderItemRefund::getRefundedQuantity)));
 
         // Get latest reasons
         Map<Long, String> cancelReasons = cancels.stream()
@@ -213,20 +188,20 @@ public class OrderQueryService {
 
         Map<Long, String> cancelReasonTexts = cancels.stream()
                 .filter(c -> c.getReasonText() != null)
-                .collect(Collectors.toMap(c -> c.getOrderItem().getId(), com.serhat.secondhand.order.entity.OrderItemCancel::getReasonText, (a, b) -> b));
+                .collect(Collectors.toMap(c -> c.getOrderItem().getId(), OrderItemCancel::getReasonText, (a, b) -> b));
 
         Map<Long, String> refundReasons = refunds.stream()
                 .collect(Collectors.toMap(r -> r.getOrderItem().getId(), r -> r.getReason().name(), (a, b) -> b));
 
         Map<Long, String> refundReasonTexts = refunds.stream()
                 .filter(r -> r.getReasonText() != null)
-                .collect(Collectors.toMap(r -> r.getOrderItem().getId(), com.serhat.secondhand.order.entity.OrderItemRefund::getReasonText, (a, b) -> b));
+                .collect(Collectors.toMap(r -> r.getOrderItem().getId(), OrderItemRefund::getReasonText, (a, b) -> b));
 
-        return new MetadataContext(cancelled, refunded, cancelReasons, cancelReasonTexts, refundReasons, refundReasonTexts);
+        return new MetadataContext(stock, cancelled, refunded, cancelReasons, cancelReasonTexts, refundReasons, refundReasonTexts);
     }
 
     private OrderDto buildSellerOrderDto(Order order, Long sellerId, MetadataContext metadata) {
-        OrderDto orderDto = orderMapper.toDto(order, 
+        OrderDto orderDto = orderMapper.toDto(order, metadata.stock(),
                 metadata.cancelled(), metadata.refunded(),
                 metadata.cancelReasons(), metadata.cancelReasonTexts(),
                 metadata.refundReasons(), metadata.refundReasonTexts());
@@ -272,7 +247,7 @@ public class OrderQueryService {
     public Map<String, Object> getPendingCompletionStatus(Long userId) {
         long count = orderRepository.countByUserIdAndStatus(userId, OrderStatus.DELIVERED);
 
-        Map<String, Object> result = new java.util.HashMap<>();
+        Map<String, Object> result = new HashMap<>();
         result.put("hasPendingOrders", count > 0);
         result.put("pendingCount", count);
         return result;

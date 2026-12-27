@@ -39,7 +39,7 @@ public class AuditLogService {
                 emailEventPublisher.publish(EmailEvent.of(template, user, SecurityAlertEmailData.of(
                         ipAddress, userAgent, LocalDateTime.now(), template != EmailTemplate.PASSWORD_CHANGED)));
             } catch (Exception e) {
-                log.error("Failed to publish {} email to {}: {}", template, userEmail, e.getMessage());
+                log.error("Failed to publish {} email for userId {}: {}", template, user.getId(), e.getMessage());
             }
         });
     }
@@ -47,93 +47,58 @@ public class AuditLogService {
     @Async("taskExecutor")
     @Transactional
     public void logLogin(String userEmail, String ipAddress, String userAgent, boolean success, String errorMessage) {
-        try {
-            AuditLog auditLog = AuditLog.builder()
-                    .userEmail(userEmail)
-                    .eventType(success ? AuditLog.AuditEventType.LOGIN_SUCCESS : AuditLog.AuditEventType.LOGIN_FAILURE)
-                    .eventStatus(success ? AuditLog.AuditEventStatus.SUCCESS : AuditLog.AuditEventStatus.FAILURE)
-                    .ipAddress(ipAddress)
-                    .userAgent(userAgent)
-                    .details(success ? "Login successful" : "Login failed")
-                    .errorMessage(errorMessage)
-                    .build();
-
-            auditLogRepository.save(auditLog);
-            log.info("Audit log saved for login: {} - {}", userEmail, success ? "SUCCESS" : "FAILURE");
-
-            // Successful logins are visible on the security page only; a failed attempt still alerts the owner.
-            if (!success) {
-                sendSecurityAlert(EmailTemplate.LOGIN_FAILED, userEmail, ipAddress, userAgent);
-            }
-        } catch (Exception e) {
-            log.error("Failed to save audit log for login: {}", e.getMessage());
+        boolean saved = record(userEmail, null, ipAddress, userAgent,
+                success ? AuditLog.AuditEventType.LOGIN_SUCCESS : AuditLog.AuditEventType.LOGIN_FAILURE,
+                success, success ? "Login successful" : "Login failed", errorMessage);
+        // Successful logins are visible on the security page only; a failed attempt still alerts the owner.
+        if (saved && !success) {
+            sendSecurityAlert(EmailTemplate.LOGIN_FAILED, userEmail, ipAddress, userAgent);
         }
     }
 
     @Async("taskExecutor")
     @Transactional
     public void logLoginViaGoogle(String userEmail, Long userId, String ipAddress, String userAgent) {
-        try {
-            AuditLog auditLog = AuditLog.builder()
-                    .userEmail(userEmail)
-                    .userId(userId)
-                    .eventType(AuditLog.AuditEventType.LOGIN_SUCCESS)
-                    .eventStatus(AuditLog.AuditEventStatus.SUCCESS)
-                    .ipAddress(ipAddress)
-                    .userAgent(userAgent)
-                    .details("Login Via Google")
-                    .build();
-
-            auditLogRepository.save(auditLog);
-            log.info("Audit log saved for Google OAuth login: {}", userEmail);
-        } catch (Exception e) {
-            log.error("Failed to save audit log for Google OAuth login: {}", e.getMessage());
-        }
+        record(userEmail, userId, ipAddress, userAgent, AuditLog.AuditEventType.LOGIN_SUCCESS, true, "Login Via Google", null);
     }
 
     @Async("taskExecutor")
     @Transactional
     public void logLogout(String userEmail, Long userId, String ipAddress, String userAgent) {
-        try {
-            AuditLog auditLog = AuditLog.builder()
-                    .userEmail(userEmail)
-                    .userId(userId)
-                    .eventType(AuditLog.AuditEventType.LOGOUT)
-                    .eventStatus(AuditLog.AuditEventStatus.SUCCESS)
-                    .ipAddress(ipAddress)
-                    .userAgent(userAgent)
-                    .details("User logged out successfully")
-                    .build();
-
-            auditLogRepository.save(auditLog);
-            log.info("Audit log saved for logout: {}", userEmail);
-        } catch (Exception e) {
-            log.error("Failed to save audit log for logout: {}", e.getMessage());
-        }
+        record(userEmail, userId, ipAddress, userAgent, AuditLog.AuditEventType.LOGOUT, true, "User logged out successfully", null);
     }
 
     @Async("taskExecutor")
     @Transactional
     public void logPasswordChange(String userEmail, Long userId, String ipAddress, String userAgent, boolean success, String errorMessage) {
+        boolean saved = record(userEmail, userId, ipAddress, userAgent,
+                success ? AuditLog.AuditEventType.PASSWORD_CHANGE_SUCCESS : AuditLog.AuditEventType.PASSWORD_CHANGE_FAILURE,
+                success, success ? "Password change successful" : "Password change failed", errorMessage);
+        if (saved) {
+            sendSecurityAlert(success ? EmailTemplate.PASSWORD_CHANGED : EmailTemplate.PASSWORD_CHANGE_FAILED,
+                    userEmail, ipAddress, userAgent);
+        }
+    }
+
+    /** Saves one account event. A failure is logged only: the audited action already happened. */
+    private boolean record(String userEmail, Long userId, String ipAddress, String userAgent,
+                           AuditLog.AuditEventType type, boolean success, String details, String errorMessage) {
         try {
-            AuditLog auditLog = AuditLog.builder()
+            auditLogRepository.save(AuditLog.builder()
                     .userEmail(userEmail)
                     .userId(userId)
-                    .eventType(success ? AuditLog.AuditEventType.PASSWORD_CHANGE_SUCCESS : AuditLog.AuditEventType.PASSWORD_CHANGE_FAILURE)
+                    .eventType(type)
                     .eventStatus(success ? AuditLog.AuditEventStatus.SUCCESS : AuditLog.AuditEventStatus.FAILURE)
                     .ipAddress(ipAddress)
                     .userAgent(userAgent)
-                    .details(success ? "Password change successful" : "Password change failed")
+                    .details(details)
                     .errorMessage(errorMessage)
-                    .build();
-
-            auditLogRepository.save(auditLog);
-            log.info("Audit log saved for password change: {} - {}", userEmail, success ? "SUCCESS" : "FAILURE");
-
-            sendSecurityAlert(success ? EmailTemplate.PASSWORD_CHANGED : EmailTemplate.PASSWORD_CHANGE_FAILED,
-                    userEmail, ipAddress, userAgent);
+                    .build());
+            log.info("Audit log saved: {} for userId={}", type, userId);
+            return true;
         } catch (Exception e) {
-            log.error("Failed to save audit log for password change: {}", e.getMessage());
+            log.error("Failed to save audit log {} for userId={}: {}", type, userId, e.getMessage());
+            return false;
         }
     }
 
@@ -144,14 +109,6 @@ public class AuditLogService {
     public String getClientUserAgent(HttpServletRequest request) {
         String userAgent = request.getHeader("User-Agent");
         return userAgent != null ? userAgent.substring(0, Math.min(userAgent.length(), 1000)) : "Unknown";
-    }
-
-        public Long countFailedLoginAttemptsByUser(String userEmail, LocalDateTime since) {
-        return auditLogRepository.countFailedAttemptsByUserAndTypeSince(userEmail, AuditLog.AuditEventType.LOGIN_FAILURE, since);
-    }
-
-    public Long countFailedLoginAttemptsByIp(String ipAddress, LocalDateTime since) {
-        return auditLogRepository.countFailedAttemptsByIpAndTypeSince(ipAddress, AuditLog.AuditEventType.LOGIN_FAILURE, since);
     }
 
     @Transactional
@@ -179,20 +136,8 @@ public class AuditLogService {
     }
 
     @Transactional(readOnly = true)
-    public Page<AuditLogDto> getUserAuditLogs(Long userId, Pageable pageable) {
-        return auditLogRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable)
-                .map(auditLogMapper::toDto);
-    }
-
-    @Transactional(readOnly = true)
     public Page<AuditLogDto> getAuditLogsByEventType(AuditLog.AuditEventType eventType, Pageable pageable) {
         return auditLogRepository.findByEventTypeOrderByCreatedAtDesc(eventType, pageable)
-                .map(auditLogMapper::toDto);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<AuditLogDto> getAuditLogsByDateRange(LocalDateTime startDate, LocalDateTime endDate, Pageable pageable) {
-        return auditLogRepository.findByDateRange(startDate, endDate, pageable)
                 .map(auditLogMapper::toDto);
     }
 }

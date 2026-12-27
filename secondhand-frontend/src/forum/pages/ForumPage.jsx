@@ -9,7 +9,7 @@ import { ThreadComposerModal } from '../components/ThreadComposerModal.jsx';
 import { ForumVisibilitySettingsModal } from '../components/ForumVisibilitySettingsModal.jsx';
 import { useAuthState } from '../../auth/AuthContext.jsx';
 import { useLoginPrompt } from '../../auth/hooks/useLoginPrompt.js';
-import { Button, EmptyState, ErrorState, PageHeader } from '../../common/components/ui/index.js';
+import { Button, EmptyState, ErrorState, PageHeader, IconButton } from '../../common/components/ui/index.js';
 import { FilterPills, SearchPill, SelectPill } from '../../common/components/ui/PillControls.jsx';
 import {
   FORUM_CATEGORIES,
@@ -90,15 +90,12 @@ const ForumPage = () => {
           actions={
             <>
               {isAuthenticated && (
-                <Button
-                  variant="ghost"
+                <IconButton
+                  icon={Settings2}
+                  label={t('forum_settings', 'Forum ayarları')}
                   size="lg"
-                  className="w-11 !px-0"
                   onClick={() => setSettingsOpen(true)}
-                  aria-label={t('forum_settings', 'Forum ayarları')}
-                >
-                  <Settings2 className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-                </Button>
+                />
               )}
               <Button size="lg" onClick={() => (isAuthenticated ? setComposerOpen(true) : promptLogin())}>
                 <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />

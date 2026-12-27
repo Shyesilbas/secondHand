@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { REVIEW_LIMITS } from '../reviewConstants.js';
-import { formatReviewDate } from '../utils/reviewDateFormat.js';
+import { formatLongDate } from '../../common/utils/dateFormat.js';
 import { RatingStarsDisplay } from './RatingStarsDisplay.jsx';
 import { ROUTES } from '../../common/constants/routes.js';
 
@@ -36,7 +36,7 @@ const ReviewCard = ({
           {personId && showListing ? (
             <Link
               to={ROUTES.USER_PROFILE(personId)}
-              className="truncate rounded text-sm font-medium text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="truncate rounded text-sm font-medium text-text-primary hover:underline focus-ring"
             >
               {personLabel}
             </Link>
@@ -44,7 +44,7 @@ const ReviewCard = ({
             <p className="truncate text-sm font-medium text-text-primary">{personLabel}</p>
           )}
           <time className="shrink-0 text-sm tabular-nums text-text-tertiary" dateTime={review.createdAt}>
-            {formatReviewDate(review.createdAt)}
+            {formatLongDate(review.createdAt)}
           </time>
         </div>
         <div className="mt-1 flex gap-0.5">
@@ -62,7 +62,7 @@ const ReviewCard = ({
             {inlineListingId ? (
               <Link
                 to={ROUTES.LISTING_DETAIL(inlineListingId)}
-                className="rounded text-text-secondary hover:text-text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="rounded text-text-secondary hover:text-text-link hover:underline focus-ring"
               >
                 {review.listingTitle}
               </Link>

@@ -1,3 +1,4 @@
+import { isActiveShowcase } from '../../showcase/showcaseConstants.js';
 import { useTranslation } from 'react-i18next';
 import { memo, useMemo } from 'react';
 import ListingCard from './ListingCard.jsx';
@@ -23,7 +24,7 @@ const ListingGrid = memo(
       }
       if (Array.isArray(myShowcases)) {
         myShowcases.forEach((s) => {
-          if (s?.status === 'ACTIVE') {
+          if (isActiveShowcase(s)) {
             const id = s?.listing?.id || s?.listingId;
             if (id) ids.add(id);
           }

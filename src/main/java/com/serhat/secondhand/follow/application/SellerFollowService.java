@@ -15,18 +15,19 @@ import com.serhat.secondhand.follow.mapper.SellerFollowMapper;
 import com.serhat.secondhand.follow.repository.SellerFollowRepository;
 import com.serhat.secondhand.follow.util.FollowErrorCodes;
 import com.serhat.secondhand.listing.domain.entity.Listing;
+import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -36,13 +37,14 @@ public class SellerFollowService {
 
     private final SellerFollowRepository sellerFollowRepository;
     private final UserRepository userRepository;
+    private final ListingRepository listingRepository;
     private final SellerFollowMapper sellerFollowMapper;
     private final EmailEventPublisher emailEventPublisher;
     private final NotificationEventPublisher notificationEventPublisher;
     private final NotificationTemplateCatalog notificationTemplateCatalog;
 
-    public Result<SellerFollowDto> follow(User currentUser, Long userIdToFollow) {
-        if (currentUser.getId().equals(userIdToFollow)) {
+    public Result<SellerFollowDto> follow(Long currentUserId, Long userIdToFollow) {
+        if (currentUserId.equals(userIdToFollow)) {
             return Result.error(FollowErrorCodes.CANNOT_FOLLOW_SELF);
         }
 
@@ -50,6 +52,13 @@ public class SellerFollowService {
                 .orElse(null);
 
         if (userToFollow == null) {
+            return Result.error(FollowErrorCodes.USER_NOT_FOUND);
+        }
+
+        User currentUser = userRepository.findById(currentUserId)
+                .orElse(null);
+
+        if (currentUser == null) {
             return Result.error(FollowErrorCodes.USER_NOT_FOUND);
         }
 
@@ -81,15 +90,12 @@ public class SellerFollowService {
         return Result.success(sellerFollowMapper.toDto(sellerFollow));
     }
 
-    public Result<Void> unfollow(User currentUser, Long userIdToUnfollow) {
-        User userToUnfollow = userRepository.findById(userIdToUnfollow)
-                .orElse(null);
-
-        if (userToUnfollow == null) {
+    public Result<Void> unfollow(Long currentUserId, Long userIdToUnfollow) {
+        if (!userRepository.existsById(userIdToUnfollow)) {
             return Result.error(FollowErrorCodes.USER_NOT_FOUND);
         }
 
-        SellerFollow sellerFollow = sellerFollowRepository.findByFollowerAndFollowed(currentUser, userToUnfollow)
+        SellerFollow sellerFollow = sellerFollowRepository.findByFollowerIdAndFollowedId(currentUserId, userIdToUnfollow)
                 .orElse(null);
 
         if (sellerFollow == null) {
@@ -97,19 +103,16 @@ public class SellerFollowService {
         }
 
         sellerFollowRepository.markDeleted(sellerFollow.getId(), LocalDateTime.now());
-        log.info("User {} unfollowed user {}", currentUser.getId(), userIdToUnfollow);
+        log.info("User {} unfollowed user {}", currentUserId, userIdToUnfollow);
         return Result.success();
     }
 
-    public Result<SellerFollowDto> toggleNotifications(User currentUser, Long followedUserId) {
-        User followedUser = userRepository.findById(followedUserId)
-                .orElse(null);
-
-        if (followedUser == null) {
+    public Result<SellerFollowDto> toggleNotifications(Long currentUserId, Long followedUserId) {
+        if (!userRepository.existsById(followedUserId)) {
             return Result.error(FollowErrorCodes.USER_NOT_FOUND);
         }
 
-        SellerFollow sellerFollow = sellerFollowRepository.findByFollowerAndFollowed(currentUser, followedUser)
+        SellerFollow sellerFollow = sellerFollowRepository.findByFollowerIdAndFollowedId(currentUserId, followedUserId)
                 .orElse(null);
 
         if (sellerFollow == null) {
@@ -119,21 +122,9 @@ public class SellerFollowService {
         sellerFollow.setNotifyOnNewListing(!sellerFollow.isNotifyOnNewListing());
         sellerFollow = sellerFollowRepository.save(sellerFollow);
         log.info("User {} toggled notifications for user {} to {}",
-                currentUser.getId(), followedUserId, sellerFollow.isNotifyOnNewListing());
+                currentUserId, followedUserId, sellerFollow.isNotifyOnNewListing());
 
         return Result.success(sellerFollowMapper.toDto(sellerFollow));
-    }
-
-    @Transactional(readOnly = true)
-    public Page<SellerFollowDto> getFollowing(User currentUser, Pageable pageable) {
-        return sellerFollowRepository.findByFollowerOrderByCreatedAtDesc(currentUser, pageable)
-                .map(sellerFollowMapper::toDto);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<SellerFollowDto> getFollowers(User currentUser, Pageable pageable) {
-        return sellerFollowRepository.findByFollowedOrderByCreatedAtDesc(currentUser, pageable)
-                .map(sellerFollowMapper::toDto);
     }
 
     @Transactional(readOnly = true)
@@ -149,22 +140,19 @@ public class SellerFollowService {
     }
 
     @Transactional(readOnly = true)
-    public FollowStatsDto getFollowStats(Long userId, User currentUser) {
+    public FollowStatsDto getFollowStats(Long userId, Long currentUserId) {
         long followersCount = sellerFollowRepository.countFollowersByUserId(userId);
         long followingCount = sellerFollowRepository.countFollowingByUserId(userId);
 
         boolean isFollowing = false;
         boolean notifyOnNewListing = false;
 
-        if (currentUser != null && !currentUser.getId().equals(userId)) {
-            isFollowing = sellerFollowRepository.isFollowing(currentUser.getId(), userId);
+        if (currentUserId != null && !currentUserId.equals(userId)) {
+            isFollowing = sellerFollowRepository.isFollowing(currentUserId, userId);
 
             if (isFollowing) {
-                User targetUser = userRepository.findById(userId).orElse(null);
-                if (targetUser != null) {
-                    var follow = sellerFollowRepository.findByFollowerAndFollowed(currentUser, targetUser);
-                    notifyOnNewListing = follow.map(SellerFollow::isNotifyOnNewListing).orElse(false);
-                }
+                var follow = sellerFollowRepository.findByFollowerIdAndFollowedId(currentUserId, userId);
+                notifyOnNewListing = follow.map(SellerFollow::isNotifyOnNewListing).orElse(false);
             }
         }
 
@@ -177,18 +165,15 @@ public class SellerFollowService {
                 .build();
     }
 
-    @Transactional(readOnly = true)
-    public boolean isFollowing(User currentUser, Long userId) {
-        if (currentUser == null || currentUser.getId().equals(userId)) {
-            return false;
+    /** Runs on the listener's thread, so it loads the listing and its seller itself. */
+    public void notifyFollowersOfNewListing(UUID listingId) {
+        Listing listing = listingRepository.findByIdWithSeller(listingId).orElse(null);
+        if (listing == null) {
+            log.warn("Listing {} is gone before its followers were notified", listingId);
+            return;
         }
-        return sellerFollowRepository.isFollowing(currentUser.getId(), userId);
-    }
-
-    @Async("notificationExecutor")
-    public void notifyFollowersOfNewListing(Listing listing) {
         User seller = listing.getSeller();
-        List<SellerFollow> followers = sellerFollowRepository.findByFollowedAndNotifyOnNewListingTrue(seller);
+        List<SellerFollow> followers = sellerFollowRepository.findNewListingSubscribers(seller.getId());
 
         if (followers.isEmpty()) {
             log.debug("No followers to notify for new listing by user {}", seller.getId());
@@ -210,29 +195,23 @@ public class SellerFollowService {
                 .listingImage(listing.getImageUrl())
                 .build();
 
+        String amountText = listing.getPrice() != null ? listing.getPrice().toPlainString() : null;
         for (SellerFollow follow : followers) {
+            User follower = follow.getFollower();
+            // Sent separately: a mail that cannot be queued must not cost the follower the in-app notification.
             try {
-                emailEventPublisher.publish(
-                        EmailEvent.of(EmailTemplate.NEW_LISTING, follow.getFollower(), emailData, sellerFullName));
-                log.debug("Sent new listing notification to user {}", follow.getFollower().getId());
-
-                String amountText = listing.getPrice() != null ? listing.getPrice().toPlainString() : null;
-                var request = notificationTemplateCatalog.listingNewFromFollowed(
-                        follow.getFollower().getId(),
-                        listing.getId(),
-                        seller.getId(),
-                        listing.getTitle(),
-                        sellerFullName,
-                        amountText,
-                        currency);
                 notificationEventPublisher.publishDispatch(
-                        request,
+                        notificationTemplateCatalog.listingNewFromFollowed(follower.getId(), listing.getId(),
+                                seller.getId(), listing.getTitle(), sellerFullName, amountText, currency),
                         "follow",
-                        "follow-new-listing:" + follow.getFollower().getId() + ":" + listing.getId() + ":"
-                                + seller.getId());
+                        "follow-new-listing:" + follower.getId() + ":" + listing.getId() + ":" + seller.getId());
             } catch (Exception e) {
-                log.error("Failed to send new listing notification to user {}: {}",
-                        follow.getFollower().getId(), e.getMessage());
+                log.error("Failed to publish new listing notification for user {}", follower.getId(), e);
+            }
+            try {
+                emailEventPublisher.publish(EmailEvent.of(EmailTemplate.NEW_LISTING, follower, emailData, sellerFullName));
+            } catch (Exception e) {
+                log.error("Failed to publish new listing email for user {}", follower.getId(), e);
             }
         }
     }

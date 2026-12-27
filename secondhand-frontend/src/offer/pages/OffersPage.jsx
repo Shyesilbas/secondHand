@@ -262,12 +262,7 @@ const OffersPage = () => {
         )}
       </PageContainer>
 
-      <CounterOfferModal
-        isOpen={!!counterTarget}
-        onClose={() => setCounterTarget(null)}
-        offer={counterTarget}
-        onSuccess={() => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.offers.all })}
-      />
+      <CounterOfferModal isOpen={!!counterTarget} onClose={() => setCounterTarget(null)} offer={counterTarget} />
     </div>
   );
 };

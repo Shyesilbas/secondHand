@@ -4,12 +4,11 @@ import com.serhat.secondhand.auth.domain.dto.request.LoginRequest;
 import com.serhat.secondhand.auth.domain.dto.response.AuthMessageResponse;
 import com.serhat.secondhand.auth.domain.dto.response.LoginResponse;
 import com.serhat.secondhand.auth.domain.entity.Token;
-import com.serhat.secondhand.auth.domain.entity.enums.TokenType;
 import com.serhat.secondhand.auth.domain.exception.AccountNotActiveException;
 import com.serhat.secondhand.auth.domain.exception.InvalidRefreshTokenException;
 import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.jwt.JwtUtils;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
 import com.serhat.secondhand.user.domain.exception.UserAlreadyLoggedOutException;
@@ -23,6 +22,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -32,45 +32,15 @@ import java.time.LocalDateTime;
 public class LoginService {
 
     private final AuthenticationManager authenticationManager;
-    private final IUserService userService;
+    private final UserService userService;
     private final TokenService tokenService;
+    private final AccessRevocationService accessRevocationService;
     private final JwtUtils jwtUtils;
     private final LoginAttemptService loginAttemptService;
-
-    public record TokenRotationResult(String accessToken, String refreshToken) {}
-
-    public TokenRotationResult issueTokens(User user, boolean rememberMe, Token oldRefreshToken) {
-        if (oldRefreshToken != null) {
-            tokenService.revokeStoredToken(oldRefreshToken);
-        }
-
-        String accessToken = jwtUtils.generateAccessToken(user);
-        String refreshToken = jwtUtils.generateRefreshToken(user, rememberMe);
-
-        long refreshExpirationMs = rememberMe ? jwtUtils.getRememberMeExpiration() : jwtUtils.getRefreshTokenExpiration();
-        tokenService.saveToken(
-                refreshToken,
-                TokenType.REFRESH_TOKEN,
-                user,
-                LocalDateTime.now().plusSeconds(refreshExpirationMs / 1000),
-                oldRefreshToken,
-                rememberMe
-        );
-        return new TokenRotationResult(accessToken, refreshToken);
-    }
-
-    // The old token was already revoked by claimForRotation; only the new pair is issued.
-    private TokenRotationResult rotateTokens(User user, boolean rememberMe, Token oldRefreshToken) {
-        String accessToken = jwtUtils.generateAccessToken(user);
-        String refreshToken = jwtUtils.generateRefreshToken(user, rememberMe);
-        long refreshExpirationMs = rememberMe ? jwtUtils.getRememberMeExpiration() : jwtUtils.getRefreshTokenExpiration();
-        tokenService.saveToken(refreshToken, TokenType.REFRESH_TOKEN, user,
-                LocalDateTime.now().plusSeconds(refreshExpirationMs / 1000), oldRefreshToken, rememberMe);
-        return new TokenRotationResult(accessToken, refreshToken);
-    }
+    private final SessionIssuer sessionIssuer;
 
     public LoginResponse login(LoginRequest request, String clientIp) {
-        log.info("Login attempt: {}", request.email());
+        log.info("Login attempt received");
 
         if (loginAttemptService.isBlocked(request.email(), clientIp)) {
             throw new BusinessException("Too many login attempts. Please try again later.", HttpStatus.TOO_MANY_REQUESTS, "ACCOUNT_LOCKED");
@@ -97,14 +67,14 @@ public class LoginService {
         user.setLastLoginDate(LocalDateTime.now());
         userService.update(user);
 
-        TokenRotationResult tokens = issueTokens(user, request.rememberMe(), null);
+        SessionIssuer.SessionTokens tokens = sessionIssuer.start(user, request.rememberMe());
 
-        log.info("User logged in successfully: {}", user.getEmail());
+        log.info("User logged in successfully: userId={}", user.getId());
         return new LoginResponse("Login success", user.getId(), user.getEmail(), tokens.accessToken(), tokens.refreshToken(), request.rememberMe()).withPlan(user);
     }
 
     public String logoutToken(String username, String refreshToken) {
-        log.info("Logout request: {}", username);
+        log.info("Logout request received");
 
         User user = userService.findByEmail(username)
                 .orElseThrow(UserAlreadyLoggedOutException::defaultMessage);
@@ -113,13 +83,13 @@ public class LoginService {
             tokenService.revokeToken(refreshToken);
         }
 
-        log.info("User logged out successfully: {}", user.getEmail());
+        log.info("User logged out successfully: userId={}", user.getId());
         return "Logout successful";
     }
 
     // Token yeniden kullanımında aile iptali, ardından fırlatılan InvalidRefreshTokenException
     // transaction'ı geri almasın diye noRollbackFor ile commit edilir.
-    @org.springframework.transaction.annotation.Transactional(noRollbackFor = InvalidRefreshTokenException.class)
+    @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
     public LoginResponse refreshToken(String refreshTokenValue) {
         log.info("Token refresh request");
 
@@ -127,30 +97,30 @@ public class LoginService {
             throw InvalidRefreshTokenException.notFound();
         }
 
-        String username = jwtUtils.extractRefreshTokenSubject(refreshTokenValue);
-        User user = userService.findByEmail(username)
+        jwtUtils.extractRefreshTokenSubject(refreshTokenValue);
+        Token oldRefreshToken = tokenService.findByToken(refreshTokenValue)
                 .orElseThrow(InvalidRefreshTokenException::invalid);
 
+        // The account comes from the stored row, never from the token's email: an email can be changed
+        // and later taken by someone else, and an old token would then open that person's account.
+        // isTokenValid also rejects a token whose email is no longer the account's email.
+        User user = oldRefreshToken.getUser();
         if (!jwtUtils.isTokenValid(refreshTokenValue, user)) {
+            log.warn("Refresh rejected for userId {}: token was issued for another email", user.getId());
             throw InvalidRefreshTokenException.invalid();
         }
 
         if (!tokenService.isTokenValid(refreshTokenValue)) {
-            tokenService.findByToken(refreshTokenValue).ifPresent(token -> {
-                if (token.getFamilyId() != null) {
-                    log.warn("Security Alert: Token reuse detected for user {}. Revoking token family.", username);
-                    tokenService.revokeTokenFamily(token.getFamilyId());
-                }
-            });
+            if (oldRefreshToken.getFamilyId() != null) {
+                log.warn("Security Alert: Token reuse detected for userId {}. Revoking token family.", user.getId());
+                tokenService.revokeTokenFamily(oldRefreshToken.getFamilyId());
+            }
             throw InvalidRefreshTokenException.revoked();
         }
 
-        Token oldRefreshToken = tokenService.findByToken(refreshTokenValue)
-                .orElseThrow(InvalidRefreshTokenException::invalid);
-
         // Engellenen veya kapatılan hesap, geçerli refresh token'ıyla yeni access token alamaz.
         if (user.getAccountStatus() != AccountStatus.ACTIVE) {
-            log.warn("Token refresh rejected for non-active account {} (status: {})", username, user.getAccountStatus());
+            log.warn("Token refresh rejected for non-active account userId {} (status: {})", user.getId(), user.getAccountStatus());
             throw AccountNotActiveException.withStatus(user.getAccountStatus());
         }
 
@@ -158,13 +128,13 @@ public class LoginService {
         // wins this conditional update may rotate. The loser is rejected without revoking the family,
         // since a legitimate client (two tabs) can race itself.
         if (!tokenService.claimForRotation(oldRefreshToken)) {
-            log.warn("Concurrent refresh rejected for user {}: token already rotated", username);
+            log.warn("Concurrent refresh rejected for userId {}: token already rotated", user.getId());
             throw InvalidRefreshTokenException.revoked();
         }
 
-        TokenRotationResult tokens = rotateTokens(user, oldRefreshToken.isRememberMe(), oldRefreshToken);
+        SessionIssuer.SessionTokens tokens = sessionIssuer.rotate(user, oldRefreshToken);
 
-        log.info("Tokens rotated successfully for user: {}", username);
+        log.info("Tokens rotated successfully for userId: {}", user.getId());
         return new LoginResponse("Refresh successful", user.getId(), user.getEmail(), tokens.accessToken(), tokens.refreshToken(), oldRefreshToken.isRememberMe()).withPlan(user);
     }
 
@@ -177,10 +147,10 @@ public class LoginService {
         }
 
         if (username != null) {
-            log.info("Processing logout for user: {}", username);
+            log.info("Processing logout request");
 
             logoutToken(username, refreshToken);
-            log.info("Logout successful for user: {}", username);
+            log.info("Logout completed");
             return AuthMessageResponse.of("Successfully logged out");
         }
 
@@ -196,14 +166,14 @@ public class LoginService {
         }
 
         if (username != null) {
-            log.info("Revoking all sessions for user: {}", username);
+            log.info("Revoking all sessions request received");
 
             User user = userService.findByEmail(username)
                     .orElseThrow(() -> new BusinessException("User finding failed", HttpStatus.BAD_REQUEST, "USER_NOT_FOUND"));
 
-            tokenService.revokeAllUserTokens(user);
+            accessRevocationService.revokeAllAccess(user);
 
-            log.info("All sessions revoked for user: {}", username);
+            log.info("All sessions revoked for userId: {}", user.getId());
             return AuthMessageResponse.of("All sessions have been revoked. Please log in again.");
         }
 

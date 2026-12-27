@@ -15,8 +15,7 @@ import java.util.UUID;
 @Table(name = "user_agreements",
     indexes = {
         @Index(name = "idx_user_agreements_agreement_id", columnList = "agreement_id"),
-        @Index(name = "idx_user_agreements_user_accepted", columnList = "user_id, accepted_date"),
-        @Index(name = "idx_user_agreements_user_id", columnList = "user_id")
+        @Index(name = "idx_user_agreements_user_accepted", columnList = "user_id, accepted_date")
     })
 @Data
 @Builder

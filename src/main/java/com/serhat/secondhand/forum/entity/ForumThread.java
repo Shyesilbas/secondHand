@@ -24,6 +24,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
+// Flyway-only (GIN, not expressible in JPA): idx_forum_thread_{title,description,keywords}_trgm.
 @Table(name = "forum_thread")
 @Getter
 @Setter

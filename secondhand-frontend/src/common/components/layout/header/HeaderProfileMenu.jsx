@@ -31,7 +31,7 @@ const HeaderProfileMenu = ({ user, menus, onLogout }) => {
           onClick={() => menus.toggle('profile')}
           aria-label={t('account_menu', 'Hesap menüsü')}
           aria-expanded={isOpen}
-          className={`group inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+          className={`group inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-150 focus-ring ${
             isOpen ? 'bg-secondary-200' : 'bg-background-tertiary hover:bg-secondary-200'
           }`}
         >
@@ -73,7 +73,7 @@ const HeaderProfileMenu = ({ user, menus, onLogout }) => {
               <Link
                 to={ROUTES.PROFILE}
                 onClick={onClose}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-sm text-sm font-semibold text-text-primary transition-colors duration-150 hover:text-text-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-sm text-sm font-semibold text-text-primary transition-colors duration-150 hover:text-text-link focus-ring"
               >
                 <span className="truncate">{fullName}</span>
                 {isPremium && (
@@ -90,7 +90,7 @@ const HeaderProfileMenu = ({ user, menus, onLogout }) => {
               <Link
                 to={ROUTES.VERIFY_ACCOUNT}
                 onClick={onClose}
-                className="my-1.5 flex items-start gap-2.5 rounded border border-status-warning-border bg-status-warning-bg p-2.5 transition-colors duration-150 hover:border-status-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="my-1.5 flex items-start gap-2.5 rounded border border-status-warning-border bg-status-warning-bg p-2.5 transition-colors duration-150 hover:border-status-warning focus-ring"
               >
                 <AlertTriangle
                   className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-icon"
@@ -98,11 +98,11 @@ const HeaderProfileMenu = ({ user, menus, onLogout }) => {
                   aria-hidden
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold leading-tight text-status-warning-text">
+                  <p className="text-sm font-semibold leading-tight text-status-warning-text">
                     {t('verify_account', 'Hesabı Doğrula')}
                   </p>
-                  <p className="mt-0.5 truncate text-xs text-status-warning-text">
-                    {t('verify_account_desc', 'İlan vermek & işlem yapmak için onaylayın')}
+                  <p className="mt-0.5 truncate text-sm text-status-warning-text">
+                    {t('verify_account_desc', 'İlan vermek ve işlem yapmak için onayla')}
                   </p>
                 </div>
               </Link>
@@ -122,7 +122,7 @@ const HeaderProfileMenu = ({ user, menus, onLogout }) => {
                   </span>
                 </div>
                 <p className="mb-2.5 text-sm text-text-secondary">
-                  {t('upgrade_to_premium_get_shipping_fast', "Premium'a geçerek kargonuzu en kısa sürede alın!")}
+                  {t('upgrade_to_premium_get_shipping_fast', "Premium'a geç, kargonu en kısa sürede al!")}
                 </p>
                 <Button
                   size="sm"
@@ -151,7 +151,7 @@ const HeaderProfileMenu = ({ user, menus, onLogout }) => {
                 onClose();
                 onLogout();
               }}
-              className="flex w-full items-center gap-2.5 rounded px-3 py-2 text-sm font-medium text-status-error-text transition-colors duration-150 hover:bg-status-error-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="flex w-full items-center gap-2.5 rounded px-3 py-2 text-sm font-medium text-status-error-text transition-colors duration-150 hover:bg-status-error-bg focus-ring"
             >
               <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
               <span>{t('sign_out', 'Çıkış Yap')}</span>

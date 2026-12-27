@@ -48,7 +48,7 @@ const AdminAvailabilitySwitch = () => {
               aria-checked={selected}
               disabled={change.isPending}
               onClick={() => !selected && change.mutate(value)}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-sm px-1.5 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-sm px-1.5 py-1.5 text-sm font-medium transition-colors duration-150 focus-ring disabled:opacity-50 ${
                 selected
                   ? 'bg-background-primary text-text-primary shadow-sm'
                   : 'text-text-secondary hover:text-text-primary'
@@ -60,7 +60,7 @@ const AdminAvailabilitySwitch = () => {
           );
         })}
       </div>
-      <p className="px-0.5 text-xs text-text-tertiary">{t(hintKey, hintDefault)}</p>
+      <p className="px-0.5 text-sm text-text-tertiary">{t(hintKey, hintDefault)}</p>
     </div>
   );
 };

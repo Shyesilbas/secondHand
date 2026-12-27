@@ -21,7 +21,6 @@ import {
 import { ROUTES } from '../common/constants/routes.js';
 import { formatCurrency } from '../common/formatters.js';
 import { DAY_MS } from '../common/constants/time.js';
-import { activeLocale } from '../common/utils/locale.js';
 
 export const NOTIFICATION_PAGE_SIZE = 20;
 
@@ -632,21 +631,6 @@ export const getNotificationTargetRoute = (notification) => {
   if (notification.type === 'AGREEMENT_UPDATED') return ROUTES.AGREEMENTS;
   if (meta.listingId) return ROUTES.LISTING_DETAIL(meta.listingId);
   return null;
-};
-
-export const formatRelativeTime = (isoString) => {
-  if (!isoString) return '';
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return '';
-  const diffMins = Math.floor((Date.now() - date.getTime()) / 60000);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffMins < 1) return 'Az önce';
-  if (diffMins < 60) return `${diffMins} dk`;
-  if (diffHours < 24) return `${diffHours} sa`;
-  if (diffDays < 7) return `${diffDays} g`;
-  return date.toLocaleDateString(activeLocale(), { day: 'numeric', month: 'short' });
 };
 
 export const groupNotificationsByTimeline = (notifications = []) => {

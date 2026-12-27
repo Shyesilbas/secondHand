@@ -49,7 +49,7 @@ export const ForumVisibilitySettingsModal = ({ isOpen, onClose }) => {
       }
     >
       <p className="text-sm text-text-secondary">
-        {t('choose_how_your_name_appears_when_postin', 'Gönderi yaparken isminizin nasıl görüneceğini seçin')}
+        {t('choose_how_your_name_appears_when_postin', 'Gönderi yaparken adının nasıl görüneceğini seç')}
       </p>
       <p className="mt-1 text-sm text-text-tertiary">
         {t('updates_do_not_affect_existing_threads_o', 'Güncellemeler mevcut konuları veya yorumları etkilemez.')}

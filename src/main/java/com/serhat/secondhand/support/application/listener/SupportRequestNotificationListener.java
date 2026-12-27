@@ -1,6 +1,6 @@
 package com.serhat.secondhand.support.application.listener;
 
-import com.serhat.secondhand.notification.application.INotificationService;
+import com.serhat.secondhand.notification.application.NotificationService;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
 import com.serhat.secondhand.support.application.event.SupportRequestResolvedEvent;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Slf4j
 public class SupportRequestNotificationListener {
 
-    private final INotificationService notificationService;
+    private final NotificationService notificationService;
     private final NotificationTemplateCatalog templates;
 
     @Async("notificationExecutor")

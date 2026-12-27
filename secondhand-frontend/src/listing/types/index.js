@@ -15,18 +15,23 @@ export const LISTING_STATUS = {
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
   SOLD: 'SOLD',
-  PENDING: 'PENDING',
   DRAFT: 'DRAFT',
   DELETED: 'DELETED',
 };
 
-export const LISTING_STATUSES = [
-  { value: 'ACTIVE', labelKey: 'status_active', label: 'Aktif' },
-  { value: 'INACTIVE', labelKey: 'status_inactive', label: 'Pasif' },
-  { value: 'DRAFT', labelKey: 'status_draft', label: 'Taslak' },
-  { value: 'SOLD', labelKey: 'status_sold', label: 'Satıldı' },
-  { value: 'DELETED', labelKey: 'status_deleted', label: 'Silindi' },
-];
+/** Name and dot color of each status; every screen takes them from here. */
+export const LISTING_STATUS_META = Object.freeze({
+  [LISTING_STATUS.ACTIVE]: { labelKey: 'status_active', label: 'Aktif', dot: 'bg-status-success' },
+  [LISTING_STATUS.INACTIVE]: { labelKey: 'status_inactive', label: 'Pasif', dot: 'bg-text-muted' },
+  [LISTING_STATUS.DRAFT]: { labelKey: 'status_draft', label: 'Taslak', dot: 'bg-status-warning' },
+  [LISTING_STATUS.SOLD]: { labelKey: 'status_sold', label: 'Satıldı', dot: 'bg-text-tertiary' },
+  [LISTING_STATUS.DELETED]: { labelKey: 'status_deleted', label: 'Silindi', dot: 'bg-status-error' },
+});
+
+export const listingStatusLabel = (t, status) => {
+  const meta = LISTING_STATUS_META[status];
+  return meta ? t(meta.labelKey, meta.label) : '';
+};
 
 // Shared defaults to avoid scattered magic strings across UI and service layers.
 export const LISTING_DEFAULTS = Object.freeze({

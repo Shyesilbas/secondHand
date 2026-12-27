@@ -7,8 +7,6 @@ import com.serhat.secondhand.ai.dto.UserMemory;
 import com.serhat.secondhand.ai.dto.UserMemoryDto;
 import com.serhat.secondhand.ai.memory.repository.ChatMessageRepository;
 import com.serhat.secondhand.ai.memory.repository.UserMemoryRepository;
-import com.serhat.secondhand.ai.util.AiErrorCodes;
-import com.serhat.secondhand.core.exception.BusinessException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,7 +19,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -46,12 +43,14 @@ class MemoryServiceSecurityTest {
 
     @BeforeEach
     void setUp() {
+        ObjectMapper objectMapper = new ObjectMapper();
         memoryService = new MemoryService(
                 userMemoryRepository,
                 chatMessageRepository,
-                geminiClient,
                 memoryConversationService,
-                new ObjectMapper()
+                new MemoryExtractor(geminiClient, objectMapper),
+                new MemoryProfileMerger(objectMapper),
+                objectMapper
         );
     }
 
@@ -90,25 +89,57 @@ class MemoryServiceSecurityTest {
         assertThat(memory.getPermanentInterests()).allSatisfy(item -> assertThat(item.length()).isLessThanOrEqualTo(60));
         assertThat(memory.getSecondHandProfileJson()).hasSizeLessThanOrEqualTo(1000);
 
-        memoryService.removeInterest(9L, memory.getPermanentInterests().get(0));
-        assertThat(memory.getPermanentInterests()).hasSize(19);
-
-        verify(userMemoryRepository, org.mockito.Mockito.times(2)).save(memory);
+        verify(userMemoryRepository).save(memory);
         verifyNoInteractions(geminiClient, memoryConversationService);
     }
 
     @Test
-    void removeInterestRejectsBlankOrOversizedInterest() {
-        assertThatThrownBy(() -> memoryService.removeInterest(9L, "   "))
-                .isInstanceOf(BusinessException.class)
-                .extracting(e -> ((BusinessException) e).getErrorCode())
-                .isEqualTo(AiErrorCodes.AI_INVALID_REQUEST.getCode());
+    void extractedFactsAreAddedToWhatIsAlreadyKnown() {
+        UserMemory memory = new UserMemory(9L, "Friendly");
+        memory.setUserName("Deniz");
+        memory.setUserNotes("Istanbul'da oturuyor");
+        memory.setSecondHandProfileJson("{\"brands\":[\"Apple\"]}");
+        when(userMemoryRepository.findById(9L)).thenReturn(Optional.of(memory));
+        when(geminiClient.generateJsonForMemory(any())).thenReturn("""
+                ```json
+                {"name":"Ece","tone":"formal","interests":["kamera"],"notes":"Hızlı kargo istiyor",
+                 "secondHandProfile":{"categories":["Electronics"],"brands":["apple","Sony"],"budget":null}}
+                ```""");
 
-        assertThatThrownBy(() -> memoryService.removeInterest(9L, "z".repeat(61)))
-                .isInstanceOf(BusinessException.class)
-                .extracting(e -> ((BusinessException) e).getErrorCode())
-                .isEqualTo(AiErrorCodes.AI_INVALID_REQUEST.getCode());
+        memoryService.updateMemoryFromInteractionInternal(9L, "Kamera bakıyorum", "Tamam");
 
-        verifyNoInteractions(geminiClient, memoryConversationService, userMemoryRepository);
+        assertThat(memory.getUserName()).isEqualTo("Deniz");
+        assertThat(memory.getPreferredTone()).isEqualTo("Formal");
+        assertThat(memory.getUserNotes()).isEqualTo("Istanbul'da oturuyor\nHızlı kargo istiyor");
+        assertThat(memory.getPermanentInterests()).containsExactly("kamera", "Electronics");
+        assertThat(memory.getSecondHandProfileJson())
+                .contains("\"brands\":[\"Apple\",\"Sony\"]").contains("\"categories\":[\"Electronics\"]");
+    }
+
+    private UserMemory memoryAfter(String userMessage) {
+        UserMemory memory = new UserMemory(9L, "Friendly");
+        when(userMemoryRepository.findById(9L)).thenReturn(Optional.of(memory));
+        when(userMemoryRepository.save(any(UserMemory.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(geminiClient.generateJsonForMemory(any())).thenReturn("{}");
+        memoryService.updateMemoryFromInteractionInternal(9L, userMessage, "ok");
+        return memory;
+    }
+
+    @Test
+    void ordinaryEnglishSentenceIsNotTakenAsTheUserName() {
+        assertThat(memoryAfter("I am looking for a phone").getUserName()).isNull();
+    }
+
+    @Test
+    void explicitNameIsStillRemembered() {
+        assertThat(memoryAfter("My name is Deniz").getUserName()).isEqualTo("Deniz");
+    }
+
+    @Test
+    void interestsAreSplitOnWholeWordsOnly() {
+        assertThat(memoryAfter("I like lavender, seven wonders and vegan food").getPermanentInterests())
+                .containsExactly("lavender", "seven wonders", "vegan food");
+        assertThat(memoryAfter("Hobilerim: evcil hayvanlar ve seyahat").getPermanentInterests())
+                .containsExactly("evcil hayvanlar", "seyahat");
     }
 }

@@ -9,6 +9,7 @@ import org.springframework.context.annotation.ClassPathScanningCandidateComponen
 import org.springframework.core.Ordered;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.util.ReflectionUtils;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ class SchedulerLockCoverageTest {
      * SKIP LOCKED outbox workers and Redis-locked complaint queue worker.
      */
     private static final Set<String> SELF_LOCKED_METHODS = Set.of(
-            "com.serhat.secondhand.order.outbox.OrderOutboxWorker#processOutboxEvents",
+            "com.serhat.secondhand.order.outbox.OrderOutboxWorker#processPendingEvents",
             "com.serhat.secondhand.escrow.outbox.EscrowOutboxWorker#processPendingEvents",
             "com.serhat.secondhand.payment.outbox.PaymentOutboxWorker#processPendingEvents",
             "com.serhat.secondhand.complaint.queue.ComplaintReviewWorker#scheduleBatch"
@@ -43,7 +44,8 @@ class SchedulerLockCoverageTest {
 
         for (var beanDef : candidates) {
             Class<?> clazz = Class.forName(beanDef.getBeanClassName());
-            for (Method method : clazz.getDeclaredMethods()) {
+            // Includes inherited ones: the outbox workers get their schedule from OutboxWorker.
+            for (Method method : ReflectionUtils.getUniqueDeclaredMethods(clazz)) {
                 if (!method.isAnnotationPresent(Scheduled.class)) {
                     continue;
                 }

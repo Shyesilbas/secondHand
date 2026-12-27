@@ -13,7 +13,7 @@ export const ShipOrderForm = ({ onShip, carriers = [], isProcessing }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!carrier) {
-      setError(t('od_select_carrier_error', 'Lütfen bir kargo firması seçin.'));
+      setError(t('od_select_carrier_error', 'Bir kargo firması seç.'));
       return;
     }
     setError('');
@@ -28,7 +28,7 @@ export const ShipOrderForm = ({ onShip, carriers = [], isProcessing }) => {
     <form onSubmit={handleSubmit} noValidate className="max-w-2xl space-y-5">
       <fieldset>
         <legend className="mb-3 text-base font-semibold text-text-primary">
-          {t('select_carrier', 'Kargo Firması Seçin')}
+          {t('select_carrier', 'Kargo Firması Seç')}
         </legend>
         {carriers.length ? (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup">
@@ -42,7 +42,7 @@ export const ShipOrderForm = ({ onShip, carriers = [], isProcessing }) => {
                   setCarrier(c.value);
                   setError('');
                 }}
-                className={`h-12 rounded border px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                className={`h-12 rounded border px-3 text-sm font-medium transition-colors duration-150 focus-ring ${
                   carrier === c.value
                     ? 'border-accent-teal bg-accent-teal-50 text-accent-teal-800 ring-1 ring-accent-teal'
                     : 'border-border bg-background-primary text-text-secondary hover:border-card-border-hover hover:text-text-primary'
@@ -54,7 +54,7 @@ export const ShipOrderForm = ({ onShip, carriers = [], isProcessing }) => {
           </div>
         ) : (
           <p className="text-sm text-status-error-text">
-            {t('od_no_carrier_available', 'Kullanılabilir kargo firması bulunamadı. Lütfen daha sonra tekrar deneyin.')}
+            {t('od_no_carrier_available', 'Kullanılabilir kargo firması bulunamadı. Daha sonra tekrar dene.')}
           </p>
         )}
       </fieldset>

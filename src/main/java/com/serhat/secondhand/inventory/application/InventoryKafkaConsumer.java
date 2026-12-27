@@ -1,5 +1,7 @@
 package com.serhat.secondhand.inventory.application;
 
+import com.serhat.secondhand.core.util.AfterCommit;
+import com.serhat.secondhand.listing.application.common.SellerListingsCacheVersion;
 import com.serhat.secondhand.core.config.KafkaConfig;
 import com.serhat.secondhand.core.idempotency.ProcessedKafkaEventRepository;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
@@ -8,12 +10,9 @@ import com.serhat.secondhand.payment.contract.PaymentCompletedKafkaEvent;
 import com.serhat.secondhand.payment.entity.PaymentTransactionType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Slf4j
 @Service
@@ -24,15 +23,13 @@ public class InventoryKafkaConsumer {
     private final ListingRepository listingRepository;
     private final ProcessedKafkaEventRepository processedKafkaEventRepository;
     private final InventoryRedisReservationService redisReservationService;
+    private final SellerListingsCacheVersion sellerListingsCacheVersion;
 
     @KafkaListener(
             topics = KafkaConfig.PAYMENT_COMPLETED_TOPIC,
             groupId = "${app.kafka.consumer.inventory-group}"
     )
     @Transactional
-    // Stock and SOLD status change here, outside ListingCommandService: the seller's cached My Listings pages
-    // (and profile listing counts) must be cleared too, or they show the old quantity until the TTL ends.
-    @CacheEvict(cacheNames = {"listing:userListings", "user:profile"}, allEntries = true)
     public void consumePaymentCompleted(PaymentCompletedKafkaEvent event) {
         if (event.listingId() == null) {
             log.debug("PaymentCompletedKafkaEvent {} has no listingId, skipping inventory deduction.", event.paymentId());
@@ -66,7 +63,8 @@ public class InventoryKafkaConsumer {
         }
 
         // Verify listing exists in database before attempting DB inventory deduction
-        if (!listingRepository.existsById(event.listingId())) {
+        Long sellerId = listingRepository.findSellerIdById(event.listingId()).orElse(null);
+        if (sellerId == null) {
             log.warn("Listing {} no longer exists in database, skipping inventory deduction for paymentId: {}",
                     event.listingId(), event.paymentId());
             return;
@@ -90,6 +88,10 @@ public class InventoryKafkaConsumer {
                 });
             }
 
+            // Stock and SOLD status change here, outside ListingCommandService: without this the seller's cached
+            // My Listings pages show the old quantity until the TTL ends.
+            sellerListingsCacheVersion.invalidate(sellerId);
+
             log.info("Successfully deducted database inventory for listingId: {}. Remaining stock: {}",
                     event.listingId(), remainingStock);
 
@@ -104,7 +106,7 @@ public class InventoryKafkaConsumer {
         if (event.orderItemId() == null) {
             return;
         }
-        Runnable clear = () -> {
+        AfterCommit.run(() -> {
             try {
                 redisReservationService.clearPendingPurchase(event.listingId(), event.orderItemId());
             } catch (Exception ex) {
@@ -112,16 +114,6 @@ public class InventoryKafkaConsumer {
                 log.warn("Could not clear pending purchase marker for listing {} order item {}",
                         event.listingId(), event.orderItemId(), ex);
             }
-        };
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    clear.run();
-                }
-            });
-        } else {
-            clear.run();
-        }
+        });
     }
 }

@@ -4,6 +4,7 @@ import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -55,7 +56,7 @@ public final class ListingBusinessConstants {
      * (handled elsewhere or not applicable).
      */
     public static final Set<ListingType> LISTING_TYPES_EXCLUDED_FROM_INLINE_REVIEWS =
-            EnumSet.of(ListingType.VEHICLE, ListingType.REAL_ESTATE);
+            Collections.unmodifiableSet(EnumSet.copyOf(ListingType.creationFeeTypes()));
 
     /** Minimum allowed quantity when updating listing stock. */
     public static final int MIN_LISTING_QUANTITY = 1;

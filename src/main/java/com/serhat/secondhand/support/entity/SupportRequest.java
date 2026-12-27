@@ -10,6 +10,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import com.serhat.secondhand.user.domain.entity.UserSanction;
 
 /**
  * A user's help request about an order, a payment record or a sanction, with the order lines it concerns.
@@ -51,7 +52,7 @@ public class SupportRequest {
     /** The sanction an appeal ({@code SupportSubjectType.SANCTION}) is about. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sanction_id")
-    private com.serhat.secondhand.user.domain.entity.UserSanction sanction;
+    private UserSanction sanction;
 
     /** Order lines the user selected; empty for payments that are not tied to an order. */
     @ElementCollection(fetch = FetchType.LAZY)

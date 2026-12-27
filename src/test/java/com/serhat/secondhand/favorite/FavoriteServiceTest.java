@@ -1,6 +1,13 @@
 package com.serhat.secondhand.favorite;
 
-import com.serhat.secondhand.chat.application.ChatService;
+import static org.mockito.Mockito.times;
+import static org.mockito.ArgumentMatchers.eq;
+import java.util.List;
+import java.util.Map;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.PageImpl;
+import com.serhat.secondhand.inventory.application.InventoryService;
+import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.favorite.application.FavoriteService;
 import com.serhat.secondhand.favorite.application.FavoriteStatsService;
@@ -14,26 +21,28 @@ import com.serhat.secondhand.favorite.util.FavoriteErrorCodes;
 import com.serhat.secondhand.listing.application.common.ListingEnrichmentService;
 import com.serhat.secondhand.listing.domain.entity.SportsListing;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
-import com.serhat.secondhand.listing.domain.mapper.ListingMapper;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
 import com.serhat.secondhand.notification.application.NotificationEventPublisher;
 import com.serhat.secondhand.notification.dto.NotificationRequest;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
-import com.serhat.secondhand.offer.application.IOfferService;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.testsupport.RecordingTransactions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -44,13 +53,11 @@ class FavoriteServiceTest {
     @Mock private FavoriteMapper favoriteMapper;
     @Mock private FavoriteStatsService favoriteStatsService;
     @Mock private ListingRepository listingRepository;
-    @Mock private ListingMapper listingMapper;
     @Mock private ListingEnrichmentService listingEnrichmentService;
-    @Mock private IUserService userService;
+    @Mock private InventoryService inventoryService;
+    @Mock private UserService userService;
     @Mock private NotificationTemplateCatalog notificationTemplateCatalog;
     @Mock private NotificationEventPublisher notificationEventPublisher;
-    @Mock private ChatService chatService;
-    @Mock private IOfferService offerService;
 
     private FavoriteService favoriteService;
     private User buyer;
@@ -65,14 +72,11 @@ class FavoriteServiceTest {
                 new ListingAccessService(listingRepository),
                 favoriteMapper,
                 favoriteStatsService,
-                listingRepository,
-                listingMapper,
                 listingEnrichmentService,
+                inventoryService,
                 userService,
                 notificationTemplateCatalog,
-                notificationEventPublisher,
-                chatService,
-                offerService
+                notificationEventPublisher
         );
         buyer = User.builder().id(10L).name("Ayse").surname("Yilmaz").email("ayse@test.com").build();
         seller = User.builder().id(20L).name("Mehmet").surname("Demir").build();
@@ -83,6 +87,23 @@ class FavoriteServiceTest {
                 .seller(seller)
                 .status(ListingStatus.ACTIVE)
                 .build();
+    }
+
+    /** One stock query for the page; mapping each favorite on its own would query per listing. */
+    @Test
+    void getUserFavorites_readsTheStockOnce() {
+        Favorite first = Favorite.builder().id(1L).user(buyer).listing(listing).build();
+        Favorite second = Favorite.builder().id(2L).user(buyer).listing(SportsListing.builder().id(UUID.randomUUID()).build()).build();
+        Map<UUID, Integer> stock = Map.of(listingId, 4);
+        when(userService.findById(10L)).thenReturn(Result.success(buyer));
+        when(favoriteRepository.findByUserWithListingAndSeller(any(), any())).thenReturn(new PageImpl<>(List.of(first, second)));
+        when(inventoryService.getAvailableQuantities(List.of(listing, second.getListing()))).thenReturn(stock);
+        when(favoriteMapper.toDto(any(), eq(stock))).thenAnswer(inv -> FavoriteDto.builder().build());
+
+        assertThat(favoriteService.getUserFavorites(10L, PageRequest.of(0, 20)).getData().getContent()).hasSize(2);
+
+        verify(inventoryService, times(1)).getAvailableQuantities(any());
+        verify(favoriteMapper, never()).toDto(any());
     }
 
     @Test
@@ -98,9 +119,27 @@ class FavoriteServiceTest {
                 .isEqualTo(FavoriteErrorCodes.INACTIVE_LISTING.getCode());
 
         listing.setStatus(ListingStatus.ACTIVE);
-        when(favoriteRepository.save(any(Favorite.class))).thenThrow(new DataIntegrityViolationException("dup"));
+        when(favoriteRepository.existsByUserAndListingId(buyer, listingId)).thenReturn(true);
         assertThat(favoriteService.addToFavorites(10L, listingId).getErrorCode())
                 .isEqualTo(FavoriteErrorCodes.ALREADY_FAVORITED.getCode());
+        verify(favoriteRepository, never()).save(any(Favorite.class));
+    }
+
+    @Test
+    void addToFavorites_rollsBackWithAlreadyFavoritedWhenAParallelRequestWins() {
+        when(userService.findById(10L)).thenReturn(Result.success(buyer));
+        when(listingRepository.findById(listingId)).thenReturn(Optional.of(listing));
+        when(favoriteRepository.save(any(Favorite.class))).thenThrow(new DataIntegrityViolationException("dup"));
+        RecordingTransactions transactions = new RecordingTransactions();
+        FavoriteService transactional = transactions.proxy(favoriteService);
+
+        assertThatThrownBy(() -> transactional.addToFavorites(10L, listingId))
+                .isInstanceOfSatisfying(BusinessException.class, e -> {
+                    assertThat(e.getErrorCode()).isEqualTo(FavoriteErrorCodes.ALREADY_FAVORITED.getCode());
+                    assertThat(e.getHttpStatus()).isEqualTo(HttpStatus.CONFLICT);
+                });
+        assertThat(transactions.commits()).isZero();
+        assertThat(transactions.rollbacks()).isEqualTo(1);
     }
 
     @Test

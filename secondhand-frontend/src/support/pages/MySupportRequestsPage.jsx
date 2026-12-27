@@ -31,7 +31,7 @@ const MySupportRequestsPage = () => {
           title={t('support_my_title', 'Yardım taleplerim')}
           subtitle={t(
             'support_my_subtitle',
-            'Siparişlerinizden ve ödeme kayıtlarınızdan gönderdiğiniz talepler. Yanıtlar bildirim olarak da gelir.',
+            'Siparişlerinden ve ödeme kayıtlarından gönderdiğin talepler. Yanıtlar bildirim olarak da gelir.',
           )}
         />
 
@@ -49,10 +49,10 @@ const MySupportRequestsPage = () => {
         ) : rows.length === 0 ? (
           <EmptyState
             icon={LifeBuoy}
-            title={t('support_my_empty', 'Henüz yardım talebiniz yok')}
+            title={t('support_my_empty', 'Henüz yardım talebin yok')}
             description={t(
               'support_my_empty_desc',
-              'Bir siparişte veya ödeme kaydında sorun yaşarsanız kaydın içindeki "Yardım iste" butonunu kullanın.',
+              'Bir siparişte veya ödeme kaydında sorun yaşarsan kaydın içindeki "Yardım iste" butonunu kullan.',
             )}
           />
         ) : (

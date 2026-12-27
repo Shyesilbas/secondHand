@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
- * Aura's second look at an appeal (trust and safety doc, section 5.6), in the same three steps as a complaint review:
+ * Aura's second look at an appeal (trust and safety doc), in the same three steps as a complaint review:
  * read the context, ask Gemini outside any transaction, apply the decision. Only a confident approval
  * reverses the penalty; a doubtful one leaves the decision in place (REJECTED). Exclusive processing is
  * guaranteed by the worker lock; the decision step re-checks that the appeal is still PENDING.
@@ -29,7 +29,7 @@ public class AuraAppealReviewHandler implements AppealReviewHandler {
     private static final Map<String, Object> RESPONSE_SCHEMA = AppealVerdictParser.responseSchema();
 
     /** Shown instead of Aura's text when a doubtful approval is turned into a rejection. */
-    static final String LOW_CONFIDENCE_REJECTION = "İtirazınız incelendi. Mevcut kanıtlar kararın değiştirilmesi "
+    static final String LOW_CONFIDENCE_REJECTION = "İtirazın incelendi. Mevcut kanıtlar kararın değiştirilmesi "
             + "için yeterli bulunmadığından karar geçerliliğini korumaktadır.";
 
     private final ComplaintRepository complaintRepository;

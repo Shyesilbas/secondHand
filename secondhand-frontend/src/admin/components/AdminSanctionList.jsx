@@ -116,7 +116,7 @@ const SanctionChangeModal = ({ sanction, mode, onClose }) => {
               />
             )}
             {endInvalid && (
-              <p className="mt-1 text-xs text-status-error-text">
+              <p className="mt-1 text-sm text-status-error-text">
                 {t('admin_restrict_end_required', 'Gelecekte bir bitiş tarihi seçin.')}
               </p>
             )}

@@ -17,7 +17,7 @@ import com.serhat.secondhand.complaint.validator.ComplaintValidator;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.application.common.ListingQueryService;
 import com.serhat.secondhand.listing.domain.entity.Listing;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,11 +36,11 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class ComplaintService implements IComplaintService {
+public class ComplaintService {
 
     private final ComplaintRepository complaintRepository;
     private final ComplaintMapper complaintMapper;
-    private final IUserService userService;
+    private final UserService userService;
     private final ListingQueryService listingService;
     private final ComplaintValidator complaintValidator;
     private final ComplaintModerationProperties moderationProperties;
@@ -55,12 +55,12 @@ public class ComplaintService implements IComplaintService {
 
         Result<Void> validationResult = complaintValidator.validateRequest(userId,complaintRequest);
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
 
         Result<User> complainedUserResult = userService.findById(complaintRequest.complainedUserId());
         if (complainedUserResult.isError()) {
-            return Result.error(complainedUserResult.getMessage(), complainedUserResult.getErrorCode());
+            return complainedUserResult.propagateError();
         }
 
         User complainer = userService.findById(userId).getData();
@@ -68,7 +68,7 @@ public class ComplaintService implements IComplaintService {
 
         Result<Void> complaintValidationResult = complaintValidator.validateComplaint(complainer, complainedUser);
         if (complaintValidationResult.isError()) {
-            return Result.error(complaintValidationResult.getMessage(), complaintValidationResult.getErrorCode());
+            return complaintValidationResult.propagateError();
         }
 
         Listing listing = null;
@@ -79,18 +79,18 @@ public class ComplaintService implements IComplaintService {
             }
             Result<Void> listingResult = complaintValidator.validateListingTarget(listing, complainedUser);
             if (listingResult.isError()) {
-                return Result.error(listingResult.getMessage(), listingResult.getErrorCode());
+                return listingResult.propagateError();
             }
         }
 
         Result<Void> chatResult = complaintValidator.validateChatEvidence(complaintRequest, complainer, complainedUser);
         if (chatResult.isError()) {
-            return Result.error(chatResult.getMessage(), chatResult.getErrorCode());
+            return chatResult.propagateError();
         }
 
         Result<Void> quotaResult = complaintRateLimiter.consume(complainer.getId());
         if (quotaResult.isError()) {
-            return Result.error(quotaResult.getMessage(), quotaResult.getErrorCode());
+            return quotaResult.propagateError();
         }
 
         Complaint complaint = complaintMapper.fromCreateRequest(complaintRequest, complainer, complainedUser, listing,
@@ -112,7 +112,7 @@ public class ComplaintService implements IComplaintService {
 
 
 
-    /** Files the one allowed appeal against an Aura decision (trust and safety doc, section 5.6). */
+    /** Files the one allowed appeal against an Aura decision (trust and safety doc). */
     @Transactional
     public Result<ReceivedComplaintDto> submitAppeal(Long userId, String complaintId, AppealRequest request) {
         Complaint complaint = complaintRepository.findByIdWithDetails(complaintId).orElse(null);
@@ -122,7 +122,7 @@ public class ComplaintService implements IComplaintService {
         LocalDateTime now = LocalDateTime.now();
         Result<Void> validation = complaintValidator.validateAppeal(complaint, userId, now);
         if (validation.isError()) {
-            return Result.error(validation.getMessage(), validation.getErrorCode());
+            return validation.propagateError();
         }
         if (complaintRepository.markAppealPending(complaintId, request.reason().trim(), now) == 0) {
             return Result.error(ComplaintErrorCodes.APPEAL_ALREADY_SUBMITTED);
@@ -136,15 +136,15 @@ public class ComplaintService implements IComplaintService {
     }
 
     @Transactional(readOnly = true)
-    public List<ComplaintDto> getUserComplaints(User user) {
-        log.info("Getting complaints for user: {}", user.getId());
-        return toDtos(complaintRepository.findByComplainerWithDetails(user));
+    public List<ComplaintDto> getUserComplaints(Long userId) {
+        log.info("Getting complaints for user: {}", userId);
+        return toDtos(complaintRepository.findByComplainerIdWithDetails(userId));
     }
 
     @Transactional(readOnly = true)
-    public List<ReceivedComplaintDto> getComplaintsAboutUser(User user) {
-        log.info("Getting complaints about user: {}", user.getId());
-        return toReceivedDtos(complaintRepository.findByComplainedUserWithDetails(user));
+    public List<ReceivedComplaintDto> getComplaintsAboutUser(Long userId) {
+        log.info("Getting complaints about user: {}", userId);
+        return toReceivedDtos(complaintRepository.findByComplainedUserIdWithDetails(userId));
     }
 
     /** Maps complaints in one batch so the reported message contents are loaded with a single query. */

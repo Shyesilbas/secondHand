@@ -44,6 +44,12 @@ public interface CampaignRepository extends JpaRepository<Campaign, UUID> {
             "FROM Campaign c JOIN c.eligibleListingIds l WHERE c.id IN :campaignIds")
     List<CampaignEligibleListingProjection> findEligibleListingIdsByCampaignIds(@Param("campaignIds") List<UUID> campaignIds);
 
+    /** Initializes {@code eligibleTypes} of campaigns already loaded in this session. */
+    @Query("SELECT DISTINCT c FROM Campaign c LEFT JOIN FETCH c.eligibleTypes WHERE c IN :campaigns")
+    List<Campaign> fetchEligibleTypes(@Param("campaigns") List<Campaign> campaigns);
+
+    /** Initializes {@code eligibleListingIds} of campaigns already loaded in this session. */
+    @Query("SELECT DISTINCT c FROM Campaign c LEFT JOIN FETCH c.eligibleListingIds WHERE c IN :campaigns")
+    List<Campaign> fetchEligibleListingIds(@Param("campaigns") List<Campaign> campaigns);
+
 }
-
-

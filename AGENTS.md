@@ -5,8 +5,8 @@ C2C second-hand marketplace: Spring Boot 3.5 / Java 17 backend (PostgreSQL 15, R
 ## Commands
 - **Start all:** `./scripts/start_all.sh [--seed | --seed=<key[,key]|listing|all>] [--seller-autopilot] [--monitoring]` (Docker: Postgres 5433, Redis 6379, Kafka 9092; then backend and frontend; `--seller-autopilot` ships the Claude test account's cargo orders every 5 minutes via `scripts/dev_seller_autopilot.py`; `--monitoring` also starts Prometheus, Grafana and redis-exporter).
 - **Backend:** `mvn spring-boot:run` | unit tests: `mvn test [-Dtest=<Class>]` (plain Mockito `*Test`, default) | JaCoCo + tests: `mvn -B verify` | integration tests (needs Docker): `mvn test -Pintegration-tests -Dtest=ConcurrentStockAndPaymentIntegrationTest`.
-- **Frontend:** `cd secondhand-frontend && npm run dev | build | lint | format` (lint fails on unformatted files).
-- **Verify:** `./scripts/verify.sh [--no-lint]` runs the zero-emoji scan, `python3 scripts/check_docs.py` (0 issues), `python3 scripts/check_api_endpoints.py` (0 warnings), `python3 scripts/check_i18n.py` (0 issues) and frontend lint.
+- **Frontend:** `cd secondhand-frontend && npm run dev | build | lint | format | test` (lint fails on unformatted files).
+- **Verify:** `./scripts/verify.sh [--no-lint]` runs the zero-emoji scan, `python3 scripts/check_docs.py` (0 issues), `python3 scripts/check_api_endpoints.py` (0 warnings), `python3 scripts/check_i18n.py` (0 issues), frontend tests and lint.
 
 ## Skills (`.agents/skills/`, symlinked as `.claude/skills`)
 Load the matching skill before a non-trivial change; a typo, a copy tweak or a one-line fix does not need one.

@@ -143,7 +143,7 @@ const ComplaintDetailModal = ({ complaint, side = 'filed', isOpen, onClose }) =>
         )}
 
         {complaint.eligibleForReviewAt && complaint.status === 'PENDING' && (
-          <p className="text-xs tabular-nums text-text-tertiary">
+          <p className="text-sm tabular-nums text-text-tertiary">
             {t('review_starts', 'İnceleme başlangıcı')}: {formatDateTime(complaint.eligibleForReviewAt)}
           </p>
         )}

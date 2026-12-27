@@ -11,7 +11,7 @@ const CategoryTiles = ({ categories, onPick }) => (
           <button
             type="button"
             onClick={() => onPick(category.value)}
-            className="group flex w-full items-center gap-4 rounded py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="group flex w-full items-center gap-4 rounded py-4 text-left focus-ring"
           >
             <Icon className="h-6 w-6 shrink-0 text-text-secondary" strokeWidth={1.5} aria-hidden />
             <span className="min-w-0 flex-1">

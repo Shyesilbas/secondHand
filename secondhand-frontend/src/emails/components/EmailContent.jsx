@@ -1,34 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatDateTime } from '../../common/formatters.js';
+import { formatLongDateTime } from '../../common/utils/dateFormat.js';
 import { Check, ChevronDown, ChevronUp, Copy, Trash2 } from 'lucide-react';
-import { Button } from '../../common/components/ui/index.js';
+import { Button, IconButton } from '../../common/components/ui/index.js';
 import { getProcessedContent, stripEmailEmojis } from '../emails.js';
 import { useColorScheme } from '../../common/hooks/useColorScheme.js';
 import { extractOtpFromEmailRecord } from '../../payments/utils/otp.js';
-import { activeLocale } from '../../common/utils/locale.js';
 
 const DEFAULT_IFRAME_HEIGHT = 320;
-
-const formatFullEmailDate = (dateString, locale = 'tr-TR') => {
-  if (!dateString) return '';
-  try {
-    const d = new Date(dateString);
-    if (Number.isNaN(d.getTime())) return formatDateTime(dateString);
-    const datePart = d.toLocaleDateString(locale, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-    const timePart = d.toLocaleTimeString(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-    return `${datePart}, ${timePart}`;
-  } catch {
-    return formatDateTime(dateString);
-  }
-};
 
 const EmailContent = ({
   email,
@@ -40,7 +19,6 @@ const EmailContent = ({
   hasNext = false,
 }) => {
   const { t } = useTranslation();
-  const dateLocale = activeLocale();
   const [copiedCode, setCopiedCode] = useState(false);
   const [iframeHeight, setIframeHeight] = useState(DEFAULT_IFRAME_HEIGHT);
   const scrollContainerRef = useRef(null);
@@ -138,7 +116,7 @@ const EmailContent = ({
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-text-tertiary">
               {email.sentAt && (
                 <time className="tabular-nums" dateTime={email.sentAt}>
-                  {formatFullEmailDate(email.sentAt, dateLocale)}
+                  {formatLongDateTime(email.sentAt)}
                 </time>
               )}
               {email.sentAt && showSender && <span aria-hidden>·</span>}
@@ -179,40 +157,35 @@ const EmailContent = ({
 
           {(onSelectPrev || onSelectNext) && (
             <>
-              <Button
-                variant="ghost"
-                size="icon"
+              <IconButton
+                icon={ChevronUp}
+                label={t('previous_email', 'Önceki e-posta')}
+                size="sm"
                 onClick={onSelectPrev}
                 disabled={!hasPrev}
                 title={t('previous_email', 'Önceki e-posta')}
-                aria-label={t('previous_email', 'Önceki e-posta')}
-              >
-                <ChevronUp className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
+              />
+              <IconButton
+                icon={ChevronDown}
+                label={t('next_email', 'Sonraki e-posta')}
+                size="sm"
                 onClick={onSelectNext}
                 disabled={!hasNext}
                 title={t('next_email', 'Sonraki e-posta')}
-                aria-label={t('next_email', 'Sonraki e-posta')}
-              >
-                <ChevronDown className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              </Button>
+              />
             </>
           )}
 
           {onDelete && (
-            <Button
+            <IconButton
+              icon={Trash2}
+              label={`${t('delete_email', 'E-postayı sil')}: ${cleanSubject}`}
               variant="danger"
-              size="icon"
+              size="sm"
               onClick={() => onDelete(email.id, cleanSubject)}
               disabled={isDeleting}
               title={t('delete', 'Sil')}
-              aria-label={`${t('delete_email', 'E-postayı sil')}: ${cleanSubject}`}
-            >
-              <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            </Button>
+            />
           )}
         </div>
       </header>

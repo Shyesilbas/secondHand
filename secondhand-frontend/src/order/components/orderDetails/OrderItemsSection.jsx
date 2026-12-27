@@ -64,10 +64,7 @@ const OrderItemRow = ({
           <div className="min-w-0">
             <h3 className="line-clamp-2 text-base font-semibold text-text-primary sm:text-lg">
               {listingPath ? (
-                <Link
-                  to={listingPath}
-                  className="transition-colors duration-150 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded-sm"
-                >
+                <Link to={listingPath} className="transition-colors duration-150 hover:underline focus-ring rounded-sm">
                   {item.listing?.title}
                 </Link>
               ) : (

@@ -22,7 +22,7 @@ const AccountHubDirectory = ({ userId }) => {
                 <li key={item.route}>
                   <Link
                     to={item.route}
-                    className="flex min-h-10 items-center rounded-sm text-base text-text-secondary hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                    className="flex min-h-10 items-center rounded-sm text-base text-text-secondary hover:text-text-primary hover:underline focus-ring"
                   >
                     {t(item.nameKey)}
                   </Link>

@@ -17,7 +17,7 @@ const MyOrders = () => {
       flow={flow}
       enums={enums}
       viewMode={ORDER_VIEW_MODES.BUYER}
-      emptyText={t('orders_empty_title', 'Henüz siparişiniz bulunmuyor')}
+      emptyText={t('orders_empty_title', 'Henüz siparişin yok')}
       onStartShopping={() => navigate(ROUTES.LISTINGS)}
       analyticsPath={ROUTES.BUYER_DASHBOARD}
       analyticsLabel={t('orders_buyer_analytics', 'Alış analizi')}

@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Locale;
 
 /**
  * Builds second-hand book listings on catalog editions (data/books/catalog.json): the listing links the edition,
@@ -134,7 +135,7 @@ class BookListingGenerator {
         String solved = null;
         NewPrice np = NEW_PRICE.getOrDefault(c.typeName(), DEFAULT_NEW_PRICE);
         if (exam) {
-            String lower = c.title().toLowerCase(java.util.Locale.forLanguageTag("tr"));
+            String lower = c.title().toLowerCase(Locale.forLanguageTag("tr"));
             String format = firstMatch(EXAM_FORMAT_WORDS, lower, "SORU_BANKASI");
             String subject = firstMatch(EXAM_SUBJECT_WORDS, lower, "KARMA");
             attributes.put("prepFormat", format);

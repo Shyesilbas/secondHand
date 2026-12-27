@@ -1,11 +1,10 @@
 package com.serhat.secondhand.cloudinary.application;
 
 import com.cloudinary.Cloudinary;
-import com.cloudinary.utils.ObjectUtils;
+import com.serhat.secondhand.cloudinary.util.CloudinaryErrorCodes;
 import com.serhat.secondhand.core.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -17,24 +16,15 @@ import java.util.Map;
 @Slf4j
 public class CloudinaryService {
 
+    private static final long MAX_SIZE_BYTES = 10L * 1024 * 1024;
+
     private final Cloudinary cloudinary;
 
     public String uploadImage(MultipartFile file) {
         log.info("Starting image upload, file size: {} bytes", file.getSize());
+        validate(file);
         try {
-            if (file.isEmpty()) {
-                throw new IllegalArgumentException("File is empty");
-            }
-
-            if (!isValidImageFile(file)) {
-                throw new IllegalArgumentException("Invalid file type. Only JPEG, PNG, GIF and WebP are allowed");
-            }
-
-            if (file.getSize() > 10 * 1024 * 1024) {
-                throw new IllegalArgumentException("File size must be less than 10MB");
-            }
-
-            Map<String, Object> uploadParams = ObjectUtils.asMap(
+            Map<String, Object> uploadParams = Map.of(
                     "folder", "secondhand-listings",
                     "resource_type", "image",
                     "quality", "auto",
@@ -53,10 +43,22 @@ public class CloudinaryService {
 
         } catch (IOException e) {
             log.error("IO error uploading image to Cloudinary: {}", e.getMessage(), e);
-            throw new BusinessException("Failed to upload image. Please check your file and try again.", HttpStatus.BAD_REQUEST, "IMAGE_UPLOAD_FAILED");
+            throw new BusinessException(CloudinaryErrorCodes.IMAGE_UPLOAD_FAILED);
         } catch (Exception e) {
             log.error("Unexpected error during image upload to Cloudinary: {}", e.getMessage(), e);
-            throw new BusinessException("An unexpected error occurred while uploading the image. Please try again later.", HttpStatus.INTERNAL_SERVER_ERROR, "IMAGE_UPLOAD_UNEXPECTED_ERROR");
+            throw new BusinessException(CloudinaryErrorCodes.IMAGE_UPLOAD_UNEXPECTED_ERROR);
+        }
+    }
+
+    private void validate(MultipartFile file) {
+        if (file.isEmpty()) {
+            throw new BusinessException(CloudinaryErrorCodes.IMAGE_EMPTY);
+        }
+        if (!isValidImageFile(file)) {
+            throw new BusinessException(CloudinaryErrorCodes.IMAGE_TYPE_NOT_ALLOWED);
+        }
+        if (file.getSize() > MAX_SIZE_BYTES) {
+            throw new BusinessException(CloudinaryErrorCodes.IMAGE_TOO_LARGE);
         }
     }
 

@@ -52,7 +52,7 @@ const AccountVerificationPage = () => {
       setCountdown(RESEND_COOLDOWN_S);
     } catch (err) {
       logger.error(err);
-      setError(getErrorMessage(err, t('auth_verify_send_failed', 'Kod gönderilemedi. Lütfen tekrar dene.')));
+      setError(getErrorMessage(err, t('auth_verify_send_failed', 'Kod gönderilemedi. Tekrar dene.')));
     } finally {
       setIsSending(false);
     }
@@ -133,7 +133,7 @@ const AccountVerificationPage = () => {
                 type="button"
                 onClick={sendCode}
                 disabled={isSending}
-                className="rounded-sm text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+                className="rounded-sm text-text-link transition-colors duration-150 hover:text-text-linkHover focus-ring disabled:opacity-50"
               >
                 {t('auth_resend_code', 'Kodu tekrar gönder')}
               </button>
@@ -145,7 +145,7 @@ const AccountVerificationPage = () => {
       <div className="mt-6 text-center">
         <Link
           to={ROUTES.PROFILE}
-          className="rounded-sm text-sm text-text-secondary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="rounded-sm text-sm text-text-secondary transition-colors duration-150 hover:text-text-primary focus-ring"
         >
           {t('auth_verify_later', 'Daha sonra')}
         </Link>

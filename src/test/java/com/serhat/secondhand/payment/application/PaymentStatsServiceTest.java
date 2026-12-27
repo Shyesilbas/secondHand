@@ -5,6 +5,7 @@ import com.serhat.secondhand.payment.dto.PaymentStatisticsDto;
 import com.serhat.secondhand.payment.entity.PaymentStatus;
 import com.serhat.secondhand.payment.mapper.PaymentMapper;
 import com.serhat.secondhand.payment.repository.PaymentRepository;
+import com.serhat.secondhand.payment.repository.projection.PaymentStatsRow;
 import com.serhat.secondhand.escrow.domain.entity.Escrow;
 import com.serhat.secondhand.order.entity.OrderItem;
 import com.serhat.secondhand.payment.dto.PaymentDto;
@@ -30,7 +31,7 @@ class PaymentStatsServiceTest {
         EscrowRepository escrowRepository = mock(EscrowRepository.class);
         PaymentStatsService service = new PaymentStatsService(paymentRepository, escrowRepository,
                 mock(PaymentMapper.class), mock(PaymentContextResolver.class));
-        List<Object[]> rows = List.<Object[]>of(new Object[] { 4L, 3L, new BigDecimal("50"), new BigDecimal("30"), null });
+        List<PaymentStatsRow> rows = List.of(new PaymentStatsRow(4L, 3L, new BigDecimal("50"), new BigDecimal("30"), null));
         when(paymentRepository.getPaymentStats(7L, null)).thenReturn(rows);
         when(escrowRepository.sumAmountBySellerIdAndStatus(7L, PaymentStatus.ESCROW)).thenReturn(new BigDecimal("12"));
 

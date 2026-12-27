@@ -8,7 +8,7 @@ import com.serhat.secondhand.ai.dto.UserQuestionRequest;
 import com.serhat.secondhand.ai.memory.service.MemoryService;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.result.ResultResponses;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,48 +26,41 @@ public class AiChatController {
     private final MemoryService memoryService;
 
     @PostMapping("/chats")
-    public ResponseEntity<AiResponse> chat(@AuthenticationPrincipal User user, @Valid @RequestBody ChatRequest request) {
-        Long userId = user.getId();
+    public ResponseEntity<AiResponse> chat(@AuthenticationPrincipal AuthenticatedUser user, @Valid @RequestBody ChatRequest request) {
+        Long userId = user.id();
         UserQuestionRequest question = new UserQuestionRequest(request.message(), request.context());
         return ResultResponses.ok(Result.success(geminiAiService.askQuestion(userId, question)));
     }
 
     @PostMapping("/chats/new")
-    public ResponseEntity<Void> newChat(@AuthenticationPrincipal User user) {
-        Long userId = user.getId();
+    public ResponseEntity<Void> newChat(@AuthenticationPrincipal AuthenticatedUser user) {
+        Long userId = user.id();
         memoryService.clearConversationHistory(userId);
         return ResultResponses.noContent(Result.success());
     }
 
     @DeleteMapping("/chats/history")
-    public ResponseEntity<Void> deleteHistory(@AuthenticationPrincipal User user) {
-        Long userId = user.getId();
+    public ResponseEntity<Void> deleteHistory(@AuthenticationPrincipal AuthenticatedUser user) {
+        Long userId = user.id();
         memoryService.clearConversationHistory(userId);
         return ResultResponses.noContent(Result.success());
     }
 
     @DeleteMapping("/memories")
-    public ResponseEntity<Void> deleteMemory(@AuthenticationPrincipal User user) {
-        Long userId = user.getId();
+    public ResponseEntity<Void> deleteMemory(@AuthenticationPrincipal AuthenticatedUser user) {
+        Long userId = user.id();
         memoryService.deleteMemory(userId);
         return ResultResponses.noContent(Result.success());
     }
 
     @GetMapping("/memories")
-    public ResponseEntity<UserMemoryDto> getMemory(@AuthenticationPrincipal User user) {
-        return ResultResponses.ok(Result.success(memoryService.getMemoryDto(user.getId())));
+    public ResponseEntity<UserMemoryDto> getMemory(@AuthenticationPrincipal AuthenticatedUser user) {
+        return ResultResponses.ok(Result.success(memoryService.getMemoryDto(user.id())));
     }
 
     @PutMapping("/memories")
-    public ResponseEntity<Void> updateMemory(@AuthenticationPrincipal User user, @Valid @RequestBody UserMemoryDto dto) {
-        memoryService.updateMemory(user.getId(), dto);
+    public ResponseEntity<Void> updateMemory(@AuthenticationPrincipal AuthenticatedUser user, @Valid @RequestBody UserMemoryDto dto) {
+        memoryService.updateMemory(user.id(), dto);
         return ResultResponses.ok(Result.success());
     }
-
-    @DeleteMapping("/memories/interests")
-    public ResponseEntity<Void> deleteInterest(@AuthenticationPrincipal User user, @RequestParam String interest) {
-        memoryService.removeInterest(user.getId(), interest);
-        return ResultResponses.noContent(Result.success());
-    }
 }
-

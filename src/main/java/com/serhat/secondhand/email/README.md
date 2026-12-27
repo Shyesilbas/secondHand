@@ -22,7 +22,7 @@ Renders the platform's Turkish Thymeleaf emails (`EmailTemplateService`) and del
 - Unread counts feed `UserBadgeService`, which is not cached, so read and delete changes show up on the next badge fetch.
 
 ## API (`EmailController`, `/api/v1/emails`)
-- `GET /my-emails` & `GET /my-emails/{email-type}` — paginated recipient inbox (optionally filtered by `EmailType`).
+- `GET /my-emails` — paginated recipient inbox.
 - `GET /unread-count` — count of unread emails (`readAt IS NULL`).
 - `PATCH /{id}/read` & `PATCH /read-all` — mark one or all inbox emails as read.
 - `DELETE /{email-id}` & `DELETE /` — soft-delete one or all inbox emails.

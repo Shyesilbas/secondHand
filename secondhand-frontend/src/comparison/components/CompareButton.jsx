@@ -35,7 +35,7 @@ const CompareButton = memo(({ listing, size = 'sm', className = '', variant = 'r
       aria-pressed={isAdded}
       onClick={handleClick}
       disabled={isUnavailable}
-      className={`${isSoft ? 'h-11 w-11 rounded-full' : `${sizeClasses[size]} rounded`} flex items-center justify-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+      className={`${isSoft ? 'h-11 w-11 rounded-full' : `${sizeClasses[size]} rounded`} flex items-center justify-center transition-colors duration-150 focus-ring ${
         isSoft
           ? isAdded
             ? 'bg-accent-teal-50 text-accent-teal-800'

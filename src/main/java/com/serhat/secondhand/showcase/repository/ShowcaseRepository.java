@@ -3,6 +3,9 @@ package com.serhat.secondhand.showcase.repository;
 import com.serhat.secondhand.showcase.Showcase;
 import com.serhat.secondhand.showcase.ShowcaseStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -12,12 +15,18 @@ import org.springframework.data.domain.Pageable;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.Collection;
 
 @Repository
 public interface ShowcaseRepository extends JpaRepository<Showcase, UUID> {
     
     @Query("SELECT COUNT(s) > 0 FROM Showcase s WHERE s.listing.id = :listingId AND s.endDate > :now AND s.status = 'ACTIVE'")
     boolean existsByListingIdAndEndDateAfter(@Param("listingId") UUID listingId, @Param("now") LocalDateTime now);
+
+    /** Serializes extensions of one showcase: a repeated request waits and then sees the first one's payment. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT s FROM Showcase s WHERE s.id = :id")
+    Optional<Showcase> findByIdWithLock(@Param("id") UUID id);
 
     /** Süresi dolmuş aktif vitrinler: endDate <= an */
     List<Showcase> findByStatusAndEndDateLessThanEqual(ShowcaseStatus status, LocalDateTime now);
@@ -39,7 +48,7 @@ public interface ShowcaseRepository extends JpaRepository<Showcase, UUID> {
                     + "AND s.listing.seller.id NOT IN :hiddenSellerIds"
     )
     Page<Showcase> findActiveShowcasesPageExcludingSellers(
-            @Param("hiddenSellerIds") java.util.Collection<Long> hiddenSellerIds,
+            @Param("hiddenSellerIds") Collection<Long> hiddenSellerIds,
             @Param("status") ShowcaseStatus status,
             @Param("currentTime") LocalDateTime currentTime,
             Pageable pageable

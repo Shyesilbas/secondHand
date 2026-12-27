@@ -7,9 +7,10 @@ import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
+import org.mapstruct.ReportingPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface UserMapper {
 
     @Mapping(target = "email", expression = "java(user.getEmail())")
@@ -23,13 +24,7 @@ public interface UserMapper {
             @Mapping(target = "accountCreationDate", expression = "java(java.time.LocalDate.now())"),
             @Mapping(target = "lastLoginDate", ignore = true),
             @Mapping(target = "lastLoginIp", ignore = true),
-            @Mapping(target = "accountVerified", constant = "false"),
-            @Mapping(target = "listings", ignore = true),
-            @Mapping(target = "emails", ignore = true),
-            @Mapping(target = "tokens", ignore = true),
-            @Mapping(target = "verifications", ignore = true),
-            @Mapping(target = "fromPayments", ignore = true),
-            @Mapping(target = "toPayments", ignore = true)
+            @Mapping(target = "accountVerified", constant = "false")
     })
     User toEntity(RegisterRequest registerRequest, @Context PasswordEncoder encoder);
 }

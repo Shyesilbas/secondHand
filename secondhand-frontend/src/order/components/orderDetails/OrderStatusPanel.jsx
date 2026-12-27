@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import Button, { buttonClasses } from '../../../common/components/ui/Button.jsx';
+import Button from '../../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../../common/components/ui/buttonStyles.js';
 import { ROUTES } from '../../../common/constants/routes.js';
 import { ORDER_STATUSES, ORDER_VIEW_MODES } from '../../constants/orderUiConstants.js';
 import { ORDER_NEXT_STEPS as STEP, getOrderNextStep } from '../../utils/nextStep.js';

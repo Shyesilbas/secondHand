@@ -5,6 +5,7 @@ import { useRecentlyViewed } from '../hooks/useRecentlyViewed.js';
 import { formatListingPrice } from '../../common/formatters.js';
 import { fitCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
 import { ROUTES } from '../../common/constants/routes.js';
+import IconButton from '../../common/components/ui/IconButton.jsx';
 
 // Horizontal strip of listings this browser opened recently (localStorage). Renders nothing when empty.
 const RecentlyViewedSection = ({ currentListingId = null, className = '' }) => {
@@ -32,10 +33,7 @@ const RecentlyViewedSection = ({ currentListingId = null, className = '' }) => {
       <ul className="-mx-1 flex snap-x gap-5 overflow-x-auto px-1 pb-2">
         {items.map((item) => (
           <li key={item.id} className="group relative w-64 shrink-0 snap-start">
-            <Link
-              to={ROUTES.LISTING_DETAIL(item.id)}
-              className="flex items-center gap-3 rounded-md pr-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-            >
+            <Link to={ROUTES.LISTING_DETAIL(item.id)} className="flex items-center gap-3 rounded-md pr-8 focus-ring">
               <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary-200">
                 {item.coverImage ? (
                   <img
@@ -56,14 +54,13 @@ const RecentlyViewedSection = ({ currentListingId = null, className = '' }) => {
               </span>
             </Link>
             {/* Hidden until hover or keyboard focus on pointer devices; always visible on touch. */}
-            <button
-              type="button"
+            <IconButton
+              icon={X}
+              label={t('remove_from_history', { defaultValue: '{{title}} geçmişten kaldır', title: item.title })}
+              size="sm"
               onClick={() => removeRecentlyViewed(item.id)}
-              aria-label={t('remove_from_history', { defaultValue: '{{title}} geçmişten kaldır', title: item.title })}
-              className="absolute right-0 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-text-tertiary transition duration-150 hover:bg-background-tertiary hover:text-text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
-            >
-              <X className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            </button>
+              className="absolute right-0 top-1/2 -translate-y-1/2 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+            />
           </li>
         ))}
       </ul>

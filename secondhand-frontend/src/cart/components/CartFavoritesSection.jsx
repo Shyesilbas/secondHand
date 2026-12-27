@@ -22,11 +22,11 @@ const CartFavoritesSection = ({ listings, isLoading, error, onRetry, userId }) =
     <section aria-labelledby="cart-favorites-title">
       <div className="mb-5 flex items-baseline justify-between gap-4">
         <h2 id="cart-favorites-title" className="text-xl font-semibold tracking-tight text-text-primary">
-          {t('empty_cart_favorites_title', 'Favorilerinizden')}
+          {t('empty_cart_favorites_title', 'Favorilerinden')}
         </h2>
         <Link
           to={ROUTES.FAVORITES}
-          className="shrink-0 rounded-sm text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="shrink-0 rounded-sm text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-ring"
         >
           {t('empty_cart_see_all_favorites', 'Tüm favorileri gör')}
         </Link>

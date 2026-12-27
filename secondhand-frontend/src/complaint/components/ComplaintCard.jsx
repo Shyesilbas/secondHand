@@ -46,14 +46,14 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
       <button
         type="button"
         onClick={() => onOpen?.(complaint)}
-        className="flex flex-1 flex-col rounded-md px-6 pb-4 pt-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="flex flex-1 flex-col rounded-md px-6 pb-4 pt-5 text-left focus-ring"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-sm font-medium tracking-tight text-text-primary">
-              {side === 'received' ? t('complaint_about_you', 'Hakkınızda şikayet') : t('complaint')}
+              {side === 'received' ? t('complaint_about_you', 'Hakkında şikayet') : t('complaint')}
             </h3>
-            <p className="text-xs tabular-nums text-text-tertiary">{formatDate(complaint.createdAt) || '-'}</p>
+            <p className="text-sm tabular-nums text-text-tertiary">{formatDate(complaint.createdAt) || '-'}</p>
           </div>
           <Badge variant={tone} dot>
             {labelOf(COMPLAINT_STATUS_LABELS, complaint.status, t)}
@@ -127,7 +127,7 @@ const ComplaintCard = ({ complaint, side = 'filed', onOpen, onAppeal }) => {
 
       {canAppeal && (
         <div className="flex items-center justify-between gap-3 px-6 pb-5">
-          <span className="text-xs tabular-nums text-text-tertiary">
+          <span className="text-sm tabular-nums text-text-tertiary">
             {t('appeal_deadline', 'Son itiraz:')} {formatDateTime(complaint.appealDeadline)}
           </span>
           <Button variant="secondary" size="sm" onClick={() => onAppeal?.(complaint)}>

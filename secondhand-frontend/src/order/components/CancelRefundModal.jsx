@@ -6,12 +6,11 @@ import { inputError, inputNormal } from '../../common/components/forms/inputStyl
 import { formatCurrency } from '../../common/formatters.js';
 import { CANCEL_REFUND_REASON_LABELS, getCancelRefundReasonLabel } from '../../common/enums/cancelRefundReasons.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
-const CancelRefundModal = ({ isOpen, onClose, onSubmit, type, order }) => {
+const CancelRefundModal = ({ isOpen, onClose, onSubmit, isSubmitting, type, order }) => {
   const { t } = useTranslation();
   const [reason, setReason] = useState('');
   const [reasonText, setReasonText] = useState('');
   const [selectedItems, setSelectedItems] = useState([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   // Only lines the backend reports with a remaining quantity can still be cancelled or refunded.
   const openItems = (order?.orderItems || []).filter((item) => item.remainingQuantity > 0);
@@ -38,14 +37,13 @@ const CancelRefundModal = ({ isOpen, onClose, onSubmit, type, order }) => {
     e.preventDefault();
     setError('');
     if (!reason) {
-      setError(t('select_a_reason', 'Bir neden seçin'));
+      setError(t('select_a_reason', 'Bir neden seç'));
       return;
     }
     if (selectedItems.length === 0) {
-      setError(t('select_at_least_one_item', 'Lütfen en az bir ürün seçin'));
+      setError(t('select_at_least_one_item', 'En az bir ürün seç'));
       return;
     }
-    setIsSubmitting(true);
     try {
       // null means "every line"; send explicit ids once some lines are already compensated.
       const allItemsSelected =
@@ -59,8 +57,6 @@ const CancelRefundModal = ({ isOpen, onClose, onSubmit, type, order }) => {
       handleClose();
     } catch (err) {
       setError(getErrorMessage(err, t('order_msg_unknown_error', 'İşlem tamamlanamadı.')));
-    } finally {
-      setIsSubmitting(false);
     }
   };
   const handleClose = () => {

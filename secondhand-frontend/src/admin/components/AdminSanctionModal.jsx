@@ -1,3 +1,4 @@
+import { fmtDateTime } from '../utils/adminFormat.js';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Modal } from '../../common/components/ui/index.js';
@@ -18,7 +19,6 @@ import {
 import { AdminComplaintLink, AdminOrderLink, AdminSupportLink } from './AdminEntityLink.jsx';
 import { HOUR_MS, DAY_MS } from '../../common/constants/time.js';
 import { ChoiceTile } from '../../common/components/forms/FormPrimitives.jsx';
-import { activeLocale } from '../../common/utils/locale.js';
 
 const label = 'mb-1.5 block text-sm font-semibold text-text-primary';
 
@@ -188,11 +188,7 @@ const AdminSanctionModal = ({ open, user, links = {}, defaultAccountBlock = fals
   const blockedText = accountBlock
     ? t('admin_sanction_preview_account', 'Hesabın tamamı')
     : actions.map((a) => enumLabel(t, 'restrictedAction', a)).join(', ') || '-';
-  const endText = end
-    ? end.toLocaleString(activeLocale())
-    : end === null
-      ? t('admin_sanction_permanent', 'Süresiz')
-      : '-';
+  const endText = end ? fmtDateTime(end) : end === null ? t('admin_sanction_permanent', 'Süresiz') : '-';
   const hasLinks = links.complaintId || links.supportRequestId || links.orderNumber;
 
   return (
@@ -288,7 +284,7 @@ const AdminSanctionModal = ({ open, user, links = {}, defaultAccountBlock = fals
               ))}
             </div>
             {scopeInvalid && (
-              <p className="mt-1 text-xs text-status-error-text">
+              <p className="mt-1 text-sm text-status-error-text">
                 {t('admin_sanction_scope_required', 'En az bir işlem seçin.')}
               </p>
             )}
@@ -332,7 +328,7 @@ const AdminSanctionModal = ({ open, user, links = {}, defaultAccountBlock = fals
             />
           )}
           {endInvalid && (
-            <p className="mt-1 text-xs text-status-error-text">
+            <p className="mt-1 text-sm text-status-error-text">
               {t('admin_restrict_end_required', 'Gelecekte bir bitiş tarihi seçin.')}
             </p>
           )}
@@ -354,7 +350,7 @@ const AdminSanctionModal = ({ open, user, links = {}, defaultAccountBlock = fals
             className={inputNormal}
           />
           {messageInvalid && (
-            <p className="mt-1 text-xs text-status-error-text">
+            <p className="mt-1 text-sm text-status-error-text">
               {t('admin_sanction_message_required', 'Kullanıcıya en az 10 karakterlik bir açıklama yazın.')}
             </p>
           )}

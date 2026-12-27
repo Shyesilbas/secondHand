@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button, Modal } from '../../common/components/ui/index.js';
 import { FieldError } from '../../common/components/forms/FormPrimitives.jsx';
 import { inputError, inputNormal } from '../../common/components/forms/inputStyles.js';
-import { offerService } from '../services/offerService.js';
-import { useNotification } from '../../notification/NotificationContext.jsx';
+import { useCreateOffer } from '../hooks/useOfferMutations.js';
 import { formatCurrency } from '../../common/formatters.js';
+import { listingPricing } from '../../listing/utils/listingPricing.js';
 import { OFFER_DEFAULTS } from '../offerConstants.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
@@ -21,10 +21,9 @@ const formatForPriceInput = (n) => {
 };
 const MakeOfferModal = ({ isOpen, onClose, listing }) => {
   const { t } = useTranslation();
-  const { showSuccess } = useNotification();
   const [quantity, setQuantity] = useState(OFFER_DEFAULTS.MIN_QUANTITY);
   const [totalPrice, setTotalPrice] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { mutate: createOffer, isPending: isSubmitting } = useCreateOffer();
   const [error, setError] = useState(null);
   const [selectedPreset, setSelectedPreset] = useState(null);
   useEffect(() => {
@@ -38,10 +37,7 @@ const MakeOfferModal = ({ isOpen, onClose, listing }) => {
   const currency = listing?.currency || OFFER_DEFAULTS.FALLBACK_CURRENCY;
   const stock = listing?.quantity != null ? Number(listing.quantity) : null;
   // Suggestions start from what the buyer would pay now; 5% off the list price can be above a campaign price.
-  const currentPrice =
-    listing?.campaignId && listing?.campaignPrice != null
-      ? Math.min(Number(listing.campaignPrice), Number(listing.price))
-      : listing?.price;
+  const { currentPrice } = listingPricing(listing);
   const listingUnitPrice = currentPrice != null ? Number(currentPrice) : null;
   const qtyNum = useMemo(() => {
     const q = Number(quantity);
@@ -88,7 +84,7 @@ const MakeOfferModal = ({ isOpen, onClose, listing }) => {
     setQuantity(e.target.value);
     setSelectedPreset(null);
   };
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     e.stopPropagation();
     setError(null);
@@ -115,20 +111,15 @@ const MakeOfferModal = ({ isOpen, onClose, listing }) => {
       setError(t('offer_msg_invalid_total_price', 'Toplam fiyat 0’dan büyük olmalıdır.'));
       return;
     }
-    setIsSubmitting(true);
-    try {
-      await offerService.create({
-        listingId: listing.id,
-        quantity: q,
-        totalPrice: total,
-      });
-      showSuccess(null, t('offer_msg_offer_sent', 'Teklifiniz gönderildi.'));
-      onClose?.();
-    } catch (err) {
-      setError(getErrorMessage(err, t('offer_msg_send_failed', 'Teklif gönderilemedi.')));
-    } finally {
-      setIsSubmitting(false);
-    }
+    createOffer(
+      { listingId: listing.id, quantity: q, totalPrice: total },
+      {
+        onSuccess: () => {
+          onClose?.();
+        },
+        onError: (err) => setError(getErrorMessage(err, t('offer_msg_send_failed', 'Teklif gönderilemedi.'))),
+      },
+    );
   };
   return (
     <Modal
@@ -196,7 +187,7 @@ const MakeOfferModal = ({ isOpen, onClose, listing }) => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => applyPreset(rec.key, rec.amount)}
-                    className={`flex flex-col rounded-lg border px-5 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${active ? 'border-accent-teal ring-1 ring-accent-teal' : 'border-border hover:border-card-border-hover'}`}
+                    className={`flex flex-col rounded-lg border px-5 py-4 text-left transition-colors focus-ring ${active ? 'border-accent-teal ring-1 ring-accent-teal' : 'border-border hover:border-card-border-hover'}`}
                   >
                     <span className="text-sm font-semibold text-text-secondary">{rec.title}</span>
                     <span className="mt-1 text-xl font-bold tracking-tight tabular-nums text-text-price">

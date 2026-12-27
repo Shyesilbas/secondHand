@@ -65,7 +65,7 @@ export const useCheckoutReservation = () => {
               err,
               t(
                 'checkout_reservation_failed',
-                'Sepetinizdeki ürünler rezerve edilemedi. Bazı ürünlerin stoğu tükenmiş olabilir.',
+                'Sepetindeki ürünler rezerve edilemedi. Bazı ürünlerin stoğu tükenmiş olabilir.',
               ),
             ),
       );

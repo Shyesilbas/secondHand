@@ -13,7 +13,7 @@ import PageHeader from '../../common/components/ui/PageHeader.jsx';
 import Tabs from '../../common/components/ui/Tabs.jsx';
 import DataPagination from '../../common/components/ui/DataPagination.jsx';
 import { SearchPill } from '../../common/components/ui/PillControls.jsx';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import { PAGE_SIZE_OPTIONS_5_10_20_50 } from '../../common/constants/pagination.js';
 
 const ALL_DIRECTIONS = 'ALL';

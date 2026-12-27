@@ -2,7 +2,7 @@ package com.serhat.secondhand.ai.agent.query;
 
 import com.serhat.secondhand.ai.agent.dto.AgentUiContextRequest;
 import com.serhat.secondhand.notification.dto.NotificationDto;
-import com.serhat.secondhand.notification.application.INotificationService;
+import com.serhat.secondhand.notification.application.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -19,7 +19,7 @@ public class NotificationAgentContextAdapter implements AgentContextAdapter {
     private static final String SOURCE = "notifications";
     private static final int MAX_ITEMS = 5;
 
-    private final INotificationService notificationService;
+    private final NotificationService notificationService;
 
     @Override
     public AgentContextSection fetch(Long userId, AgentUiContextRequest uiContext) {

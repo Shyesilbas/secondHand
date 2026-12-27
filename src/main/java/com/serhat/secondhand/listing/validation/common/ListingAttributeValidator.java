@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.math.BigInteger;
 
 /**
  * Checks {@code listing.attributes} against the definitions of the listing's type and scope and rewrites
@@ -59,7 +60,7 @@ public class ListingAttributeValidator {
             }
             Result<Object> value = normalize(def, entry.getValue());
             if (value.isError()) {
-                return Result.error(value.getMessage(), value.getErrorCode());
+                return value.propagateError();
             }
             normalized.put(entry.getKey(), value.getData());
         }
@@ -166,7 +167,7 @@ public class ListingAttributeValidator {
             double d = ((Number) raw).doubleValue();
             return Double.isFinite(d) ? BigDecimal.valueOf(d) : null;
         }
-        if (raw instanceof java.math.BigInteger bi) return new BigDecimal(bi);
+        if (raw instanceof BigInteger bi) return new BigDecimal(bi);
         return null;
     }
 

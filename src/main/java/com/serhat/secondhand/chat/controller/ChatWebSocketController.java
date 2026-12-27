@@ -1,7 +1,7 @@
 package com.serhat.secondhand.chat.controller;
 
 import com.serhat.secondhand.chat.dto.ChatMessageDto;
-import com.serhat.secondhand.chat.application.ChatService;
+import com.serhat.secondhand.chat.application.ChatMessageService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +18,7 @@ import java.security.Principal;
 @Slf4j
 public class ChatWebSocketController {
     
-    private final ChatService chatService;
+    private final ChatMessageService chatMessageService;
 
     /**
      * Resolves the authenticated User from the WebSocket principal.
@@ -54,7 +54,7 @@ public class ChatWebSocketController {
         log.info("Received WebSocket message - sender: {}, room: {}", 
                 user.getId(), chatMessageDto.getChatRoomId());
         
-        chatService.sendMessage(chatMessageDto);
+        chatMessageService.sendMessage(chatMessageDto);
     }
     
 
@@ -115,7 +115,7 @@ public class ChatWebSocketController {
         log.info("Marking messages as read via WebSocket - user: {}, room: {}", 
                 user.getId(), chatMessageDto.getChatRoomId());
         
-        chatService.markMessagesAsRead(chatMessageDto.getChatRoomId(), user.getId());
+        chatMessageService.markMessagesAsRead(chatMessageDto.getChatRoomId(), user.getId());
     }
 
     private void headerAccessorPut(SimpMessageHeaderAccessor accessor, Long chatRoomId, Long userId) {

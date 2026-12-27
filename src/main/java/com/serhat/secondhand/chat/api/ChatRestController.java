@@ -1,10 +1,11 @@
 package com.serhat.secondhand.chat.api;
 
 import com.serhat.secondhand.core.dto.PageRequests;
-import com.serhat.secondhand.chat.application.ChatService;
+import com.serhat.secondhand.chat.application.ChatMessageService;
+import com.serhat.secondhand.chat.application.ChatRoomService;
 import com.serhat.secondhand.chat.dto.ChatMessageDto;
 import com.serhat.secondhand.chat.dto.ChatRoomDto;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,8 @@ import java.util.List;
 @Tag(name = "Chat Rest", description = "Chat Rest operations")
 public class ChatRestController {
     
-    private final ChatService chatService;
+    private final ChatRoomService chatRoomService;
+    private final ChatMessageService chatMessageService;
     
 
 
@@ -35,20 +37,20 @@ public class ChatRestController {
     public ResponseEntity<Page<ChatRoomDto>> getUserChatRooms(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
         Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_ROOM_PAGE_SIZE));
-        Page<ChatRoomDto> chatRooms = chatService.getUserChatRooms(currentUser.getId(), pageable);
+        Page<ChatRoomDto> chatRooms = chatRoomService.getUserChatRooms(currentUser.id(), pageable);
         log.debug("Returning {} of {} chat rooms for user {}", chatRooms.getNumberOfElements(),
-                chatRooms.getTotalElements(), currentUser.getId());
+                chatRooms.getTotalElements(), currentUser.id());
         return ResponseEntity.ok(chatRooms);
     }
 
     @PostMapping("/rooms/direct")
     public ResponseEntity<ChatRoomDto> createOrGetDirectChat(
             @RequestParam Long userId2,
-            @AuthenticationPrincipal User currentUser) {
-        log.info("Creating or getting direct chat between users: {} and {}", currentUser.getId(), userId2);
-        ChatRoomDto chatRoom = chatService.createOrGetDirectChat(currentUser.getId(), userId2);
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        log.info("Creating or getting direct chat between users: {} and {}", currentUser.id(), userId2);
+        ChatRoomDto chatRoom = chatRoomService.createOrGetDirectChat(currentUser.id(), userId2);
         return ResponseEntity.ok(chatRoom);
     }
 
@@ -56,9 +58,9 @@ public class ChatRestController {
     public ResponseEntity<ChatRoomDto> createOrGetListingChat(
             @PathVariable("listing-id") String listingId,
             @RequestParam(required = false) String listingTitle, // ignored: the room is named from the stored listing
-            @AuthenticationPrincipal User currentUser) {
-        log.info("Creating or getting listing chat - listingId: {}, userId: {}", listingId, currentUser.getId());
-        ChatRoomDto chatRoom = chatService.createOrGetListingChat(currentUser.getId(), listingId);
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        log.info("Creating or getting listing chat - listingId: {}, userId: {}", listingId, currentUser.id());
+        ChatRoomDto chatRoom = chatRoomService.createOrGetListingChat(currentUser.id(), listingId);
         return ResponseEntity.ok(chatRoom);
     }
     
@@ -67,30 +69,17 @@ public class ChatRestController {
     @PostMapping("/messages")
     public ResponseEntity<ChatMessageDto> sendMessage(
             @Valid @RequestBody ChatMessageDto messageDto,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
         // Mesaj sahteciliğini engellemek için sender daima kimlik doğrulanmış kullanıcıdan alınır;
         // istekte gelen senderId değeri yok sayılır.
         if (currentUser == null) {
             return ResponseEntity.status(401).build();
         }
-        messageDto.setSenderId(currentUser.getId());
+        messageDto.setSenderId(currentUser.id());
         log.info("Sending message - sender: {}, room: {}",
-                currentUser.getId(), messageDto.getChatRoomId());
-        ChatMessageDto sentMessage = chatService.sendMessage(messageDto);
+                currentUser.id(), messageDto.getChatRoomId());
+        ChatMessageDto sentMessage = chatMessageService.sendMessage(messageDto);
         return ResponseEntity.ok(sentMessage);
-    }
-
-    @PostMapping("/rooms/{chat-room-id}/offers")
-    public ResponseEntity<ChatMessageDto> sendInChatOffer(
-            @PathVariable("chat-room-id") Long chatRoomId,
-            @Valid @RequestBody com.serhat.secondhand.chat.dto.SendInChatOfferRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        log.info("Sending in-chat offer - sender: {}, room: {}, price: {}",
-                currentUser.getId(), chatRoomId, request.getOfferedPrice());
-        ChatMessageDto result = chatService.sendInChatOffer(currentUser.getId(), chatRoomId, request);
-        return com.serhat.secondhand.core.result.ResultResponses.ok(
-                com.serhat.secondhand.core.result.Result.success(result)
-        );
     }
 
     @GetMapping("/rooms/{chat-room-id}/messages")
@@ -98,11 +87,11 @@ public class ChatRestController {
             @PathVariable("chat-room-id") Long chatRoomId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @AuthenticationPrincipal User currentUser) {
-        log.debug("Getting messages for chat room: {} (page: {}, size: {}) for user: {}", chatRoomId, page, size, currentUser.getId());
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        log.debug("Getting messages for chat room: {} (page: {}, size: {}) for user: {}", chatRoomId, page, size, currentUser.id());
 
         Pageable pageable = PageRequests.of(page, size);
-        Page<ChatMessageDto> messages = chatService.getChatMessages(chatRoomId, currentUser.getId(), pageable);
+        Page<ChatMessageDto> messages = chatMessageService.getChatMessages(chatRoomId, currentUser.id(), pageable);
         
         log.debug("Returning {} messages for chat room {} (total: {})",
                 messages.getContent().size(), chatRoomId, messages.getTotalElements());
@@ -112,50 +101,27 @@ public class ChatRestController {
     @PutMapping("/rooms/{chat-room-id}/messages/read")
     public ResponseEntity<Void> markMessagesAsRead(
             @PathVariable("chat-room-id") Long chatRoomId, 
-            @AuthenticationPrincipal User currentUser) {
-        log.info("Marking messages as read - room: {}, user: {}", chatRoomId, currentUser.getEmail());
-        chatService.markMessagesAsRead(chatRoomId, currentUser.getId());
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        log.info("Marking messages as read - room: {}, userId: {}", chatRoomId, currentUser.id());
+        chatMessageService.markMessagesAsRead(chatRoomId, currentUser.id());
         return ResponseEntity.ok().build();
-    }
-
-
-    @GetMapping("/messages/user")
-    public ResponseEntity<Page<ChatMessageDto>> getAllUserMessages(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size,
-            @AuthenticationPrincipal User currentUser) {
-        log.debug("Getting all messages for user: {} (page: {}, size: {})", currentUser.getId(), page, size);
-
-        Pageable pageable = PageRequests.of(page, size);
-        Page<ChatMessageDto> messages = chatService.getAllUserMessages(currentUser.getId(), pageable);
-        
-        log.debug("Returning {} messages for user {} (total: {})",
-                messages.getContent().size(), currentUser.getId(), messages.getTotalElements());
-        return ResponseEntity.ok(messages);
-    }
-
-    @GetMapping("/messages/unread-count")
-    public ResponseEntity<Long> getTotalUnreadMessageCount(@AuthenticationPrincipal User currentUser) {
-        log.debug("Getting total unread message count for user: {}", currentUser.getEmail());
-        Long count = chatService.getTotalUnreadMessageCount(currentUser.getId());
-        return ResponseEntity.ok(count);
     }
 
     @DeleteMapping("/rooms/{chat-room-id}")
     public ResponseEntity<Void> deleteConversation(
             @PathVariable("chat-room-id") Long chatRoomId,
-            @AuthenticationPrincipal User currentUser) {
-        log.info("Deleting conversation - roomId: {}, userId: {}", chatRoomId, currentUser.getId());
-        chatService.deleteConversation(chatRoomId, currentUser.getId());
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        log.info("Deleting conversation - roomId: {}, userId: {}", chatRoomId, currentUser.id());
+        chatRoomService.deleteConversation(chatRoomId, currentUser.id());
         return ResponseEntity.ok().build();
     }
     
     @DeleteMapping("/messages/{message-id}")
     public ResponseEntity<Void> deleteMessage(
             @PathVariable("message-id") Long messageId,
-            @AuthenticationPrincipal User currentUser) {
-        log.info("Deleting message - messageId: {}, userId: {}", messageId, currentUser.getId());
-        chatService.deleteMessage(messageId, currentUser.getId());
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        log.info("Deleting message - messageId: {}, userId: {}", messageId, currentUser.id());
+        chatMessageService.deleteMessage(messageId, currentUser.id());
         return ResponseEntity.ok().build();
     }
 }

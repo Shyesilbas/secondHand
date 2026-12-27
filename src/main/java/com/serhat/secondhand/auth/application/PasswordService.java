@@ -1,5 +1,6 @@
 package com.serhat.secondhand.auth.application;
 
+import com.serhat.secondhand.core.util.Hashing;
 import com.serhat.secondhand.auth.domain.dto.request.ChangePasswordRequest;
 import com.serhat.secondhand.auth.domain.dto.request.ForgotPasswordRequest;
 import com.serhat.secondhand.auth.domain.dto.request.ResetPasswordRequest;
@@ -8,8 +9,8 @@ import com.serhat.secondhand.core.redis.ExpiringCounter;
 import com.serhat.secondhand.core.redis.RedisKeys;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.verification.CodeType;
-import com.serhat.secondhand.core.verification.IVerificationService;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.core.verification.VerificationService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.application.UserNotificationService;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
@@ -32,10 +33,10 @@ public class PasswordService {
     private static final String GENERIC_RESET_RESPONSE_MESSAGE =
             "If an account exists for the provided email, a password reset code has been sent.";
 
-    private final IUserService userService;
-    private final TokenService tokenService;
+    private final UserService userService;
+    private final AccessRevocationService accessRevocationService;
     private final PasswordEncoder passwordEncoder;
-    private final IVerificationService verificationService;
+    private final VerificationService verificationService;
     private final UserNotificationService userNotificationService;
     private final ExpiringCounter expiringCounter;
 
@@ -58,7 +59,7 @@ public class PasswordService {
     }
 
     public Result<String> changePassword(ChangePasswordRequest request, Authentication authentication) {
-        log.info("Password change attempt for user: {}", authentication.getName());
+        log.info("Password change attempt received");
 
         User user = userService.getAuthenticatedUser(authentication);
         if (!user.getAccountStatus().equals(AccountStatus.ACTIVE)) {
@@ -71,15 +72,15 @@ public class PasswordService {
 
         Result<Void> validationResult = validateNewPassword(request.getNewPassword(), user.getPassword());
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
         
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userService.update(user);
         
-        tokenService.revokeAllUserTokens(user);
+        accessRevocationService.revokeAllAccess(user);
         
-        log.info("Password changed successfully for user: {}", authentication.getName());
+        log.info("Password changed successfully for userId: {}", user.getId());
         return Result.success("Password changed successfully. Please login again with your new password.");
     }
     
@@ -108,35 +109,15 @@ public class PasswordService {
     }
 
     private boolean tryConsumeResetRequest(String email) {
-        String key = RedisKeys.passwordResetRequests(sha256Hex(email == null ? "" : email.trim().toLowerCase(Locale.ROOT)));
+        String key = RedisKeys.passwordResetRequests(Hashing.sha256Hex(email == null ? "" : email.trim().toLowerCase(Locale.ROOT)));
         return expiringCounter.increment(key, RESET_CODE_WINDOW) <= MAX_RESET_CODES_PER_WINDOW;
     }
 
-    private static String sha256Hex(String value) {
-        try {
-            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder(digest.length * 2);
-            for (byte b : digest) sb.append(String.format("%02x", b));
-            return sb.toString();
-        } catch (java.security.NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 not available", e);
-        }
+    /** Enough of a hash to recognise the same address in the logs without writing it there. */
+    private static String emailFingerprint(String email) {
+        return email == null ? "null" : Hashing.sha256Hex(email.toLowerCase(Locale.ROOT)).substring(0, 8);
     }
 
-    private String emailFingerprint(String email) {
-        if (email == null) return "null";
-        try {
-            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-            byte[] digest = md.digest(email.toLowerCase().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < 4; i++) sb.append(String.format("%02x", digest[i]));
-            return sb.toString();
-        } catch (Exception e) {
-            return "n/a";
-        }
-    }
-    
     public Result<String> resetPassword(ResetPasswordRequest request) {
         log.info("Password reset attempt (email-hash={})", emailFingerprint(request.getEmail()));
 
@@ -161,7 +142,7 @@ public class PasswordService {
 
         if (!request.getVerificationCode().equals(verification.getCode())) {
             verificationService.decrementVerificationAttempts(verification);
-            return Result.error(AuthErrorCodes.INVALID_OR_EXPIRED_RESET_CODE);
+            return Result.errorKeepingChanges(AuthErrorCodes.INVALID_OR_EXPIRED_RESET_CODE);
         }
 
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {
@@ -170,7 +151,7 @@ public class PasswordService {
 
         Result<Void> validationResult = validateNewPassword(request.getNewPassword(), user.getPassword());
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
         
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
@@ -178,9 +159,9 @@ public class PasswordService {
         
         verificationService.markVerificationAsUsed(verification);
         
-        tokenService.revokeAllUserTokens(user);
+        accessRevocationService.revokeAllAccess(user);
         
-        log.info("Password reset completed for user: {}", user.getEmail());
+        log.info("Password reset completed for userId: {}", user.getId());
         return Result.success("Password has been reset successfully. Please login with your new password.");
     }
 

@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+import com.serhat.secondhand.order.entity.enums.DeliveryMethod;
 
 @Data
 @NoArgsConstructor
@@ -54,7 +55,7 @@ public class OrderDto {
     private List<OrderItemDto> orderItems;
     private ShippingDto shipping;
 
-    private com.serhat.secondhand.order.entity.enums.DeliveryMethod deliveryMethod;
+    private DeliveryMethod deliveryMethod;
     private String meetupLocation;
     private String meetupVerificationCode;
     private int verificationAttempts;

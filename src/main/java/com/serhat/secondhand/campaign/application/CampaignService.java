@@ -1,5 +1,6 @@
 package com.serhat.secondhand.campaign.application;
 
+import com.serhat.secondhand.listing.application.common.SellerListingsCacheVersion;
 import com.serhat.secondhand.campaign.dto.CampaignDto;
 import com.serhat.secondhand.campaign.dto.CreateCampaignRequest;
 import com.serhat.secondhand.campaign.dto.UpdateCampaignRequest;
@@ -11,7 +12,7 @@ import com.serhat.secondhand.campaign.util.CampaignErrorCodes;
 import com.serhat.secondhand.campaign.validator.CampaignValidator;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
@@ -26,64 +27,66 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import com.serhat.secondhand.core.dto.PageRequests;
+import com.serhat.secondhand.core.exception.BusinessException;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class CampaignService implements ICampaignService {
+public class CampaignService {
 
     private final CampaignRepository campaignRepository;
-    private final IUserService userService;
+    private final UserService userService;
     private final CampaignValidator campaignValidator;
     private final CampaignMapper campaignMapper;
 
     // Seller listing pages are cached with campaign prices already applied (listing:userListings).
-    @CacheEvict(value = "listing:userListings", allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#userId")
     public Result<CampaignDto> create(Long userId, CreateCampaignRequest request) {
         Result<User> sellerResult = findSellerById(userId);
-        if (sellerResult.isError()) return Result.error(sellerResult.getMessage(), sellerResult.getErrorCode());
+        if (sellerResult.isError()) return sellerResult.propagateError();
         User seller = sellerResult.getData();
 
         Campaign campaign = campaignMapper.fromCreateRequest(request, seller);
 
         Result<Void> validationResult = campaignValidator.validate(campaign, seller);
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
         
         return Result.success(campaignMapper.toDto(campaignRepository.save(campaign)));
     }
 
     // Seller listing pages are cached with campaign prices already applied (listing:userListings).
-    @CacheEvict(value = "listing:userListings", allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#userId")
     public Result<CampaignDto> update(Long userId, UUID id, UpdateCampaignRequest request) {
         Result<User> sellerResult = findSellerById(userId);
-        if (sellerResult.isError()) return Result.error(sellerResult.getMessage(), sellerResult.getErrorCode());
+        if (sellerResult.isError()) return sellerResult.propagateError();
         User seller = sellerResult.getData();
 
         Result<Campaign> campaignResult = findOwnedCampaign(id, seller);
-        if (campaignResult.isError()) return Result.error(campaignResult.getMessage(), campaignResult.getErrorCode());
+        if (campaignResult.isError()) return campaignResult.propagateError();
         Campaign campaign = campaignResult.getData();
 
         campaignMapper.applyUpdate(campaign, request);
 
         Result<Void> validationResult = campaignValidator.validate(campaign, seller);
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
         
         return Result.success(campaignMapper.toDto(campaignRepository.save(campaign)));
     }
 
     // Seller listing pages are cached with campaign prices already applied (listing:userListings).
-    @CacheEvict(value = "listing:userListings", allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#userId")
     public Result<Void> delete(Long userId, UUID id) {
         Result<User> sellerResult = findSellerById(userId);
-        if (sellerResult.isError()) return Result.error(sellerResult.getMessage(), sellerResult.getErrorCode());
+        if (sellerResult.isError()) return sellerResult.propagateError();
         User seller = sellerResult.getData();
 
         Result<Campaign> campaignResult = findOwnedCampaign(id, seller);
-        if (campaignResult.isError()) return Result.error(campaignResult.getMessage(), campaignResult.getErrorCode());
+        if (campaignResult.isError()) return campaignResult.propagateError();
         Campaign campaign = campaignResult.getData();
         
         campaignRepository.delete(campaign);
@@ -101,11 +104,10 @@ public class CampaignService implements ICampaignService {
                 listingIdsByCampaign.getOrDefault(row.getId(), Set.of())));
     }
 
-    @Override
     @Transactional(readOnly = true)
     public List<Campaign> loadActiveCampaignsForPublicRequest(List<Long> sellerIds) {
-        if (sellerIds != null && sellerIds.size() > com.serhat.secondhand.core.dto.PageRequests.MAX_PAGE_SIZE) {
-            throw new com.serhat.secondhand.core.exception.BusinessException(CampaignErrorCodes.TOO_MANY_SELLER_IDS);
+        if (sellerIds != null && sellerIds.size() > PageRequests.MAX_PAGE_SIZE) {
+            throw new BusinessException(CampaignErrorCodes.TOO_MANY_SELLER_IDS);
         }
         return loadActiveCampaignsForSellers(sellerIds == null ? null : sellerIds.stream().distinct().toList());
     }
@@ -118,7 +120,10 @@ public class CampaignService implements ICampaignService {
         if (campaigns.isEmpty()) {
             return campaigns;
         }
-        hydrateEligibleCollections(campaigns);
+        // Loads both scopes into the managed campaigns, one query each. Never assign new sets here: callers such
+        // as checkout run in a write transaction, and a replaced collection is deleted and inserted again on flush.
+        campaignRepository.fetchEligibleTypes(campaigns);
+        campaignRepository.fetchEligibleListingIds(campaigns);
         return campaigns;
     }
 
@@ -138,7 +143,7 @@ public class CampaignService implements ICampaignService {
     private Result<User> findSellerById(Long userId) {
         var sellerResult = userService.findById(userId);
         if (sellerResult.isError()) {
-            return Result.error(sellerResult.getMessage(), sellerResult.getErrorCode());
+            return sellerResult.propagateError();
         }
         return Result.success(sellerResult.getData());
     }
@@ -151,20 +156,9 @@ public class CampaignService implements ICampaignService {
         Campaign campaign = campaignResult.getData();
         Result<Void> ownershipResult = assertOwnedBySeller(campaign, seller);
         if (ownershipResult.isError()) {
-            return Result.error(ownershipResult.getMessage(), ownershipResult.getErrorCode());
+            return ownershipResult.propagateError();
         }
         return Result.success(campaign);
-    }
-
-    private void hydrateEligibleCollections(List<Campaign> campaigns) {
-        List<UUID> campaignIds = campaigns.stream().map(Campaign::getId).toList();
-        Map<UUID, Set<ListingType>> typesByCampaign = loadEligibleTypes(campaignIds);
-        Map<UUID, Set<UUID>> listingIdsByCampaign = loadEligibleListingIds(campaignIds);
-
-        campaigns.forEach(campaign -> {
-            campaign.setEligibleTypes(new HashSet<>(typesByCampaign.getOrDefault(campaign.getId(), Set.of())));
-            campaign.setEligibleListingIds(new HashSet<>(listingIdsByCampaign.getOrDefault(campaign.getId(), Set.of())));
-        });
     }
 
     /** One batch query for all campaigns on the page; an empty id list skips the query. */

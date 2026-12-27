@@ -13,6 +13,14 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.UUID;
+import com.serhat.secondhand.core.converter.StringListJsonConverter;
+import jakarta.persistence.Convert;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 
 @Entity
@@ -46,19 +54,19 @@ public class ElectronicModel {
     @Column(name = "is_legacy")
     private Boolean isLegacy = false;
 
-    @jakarta.persistence.Convert(converter = com.serhat.secondhand.core.converter.StringListJsonConverter.class)
+    @Convert(converter = StringListJsonConverter.class)
     @Column(name = "aliases", columnDefinition = "TEXT")
-    private java.util.List<String> aliases = new java.util.ArrayList<>();
+    private List<String> aliases = new ArrayList<>();
 
     /** Catalog facts of the model (data/electronics/<type>/<brand>.json "specs"); keys in ElectronicCatalogSpecs. */
-    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "specs", nullable = false, columnDefinition = "jsonb")
-    private java.util.Map<String, Object> specs = new java.util.LinkedHashMap<>();
+    private Map<String, Object> specs = new LinkedHashMap<>();
 
     /** Official colors; each maps to a {@link Color} so color filters keep working. */
-    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "colors", nullable = false, columnDefinition = "jsonb")
-    private java.util.List<ElectronicModelColor> colors = new java.util.ArrayList<>();
+    private List<ElectronicModelColor> colors = new ArrayList<>();
 
     /** claude-draft | verified; null when the model has no catalog facts yet. */
     @Column(name = "source", length = 20)

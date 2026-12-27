@@ -8,16 +8,12 @@ import com.serhat.secondhand.listing.application.electronics.ElectronicListingSe
 import com.serhat.secondhand.listing.domain.dto.request.electronics.ElectronicCreateRequest;
 import com.serhat.secondhand.listing.domain.dto.request.electronics.ElectronicUpdateRequest;
 import com.serhat.secondhand.listing.domain.dto.response.electronics.ElectronicListingDto;
-import com.serhat.secondhand.listing.domain.dto.response.listing.ElectronicListingFilterDto;
-import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -38,10 +34,10 @@ public class ElectronicListingController {
     @Operation(summary = "Create a new electronic listing")
     public ResponseEntity<Map<String, UUID>> createElectronicListings(
             @Valid @RequestBody ElectronicCreateRequest request,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.info("Creating electronic listing for user: {}", currentUser.getId());
-        var result = electronicListingService.createElectronicListing(request, currentUser.getId());
+        log.info("Creating electronic listing for user: {}", currentUser.id());
+        var result = electronicListingService.createElectronicListing(request, currentUser.id());
         return CategoryListingControllerSupport.buildCreateResponse(result, "/api/v1/electronics");
     }
 
@@ -50,37 +46,21 @@ public class ElectronicListingController {
     public ResponseEntity<Void> updateElectronicListing(
             @PathVariable UUID id,
             @Valid @RequestBody ElectronicUpdateRequest request,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.info("Updating electronic listing: {} by user: {}", id, currentUser.getId());
+        log.info("Updating electronic listing: {} by user: {}", id, currentUser.id());
 
-        return ResultResponses.ok(electronicListingService.updateElectronicListings(id, request, currentUser.getId()));
+        return ResultResponses.ok(electronicListingService.updateElectronicListings(id, request, currentUser.id()));
     }
 
     @PublicEndpoint
     @GetMapping("/{id}")
     @Operation(summary = "Get electronic listing details")
-    public ResponseEntity<ElectronicListingDto> getElectronicDetails(@PathVariable UUID id) {
-        ElectronicListingDto electronic = electronicListingService.getElectronicDetails(id);
+    public ResponseEntity<ElectronicListingDto> getElectronicDetails(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        Long viewerId = currentUser != null ? currentUser.id() : null;
+        ElectronicListingDto electronic = electronicListingService.getElectronicDetails(id, viewerId);
         return ResultResponses.ok(Result.success(electronic));
-    }
-
-    @PublicEndpoint
-    @GetMapping("/electronic-types/{electronic-type-id}")
-    @Operation(summary = "Find electronics by type")
-    public ResponseEntity<Page<ElectronicListingDto>> findByElectronicType(
-            @PathVariable("electronic-type-id") UUID electronicType,
-            Pageable pageable) {
-        Page<ElectronicListingDto> electronicDto = electronicListingService.findByElectronicType(electronicType, pageable);
-        return ResultResponses.ok(Result.success(electronicDto));
-    }
-
-    @PublicEndpoint
-    @PostMapping("/filter")
-    @Operation(summary = "Filter electronics listings with advanced criteria")
-    public ResponseEntity<Page<ListingDto>> filterElectronics(@RequestBody ElectronicListingFilterDto filters) {
-        log.info("Filtering electronics with criteria: {}", filters);
-        Page<ListingDto> result = electronicListingService.filterElectronics(filters);
-        return ResultResponses.ok(Result.success(result));
     }
 }

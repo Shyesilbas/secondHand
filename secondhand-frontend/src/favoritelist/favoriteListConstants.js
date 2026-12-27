@@ -15,11 +15,6 @@ export const FAVORITE_LIST_PAGING = Object.freeze({
   POPULAR_SIZE: 10,
 });
 
-export const FAVORITE_LIST_LISTING_STATUS = Object.freeze({
-  ACTIVE: 'ACTIVE',
-  SOLD: 'SOLD',
-});
-
 export const FAVORITE_LIST_MODAL_LIMITS = Object.freeze({
   NAME_MAX: 100,
   DESCRIPTION_MAX: 500,

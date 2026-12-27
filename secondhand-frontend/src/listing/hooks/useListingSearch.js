@@ -63,6 +63,6 @@ export const useListingSearch = ({ mode, activeTerm, updateFilters }) => {
     listingByNo: maybeListingNo ? listingByNo || null : null,
     refetchByNo: refetch,
     lookingUp: isLoading,
-    lookupError: lookupFailed ? t('search_failed', 'Arama tamamlanamadı. Lütfen tekrar deneyin.') : null,
+    lookupError: lookupFailed ? t('search_failed', 'Arama tamamlanamadı. Tekrar dene.') : null,
   };
 };

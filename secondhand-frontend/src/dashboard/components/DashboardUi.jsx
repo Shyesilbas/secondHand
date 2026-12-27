@@ -26,7 +26,7 @@ export const DashboardSection = ({ title, description, action, children, classNa
 export const CardLink = ({ to, children }) => (
   <Link
     to={to}
-    className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-sm text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+    className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-sm text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-ring"
   >
     {children}
     <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />

@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.serhat.secondhand.order.entity.enums.OrderStatus;
 
 
 @Slf4j
@@ -35,18 +36,18 @@ public class OrderShippingServiceImpl implements OrderShippingService {
                 .map(order -> {
                     Result<Void> shippingValidation = orderShippingPolicy.validateShippable(order, seller.getId());
                     if (shippingValidation.isError()) {
-                        return Result.<OrderDto>error(shippingValidation.getMessage(), shippingValidation.getErrorCode());
+                        return shippingValidation.<OrderDto>propagateError();
                     }
 
                     try {
-                        if (order.getStatus() == com.serhat.secondhand.order.entity.enums.OrderStatus.CONFIRMED) {
+                        if (order.getStatus() == OrderStatus.CONFIRMED) {
                             order.markAsProcessing();
                         }
                         
                         // Delegate shipment creation to ShippingService
                         Result<ShippingDto> shipmentResult = shippingService.createShipmentForOrder(order.getShipping().getId(), request.getProviderName());
                         if (shipmentResult.isError()) {
-                            return Result.<OrderDto>error(shipmentResult.getMessage(), shipmentResult.getErrorCode());
+                            return shipmentResult.<OrderDto>propagateError();
                         }
 
                         ShippingDto shipment = shipmentResult.getData();
@@ -62,7 +63,7 @@ public class OrderShippingServiceImpl implements OrderShippingService {
                         Order savedOrder = orderRepository.save(order);
                         
                         orderLog.logStatusChanged(order.getOrderNumber(), "PROCESSING", "SHIPPED");
-                        log.info("Order {} marked as shipped by seller {}", order.getOrderNumber(), seller.getEmail());
+                        log.info("Order {} marked as shipped by sellerId {}", order.getOrderNumber(), seller.getId());
                         
                         return Result.success(orderMapper.toDto(savedOrder));
                     } catch (IllegalStateException e) {

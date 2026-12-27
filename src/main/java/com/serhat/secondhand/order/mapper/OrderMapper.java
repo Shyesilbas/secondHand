@@ -1,5 +1,7 @@
 package com.serhat.secondhand.order.mapper;
 
+import com.serhat.secondhand.inventory.application.InventoryService;
+import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.mapper.ListingMapper;
 import com.serhat.secondhand.order.dto.OrderDto;
 import com.serhat.secondhand.order.dto.OrderItemDto;
@@ -10,8 +12,11 @@ import com.serhat.secondhand.user.domain.mapper.AddressMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -20,11 +25,14 @@ public class OrderMapper {
     private final ListingMapper listingMapper;
     private final AddressMapper addressMapper;
     private final ShippingMapper shippingMapper;
+    private final InventoryService inventoryService;
 
     /**
      * Maps an Order to OrderDto with cancellation/refund details.
+     * {@code stock} holds the available quantity of every listing in the order (list callers read it once per page).
      */
-    public OrderDto toDto(Order order, 
+    public OrderDto toDto(Order order,
+                         Map<UUID, Integer> stock,
                          Map<Long, Integer> cancelledByItemId, 
                          Map<Long, Integer> refundedByItemId,
                          Map<Long, String> cancelReasons,
@@ -72,7 +80,7 @@ public class OrderMapper {
                 .paymentProviderName(order.getPaymentProviderName())
                 .createdAt(order.getCreatedAt())
                 .updatedAt(order.getUpdatedAt())
-                .orderItems(orderItemsToDtoList(order.getOrderItems(), 
+                .orderItems(orderItemsToDtoList(order.getOrderItems(), stock,
                         cancelledByItemId, refundedByItemId, 
                         cancelReasons, cancelReasonTexts, 
                         refundReasons, refundReasonTexts))
@@ -93,17 +101,27 @@ public class OrderMapper {
                 .build();
     }
 
-    /** Legacy support for mapping without reasons */
-    public OrderDto toDto(Order order, Map<Long, Integer> cancelledByItemId, Map<Long, Integer> refundedByItemId) {
-        return toDto(order, cancelledByItemId, refundedByItemId, Map.of(), Map.of(), Map.of(), Map.of());
-    }
-
     /** Convenience overload when no cancellation/refund data is needed (e.g. write-path responses). */
     public OrderDto toDto(Order order) {
-        return toDto(order, Map.of(), Map.of());
+        if (order == null) {
+            return null;
+        }
+        Map<UUID, Integer> stock = inventoryService.getAvailableQuantities(listingsOf(List.of(order)));
+        return toDto(order, stock, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
+    }
+
+    public static List<Listing> listingsOf(Collection<Order> orders) {
+        return orders.stream()
+                .filter(order -> order.getOrderItems() != null)
+                .flatMap(order -> order.getOrderItems().stream())
+                .filter(Objects::nonNull)
+                .map(OrderItem::getListing)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     private List<OrderItemDto> orderItemsToDtoList(List<OrderItem> orderItems,
+                                                    Map<UUID, Integer> stock,
                                                     Map<Long, Integer> cancelledByItemId,
                                                     Map<Long, Integer> refundedByItemId,
                                                     Map<Long, String> cancelReasons,
@@ -114,7 +132,7 @@ public class OrderMapper {
             return null;
         }
         return orderItems.stream()
-                .map(item -> orderItemToDto(item, 
+                .map(item -> orderItemToDto(item, stock,
                         cancelledByItemId, refundedByItemId, 
                         cancelReasons, cancelReasonTexts, 
                         refundReasons, refundReasonTexts))
@@ -122,6 +140,7 @@ public class OrderMapper {
     }
 
     private OrderItemDto orderItemToDto(OrderItem orderItem,
+                                         Map<UUID, Integer> stock,
                                          Map<Long, Integer> cancelledByItemId,
                                          Map<Long, Integer> refundedByItemId,
                                          Map<Long, String> cancelReasons,
@@ -145,7 +164,7 @@ public class OrderMapper {
         return OrderItemDto.builder()
                 .id(orderItem.getId())
                 .orderId(orderItem.getOrder().getId())
-                .listing(listingMapper.toDynamicDto(orderItem.getListing()))
+                .listing(listingMapper.toDynamicDto(orderItem.getListing(), stock))
                 .sellerName(sellerName)
                 .sellerSurname(sellerSurname)
                 .quantity(orderItem.getQuantity())

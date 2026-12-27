@@ -1,8 +1,8 @@
 package com.serhat.secondhand.checkout.api;
 
 import com.serhat.secondhand.checkout.application.CheckoutStockReservationService;
-import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.result.ResultResponses;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import com.serhat.secondhand.user.domain.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,24 +28,13 @@ public class CheckoutReservationController {
     @PostMapping("/initiate")
     @Operation(summary = "Initiate checkout stock reservation", description = "Reserves user's cart items in Redis with 15-min TTL upon entering checkout")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<Map<String, Object>> initiateReservation(@AuthenticationPrincipal User currentUser) {
-        log.info("User {} initiating checkout stock reservation", currentUser.getId());
-        Map<UUID, Integer> reserved = ResultResponses.unwrap(stockReservationService.reserveUserCartStock(currentUser.getId()));
-        long remainingTtl = stockReservationService.getRemainingTtlForUser(currentUser.getId());
+    public ResponseEntity<Map<String, Object>> initiateReservation(@AuthenticationPrincipal AuthenticatedUser currentUser) {
+        log.info("User {} initiating checkout stock reservation", currentUser.id());
+        Map<UUID, Integer> reserved = ResultResponses.unwrap(stockReservationService.reserveUserCartStock(currentUser.id()));
+        long remainingTtl = stockReservationService.getRemainingTtlForUser(currentUser.id());
         return ResponseEntity.ok(Map.of(
                 "reserved", reserved,
                 "remainingTtlSeconds", remainingTtl
         ));
-    }
-
-    @DeleteMapping("/reservation/{listingId}")
-    @Operation(summary = "Cancel stock reservation", description = "Explicitly releases held stock in Redis if user navigates away or removes item")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<String> cancelReservation(
-            @PathVariable UUID listingId,
-            @AuthenticationPrincipal User currentUser) {
-        log.info("User {} cancelling stock reservation for listing {}", currentUser.getId(), listingId);
-        stockReservationService.releaseReservedStock(currentUser.getId(), Map.of(listingId, 1));
-        return ResultResponses.ok(Result.success("Stock reservation cancelled successfully."));
     }
 }

@@ -1,19 +1,19 @@
 # Mimari Karar Kayıtları (ADR)
 
-Bu dizin, mevcut kodda uygulanan büyük mimari kararların **gerekçesini** tutar. Bu kayıtlar geriye dönük yazılmıştır; her biri zaten uygulanan bir kararı ve kabul edilen ödünleşimleri (*trade-off*) açıklar. Karar tarihi yerine kodda kanıtı gösterilir.
-
-Yeni bir karar için sıradaki numarayı alın, şablonu izleyin ve bu tabloya ekleyin. Bir karar değişirse eski kaydı silmeyin; `Durum` alanını `Yerine geçildi (ADR-XXXX)` yapın.
+Büyük teknik kararlar ve nedenleri. Kayıtlar kod yazıldıktan sonra hazırlandı, yani hepsi bugün uygulanan kararlardır.
 
 | ADR | Karar | Durum |
 | :--- | :--- | :--- |
-| [0001](0001-transactional-outbox-with-polling.md) | Kafka'ya doğrudan yazmak yerine Transactional Outbox ve polling worker | Kabul edildi |
-| [0002](0002-redis-lua-stock-reservation.md) | Stok rezervasyonu Redis Lua'da, kalıcı stok PostgreSQL'de | Kabul edildi |
-| [0003](0003-item-level-escrow.md) | Escrow kaydı sipariş değil `OrderItem` başına tutulur | Kabul edildi |
-| [0004](0004-payment-provider-port-and-strategy.md) | Payment provider'ları Strategy + Port/Adapter ile eklenir | Kabul edildi |
-| [0005](0005-httponly-cookie-jwt-sessions.md) | Oturum token'ları `HttpOnly` cookie'de, refresh token hash'lenir | Kabul edildi |
-| [0006](0006-immutable-flyway-migrations.md) | Flyway migration'ları değiştirilmez, `ddl-auto: validate` | Kabul edildi |
+| [0001](0001-transactional-outbox-with-polling.md) | Kafka event'leri önce veritabanına yazılır, sonra gönderilir | Kabul edildi |
+| [0002](0002-redis-lua-stock-reservation.md) | Stok ayırma Redis'te, kalıcı stok PostgreSQL'de | Kabul edildi |
+| [0003](0003-item-level-escrow.md) | Bekletilen para sipariş başına değil ürün başına tutulur | Kabul edildi |
+| [0004](0004-payment-provider-port-and-strategy.md) | Her ödeme provider'ı ortak bir arayüzün arkasında ayrı sınıftır | Kabul edildi |
+| [0005](0005-httponly-cookie-jwt-sessions.md) | Oturum token'ları `HttpOnly` cookie'dedir, tarayıcı kodu okuyamaz | Kabul edildi |
+| [0006](0006-immutable-flyway-migrations.md) | Çalışmış bir migration dosyası değiştirilmez | Kabul edildi |
 
-## Şablon
+## Yeni kayıt eklemek
+
+Sıradaki numarayı alın, şablonu doldurun ve tabloya ekleyin. Karar değişirse eski kaydı silmeyin, durumunu `Yerine geçildi (ADR-XXXX)` yapın.
 
 ```markdown
 # ADR-XXXX: Başlık

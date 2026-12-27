@@ -5,9 +5,13 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration;
 
 @SpringBootApplication(exclude = {
-        org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration.class
+        RedisRepositoriesAutoConfiguration.class
 })
 @ConfigurationPropertiesScan
 @EnableScheduling
@@ -21,9 +25,9 @@ public class SecondHandApplication {
 
     private static void loadEnv() {
         try {
-            java.io.File file = new java.io.File(".env");
+            File file = new File(".env");
             if (file.exists()) {
-                java.nio.file.Files.readAllLines(file.toPath()).forEach(line -> {
+                Files.readAllLines(file.toPath()).forEach(line -> {
                     line = line.trim();
                     if (line.isEmpty() || line.startsWith("#")) {
                         return;
@@ -44,7 +48,7 @@ public class SecondHandApplication {
                     }
                 });
             }
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
             System.err.println("Could not load .env file: " + e.getMessage());
         }
     }

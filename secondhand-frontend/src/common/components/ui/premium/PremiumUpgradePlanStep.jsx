@@ -37,7 +37,7 @@ const PremiumUpgradePlanStep = ({
             {t('premium_plan_title', 'PRO Üyelik Planı')}
           </span>
           <p className="mt-0.5 text-sm text-text-secondary">
-            {t('auto_renews_monthly', 'Aylık yenilenir, dilediğiniz an tek tıkla iptal edilebilir.')}
+            {t('auto_renews_monthly', 'Aylık yenilenir, dilediğin an tek tıkla iptal edebilirsin.')}
           </p>
         </div>
 

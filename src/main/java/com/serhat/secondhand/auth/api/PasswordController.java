@@ -8,10 +8,12 @@ import com.serhat.secondhand.auth.domain.dto.response.ChangePasswordResponse;
 import com.serhat.secondhand.auth.domain.dto.response.ForgotPasswordResponse;
 import com.serhat.secondhand.auth.domain.dto.response.ResetPasswordResponse;
 import com.serhat.secondhand.core.result.ResultResponses;
+import com.serhat.secondhand.core.security.CookieUtils;
 import com.serhat.secondhand.core.security.PublicEndpoint;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,12 +29,16 @@ import org.springframework.web.bind.annotation.*;
 public class PasswordController {
 
     private final PasswordService passwordService;
+    private final CookieUtils cookieUtils;
 
     @PutMapping("/change")
     public ResponseEntity<ChangePasswordResponse> changePassword(
             @Valid @RequestBody ChangePasswordRequest request,
-            Authentication authentication) {
+            Authentication authentication,
+            HttpServletResponse response) {
         var message = ResultResponses.unwrap(passwordService.changePassword(request, authentication));
+        // Every session was revoked, this one included; a leftover cookie would answer 401 to a guest.
+        cookieUtils.clearAuthCookies(response);
         return ResponseEntity.ok(ChangePasswordResponse.builder()
                 .message(message)
                 .status("success")

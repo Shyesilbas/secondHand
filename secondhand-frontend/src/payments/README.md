@@ -41,6 +41,9 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 - `PaymentHistory` writes a status on a row only when it is not settled (escrow, pending, disputed, refunded, failed, cancelled).
 - The wallet page shows the spending warning limit but no spend against it: the statistics endpoint has all-time totals, while the limit is monthly.
 
+- `PaymentPanel` (`/payments/listing-fee` page) writes the reason under a disabled pay button.
+- A retried payment repeats its idempotency key (`usePayListingFee`, `useShowcasePurchase`), so a lost answer cannot charge twice.
+
 ### Two-Factor OTP Verification Protocol
 - Any listing fee payment or wallet withdrawal must execute 2FA:
   1. Calls `orderService.initiatePaymentVerification({ transactionType })`, which returns the backend `expiresAt`.

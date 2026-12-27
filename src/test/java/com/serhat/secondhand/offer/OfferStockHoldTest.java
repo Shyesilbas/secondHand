@@ -16,7 +16,7 @@ import com.serhat.secondhand.offer.mapper.OfferMapper;
 import com.serhat.secondhand.offer.repository.OfferRepository;
 import com.serhat.secondhand.offer.scheduler.OfferScheduler;
 import com.serhat.secondhand.offer.validator.OfferValidator;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -35,7 +35,7 @@ class OfferStockHoldTest {
 
     private final OfferRepository offerRepository = mock(OfferRepository.class);
     private final ListingQueryService listingService = mock(ListingQueryService.class);
-    private final IUserService userService = mock(IUserService.class);
+    private final UserService userService = mock(UserService.class);
     private final OfferEmailNotificationService notifications = mock(OfferEmailNotificationService.class);
     private final OfferValidator validator = mock(OfferValidator.class);
     private final InventoryRedisReservationService inventory = mock(InventoryRedisReservationService.class);

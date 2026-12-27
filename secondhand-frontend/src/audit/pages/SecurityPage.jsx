@@ -86,7 +86,7 @@ const SecurityPage = () => {
           title={t('security_privacy', 'Güvenlik ve Gizlilik')}
           subtitle={t(
             'keep_track_of_where_you_ve_signed_in_and',
-            'Giriş yaptığınız yerleri takip edin ve hesap güvenliğinizdeki değişiklikleri izleyin.',
+            'Giriş yaptığın yerleri takip et ve hesap güvenliğindeki değişiklikleri izle.',
           )}
           actions={
             <Button

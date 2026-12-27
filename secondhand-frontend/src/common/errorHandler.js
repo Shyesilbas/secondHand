@@ -33,14 +33,14 @@ const errorTitle = (type) =>
   ({
     [ERROR_TYPES.AUTHENTICATION]: i18n.t('error_title_authentication', 'Oturum hatası'),
     [ERROR_TYPES.AUTHORIZATION]: i18n.t('error_title_authorization', 'Yetki hatası'),
-    [ERROR_TYPES.VALIDATION]: i18n.t('error_title_validation', 'Bilgileri kontrol edin'),
+    [ERROR_TYPES.VALIDATION]: i18n.t('error_title_validation', 'Bilgileri kontrol et'),
     [ERROR_TYPES.NETWORK]: i18n.t('error_title_network', 'Bağlantı hatası'),
     [ERROR_TYPES.SERVER]: i18n.t('error_title_server', 'Sunucu hatası'),
   })[type] || i18n.t('error', 'Hata');
 
 // Used only when the response carries no message of its own.
-const networkFallback = () => i18n.t('network_error', 'Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.');
-const genericFallback = () => i18n.t('unexpected_error', 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.');
+const networkFallback = () => i18n.t('network_error', 'Bağlantı kurulamadı. İnternet bağlantını kontrol et.');
+const genericFallback = () => i18n.t('unexpected_error', 'Beklenmeyen bir hata oluştu. Tekrar dene.');
 
 /**
  * Parses any error into a consistent shape.

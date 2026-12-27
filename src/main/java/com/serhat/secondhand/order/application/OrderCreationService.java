@@ -13,6 +13,7 @@ import com.serhat.secondhand.shipping.entity.enums.ShippingStatus;
 import com.serhat.secondhand.order.entity.enums.DeliveryMethod;
 import com.serhat.secondhand.order.entity.enums.OrderStatus;
 import com.serhat.secondhand.order.repository.OrderRepository;
+import com.serhat.secondhand.order.util.MeetupCodes;
 import com.serhat.secondhand.order.util.OrderBusinessConstants;
 import com.serhat.secondhand.order.util.OrderErrorCodes;
 import com.serhat.secondhand.pricing.dto.PricedCartItemDto;
@@ -32,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import com.serhat.secondhand.core.config.PlatformFeeConfig;
 
 @Service
 @RequiredArgsConstructor
@@ -39,7 +41,7 @@ import java.util.UUID;
 public class OrderCreationService {
 
     private final OrderRepository orderRepository;
-    private final com.serhat.secondhand.core.config.PlatformFeeConfig platformFeeConfig;
+    private final PlatformFeeConfig platformFeeConfig;
     private final AddressService addressService;
     private final OrderLogService orderLog;
 
@@ -98,7 +100,7 @@ public class OrderCreationService {
             applyShipping(order);
 
             Order savedOrder = orderRepository.save(order);
-            orderLog.logOrderCreated(orderNumber, savedOrder.getId(), user.getEmail());
+            orderLog.logOrderCreated(orderNumber, user.getId());
             orders.add(savedOrder);
         }
 
@@ -116,7 +118,7 @@ public class OrderCreationService {
         if (order.getDeliveryMethod() == DeliveryMethod.SAFE_MEETUP) {
             return;
         }
-        com.serhat.secondhand.core.config.PlatformFeeConfig.Shipping shipping = platformFeeConfig.getShipping();
+        PlatformFeeConfig.Shipping shipping = platformFeeConfig.getShipping();
         BigDecimal fee = scale(shipping.getFee());
         BigDecimal threshold = shipping.getFreeThreshold();
         boolean free = threshold != null && threshold.signum() > 0
@@ -313,7 +315,7 @@ public class OrderCreationService {
         
         if (deliveryMethod == DeliveryMethod.SAFE_MEETUP) {
             order.setStatus(OrderStatus.MEETUP_PENDING);
-            order.generateVerificationCode();
+            MeetupCodes.issue(order);
         }
         return order;
     }

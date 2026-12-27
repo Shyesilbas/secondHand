@@ -23,7 +23,6 @@ import com.serhat.secondhand.listing.domain.dto.response.vehicle.VehicleListingD
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -334,11 +333,7 @@ public class ListingFocusAgentContextAdapter implements AgentContextAdapter {
         if (filter == null) {
             return List.of();
         }
-        Page<ListingDto> page = listingSearchService.filterByCategory(filter, userId);
-        if (page == null || page.isEmpty()) {
-            return List.of();
-        }
-        return page.getContent().stream()
+        return listingSearchService.findPricedByCategory(filter, userId).stream()
                 .map(ListingFocusAgentContextAdapter::effectivePrice)
                 .filter(Objects::nonNull)
                 .filter(p -> p.compareTo(BigDecimal.ZERO) > 0)

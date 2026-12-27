@@ -5,7 +5,7 @@ import com.serhat.secondhand.email.application.event.model.EmailLineItem;
 import com.serhat.secondhand.email.application.event.EmailEvent;
 import com.serhat.secondhand.email.application.EmailTemplate;
 import com.serhat.secondhand.email.application.EmailFormats;
-import com.serhat.secondhand.escrow.application.CommissionService;
+import com.serhat.secondhand.order.application.port.OrderCommissionPort;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
 import com.serhat.secondhand.email.application.event.model.OrderConfirmationEmailData;
 import com.serhat.secondhand.order.application.OrderLogService;
@@ -21,7 +21,7 @@ import com.serhat.secondhand.order.entity.OrderItem;
 import com.serhat.secondhand.order.entity.enums.DeliveryMethod;
 import com.serhat.secondhand.order.mapper.OrderMapper;
 import com.serhat.secondhand.order.repository.OrderRepository;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -38,6 +38,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.HashSet;
+import java.util.Objects;
 
 @Component
 @Slf4j
@@ -45,25 +47,25 @@ public class OrderEmailListener {
 
     private final EmailEventPublisher emailEventPublisher;
     private final OrderMapper orderMapper;
-    private final IUserService userService;
+    private final UserService userService;
     private final OrderLogService orderLog;
     private final OrderRepository orderRepository;
-    private final CommissionService commissionService;
+    private final OrderCommissionPort orderCommissionPort;
     private final TransactionTemplate readOnlyTx;
 
     public OrderEmailListener(EmailEventPublisher emailEventPublisher,
             OrderMapper orderMapper,
-            IUserService userService,
+            UserService userService,
             OrderLogService orderLog,
             OrderRepository orderRepository,
-            CommissionService commissionService,
+            OrderCommissionPort orderCommissionPort,
             PlatformTransactionManager transactionManager) {
         this.emailEventPublisher = emailEventPublisher;
         this.orderMapper = orderMapper;
         this.userService = userService;
         this.orderLog = orderLog;
         this.orderRepository = orderRepository;
-        this.commissionService = commissionService;
+        this.orderCommissionPort = orderCommissionPort;
         this.readOnlyTx = new TransactionTemplate(transactionManager);
         this.readOnlyTx.setReadOnly(true);
     }
@@ -206,14 +208,14 @@ public class OrderEmailListener {
             String currencyName = orderDto.getCurrency() != null ? orderDto.getCurrency().name() : "TRY";
             BigDecimal couponTotal = sellerItems.stream()
                     .map(OrderItemDto::getCouponDiscount)
-                    .filter(java.util.Objects::nonNull)
+                    .filter(Objects::nonNull)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
             boolean couponUsed = couponTotal.signum() > 0;
             BigDecimal commissionTotal = BigDecimal.ZERO;
-            java.util.Set<BigDecimal> commissionRates = new java.util.HashSet<>();
+            Set<BigDecimal> commissionRates = new HashSet<>();
             for (OrderItemDto item : sellerItems) {
                 BigDecimal gross = item.getTotalPrice().add(item.getCouponDiscount() != null ? item.getCouponDiscount() : BigDecimal.ZERO);
-                var commission = commissionService.quote(
+                var commission = orderCommissionPort.quote(
                         item.getListing() != null ? item.getListing().getType() : null, orderDto.getCreatedAt(), gross);
                 commissionTotal = commissionTotal.add(commission.amount());
                 if (commission.ratePercent() != null) {

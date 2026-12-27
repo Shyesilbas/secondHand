@@ -3,12 +3,11 @@ package com.serhat.secondhand.showcase.api;
 import com.serhat.secondhand.core.config.ShowcaseConfig;
 import com.serhat.secondhand.core.result.ResultResponses;
 import com.serhat.secondhand.core.security.PublicEndpoint;
-import com.serhat.secondhand.showcase.application.IShowcaseService;
+import com.serhat.secondhand.showcase.application.ShowcaseService;
 import com.serhat.secondhand.showcase.dto.ShowcaseDto;
 import com.serhat.secondhand.showcase.dto.ShowcasePaymentRequest;
-import com.serhat.secondhand.showcase.dto.ShowcasePricingDto;
 import com.serhat.secondhand.showcase.dto.ShowcaseQuoteDto;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -31,18 +30,18 @@ import java.util.UUID;
 @Tag(name = "Showcase", description = "Showcase operations")
 public class ShowcaseController {
 
-    private final IShowcaseService showcaseService;
+    private final ShowcaseService showcaseService;
     private final ShowcaseConfig showcaseConfig;
 
     @PostMapping
     public ResponseEntity<ShowcaseDto> createShowcase(
             @Valid @RequestBody ShowcasePaymentRequest request,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
         log.info("Request to create showcase for user: {} and listing {}",
-                currentUser.getId(), request.listingId());
+                currentUser.id(), request.listingId());
 
-        var showcaseDto = ResultResponses.unwrap(showcaseService.createShowcase(currentUser.getId(), request));
+        var showcaseDto = ResultResponses.unwrap(showcaseService.createShowcase(currentUser.id(), request));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(showcaseDto);
     }
@@ -52,7 +51,7 @@ public class ShowcaseController {
     public ResponseEntity<Page<ShowcaseDto>> getActiveShowcases(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(required = false) Integer size,
-            @AuthenticationPrincipal User user) {
+            @AuthenticationPrincipal AuthenticatedUser user) {
         int resolvedSize = (size != null && size > 0)
                 ? size
                 : (showcaseConfig.getActiveListDefaultSize() != null ? showcaseConfig.getActiveListDefaultSize() : 12);
@@ -63,39 +62,33 @@ public class ShowcaseController {
                     .toPage());
         }
         return ResponseEntity.ok(showcaseService.getActiveShowcases(pageable.getPageNumber(), pageable.getPageSize(),
-                user.getId()));
+                user.id()));
     }
 
     @GetMapping("/my")
-    public ResponseEntity<List<ShowcaseDto>> getUserShowcases(@AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(showcaseService.getUserShowcases(user.getId()));
+    public ResponseEntity<List<ShowcaseDto>> getUserShowcases(@AuthenticationPrincipal AuthenticatedUser user) {
+        return ResponseEntity.ok(showcaseService.getUserShowcases(user.id()));
     }
 
     @PostMapping("/{id}/extend")
     public ResponseEntity<Void> extendShowcase(
             @PathVariable UUID id,
             @Valid @RequestBody ShowcasePaymentRequest request,
-            @AuthenticationPrincipal User user) {
-        return ResultResponses.noContent(showcaseService.extendShowcase(user.getId(), id, request));
+            @AuthenticationPrincipal AuthenticatedUser user) {
+        return ResultResponses.noContent(showcaseService.extendShowcase(user.id(), id, request));
     }
 
     @PostMapping("/{id}/cancel")
     public ResponseEntity<Void> cancelShowcase(
             @PathVariable UUID id,
-            @AuthenticationPrincipal User user) {
-        return ResultResponses.noContent(showcaseService.cancelShowcase(user.getId(), id));
+            @AuthenticationPrincipal AuthenticatedUser user) {
+        return ResultResponses.noContent(showcaseService.cancelShowcase(user.id(), id));
     }
 
     @GetMapping("/quotes")
     public ResponseEntity<List<ShowcaseQuoteDto>> getShowcaseQuotes(
             @RequestParam("days") List<Integer> days,
-            @AuthenticationPrincipal User user) {
-        return ResultResponses.ok(showcaseService.getShowcaseQuotes(user.getId(), days));
-    }
-
-    @PublicEndpoint
-    @GetMapping("/pricing-config")
-    public ResponseEntity<ShowcasePricingDto> getShowcasePricingConfig() {
-        return ResponseEntity.ok(showcaseService.getShowcasePricingConfig());
+            @AuthenticationPrincipal AuthenticatedUser user) {
+        return ResultResponses.ok(showcaseService.getShowcaseQuotes(user.id(), days));
     }
 }

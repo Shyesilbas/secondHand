@@ -9,7 +9,9 @@ import com.serhat.secondhand.order.entity.OrderItemCancel;
 import com.serhat.secondhand.order.entity.OrderItemRefund;
 import com.serhat.secondhand.order.repository.OrderItemCancelRepository;
 import com.serhat.secondhand.order.repository.OrderItemRefundRepository;
+import com.serhat.secondhand.order.repository.projection.OrderItemQuantitySum;
 import com.serhat.secondhand.order.repository.OrderItemRepository;
+import com.serhat.secondhand.order.util.OrderAmountAllocator;
 import com.serhat.secondhand.order.util.OrderErrorCodes;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -17,8 +19,11 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -39,7 +44,7 @@ public class OrderItemCompensationPlanner {
         }
 
         List<OrderItem> items = new ArrayList<>();
-        for (Long id : orderItemIds) {
+        for (Long id : new LinkedHashSet<>(orderItemIds)) {
             OrderItem item = orderItemRepository.findById(id).orElse(null);
             if (item == null) {
                 return Result.error(OrderErrorCodes.ORDER_ITEM_NOT_FOUND);
@@ -53,23 +58,16 @@ public class OrderItemCompensationPlanner {
     }
 
     public Result<Void> validateCancellableItems(List<OrderItem> items) {
-        for (OrderItem item : items) {
-            int alreadyCompensated = compensatedQuantity(item);
-            if (alreadyCompensated >= item.getQuantity()) {
-                return Result.error(OrderErrorCodes.ORDER_ITEM_ALREADY_CANCELLED);
-            }
-        }
-        return Result.success();
+        return requireUncompensated(items, OrderErrorCodes.ORDER_ITEM_ALREADY_CANCELLED);
     }
 
     public Result<Void> validateRefundableItems(List<OrderItem> items) {
-        for (OrderItem item : items) {
-            int alreadyCompensated = compensatedQuantity(item);
-            if (alreadyCompensated >= item.getQuantity()) {
-                return Result.error(OrderErrorCodes.ORDER_ITEM_ALREADY_REFUNDED);
-            }
-        }
-        return Result.success();
+        return requireUncompensated(items, OrderErrorCodes.ORDER_ITEM_ALREADY_REFUNDED);
+    }
+
+    private Result<Void> requireUncompensated(List<OrderItem> items, OrderErrorCodes errorCode) {
+        boolean anyClosed = items.stream().anyMatch(item -> compensatedQuantity(item) >= item.getQuantity());
+        return anyClosed ? Result.error(errorCode) : Result.success();
     }
 
     public CancellationPlan buildCancellationPlan(List<OrderItem> items, OrderCancelRequest request) {
@@ -124,40 +122,20 @@ public class OrderItemCompensationPlanner {
         return new RefundPlan(refundRecords, totalRefundAmount);
     }
 
-    public boolean areAllItemsCancelled(Order order) {
+    /** True when every unit of the order was cancelled or refunded, in any mix. */
+    public boolean isFullyCompensated(Order order) {
         if (order.getOrderItems() == null || order.getOrderItems().isEmpty()) return true;
-        
-        List<Long> itemIds = order.getOrderItems().stream().map(OrderItem::getId).toList();
-        Map<Long, Integer> cancelledMap = orderItemCancelRepository.findCancelledQuantitiesByOrderItemIds(new java.util.HashSet<>(itemIds)).stream()
-                .collect(java.util.stream.Collectors.toMap(row -> (Long)row[0], row -> ((Long)row[1]).intValue()));
-        Map<Long, Integer> refundedMap = orderItemRefundRepository.findRefundedQuantitiesByOrderItemIds(new java.util.HashSet<>(itemIds)).stream()
-                .collect(java.util.stream.Collectors.toMap(row -> (Long)row[0], row -> ((Long)row[1]).intValue()));
 
-        for (OrderItem item : order.getOrderItems()) {
-            int compensated = cancelledMap.getOrDefault(item.getId(), 0) + refundedMap.getOrDefault(item.getId(), 0);
-            if (compensated < item.getQuantity()) {
-                return false;
-            }
-        }
-        return true;
+        Set<Long> itemIds = order.getOrderItems().stream().map(OrderItem::getId).collect(Collectors.toSet());
+        Map<Long, Integer> cancelled = quantities(orderItemCancelRepository.findCancelledQuantitiesByOrderItemIds(itemIds));
+        Map<Long, Integer> refunded = quantities(orderItemRefundRepository.findRefundedQuantitiesByOrderItemIds(itemIds));
+
+        return order.getOrderItems().stream().allMatch(item ->
+                cancelled.getOrDefault(item.getId(), 0) + refunded.getOrDefault(item.getId(), 0) >= item.getQuantity());
     }
 
-    public boolean areAllItemsRefunded(Order order) {
-        if (order.getOrderItems() == null || order.getOrderItems().isEmpty()) return true;
-        
-        List<Long> itemIds = order.getOrderItems().stream().map(OrderItem::getId).toList();
-        Map<Long, Integer> refundedMap = orderItemRefundRepository.findRefundedQuantitiesByOrderItemIds(new java.util.HashSet<>(itemIds)).stream()
-                .collect(java.util.stream.Collectors.toMap(row -> (Long)row[0], row -> ((Long)row[1]).intValue()));
-        Map<Long, Integer> cancelledMap = orderItemCancelRepository.findCancelledQuantitiesByOrderItemIds(new java.util.HashSet<>(itemIds)).stream()
-                .collect(java.util.stream.Collectors.toMap(row -> (Long)row[0], row -> ((Long)row[1]).intValue()));
-
-        for (OrderItem item : order.getOrderItems()) {
-            int compensated = refundedMap.getOrDefault(item.getId(), 0) + cancelledMap.getOrDefault(item.getId(), 0);
-            if (compensated < item.getQuantity()) {
-                return false;
-            }
-        }
-        return true;
+    private static Map<Long, Integer> quantities(List<OrderItemQuantitySum> rows) {
+        return rows.stream().collect(Collectors.toMap(OrderItemQuantitySum::orderItemId, row -> (int) row.quantity()));
     }
 
     private int cancelledQuantity(OrderItem item) {
@@ -174,33 +152,12 @@ public class OrderItemCompensationPlanner {
         return cancelledQuantity(item) + refundedQuantity(item);
     }
 
-    private BigDecimal calculateCompensationAmount(OrderItem item, int compensatedQuantity) {
-        if (item == null || item.getOrder() == null || item.getOrder().getOrderItems() == null || item.getOrder().getOrderItems().isEmpty()) {
-            return item != null && item.getTotalPrice() != null ? item.getTotalPrice() : BigDecimal.ZERO;
+    private static BigDecimal calculateCompensationAmount(OrderItem item, int compensatedQuantity) {
+        BigDecimal paidAmount = OrderAmountAllocator.amountOf(item);
+        if (compensatedQuantity >= item.getQuantity()) {
+            return paidAmount;
         }
-
-        BigDecimal itemSubtotal = item.getOrder().getOrderItems().stream()
-                .map(OrderItem::getTotalPrice)
-                .filter(java.util.Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        if (itemSubtotal.compareTo(BigDecimal.ZERO) <= 0) {
-            return BigDecimal.ZERO;
-        }
-
-        BigDecimal payableTotal = item.getOrder().getTotalAmount() != null ? item.getOrder().getTotalAmount() : itemSubtotal;
-        if (payableTotal.compareTo(BigDecimal.ZERO) < 0) {
-            payableTotal = BigDecimal.ZERO;
-        }
-        if (payableTotal.compareTo(itemSubtotal) > 0) {
-            payableTotal = itemSubtotal;
-        }
-
-        BigDecimal itemTotal = item.getTotalPrice() != null ? item.getTotalPrice() : BigDecimal.ZERO;
-        BigDecimal itemPaidAmount = payableTotal.multiply(itemTotal).divide(itemSubtotal, 2, RoundingMode.HALF_UP);
-        if (item.getQuantity() == null || item.getQuantity() <= 0 || compensatedQuantity >= item.getQuantity()) {
-            return itemPaidAmount.setScale(2, RoundingMode.HALF_UP);
-        }
-        return itemPaidAmount.multiply(BigDecimal.valueOf(compensatedQuantity))
+        return paidAmount.multiply(BigDecimal.valueOf(compensatedQuantity))
                 .divide(BigDecimal.valueOf(item.getQuantity()), 2, RoundingMode.HALF_UP);
     }
 

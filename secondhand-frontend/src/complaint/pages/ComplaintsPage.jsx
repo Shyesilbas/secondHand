@@ -66,12 +66,12 @@ const ComplaintsPage = () => {
             title={
               tab === COMPLAINT_TABS.FILED
                 ? t('no_complaints_submitted')
-                : t('no_complaints_received', 'Hakkınızda şikayet yok')
+                : t('no_complaints_received', 'Hakkında şikayet yok')
             }
             description={
               tab === COMPLAINT_TABS.FILED
                 ? t('if_you_encounter_inappropriate_behavior_')
-                : t('no_complaints_received_hint', 'Aleyhinize sonuçlanan şikayetler burada görünür.')
+                : t('no_complaints_received_hint', 'Aleyhine sonuçlanan şikayetler burada görünür.')
             }
           />
         ) : (

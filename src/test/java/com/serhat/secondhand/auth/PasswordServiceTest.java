@@ -1,21 +1,24 @@
 package com.serhat.secondhand.auth;
 
 import com.serhat.secondhand.auth.application.PasswordService;
-import com.serhat.secondhand.auth.application.TokenService;
+import com.serhat.secondhand.auth.application.AccessRevocationService;
+import com.serhat.secondhand.auth.domain.dto.request.ChangePasswordRequest;
 import com.serhat.secondhand.auth.domain.dto.request.ForgotPasswordRequest;
 import com.serhat.secondhand.auth.domain.dto.request.ResetPasswordRequest;
 import com.serhat.secondhand.auth.util.AuthErrorCodes;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.verification.CodeType;
-import com.serhat.secondhand.core.verification.IVerificationService;
+import com.serhat.secondhand.core.verification.VerificationService;
 import com.serhat.secondhand.core.verification.Verification;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.testsupport.RecordingTransactions;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.application.UserNotificationService;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
 import com.serhat.secondhand.core.redis.ExpiringCounter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
@@ -28,16 +31,17 @@ import static org.mockito.Mockito.*;
 
 class PasswordServiceTest {
 
-    private final IUserService userService = mock(IUserService.class);
-    private final IVerificationService verificationService = mock(IVerificationService.class);
+    private final UserService userService = mock(UserService.class);
+    private final VerificationService verificationService = mock(VerificationService.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final UserNotificationService notificationService = mock(UserNotificationService.class);
     private final ExpiringCounter counter = mock(ExpiringCounter.class);
+    private final AccessRevocationService accessRevocation = mock(AccessRevocationService.class);
     private PasswordService service;
 
     @BeforeEach
     void setUp() {
-        service = new PasswordService(userService, mock(TokenService.class), encoder,
+        service = new PasswordService(userService, accessRevocation, encoder,
                 verificationService, notificationService, counter);
     }
 
@@ -96,5 +100,63 @@ class PasswordServiceTest {
         // One atomic call sets the count and the one-hour window; a separate EXPIRE could be lost.
         verify(counter).increment(anyString(), eq(java.time.Duration.ofHours(1)));
         verify(notificationService).sendPasswordResetCodeNotification(user, "654321");
+    }
+
+    /** Revoking refresh tokens alone would leave a stolen access token usable until it expires. */
+    @Test
+    void changingThePasswordCutsOffIssuedAccessTokens() {
+        User user = activeUserWithPassword("old-hash");
+        Authentication authentication = mock(Authentication.class);
+        when(userService.getAuthenticatedUser(authentication)).thenReturn(user);
+        when(encoder.matches("OldPass123!", "old-hash")).thenReturn(true);
+
+        Result<String> result = service.changePassword(new ChangePasswordRequest("OldPass123!", "NewPass123!"), authentication);
+
+        assertThat(result.isSuccess()).isTrue();
+        verify(accessRevocation).revokeAllAccess(user);
+    }
+
+    @Test
+    void resettingThePasswordCutsOffIssuedAccessTokens() {
+        User user = activeUserWithPassword("old-hash");
+        when(userService.findByEmail("a@b.com")).thenReturn(Result.success(user));
+        Verification verification = new Verification();
+        verification.setCode("123456");
+        verification.setVerificationAttemptLeft(3);
+        when(verificationService.findLatestActiveVerification(user, CodeType.PASSWORD_RESET))
+                .thenReturn(Optional.of(verification));
+
+        Result<String> result = service.resetPassword(new ResetPasswordRequest("a@b.com", "123456", "NewPass123!", "NewPass123!"));
+
+        assertThat(result.isSuccess()).isTrue();
+        verify(accessRevocation).revokeAllAccess(user);
+    }
+
+    private static User activeUserWithPassword(String hash) {
+        User user = new User();
+        user.setAccountStatus(AccountStatus.ACTIVE);
+        user.setPassword(hash);
+        return user;
+    }
+
+    /** Rolling this back would give an attacker unlimited guesses at the reset code. */
+    @Test
+    void wrongResetCode_commitsTheUsedAttempt() {
+        User user = activeUserWithPassword("old-hash");
+        when(userService.findByEmail("a@b.com")).thenReturn(Result.success(user));
+        Verification verification = new Verification();
+        verification.setCode("123456");
+        verification.setVerificationAttemptLeft(3);
+        when(verificationService.findLatestActiveVerification(user, CodeType.PASSWORD_RESET))
+                .thenReturn(Optional.of(verification));
+        RecordingTransactions transactions = new RecordingTransactions();
+
+        Result<String> result = transactions.proxy(service)
+                .resetPassword(new ResetPasswordRequest("a@b.com", "000000", "NewPass123!", "NewPass123!"));
+
+        assertThat(result.getErrorCode()).isEqualTo(AuthErrorCodes.INVALID_OR_EXPIRED_RESET_CODE.getCode());
+        verify(verificationService).decrementVerificationAttempts(verification);
+        assertThat(transactions.commits()).isEqualTo(1);
+        assertThat(transactions.rollbacks()).isZero();
     }
 }

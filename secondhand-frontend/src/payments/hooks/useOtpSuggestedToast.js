@@ -20,7 +20,7 @@ export function useOtpSuggestedToast({ suggestedCode, enabled = true }) {
     notifiedForCodeRef.current = code;
     showInfo(
       t('otp_found_title', 'Doğrulama kodu hazır'),
-      t('otp_found_body', { defaultValue: '{{code}} kodu e-postanızda bulundu.', code }),
+      t('otp_found_body', { defaultValue: '{{code}} kodu e-postanda bulundu.', code }),
       { toast: true, autoCloseDelay: 6500 },
     );
   }, [enabled, suggestedCode, showInfo, t]);

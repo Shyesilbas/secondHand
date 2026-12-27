@@ -4,6 +4,7 @@ import com.serhat.secondhand.review.entity.Review;
 import com.serhat.secondhand.review.repository.projection.GreatSellerReviewMetrics;
 import com.serhat.secondhand.review.repository.projection.ListingReviewStatsProjection;
 import com.serhat.secondhand.review.repository.projection.ReviewStatsProjection;
+import com.serhat.secondhand.review.repository.projection.SellerReviewMetricsRow;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -14,7 +15,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -28,9 +28,6 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
             "SUM(CASE WHEN r.rating = 1 THEN 1 ELSE 0 END) AS oneStarReviews, " +
             "SUM(CASE WHEN r.rating = 0 THEN 1 ELSE 0 END) AS zeroStarReviews";
 
-    @Query("SELECT COALESCE(AVG(CAST(r.rating AS double)), 0.0) FROM Review r WHERE r.reviewedUser.id = :userId")
-    Double getUserAverageRating(@Param("userId") Long userId);
-
     @Query("""
             SELECT COUNT(DISTINCT r.reviewer.id) AS distinctReviewerCount,
                    COALESCE(AVG(CAST(r.rating AS double)), 0.0) AS averageRating
@@ -40,14 +37,12 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
 
     /** N+1 önleme: anasayfa Great Seller listesi için toplu metrik. */
     @Query("""
-            SELECT r.reviewedUser.id, COUNT(DISTINCT r.reviewer.id), COALESCE(AVG(CAST(r.rating AS double)), 0.0)
+            SELECT new com.serhat.secondhand.review.repository.projection.SellerReviewMetricsRow(
+                r.reviewedUser.id, COUNT(DISTINCT r.reviewer.id), COALESCE(AVG(CAST(r.rating AS double)), 0.0))
             FROM Review r WHERE r.reviewedUser.id IN :sellerIds
             GROUP BY r.reviewedUser.id
             """)
-    List<Object[]> aggregateGreatSellerReviewMetricsBySellerIds(@Param("sellerIds") Collection<Long> sellerIds);
-
-    @EntityGraph(attributePaths = {"reviewer", "reviewedUser", "orderItem", "orderItem.listing"})
-    Optional<Review> findByReviewerIdAndOrderItemId(Long reviewerId, Long orderItemId);
+    List<SellerReviewMetricsRow> aggregateGreatSellerReviewMetricsBySellerIds(@Param("sellerIds") Collection<Long> sellerIds);
 
     @EntityGraph(attributePaths = {"reviewer", "reviewedUser", "orderItem", "orderItem.listing"})
     List<Review> findByOrderItem_IdInAndReviewer_Id(List<Long> orderItemIds, Long reviewerId);

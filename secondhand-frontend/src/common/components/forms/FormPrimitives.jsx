@@ -1,12 +1,13 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Check, Lock, Minus, Plus } from 'lucide-react';
+import IconButton from '../ui/IconButton.jsx';
 
 // Shared by the listing and location forms so every field error and section looks the same.
 export const FieldError = ({ error, id, className = '' }) => {
   if (!error) return null;
   return (
-    <p role="alert" id={id} className={`mt-1.5 flex items-center gap-1.5 text-xs text-status-error-text ${className}`}>
+    <p role="alert" id={id} className={`mt-1.5 flex items-center gap-1.5 text-sm text-status-error-text ${className}`}>
       <AlertCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
       <span>{error}</span>
     </p>
@@ -65,7 +66,7 @@ export const Chip = ({ selected, onClick, disabled = false, children }) => (
     aria-pressed={selected}
     disabled={disabled}
     onClick={onClick}
-    className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 ${
+    className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors duration-150 focus-ring disabled:opacity-50 ${
       selected
         ? 'bg-text-primary text-background-primary'
         : 'bg-background-tertiary text-text-secondary hover:bg-secondary-200 hover:text-text-primary'
@@ -74,8 +75,6 @@ export const Chip = ({ selected, onClick, disabled = false, children }) => (
     {children}
   </button>
 );
-
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 
 /** Section of a page form: heading above the fields; stacked sections get one divider between them. */
 export const FormSection = ({ id, title, description, action, children }) => (
@@ -223,7 +222,7 @@ export const YesNoRow = ({ label, value, onChange }) => {
             type="button"
             aria-pressed={value === answer}
             onClick={() => onChange(value === answer ? null : answer)}
-            className={`h-10 rounded-full px-4 text-sm font-semibold transition-colors duration-150 ${FOCUS} ${
+            className={`h-10 rounded-full px-4 text-sm font-semibold transition-colors duration-150 focus-ring ${
               value === answer
                 ? 'bg-background-primary text-text-primary shadow-sm'
                 : 'text-text-tertiary hover:text-text-primary'
@@ -260,20 +259,11 @@ export const QuantityStepper = ({ id, name, value, onChange, min = 1, hasError =
   const { t } = useTranslation();
   const current = Number.parseInt(value, 10);
   const step = (delta) => onChange(String(Math.max(min, (Number.isFinite(current) ? current : min) + delta)));
-  const button = `flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-background-tertiary disabled:opacity-40 ${FOCUS}`;
   return (
     <span
       className={`flex h-14 items-center rounded-md border bg-background-primary px-1.5 ${hasError ? 'border-status-error' : 'border-border'}`}
     >
-      <button
-        type="button"
-        onClick={() => step(-1)}
-        disabled={current <= min}
-        aria-label={t('decrease', 'Azalt')}
-        className={button}
-      >
-        <Minus className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-      </button>
+      <IconButton icon={Minus} label={t('decrease', 'Azalt')} onClick={() => step(-1)} disabled={current <= min} />
       <input
         id={id}
         type="number"
@@ -282,11 +272,9 @@ export const QuantityStepper = ({ id, name, value, onChange, min = 1, hasError =
         step="1"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`h-10 w-full min-w-0 rounded bg-transparent text-center text-lg font-bold tabular-nums text-text-primary [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none ${FOCUS}`}
+        className="h-10 w-full min-w-0 rounded bg-transparent text-center text-lg font-bold tabular-nums text-text-primary [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none focus-ring"
       />
-      <button type="button" onClick={() => step(1)} aria-label={t('increase', 'Artır')} className={button}>
-        <Plus className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-      </button>
+      <IconButton icon={Plus} label={t('increase', 'Artır')} onClick={() => step(1)} />
     </span>
   );
 };

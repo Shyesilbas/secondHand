@@ -4,6 +4,7 @@ import PageContainer from '../../common/components/layout/PageContainer.jsx';
 import { Chip } from '../../common/components/forms/FormPrimitives.jsx';
 import PageHeader from '../../common/components/ui/PageHeader.jsx';
 import FormErrorNote from './form/FormErrorNote.jsx';
+import IconButton from '../../common/components/ui/IconButton.jsx';
 
 const scrollToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -14,14 +15,7 @@ const ListingEditor = ({ title, subtitle, sections, errors, onBack, aside, actio
     <div className="min-h-screen bg-background-page">
       <PageContainer className="pt-8 sm:pt-10">
         <div className="flex items-start gap-4">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label={t('back', 'Geri')}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background-tertiary text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-          >
-            <ArrowLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-          </button>
+          <IconButton icon={ArrowLeft} label={t('back', 'Geri')} variant="soft" size="lg" onClick={onBack} />
           <PageHeader title={title} subtitle={subtitle} />
         </div>
 

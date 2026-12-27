@@ -130,7 +130,7 @@ const LocationFields = ({ formData, errors = {}, onInputChange }) => {
       {addresses.length > 0 && (
         <div>
           <p className="mb-2 text-sm font-semibold text-text-primary">
-            {t('saved_addresses', 'Kayıtlı Adreslerinizden Seçin')}
+            {t('saved_addresses', 'Kayıtlı Adreslerinden Seç')}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {addresses.map((addr) => {
@@ -148,7 +148,7 @@ const LocationFields = ({ formData, errors = {}, onInputChange }) => {
                   key={addr.id}
                   type="button"
                   onClick={() => handleSelectSavedAddress(addr)}
-                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors focus-ring ${
                     isSelected
                       ? 'bg-text-primary text-background-primary'
                       : 'bg-background-tertiary text-text-secondary hover:bg-secondary-200 hover:text-text-primary'
@@ -164,7 +164,7 @@ const LocationFields = ({ formData, errors = {}, onInputChange }) => {
                   <span>{label}</span>
                   {addr.city && <span className="opacity-80">({addr.city})</span>}
                   {addr.mainAddress && (
-                    <span className="text-xs font-normal text-text-tertiary">{t('default', 'Varsayılan')}</span>
+                    <span className="text-sm font-normal text-text-tertiary">{t('default', 'Varsayılan')}</span>
                   )}
                 </button>
               );
@@ -187,7 +187,7 @@ const LocationFields = ({ formData, errors = {}, onInputChange }) => {
                 onChange={handleCityChange}
                 className={errors.cityKey || errors.city ? inputError : inputNormal}
               >
-                <option value="">{t('select_city', 'Şehir Seçin...')}</option>
+                <option value="">{t('select_city', 'Şehir Seç...')}</option>
                 {cities.map((c) => (
                   <option key={c.key} value={c.key}>
                     {c.label}
@@ -213,7 +213,7 @@ const LocationFields = ({ formData, errors = {}, onInputChange }) => {
                 disabled={!formData.cityKey}
                 className={errors.districtKey || errors.district ? inputError : inputNormal}
               >
-                <option value="">{t('select_district', 'İlçe Seçin...')}</option>
+                <option value="">{t('select_district', 'İlçe Seç...')}</option>
                 {districts.map((d) => (
                   <option key={d.key} value={d.key}>
                     {d.label}
@@ -242,7 +242,7 @@ const LocationFields = ({ formData, errors = {}, onInputChange }) => {
                 disabled={!formData.districtKey}
                 className={errors.neighborhoodKey ? inputError : inputNormal}
               >
-                <option value="">{t('select_neighborhood', 'Mahalle Seçin...')}</option>
+                <option value="">{t('select_neighborhood', 'Mahalle Seç...')}</option>
                 {neighborhoods.map((n) => (
                   <option key={n.key} value={n.key}>
                     {n.label}

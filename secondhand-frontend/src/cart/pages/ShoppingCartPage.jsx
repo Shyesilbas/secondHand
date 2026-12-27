@@ -273,7 +273,7 @@ const ShoppingCartPage = () => {
                 currency={currency}
               />
 
-              <ul role="list" aria-label={t('your_items', 'Ürünleriniz')} className="divide-y divide-border-light">
+              <ul role="list" aria-label={t('your_items', 'Ürünlerin')} className="divide-y divide-border-light">
                 {cartItems.map((item) => (
                   <li key={item.id}>
                     <CartItemCard

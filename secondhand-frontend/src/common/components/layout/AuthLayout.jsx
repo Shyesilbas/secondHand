@@ -33,7 +33,7 @@ const AuthLayout = () => {
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center">
           <LazyOutlet />
         </div>
-        <p className="mt-10 text-center text-xs text-text-tertiary">
+        <p className="mt-10 text-center text-sm text-text-tertiary">
           {t('auth_footer', { defaultValue: '© {{year}} SecondHand', year: new Date().getFullYear() })}
         </p>
       </main>

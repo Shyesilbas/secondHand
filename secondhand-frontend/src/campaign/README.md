@@ -31,6 +31,7 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 ## 3. Module Rules
 
 - **Scope (`CreateCampaignModal`):** all listings, selected listing types, or selected listings. Only types the backend marks as discountable are offered (`discountableListingTypes` from `useEnums`).
+- **Save:** `useSaveCampaign` creates or updates and then refreshes the campaigns, listings and showcases (`campaignQueries.js`).
 - **Limits are backend rules:** the value must be above 0, a percentage at most 100, and the end date after the start date (`CampaignValidator`). The form has no limits of its own; errors are shown from the response.
 - **List (`CampaignCard`):** one row per campaign; the status comes from `getCampaignStatus`, and the minimum quantity shows only for bundles.
 - **Shared cache:** the modal reads the user's listings under its own key, so it does not mix with the paged `/my-listings` cache.

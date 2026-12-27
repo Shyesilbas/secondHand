@@ -33,8 +33,7 @@ public class CartValidator {
     }
 
     public Result<Void> validateListingType(Listing listing) {
-        if (listing.getListingType() == ListingType.VEHICLE ||
-                listing.getListingType() == ListingType.REAL_ESTATE) {
+        if (listing.getListingType() != null && listing.getListingType().chargesCreationFee()) {
             return Result.error(CartErrorCodes.LISTING_TYPE_NOT_ALLOWED);
         }
         return Result.success();

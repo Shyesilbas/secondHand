@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public interface CarBrandRepository extends JpaRepository<CarBrand, UUID> {
 
-    // Not cached: these are JPA entities (lazy proxies, mutable seed rows). EnumReadService caches its DTO output.
+    // Not cached: these are JPA entities (lazy proxies, mutable seed rows). CatalogBundleService caches the output.
     List<CarBrand> findAll();
 }
 

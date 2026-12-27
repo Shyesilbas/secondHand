@@ -54,7 +54,7 @@ export const useEWallet = (options = {}) => {
         limit: opts.limit ?? 1000,
         spendingWarningLimit: opts.spendingWarningLimit ?? 200,
       }),
-    t('ewallet_created', 'Cüzdanınız oluşturuldu.'),
+    t('ewallet_created', 'Cüzdanın oluşturuldu.'),
     t('ewallet_create_failed', 'Cüzdan oluşturulamadı.'),
   );
 
@@ -78,7 +78,7 @@ export const useEWallet = (options = {}) => {
 
   const depositMutation = useMutationWithNotification(
     ({ amount, idempotencyKey }) => ewalletService.deposit(amount, idempotencyKey),
-    t('ewallet_deposited', 'Para cüzdanınıza eklendi.'),
+    t('ewallet_deposited', 'Para cüzdanına eklendi.'),
     t('ewallet_deposit_failed', 'Para yüklenemedi.'),
   );
 

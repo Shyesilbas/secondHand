@@ -17,7 +17,7 @@ Turkish and English dictionaries (`tr/translation.json`, `en/translation.json`).
 
 ## 2. Module Rules
 - **One file per visitor:** each dictionary is its own chunk; only the language on screen is downloaded. Never import a `translation.json` statically.
-- **Writing copy:** `t('key', 'Türkçe varsayılan')`. The default is Turkish, equals the Turkish dictionary, and is never English. Outside React use `i18n.t` with the same arguments.
+- **Writing copy:** `t('key', 'Türkçe varsayılan')`. The default is Turkish, equals the Turkish dictionary, and is never English. It speaks to the member as "sen", short and without "Lütfen" ("Tekrar dene."); only the admin panel uses "siz". Outside React use `i18n.t` with the same arguments.
 - **Parity:** a new key goes into both files in the same change, with the same `{{placeholders}}`. Counted keys use `_one` / `_other` in English and may use `_other` only in Turkish. Delete a key together with its last use.
 - **Admin panel exception:** the panel is Turkish only. Its `admin_*` keys live as inline defaults and are not in the dictionaries.
 - **Language in requests:** `interceptors.js` sends the active language as `Accept-Language`, so backend messages match. The choice is stored under `i18nextLng` and mirrored to `<html lang>`.

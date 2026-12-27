@@ -38,9 +38,9 @@ export const EmailsPageFeedback = ({ error, emails, filterType, searchTerm, onRe
   if (!emails.length) {
     const hasSearch = Boolean(searchTerm?.trim());
     const description = hasSearch
-      ? t('no_emails_matching_search', 'Arama kriterlerinize uygun e-posta bulunamadı.')
+      ? t('no_emails_matching_search', 'Arama kriterlerine uygun e-posta bulunamadı.')
       : filterType === EMAIL_FILTERS.ALL
-        ? t('email_msg_no_emails_all', 'Henüz gelen bir e-postanız bulunmuyor.')
+        ? t('email_msg_no_emails_all', 'Henüz gelen bir e-postan yok.')
         : t('no_emails_in_folder', 'Bu klasörde henüz bir e-posta bulunmuyor.');
 
     return (

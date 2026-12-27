@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import { ChevronDown, Search, X } from 'lucide-react';
+import IconButton from './IconButton.jsx';
 
 // Borderless controls that sit straight on the page ground, above a list.
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
-const FIELD = `h-11 rounded-full border-0 bg-background-tertiary text-sm text-text-primary ${FOCUS}`;
+const FIELD = `h-11 rounded-full border-0 bg-background-tertiary text-sm text-text-primary focus-ring`;
 
 /** Search field with a clear button; `onChange` receives the text. */
 export const SearchPill = ({ value, onChange, onClear, placeholder, className = '' }) => {
@@ -26,14 +26,14 @@ export const SearchPill = ({ value, onChange, onClear, placeholder, className = 
         className={`${FIELD} w-full pl-12 pr-11 placeholder:text-text-tertiary [&::-webkit-search-cancel-button]:hidden`}
       />
       {value ? (
-        <button
-          type="button"
+        <IconButton
+          icon={X}
+          variant="onFill"
+          label={t('orders_ui_clear', 'Temizle')}
+          size="sm"
           onClick={onClear ?? (() => onChange(''))}
-          className={`absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full text-text-tertiary hover:bg-secondary-200 hover:text-text-primary ${FOCUS}`}
-          aria-label={t('orders_ui_clear', 'Temizle')}
-        >
-          <X className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-        </button>
+          className="absolute right-1.5 top-1.5"
+        />
       ) : null}
     </div>
   );
@@ -74,7 +74,7 @@ export const FilterPills = ({ items, activeKey, onChange, label, className = '' 
           type="button"
           aria-pressed={active}
           onClick={() => onChange(item.key)}
-          className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-colors duration-150 ${FOCUS} ${
+          className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-colors duration-150 focus-ring ${
             active
               ? 'bg-text-primary text-background-primary'
               : 'bg-background-tertiary text-text-primary hover:bg-secondary-200'
@@ -97,7 +97,7 @@ export const LinkSwitch = ({ items, label }) => (
         to={item.to}
         end
         className={({ isActive }) =>
-          `inline-flex h-10 items-center whitespace-nowrap rounded-full px-5 text-sm font-semibold transition-colors duration-150 ${FOCUS} ${
+          `inline-flex h-10 items-center whitespace-nowrap rounded-full px-5 text-sm font-semibold transition-colors duration-150 focus-ring ${
             isActive
               ? 'bg-background-primary text-text-primary shadow-sm'
               : 'text-text-tertiary hover:text-text-primary'

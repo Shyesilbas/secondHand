@@ -59,7 +59,7 @@ public class PaymentNotificationService {
                             typeLabel(payment), payment.transactionType().name(), payment.listingId()),
                     "payment", "payment-success:" + user.getId() + ":" + payment.paymentId());
         } catch (RuntimeException e) {
-            log.warn("Failed to publish payment success notification for user {}: {}", user.getEmail(), e.getMessage());
+            log.warn("Failed to publish payment success notification for userId {}: {}", user.getId(), e.getMessage());
         }
     }
 
@@ -92,8 +92,8 @@ public class PaymentNotificationService {
             emailEventPublisher.publish(EmailEvent.of(EmailTemplate.PAYMENT_VERIFICATION, user,
                     new PaymentVerificationEmailData(code, verificationConfig.getExpiryMinutes(), summary)));
         } catch (RuntimeException e) {
-            log.error("Failed to publish payment verification notification for user {}: {}",
-                    user.getEmail(), e.getMessage(), e);
+            log.error("Failed to publish payment verification notification for userId {}: {}",
+                    user.getId(), e.getMessage(), e);
             throw new BusinessException("Failed to send payment verification email: " + e.getMessage(),
                     HttpStatus.INTERNAL_SERVER_ERROR, "PAYMENT_VERIFICATION_EMAIL_FAILED");
         }

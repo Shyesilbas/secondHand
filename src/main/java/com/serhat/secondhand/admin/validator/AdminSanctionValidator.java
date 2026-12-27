@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
+import com.serhat.secondhand.user.domain.entity.User;
 
 /**
  * Checks an admin sanction before it is applied: it must restrict something, action restrictions need
@@ -86,7 +87,7 @@ public class AdminSanctionValidator {
         }
     }
 
-    private static boolean isUser(com.serhat.secondhand.user.domain.entity.User user, Long userId) {
+    private static boolean isUser(User user, Long userId) {
         return user != null && Objects.equals(user.getId(), userId);
     }
 }

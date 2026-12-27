@@ -11,6 +11,8 @@ import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
+import com.serhat.secondhand.listing.domain.entity.enums.realestate.BuildingCondition;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "real_estate_listings",
@@ -21,7 +23,7 @@ import java.math.BigDecimal;
 @Getter @Setter
 @NoArgsConstructor
 @SuperBuilder
-@org.hibernate.annotations.BatchSize(size = 20)
+@BatchSize(size = 20)
 public class RealEstateListing extends Listing {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -137,7 +139,7 @@ public class RealEstateListing extends Listing {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "building_condition", length = 30)
-    private com.serhat.secondhand.listing.domain.entity.enums.realestate.BuildingCondition buildingCondition;
+    private BuildingCondition buildingCondition;
 
     @Column(name = "is_exchangeable", nullable = false)
     private boolean exchangeable;

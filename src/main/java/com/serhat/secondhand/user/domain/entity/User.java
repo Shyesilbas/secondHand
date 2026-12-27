@@ -1,13 +1,6 @@
 package com.serhat.secondhand.user.domain.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.serhat.secondhand.agreements.entity.UserAgreement;
-import com.serhat.secondhand.auth.domain.entity.Token;
-import com.serhat.secondhand.core.verification.Verification;
-import com.serhat.secondhand.email.domain.entity.Email;
-import com.serhat.secondhand.listing.domain.entity.Listing;
-import com.serhat.secondhand.notification.entity.Notification;
-import com.serhat.secondhand.payment.entity.Payment;
 import com.serhat.secondhand.user.domain.entity.enums.*;
 import jakarta.persistence.*;
 import lombok.*;
@@ -21,6 +14,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.math.BigDecimal;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Builder
@@ -29,7 +25,7 @@ import java.util.List;
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@org.hibernate.annotations.BatchSize(size = 20)
+@BatchSize(size = 20)
 // Flyway-only (not expressible in JPA): idx_users_banned_until (partial), idx_users_full_name_trgm (GIN expression).
 // users.email is covered by the unique constraint index users_email_key.
 @Table(name = "users",
@@ -87,48 +83,14 @@ public class User implements UserDetails {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", length = 16)
-    @org.hibernate.annotations.ColumnDefault("'USER'")
+    @ColumnDefault("'USER'")
     @Builder.Default
     private UserRole role = UserRole.USER;
 
-    // Listings, payments and other financial records outlive the user (accounts are deactivated,
-    // not deleted), so these collections are read-only views without cascade or orphan removal.
-    @OneToMany(mappedBy = "seller")
-    @Builder.Default
-    @org.hibernate.annotations.BatchSize(size = 20)
-    private List<Listing> listings = new ArrayList<>();
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<UserAgreement> userAgreements = new ArrayList<>();
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<Email> emails = new ArrayList<>();
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<Token> tokens = new ArrayList<>();
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<Verification> verifications = new ArrayList<>();
-
-    @OneToMany(mappedBy = "fromUser")
-    @Builder.Default
-    private List<Payment> fromPayments = new ArrayList<>();
-
-    @OneToMany(mappedBy = "toUser")
-    @Builder.Default
-    private List<Payment> toPayments = new ArrayList<>();
-
+    // The only collection on purpose: other modules read their records by user id from their own repositories.
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Address> addresses = new ArrayList<>();
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<Notification> notifications = new ArrayList<>();
 
     /**
      * Great Seller uygunluk geçişi; null = migrasyon/ilk değerlendirme (bildirim
@@ -149,7 +111,7 @@ public class User implements UserDetails {
     private LocalDateTime purchaseDate;
 
     @Column(name = "price")
-    private java.math.BigDecimal price;
+    private BigDecimal price;
 
     @Column(name = "daily_aura_usage", nullable = false)
     @Builder.Default

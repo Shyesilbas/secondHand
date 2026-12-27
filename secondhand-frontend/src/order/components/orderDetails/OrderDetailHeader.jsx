@@ -7,6 +7,7 @@ import { inputNormal } from '../../../common/components/forms/inputStyles.js';
 import { formatLongDate } from '../../../common/formatters.js';
 import { ORDER_LIMITS } from '../../constants/orderUiConstants.js';
 import { getOrderTitle } from '../../utils/orderDisplay.js';
+import IconButton from '../../../common/components/ui/IconButton.jsx';
 
 /** Back link, title, order number and date. The buyer can give the order a name of their own. */
 const OrderDetailHeader = ({ order, listPath, canRename, onRename, isSaving }) => {
@@ -29,7 +30,7 @@ const OrderDetailHeader = ({ order, listPath, canRename, onRename, isSaving }) =
     <header>
       <Link
         to={listPath}
-        className="-ml-1 inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-sm font-semibold text-text-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="-ml-1 inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-sm font-semibold text-text-tertiary hover:text-text-primary focus-ring"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />
         {t('orders', 'Siparişler')}
@@ -62,14 +63,11 @@ const OrderDetailHeader = ({ order, listPath, canRename, onRename, isSaving }) =
             {getOrderTitle(order, t)}
           </h1>
           {canRename && (
-            <Button
-              variant="ghost"
-              className="w-10 shrink-0 !px-0"
+            <IconButton
+              icon={Pencil}
+              label={t('edit_order_name', 'Sipariş adını düzenle')}
               onClick={() => setDraft(order.name || '')}
-              aria-label={t('edit_order_name', 'Sipariş adını düzenle')}
-            >
-              <Pencil className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-            </Button>
+            />
           )}
         </div>
       )}

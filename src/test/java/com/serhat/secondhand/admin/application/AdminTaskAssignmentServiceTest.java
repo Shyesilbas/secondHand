@@ -4,8 +4,10 @@ import com.serhat.secondhand.admin.config.AdminAssignmentProperties;
 import com.serhat.secondhand.admin.entity.AdminAccount;
 import com.serhat.secondhand.admin.entity.AdminAvailability;
 import com.serhat.secondhand.admin.entity.AdminStatus;
+import com.serhat.secondhand.admin.entity.AdminTask;
 import com.serhat.secondhand.admin.repository.AdminAccountRepository;
 import com.serhat.secondhand.admin.repository.AdminTaskRepository;
+import com.serhat.secondhand.admin.repository.projection.AdminActiveLoad;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -46,7 +48,7 @@ class AdminTaskAssignmentServiceTest {
         when(accountRepository.findByStatusAndAvailability(AdminStatus.ACTIVE, AdminAvailability.AVAILABLE))
                 .thenReturn(List.of(busy, light));
         when(taskRepository.countActiveLoadByAdmin(any()))
-                .thenReturn(List.<Object[]>of(new Object[]{1L, 1L}));
+                .thenReturn(List.of(new AdminActiveLoad(1L, 1L)));
         when(taskRepository.assignIfUnassigned(eq(99L), any(), any())).thenReturn(1);
 
         Optional<AdminAccount> assignee = service.assignIfPossible(99L);
@@ -62,9 +64,9 @@ class AdminTaskAssignmentServiceTest {
         when(accountRepository.findByStatusAndAvailability(AdminStatus.ACTIVE, AdminAvailability.AVAILABLE))
                 .thenReturn(List.of(requester, reviewer));
         when(taskRepository.countActiveLoadByAdmin(any()))
-                .thenReturn(List.<Object[]>of(new Object[]{2L, 1L}));
+                .thenReturn(List.of(new AdminActiveLoad(2L, 1L)));
         when(taskRepository.findById(55L)).thenReturn(Optional.of(
-                com.serhat.secondhand.admin.entity.AdminTask.builder().id(55L).excludedAdminId(1L).build()));
+                AdminTask.builder().id(55L).excludedAdminId(1L).build()));
         when(taskRepository.assignIfUnassigned(eq(55L), any(), any())).thenReturn(1);
 
         assertThat(service.assignIfPossible(55L)).map(AdminAccount::getId).contains(2L);
@@ -96,7 +98,7 @@ class AdminTaskAssignmentServiceTest {
         when(accountRepository.findByStatusAndAvailability(AdminStatus.ACTIVE, AdminAvailability.AVAILABLE))
                 .thenReturn(List.of(full));
         when(taskRepository.countActiveLoadByAdmin(any()))
-                .thenReturn(List.<Object[]>of(new Object[]{3L, 2L}));
+                .thenReturn(List.of(new AdminActiveLoad(3L, 2L)));
         assertThat(service.assignIfPossible(1L)).isEmpty();
 
         verify(taskRepository, never()).assignIfUnassigned(any(), any(), any());

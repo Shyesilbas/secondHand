@@ -1,3 +1,4 @@
+import { formatDayMonth } from '../../common/utils/dateFormat.js';
 import { useTranslation } from 'react-i18next';
 import { Line } from 'react-chartjs-2';
 import {
@@ -32,13 +33,7 @@ const RevenueChart = ({ data, label }) => {
   const colors = resolveChartColors();
 
   const chartData = {
-    labels: data.map((item) => {
-      const date = new Date(item.date);
-      return date.toLocaleDateString(numberLocale, {
-        month: 'short',
-        day: 'numeric',
-      });
-    }),
+    labels: data.map((item) => formatDayMonth(item.date)),
     datasets: [
       {
         label,

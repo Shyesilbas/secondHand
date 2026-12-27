@@ -7,7 +7,6 @@ import com.serhat.secondhand.admin.dto.AdminTaskRefDto;
 import com.serhat.secondhand.admin.entity.AdminAccount;
 import com.serhat.secondhand.admin.mapper.AdminViewMapper;
 import com.serhat.secondhand.admin.repository.AdminAccountRepository;
-import com.serhat.secondhand.admin.repository.AdminTaskRepository;
 import com.serhat.secondhand.core.audit.service.AuditLogService;
 import com.serhat.secondhand.core.dto.PageRequests;
 import com.serhat.secondhand.core.exception.BusinessException;
@@ -22,13 +21,11 @@ import com.serhat.secondhand.support.util.SupportErrorCodes;
 import com.serhat.secondhand.support.validator.SupportRequestValidator;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
 import com.serhat.secondhand.core.util.SearchText;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -53,9 +50,10 @@ public class AdminSupportService {
 
     private final SupportRequestRepository supportRequestRepository;
     private final SupportRequestMapper supportRequestMapper;
-    private final AdminTaskRepository adminTaskRepository;
     private final AdminAccountRepository adminAccountRepository;
     private final AdminTaskService adminTaskService;
+    private final AdminTaskQueryService adminTaskQueryService;
+    private final AdminTaskCreationService adminTaskCreationService;
     private final AdminAssignmentProperties assignmentProperties;
     private final AuditLogService auditLogService;
     private final ApplicationEventPublisher eventPublisher;
@@ -76,51 +74,33 @@ public class AdminSupportService {
     @Transactional(readOnly = true)
     public Page<AdminSupportRequestSummaryDto> list(SupportFilter filter, int page, int size) {
         Pageable pageable = PageRequests.of(page, size);
-        StringBuilder where = new StringBuilder(" WHERE 1=1");
-        Map<String, Object> params = new HashMap<>();
+        AdminPageQuery query = new AdminPageQuery();
         if (filter.status() != null) {
-            where.append(" AND r.status = :status");
-            params.put("status", filter.status());
+            query.and("r.status = :status");
+            query.param("status", filter.status());
         } else if (filter.openOnly()) {
-            where.append(" AND r.status IN :openStatuses");
-            params.put("openStatuses", OPEN_SUPPORT_STATUSES);
+            query.and("r.status IN :openStatuses");
+            query.param("openStatuses", OPEN_SUPPORT_STATUSES);
         }
-        if (filter.category() != null) {
-            where.append(" AND r.category = :category");
-            params.put("category", filter.category());
-        }
-        if (filter.userId() != null) {
-            where.append(" AND r.user.id = :userId");
-            params.put("userId", filter.userId());
-        }
-        if (filter.orderId() != null) {
-            where.append(" AND r.order.id = :orderId");
-            params.put("orderId", filter.orderId());
-        }
+        query.andEquals("r.category", "category", filter.category());
+        query.andEquals("r.user.id", "userId", filter.userId());
+        query.andEquals("r.order.id", "orderId", filter.orderId());
         String q = SearchText.fold(filter.query());
         if (q != null) {
             // Request no, requester email or name, order no, payment reference (the UI shows its first
             // characters) or the appealed sanction no.
             String like = " LIKE :q" + SearchText.ESCAPE;
-            where.append(" AND (LOWER(r.requestNo)" + like + " OR LOWER(u.email)" + like
+            query.and("(LOWER(r.requestNo)" + like + " OR LOWER(u.email)" + like
                     + " OR " + SearchText.fullNameSql("u") + like + " OR LOWER(o.orderNumber)" + like
                     + " OR LOWER(CAST(p.id AS String))" + like + " OR LOWER(sn.sanctionNo)" + like + ")");
-            params.put("q", SearchText.containsPattern(q));
+            query.param("q", SearchText.containsPattern(q));
         }
         // Payment and sanction are joined only for the text search that reads them.
         String joins = q != null ? " LEFT JOIN r.payment p LEFT JOIN r.sanction sn" : "";
-        String from = " FROM SupportRequest r LEFT JOIN r.user u LEFT JOIN r.order o" + joins;
-        TypedQuery<SupportRequest> dataQuery = entityManager.createQuery(
-                "SELECT r FROM SupportRequest r LEFT JOIN FETCH r.user u LEFT JOIN FETCH r.order o" + joins
-                        + where + " ORDER BY r.createdAt DESC", SupportRequest.class);
-        TypedQuery<Long> countQuery = entityManager.createQuery("SELECT COUNT(r)" + from + where, Long.class);
-        params.forEach((k, v) -> {
-            dataQuery.setParameter(k, v);
-            countQuery.setParameter(k, v);
-        });
-        dataQuery.setFirstResult((int) pageable.getOffset());
-        dataQuery.setMaxResults(pageable.getPageSize());
-        return new PageImpl<>(toSummaries(dataQuery.getResultList()), pageable, countQuery.getSingleResult());
+        return query.fetch(entityManager, SupportRequest.class,
+                "SELECT r FROM SupportRequest r LEFT JOIN FETCH r.user u LEFT JOIN FETCH r.order o" + joins,
+                "SELECT COUNT(r) FROM SupportRequest r LEFT JOIN r.user u LEFT JOIN r.order o" + joins,
+                "ORDER BY r.createdAt DESC", pageable, this::toSummaries);
     }
 
     @Transactional(readOnly = true)
@@ -166,7 +146,7 @@ public class AdminSupportService {
         if (request.getStatus() == SupportRequestStatus.RESOLVED) {
             throw new BusinessException(SupportErrorCodes.SUPPORT_REQUEST_ALREADY_RESOLVED);
         }
-        adminTaskService.ensureNotHeldByOther(AdminTaskService.REF_SUPPORT, String.valueOf(id), admin);
+        adminTaskService.ensureNotHeldByOther(AdminTaskReferences.REF_SUPPORT, String.valueOf(id), admin);
 
         String answer = response.trim();
         String requestNo = request.getRequestNo();
@@ -193,10 +173,8 @@ public class AdminSupportService {
         if (requests.isEmpty()) {
             return List.of();
         }
-        Map<String, AdminTaskRefDto> tasks = new HashMap<>();
-        adminTaskRepository.findByReference(AdminTaskService.REF_SUPPORT,
-                        requests.stream().map(r -> String.valueOf(r.getId())).toList())
-                .forEach(t -> tasks.putIfAbsent(t.getReferenceId(), AdminTaskService.toRef(t)));
+        Map<String, AdminTaskRefDto> tasks = adminTaskQueryService.findTaskRefs(AdminTaskReferences.REF_SUPPORT,
+                requests.stream().map(r -> String.valueOf(r.getId())).toList());
         return requests.stream()
                 .map(r -> AdminViewMapper.toSupportSummary(r, tasks.get(String.valueOf(r.getId()))))
                 .toList();
@@ -205,7 +183,7 @@ public class AdminSupportService {
     /**
      * Task creation runs after the request commits; if it failed, the request would have no task and nobody
      * would be routed to it. This sweep opens the missing task instead of letting the request sit unseen.
-     * No surrounding transaction: each task opens in its own ({@code AdminTaskService}), so one failure stays local.
+     * No surrounding transaction: each task opens in its own ({@link AdminTaskCreationService}), so one failure stays local.
      */
     @Scheduled(fixedDelayString = "${app.admin.assignment.support-reconcile-interval:PT5M}")
     @SchedulerLock(name = "adminSupportTaskReconcile", lockAtMostFor = "PT4M", lockAtLeastFor = "PT30S")
@@ -220,7 +198,7 @@ public class AdminSupportService {
                             SupportRequest.class)
                     .setParameter("resolved", SupportRequestStatus.RESOLVED)
                     .setParameter("before", LocalDateTime.now().minusMinutes(1))
-                    .setParameter("ref", AdminTaskService.REF_SUPPORT)
+                    .setParameter("ref", AdminTaskReferences.REF_SUPPORT)
                     .setMaxResults(RECONCILE_BATCH)
                     .getResultList();
         } catch (Exception e) {
@@ -230,7 +208,7 @@ public class AdminSupportService {
         // One bad row must not keep every later request without a task.
         for (SupportRequest r : open) {
             try {
-                adminTaskService.createSupportTask(r.getId(), r.getRequestNo(), subjectLabel(r), r.getCategory().name(),
+                adminTaskCreationService.createSupportTask(r.getId(), r.getRequestNo(), subjectLabel(r), r.getCategory().name(),
                         r.getCreatedAt().plus(assignmentProperties.getSupportResponseWindow()));
                 log.warn("Opened missing admin task for support request {}", r.getRequestNo());
             } catch (Exception e) {

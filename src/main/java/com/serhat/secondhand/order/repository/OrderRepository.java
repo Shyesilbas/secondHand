@@ -16,11 +16,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import com.serhat.secondhand.order.repository.projection.BuyerOrderStatusRow;
+import java.util.UUID;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
@@ -30,14 +31,14 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     /** Payment records reference orders by {@code externalId}; used to link a payment to its order lines. */
     @Query("SELECT DISTINCT o FROM Order o JOIN FETCH o.user LEFT JOIN FETCH o.orderItems oi LEFT JOIN FETCH oi.listing LEFT JOIN FETCH oi.seller WHERE o.externalId = :externalId")
-    Optional<Order> findByExternalIdWithOrderItemsAndSellers(@Param("externalId") java.util.UUID externalId);
+    Optional<Order> findByExternalIdWithOrderItemsAndSellers(@Param("externalId") UUID externalId);
 
     long countByUser_IdAndPaymentStatus(Long userId, PaymentStatus paymentStatus);
 
     long countByUser_IdAndPaymentStatusAndCreatedAtGreaterThanEqual(
             Long userId,
             PaymentStatus paymentStatus,
-            java.time.LocalDateTime cutoff);
+            LocalDateTime cutoff);
     // Order.shipping is the inverse side of a one-to-one and is always loaded; fetch it in the page query
     // instead of one extra select per order. To-one fetch joins are safe with pagination.
     // `statuses` must never be empty: callers pass every status when no filter is requested (OrderListFilter.statusesOrAll).
@@ -159,14 +160,28 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
 
     // Dashboard Queries
-    @Query("SELECT COUNT(o) FROM Order o WHERE o.user.id = :userId AND o.createdAt BETWEEN :startDate AND :endDate")
-    long countByUserIdAndCreatedAtBetween(@Param("userId") Long userId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
-
-    @Query("SELECT o.status, COUNT(o) FROM Order o WHERE o.user.id = :userId AND o.createdAt BETWEEN :startDate AND :endDate GROUP BY o.status")
-    List<Object[]> countByUserIdAndStatusGrouped(@Param("userId") Long userId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
-
-    @Query("SELECT SUM(o.totalAmount) FROM Order o WHERE o.user.id = :userId AND o.createdAt BETWEEN :startDate AND :endDate AND o.paymentStatus = 'COMPLETED' AND o.status != 'CANCELLED' AND o.status != 'REFUNDED'")
-    BigDecimal sumTotalAmountByUserIdAndDateRange(@Param("userId") Long userId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+    /**
+     * Rows of (status, orders in the period, amount in the period, amount in the previous period). Only paid
+     * orders that were not cancelled or refunded add to the amounts; an order placed exactly at
+     * {@code startDate} counts in both periods.
+     */
+    @Query("""
+            SELECT new com.serhat.secondhand.order.repository.projection.BuyerOrderStatusRow(
+                   o.status,
+                   SUM(CASE WHEN o.createdAt >= :startDate THEN 1L ELSE 0L END),
+                   SUM(CASE WHEN o.createdAt >= :startDate AND o.paymentStatus = 'COMPLETED'
+                             AND o.status NOT IN ('CANCELLED', 'REFUNDED') THEN o.totalAmount END),
+                   SUM(CASE WHEN o.createdAt <= :startDate AND o.paymentStatus = 'COMPLETED'
+                             AND o.status NOT IN ('CANCELLED', 'REFUNDED') THEN o.totalAmount END))
+            FROM Order o
+            WHERE o.user.id = :userId AND o.createdAt BETWEEN :previousStart AND :endDate
+            GROUP BY o.status
+            """)
+    List<BuyerOrderStatusRow> summarizeBuyerOrdersByStatus(
+                                                @Param("userId") Long userId,
+                                                @Param("previousStart") LocalDateTime previousStart,
+                                                @Param("startDate") LocalDateTime startDate,
+                                                @Param("endDate") LocalDateTime endDate);
 
     @Query(value = "SELECT DISTINCT o FROM Order o " +
            "JOIN o.orderItems oi " +

@@ -1,7 +1,7 @@
 package com.serhat.secondhand.order;
 
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.escrow.application.EscrowService;
+import com.serhat.secondhand.order.application.port.OrderEscrowPort;
 import com.serhat.secondhand.order.application.OrderCancellationService;
 import com.serhat.secondhand.order.application.OrderCompletionScheduler;
 import com.serhat.secondhand.order.application.OrderLogService;
@@ -31,7 +31,7 @@ import static org.mockito.Mockito.*;
 class OrderCompletionSchedulerTest {
 
     private final OrderRepository orderRepository = mock(OrderRepository.class);
-    private final EscrowService escrowService = mock(EscrowService.class);
+    private final OrderEscrowPort escrowService = mock(OrderEscrowPort.class);
     private final OrderCancellationService cancellationService = mock(OrderCancellationService.class);
     private final OrderLogService orderLog = mock(OrderLogService.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
@@ -204,5 +204,22 @@ class OrderCompletionSchedulerTest {
         verify(cancellationService).cancelStaleMeetupOrder(5L);
         verify(escrowService, never()).cancel(any(), any());
         verify(orderLog).logSchedulerCompleted(1);
+    }
+
+    /** The cancellation may have restored stock before it failed; committing would keep that half. */
+    @Test
+    void cancellationThatEndsInAnError_isRolledBack() {
+        Order order = order(7L, OrderStatus.CONFIRMED, LocalDateTime.now().minusDays(30));
+        order.setDeliveryMethod(DeliveryMethod.SAFE_MEETUP);
+        order.setStatus(OrderStatus.MEETUP_PENDING);
+        when(orderRepository.findIdsByStatusCreatedBefore(any(), eq(DeliveryMethod.SAFE_MEETUP), any(), any()))
+                .thenReturn(List.of(7L));
+        when(orderRepository.findByIdWithShippingAndUser(7L)).thenReturn(Optional.of(order));
+        when(cancellationService.cancelStaleMeetupOrder(7L)).thenReturn(Result.error("reload failed", "ORDER_NOT_FOUND"));
+
+        scheduler.autoUpdateOrderStatus();
+
+        verify(txStatus, atLeastOnce()).setRollbackOnly();
+        verify(orderLog).logSchedulerCompleted(0);
     }
 }

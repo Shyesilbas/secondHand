@@ -15,7 +15,7 @@ export const usePhoneUpdate = () => {
     const cleanPhone = phoneFormData.newPhone.replace(/\D/g, '');
 
     if (!phoneFormData.newPhone.trim()) {
-      notification.showError(null, t('phone_required', 'Telefon numarası girin.'));
+      notification.showError(null, t('phone_required', 'Telefon numarası gir.'));
       return false;
     }
 
@@ -32,12 +32,12 @@ export const usePhoneUpdate = () => {
       });
 
       updateUser({ phoneNumber: cleanPhone });
-      notification.showSuccess(null, t('phone_updated', 'Telefon numaranız güncellendi.'));
+      notification.showSuccess(null, t('phone_updated', 'Telefon numaran güncellendi.'));
       return true;
     } catch (error) {
       notification.showError(
         null,
-        getErrorMessage(error, t('phone_update_failed', 'Telefon numarası güncellenemedi. Lütfen tekrar deneyin.')),
+        getErrorMessage(error, t('phone_update_failed', 'Telefon numarası güncellenemedi. Tekrar dene.')),
       );
       return false;
     } finally {

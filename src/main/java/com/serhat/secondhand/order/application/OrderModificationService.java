@@ -10,6 +10,7 @@ import com.serhat.secondhand.user.domain.entity.Address;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.repository.AddressRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -82,6 +83,8 @@ public class OrderModificationService {
         return Result.success(orderMapper.toDto(savedOrder));
     }
 
+    // A finished order can still be renamed, and finished orders are served from this cache.
+    @CacheEvict(value = "order:completed", key = "#orderId")
     public Result<OrderDto> updateOrderName(Long orderId, String name, User user) {
         Result<Order> orderResult = orderValidationService.validateOwnership(orderId, user);
         if (orderResult.isError()) return orderResult.propagateError();

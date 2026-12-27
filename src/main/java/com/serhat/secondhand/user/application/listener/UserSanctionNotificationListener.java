@@ -5,7 +5,7 @@ import com.serhat.secondhand.email.application.EmailTemplate;
 import com.serhat.secondhand.email.application.EmailFormats;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
 import com.serhat.secondhand.email.application.event.model.UserSanctionEmailData;
-import com.serhat.secondhand.notification.application.INotificationService;
+import com.serhat.secondhand.notification.application.NotificationService;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
 import com.serhat.secondhand.user.application.event.UserSanctionChangedEvent;
 import com.serhat.secondhand.user.domain.entity.User;
@@ -34,7 +34,7 @@ public class UserSanctionNotificationListener {
 
     private final UserSanctionRepository sanctionRepository;
     private final EmailEventPublisher emailEventPublisher;
-    private final INotificationService notificationService;
+    private final NotificationService notificationService;
     private final NotificationTemplateCatalog templates;
 
     @Async("notificationExecutor")

@@ -29,6 +29,13 @@ public class ListingEnrichmentService {
         return dtos;
     }
 
+    /** Campaign prices only, for callers that need nothing but what a buyer would pay. */
+    public List<ListingDto> enrichWithPrices(List<ListingDto> dtos) {
+        if (dtos == null || dtos.isEmpty()) return dtos;
+        campaignPricingUtil.enrichWithCampaignPricing(dtos);
+        return dtos;
+    }
+
     public ListingDto enrichInPlace(ListingDto dto, Long userId) {
         if (dto == null) return null;
         favoriteStatsUtil.enrichWithFavoriteStats(dto, userId);

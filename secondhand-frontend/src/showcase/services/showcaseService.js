@@ -20,6 +20,7 @@ export const showcaseService = {
     verificationCode,
     agreementsAccepted = false,
     acceptedAgreementIds = [],
+    idempotencyKey,
   ) => {
     const payload = {
       listingId,
@@ -29,7 +30,7 @@ export const showcaseService = {
       verificationCode,
       agreementsAccepted,
       acceptedAgreementIds,
-      idempotencyKey: `showcase-${listingId}-${days}-${Date.now()}`,
+      idempotencyKey,
     };
     return post(API_ENDPOINTS.SHOWCASES.CREATE, payload);
   },

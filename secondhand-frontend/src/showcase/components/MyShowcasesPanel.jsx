@@ -85,10 +85,7 @@ const MyShowcasesPanel = ({ userId }) => {
         <div>
           <h2 className="text-lg font-semibold text-text-primary">{t('my_showcases', 'Vitrinlerim')}</h2>
           <p className="mt-0.5 text-sm text-text-tertiary">
-            {t(
-              'manage_and_track_your_active_listing_pro',
-              'Aktif ilan promosyonlarınızı ve görsel öne çıkarmalarınızı yönetin ve takip edin.',
-            )}
+            {t('manage_and_track_your_active_listing_pro', 'Vitrindeki ilanlarını yönet ve takip et.')}
           </p>
         </div>
         <Tabs ariaLabel={t('my_showcases', 'Vitrinlerim')} items={tabs} activeKey={activeTab} onChange={setActiveTab} />
@@ -107,15 +104,15 @@ const MyShowcasesPanel = ({ userId }) => {
             title={t('no_showcases_found', 'Vitrin Bulunamadı')}
             description={
               activeTab === 'expired'
-                ? t('no_expired_showcases', 'Süresi dolmuş vitrin ilanınız bulunmuyor.')
+                ? t('no_expired_showcases', 'Süresi dolmuş vitrin ilanın yok.')
                 : activeTab === 'active'
                   ? t(
                       'no_active_showcases',
-                      'Şu anda yayında olan vitrin ilanınız yok. İlanlarınızı vitrine taşıyarak daha hızlı satış yapabilirsiniz.',
+                      'Şu anda yayında olan vitrin ilanın yok. İlanlarını vitrine taşıyarak daha hızlı satış yapabilirsin.',
                     )
                   : t(
                       'no_showcases_desc',
-                      'İlanlarınızı vitrine taşıyarak ana sayfa ve arama sonuçlarında en üst sıralarda gösterin.',
+                      'İlanlarını vitrine taşıyarak ana sayfa ve arama sonuçlarında en üst sıralarda göster.',
                     )
             }
           />
@@ -198,7 +195,7 @@ const MyShowcasesPanel = ({ userId }) => {
         <p className="text-base text-text-secondary">
           {t(
             'are_you_sure_you_want_to_stop_boosting_t',
-            'Bu ilanı öne çıkarmayı durdurmak istediğinize emin misiniz? Bu, ilanı derhal tüm premium vitrin alanlarından kaldıracaktır.',
+            'Bu ilanı öne çıkarmayı durdurmak istediğine emin misin? İlan tüm vitrin alanlarından hemen kaldırılır.',
           )}
         </p>
       </Modal>

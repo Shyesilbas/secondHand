@@ -13,6 +13,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.Duration;
+import java.util.UUID;
 
 @Entity
 // Flyway-only (partial/GIN, not expressible in JPA): idx_complaints_active_pair, idx_complaints_bad_faith_complainer, idx_complaints_pending_appeals, idx_complaints_review_queue (partial)
@@ -20,7 +22,8 @@ import java.util.List;
     indexes = {
         @Index(name = "idx_complaints_against_created", columnList = "complained_user_id, created_at"),
         @Index(name = "idx_complaints_pair", columnList = "complainer_id, complained_user_id"),
-        @Index(name = "idx_complaints_status", columnList = "status")
+        @Index(name = "idx_complaints_status", columnList = "status"),
+        @Index(name = "idx_complaints_listing", columnList = "listing_id")
     })
 @Getter
 @Setter
@@ -122,7 +125,7 @@ public class Complaint {
     @Column(name = "appeal_decision_notes", length = 1000)
     private String appealDecisionNotes;
 
-    /** Aura found the complaint itself malicious and the complainer was sanctioned (trust and safety doc, section 5.3). */
+    /** Aura found the complaint itself malicious and the complainer was sanctioned (trust and safety doc). */
     @Column(name = "is_bad_faith_report", nullable = false)
     @Builder.Default
     private boolean badFaithReport = false;
@@ -132,7 +135,7 @@ public class Complaint {
     private PenaltyAction complainerPenaltyAction;
 
     /** End of the appeal period, or null when this decision cannot be appealed. */
-    public LocalDateTime appealDeadline(java.time.Duration appealWindow) {
+    public LocalDateTime appealDeadline(Duration appealWindow) {
         if (status != ComplaintStatus.RESOLVED || penaltyAction == null || !penaltyAction.isAppealable()
                 || resolvedAt == null) {
             return null;
@@ -143,7 +146,7 @@ public class Complaint {
     @PrePersist
     protected void onCreate() {
         if (id == null) {
-            id = java.util.UUID.randomUUID().toString();
+            id = UUID.randomUUID().toString();
         }
         if (status == null) {
             status = ComplaintStatus.PENDING;

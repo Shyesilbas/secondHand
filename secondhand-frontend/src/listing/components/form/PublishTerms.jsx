@@ -23,7 +23,7 @@ const PublishTerms = ({ requiresListingFee }) => {
       </p>
       <Link
         to={ROUTES.FEES}
-        className="mt-2 inline-block rounded text-sm font-semibold text-text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="mt-2 inline-block rounded text-sm font-semibold text-text-link hover:underline focus-ring"
       >
         {t('fees_title', 'Komisyon ve ücretler')}
       </Link>

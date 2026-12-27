@@ -44,7 +44,7 @@ const FollowStats = memo(({ userId, className = '' }) => {
         <button
           type="button"
           onClick={handleFollowersClick}
-          className="inline-flex min-h-8 items-center gap-1 rounded hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="inline-flex min-h-8 items-center gap-1 rounded hover:underline focus-ring"
         >
           <span className="font-semibold text-text-primary tabular-nums">{formatCount(stats?.followersCount)}</span>
           <span className="text-text-secondary">{t('followers', 'takipçi')}</span>
@@ -55,7 +55,7 @@ const FollowStats = memo(({ userId, className = '' }) => {
         <button
           type="button"
           onClick={handleFollowingClick}
-          className="inline-flex min-h-8 items-center gap-1 rounded hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="inline-flex min-h-8 items-center gap-1 rounded hover:underline focus-ring"
         >
           <span className="font-semibold text-text-primary tabular-nums">{formatCount(stats?.followingCount)}</span>
           <span className="text-text-secondary">{t('following', 'takip edilen')}</span>

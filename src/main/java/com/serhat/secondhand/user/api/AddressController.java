@@ -5,7 +5,7 @@ import jakarta.validation.Valid;
 import com.serhat.secondhand.core.result.ResultResponses;
 import com.serhat.secondhand.user.application.AddressService;
 import com.serhat.secondhand.user.domain.dto.AddressDto;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -22,31 +22,31 @@ public class AddressController {
     private final AddressService addressService;
 
     @GetMapping
-    public ResponseEntity<List<AddressDto>> getAddresses(@AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(addressService.getAddressesByUserId(user.getId()));
+    public ResponseEntity<List<AddressDto>> getAddresses(@AuthenticationPrincipal AuthenticatedUser user) {
+        return ResponseEntity.ok(addressService.getAddressesByUserId(user.id()));
     }
 
     @PostMapping
-    public ResponseEntity<AddressDto> addAddress(@Valid @RequestBody AddressDto addressDto, @AuthenticationPrincipal User user) {
-        return ResultResponses.ok(addressService.addAddress(user.getId(), addressDto));
+    public ResponseEntity<AddressDto> addAddress(@Valid @RequestBody AddressDto addressDto, @AuthenticationPrincipal AuthenticatedUser user) {
+        return ResultResponses.ok(addressService.addAddress(user.id(), addressDto));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<AddressDto> updateAddress(@PathVariable Long id,
                                            @Valid @RequestBody AddressDto addressDto,
-                                           @AuthenticationPrincipal User user) {
-        return ResultResponses.ok(addressService.updateAddress(id, user.getId(), addressDto));
+                                           @AuthenticationPrincipal AuthenticatedUser user) {
+        return ResultResponses.ok(addressService.updateAddress(id, user.id(), addressDto));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAddress(@PathVariable Long id,
-                                           @AuthenticationPrincipal User user) {
-        return ResultResponses.noContent(addressService.deleteAddress(id, user.getId()));
+                                           @AuthenticationPrincipal AuthenticatedUser user) {
+        return ResultResponses.noContent(addressService.deleteAddress(id, user.id()));
     }
 
     @PostMapping("/{id}/main")
     public ResponseEntity<Void> setMainAddress(@PathVariable Long id,
-                                            @AuthenticationPrincipal User user) {
-        return ResultResponses.ok(addressService.setMainAddress(id, user.getId()));
+                                            @AuthenticationPrincipal AuthenticatedUser user) {
+        return ResultResponses.ok(addressService.setMainAddress(id, user.id()));
     }
 }

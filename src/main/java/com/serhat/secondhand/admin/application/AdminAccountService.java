@@ -183,10 +183,14 @@ public class AdminAccountService {
         }
         LocalDateTime monthStart = LocalDate.now().withDayOfMonth(1).atStartOfDay();
         Map<Long, Metrics> out = new HashMap<>();
-        for (Object[] row : adminTaskRepository.metricsByAdmin(adminIds, monthStart)) {
-            Double avg = row[5] == null ? null : Math.round(((Number) row[5]).doubleValue() * 10.0) / 10.0;
-            out.put(((Number) row[0]).longValue(), new Metrics(((Number) row[1]).longValue(),
-                    ((Number) row[2]).longValue(), ((Number) row[3]).longValue(), ((Number) row[4]).longValue(), avg));
+        for (var row : adminTaskRepository.metricsByAdmin(adminIds, monthStart)) {
+            Double avg = row.getAvgMinutes() == null ? null : Math.round(row.getAvgMinutes().doubleValue() * 10.0) / 10.0;
+            out.put(row.getAdminId(), new Metrics(
+                    row.getAssignedOpen() != null ? row.getAssignedOpen() : 0L,
+                    row.getActiveTasks() != null ? row.getActiveTasks() : 0L,
+                    row.getMonthlyClosed() != null ? row.getMonthlyClosed() : 0L,
+                    row.getTotalClosed() != null ? row.getTotalClosed() : 0L,
+                    avg));
         }
         return out;
     }

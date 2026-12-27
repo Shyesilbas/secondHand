@@ -10,7 +10,7 @@ import com.serhat.secondhand.payment.contract.PaymentCompletedKafkaEvent;
 import com.serhat.secondhand.payment.entity.Payment;
 import com.serhat.secondhand.payment.entity.PaymentStatus;
 import com.serhat.secondhand.payment.entity.PaymentTransactionType;
-import com.serhat.secondhand.payment.outbox.OutboxStatus;
+import com.serhat.secondhand.core.outbox.OutboxStatus;
 import com.serhat.secondhand.payment.outbox.PaymentOutboxEvent;
 import com.serhat.secondhand.payment.outbox.PaymentOutboxRepository;
 import com.serhat.secondhand.payment.outbox.PaymentOutboxService;

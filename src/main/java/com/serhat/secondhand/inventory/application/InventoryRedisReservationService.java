@@ -25,7 +25,6 @@ public class InventoryRedisReservationService {
     private final StringRedisTemplate stringRedisTemplate;
     private final InventoryService inventoryService;
 
-    private DefaultRedisScript<Long> reserveScript;
     private DefaultRedisScript<Long> releaseScript;
     private DefaultRedisScript<Long> reserveWithTtlScript;
     private DefaultRedisScript<Long> cancelUserReservationScript;
@@ -45,7 +44,6 @@ public class InventoryRedisReservationService {
 
     @PostConstruct
     public void init() {
-        reserveScript = script("reserve_stock.lua");
         releaseScript = script("release_stock.lua");
         reserveWithTtlScript = script("reserve_stock_with_ttl.lua");
         cancelUserReservationScript = script("cancel_user_reservation.lua");
@@ -188,25 +186,6 @@ public class InventoryRedisReservationService {
         String reservationKey = RedisKeys.stockReservation(userId, listingId);
         Long ttl = stringRedisTemplate.getExpire(reservationKey);
         return (ttl != null && ttl > 0) ? ttl : 0L;
-    }
-
-    public void reserveStock(UUID listingId, int quantity) {
-        String stockKey = RedisKeys.stock(listingId);
-        int currentDbStock = inventoryService.getAvailableQuantity(listingId);
-
-        Long result = stringRedisTemplate.execute(
-                reserveScript,
-                Collections.singletonList(stockKey),
-                String.valueOf(quantity),
-                String.valueOf(currentDbStock)
-        );
-
-        if (result == null || result < 0) {
-            log.warn("Insufficient stock in Redis for listing {}. Requested: {}", listingId, quantity);
-            throw new BusinessException(InventoryErrorCodes.INSUFFICIENT_STOCK);
-        }
-
-        log.info("Successfully reserved {} items in Redis for listing {}. Remaining in Redis: {}", quantity, listingId, result);
     }
 
     public void releaseStock(UUID listingId, int quantity) {

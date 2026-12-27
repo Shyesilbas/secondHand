@@ -24,8 +24,8 @@ const RestrictionBanner = () => {
     .join(', ');
 
   const headline = data.permanent
-    ? t('restriction_permanent', 'Topluluk kurallarını ihlal ettiğiniz için hesabınız kalıcı olarak yasaklandı.')
-    : t('restriction_temporary', 'Hesabınız {{until}} tarihine kadar kısıtlandı. Kısıtlanan işlemler: {{blocked}}.', {
+    ? t('restriction_permanent', 'Topluluk kurallarını ihlal ettiğin için hesabın kalıcı olarak yasaklandı.')
+    : t('restriction_temporary', 'Hesabın {{until}} tarihine kadar kısıtlandı. Kısıtlanan işlemler: {{blocked}}.', {
         until: formatDateTime(data.bannedUntil),
         blocked,
       });

@@ -1,5 +1,6 @@
 package com.serhat.secondhand.notification;
 
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.notification.application.NotificationService;
 import com.serhat.secondhand.notification.application.NotificationWebSocketService;
@@ -23,14 +24,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.never;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -118,17 +117,13 @@ class NotificationServiceTest {
         assertThat(notificationService.getUnreadCount(7L)).isEqualTo(3L);
     }
 
+    /** Two statements however many are unread; nothing is loaded into memory. */
     @Test
-    void markAllAsRead_marksPersonalNotificationsAndSavesUnreadEventReads() {
-        Notification unread = Notification.builder().id(UUID.randomUUID()).user(user).isRead(false).build();
-        UUID event1 = UUID.randomUUID();
-        when(notificationRepository.findByUserIdAndIsReadFalseOrderByCreatedAtDesc(7L)).thenReturn(List.of(unread));
-        when(notificationEventRepository.findUnreadEventIdsForUser(7L)).thenReturn(List.of(event1));
-
+    void markAllAsRead_updatesInBulk() {
         notificationService.markAllAsRead(7L);
 
-        assertThat(unread.getIsRead()).isTrue();
-        verify(notificationRepository).flush();
-        verify(notificationEventReadRepository).saveAll(anyList());
+        verify(notificationRepository).markAllAsRead(eq(7L), any());
+        verify(notificationEventReadRepository).markAllEventsAsRead(eq(7L), any());
+        verifyNoMoreInteractions(notificationRepository, notificationEventRepository, notificationEventReadRepository);
     }
 }

@@ -90,6 +90,7 @@ const MyRestrictionsPage = lazy(() => import('../../complaint/pages/MyRestrictio
 const AgreementsPage = lazy(() => import('../../agreements/pages/AgreementsPage.jsx'));
 const SecurityPage = lazy(() => import('../../audit/pages/SecurityPage.jsx'));
 const SellerCampaignsPage = lazy(() => import('../../campaign/pages/MyCouponsPage.jsx'));
+const ShowcasesPage = lazy(() => import('../../showcase/pages/ShowcasesPage.jsx'));
 const MyShowcasesPage = lazy(() => import('../../showcase/pages/MyShowcasesPage.jsx'));
 const PlatformCouponsPage = lazy(() => import('../../coupon/pages/PlatformCouponsPage.jsx'));
 // Admin session, guard and shell load only under /admin.
@@ -184,6 +185,7 @@ const AppRoutes = () => {
           <Route path={ROUTES.FEES} element={<FeesPage />} />
           <Route path={ROUTES.LISTINGS_PREFILTER} element={<ListingsPrefilterPage />} />
           <Route path={ROUTES.LISTINGS} element={<ListingsPage />} />
+          <Route path={ROUTES.SHOWCASES} element={<ShowcasesPage />} />
           <Route path={ROUTES.FORUM} element={<ForumPage />} />
           <Route path={ROUTES.LISTING_DETAIL(':id')} element={<ListingDetailPage />} />
           <Route path={ROUTES.FAVORITE_LIST_DETAIL(':listId')} element={<FavoriteListDetailPage />} />

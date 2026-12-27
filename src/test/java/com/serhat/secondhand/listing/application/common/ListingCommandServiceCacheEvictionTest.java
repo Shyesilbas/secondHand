@@ -29,11 +29,18 @@ class ListingCommandServiceCacheEvictionTest {
 
         assertThat(evicting).extracting(Method::getName)
                 .contains("publish", "reactivate", "deactivate", "markAsSold", "updateBatchStatus", "deleteListing",
-                        "reactivateAllInactive", "deactivateAllActive");
+                        "reactivateAllInactive", "deactivateAllActive", "relist", "updateSingleQuantity",
+                        "updateBatchQuantity", "updateSinglePrice", "updateBatchPrice");
         for (Method method : evicting) {
             assertThat(operations(method))
                     .as(method.getName())
-                    .anySatisfy(op -> assertThat(op.getCacheNames()).contains("listing:userListings"));
+                    .anySatisfy(op -> {
+                        assertThat(op.getCacheNames()).containsExactly(SellerListingsCacheVersion.CACHE);
+                        // One seller's change must not throw away the cached pages of everybody else.
+                        assertThat(((CacheEvictOperation) op).isCacheWide()).isFalse();
+                        assertThat(op.getKey()).isEqualTo("#userId");
+                    });
+            assertThat(method.getParameters()).as(method.getName()).anySatisfy(p -> assertThat(p.getName()).isEqualTo("userId"));
         }
     }
 

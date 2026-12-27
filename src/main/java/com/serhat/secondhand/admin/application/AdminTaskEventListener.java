@@ -27,6 +27,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 public class AdminTaskEventListener {
 
     private final AdminTaskService adminTaskService;
+    private final AdminTaskCreationService adminTaskCreationService;
     private final ComplaintModerationProperties moderationProperties;
     private final AdminAssignmentProperties assignmentProperties;
 
@@ -34,7 +35,7 @@ public class AdminTaskEventListener {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onComplaintSubmitted(ComplaintSubmittedEvent event) {
         try {
-            adminTaskService.createComplaintTask(
+            adminTaskCreationService.createComplaintTask(
                     event.complaintId(),
                     event.targetLabel(),
                     event.reason(),
@@ -48,7 +49,7 @@ public class AdminTaskEventListener {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onComplaintReviewed(ComplaintReviewedEvent event) {
         try {
-            // If an admin decided it, AdminModerationService already marked it CLOSED; otherwise Aura resolved it.
+            // If an admin decided it, AdminComplaintService already marked it CLOSED; otherwise Aura resolved it.
             adminTaskService.expireComplaintTaskToAi(event.complaintId());
         } catch (Exception e) {
             log.warn("Failed to close expired admin task for complaint {}: {}", event.complaintId(), e.getMessage());
@@ -59,7 +60,7 @@ public class AdminTaskEventListener {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onAppealSubmitted(AppealSubmittedEvent event) {
         try {
-            adminTaskService.createAppealTask(
+            adminTaskCreationService.createAppealTask(
                     event.complaintId(),
                     event.submittedAt().plus(moderationProperties.getReview().getAppealAdminReviewWindow()));
         } catch (Exception e) {
@@ -71,7 +72,7 @@ public class AdminTaskEventListener {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onAppealReviewed(AppealReviewedEvent event) {
         try {
-            // If an admin decided it, AdminModerationService already marked it CLOSED; otherwise Aura resolved it.
+            // If an admin decided it, AdminAppealService already marked it CLOSED; otherwise Aura resolved it.
             adminTaskService.expireAppealTaskToAi(event.complaintId());
         } catch (Exception e) {
             log.warn("Failed to close expired admin task for appeal {}: {}", event.complaintId(), e.getMessage());
@@ -82,7 +83,7 @@ public class AdminTaskEventListener {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onSupportRequestSubmitted(SupportRequestSubmittedEvent event) {
         try {
-            adminTaskService.createSupportTask(
+            adminTaskCreationService.createSupportTask(
                     event.requestId(),
                     event.requestNo(),
                     event.subjectLabel(),

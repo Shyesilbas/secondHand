@@ -1,5 +1,6 @@
 package com.serhat.secondhand.payment.outbox;
 
+import com.serhat.secondhand.core.outbox.OutboxStatus;
 import com.serhat.secondhand.payment.entity.Payment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

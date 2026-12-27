@@ -1,5 +1,6 @@
 package com.serhat.secondhand.core.security;
 
+import org.springframework.http.HttpStatus;
 import com.serhat.secondhand.core.config.RateLimitConfig;
 import com.serhat.secondhand.core.redis.RedisKeys;
 import jakarta.annotation.PostConstruct;
@@ -21,7 +22,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -104,8 +104,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             count = result;
         } catch (DataAccessException | IllegalStateException e) {
             log.error("Rate limiter unavailable, rejecting request - URI: {}, error: {}", requestURI, e.getMessage());
-            writeError(response, 503, "Service Unavailable", "Rate limiter is unavailable. Please retry shortly.",
-                    requestURI, null);
+            ErrorResponseWriter.write(request, response, HttpStatus.SERVICE_UNAVAILABLE, "RATE_LIMITER_UNAVAILABLE",
+                    "Rate limiter is unavailable. Please retry shortly.");
             return;
         }
 
@@ -115,11 +115,11 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             response.setHeader("X-RateLimit-Remaining", "0");
             response.setHeader("X-RateLimit-Reset", String.valueOf(resetAt));
             response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
-            writeError(response, 429, "Too Many Requests",
+            ErrorResponseWriter.write(request, response, HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMIT_EXCEEDED",
                     String.format(
                             "Rate limit exceeded. Maximum %d requests per %d seconds allowed for this endpoint type.",
                             maxRequestsPerWindow, windowSeconds),
-                    requestURI, retryAfterSeconds);
+                    retryAfterSeconds);
             log.warn("Rate limit exceeded - IP: {}, URI: {}, Limit: {}/{}s", clientIp, requestURI, maxRequestsPerWindow,
                     windowSeconds);
             return;
@@ -151,8 +151,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         if (uri.startsWith("/api/ai/") || uri.startsWith("/api/v1/ai/")) {
             return Category.AI;
         }
-        if (isUnder(uri, "/api/payment") || isUnder(uri, "/api/v1/payments")
-                || isUnder(uri, "/api/v1/test/rate-limits/payment")) {
+        if (isUnder(uri, "/api/payment") || isUnder(uri, "/api/v1/payments")) {
             return Category.PAYMENT;
         }
         boolean write = method != null && !"GET".equalsIgnoreCase(method) && !"HEAD".equalsIgnoreCase(method)
@@ -165,34 +164,6 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 
     private static boolean isUnder(String uri, String prefix) {
         return uri.equals(prefix) || uri.startsWith(prefix + "/");
-    }
-
-    private void writeError(HttpServletResponse response, int status, String error, String message,
-            String path, Long retryAfterSeconds) throws IOException {
-        response.setStatus(status);
-        response.setContentType("application/json;charset=UTF-8");
-        String retry = retryAfterSeconds == null ? "" : ",\n    \"retryAfter\": " + retryAfterSeconds;
-        response.getWriter().write(String.format(
-                "{\n    \"timestamp\": \"%s\",\n    \"status\": %d,\n    \"error\": \"%s\",\n    \"message\": \"%s\",\n    \"path\": \"%s\"%s\n}\n",
-                LocalDateTime.now(), status, error, message, jsonEscape(path), retry));
-    }
-
-    private static String jsonEscape(String value) {
-        StringBuilder sb = new StringBuilder(value.length());
-        for (char c : value.toCharArray()) {
-            switch (c) {
-                case '"' -> sb.append("\\\"");
-                case '\\' -> sb.append("\\\\");
-                default -> {
-                    if (c < 0x20) {
-                        sb.append(String.format("\\u%04x", (int) c));
-                    } else {
-                        sb.append(c);
-                    }
-                }
-            }
-        }
-        return sb.toString();
     }
 
     enum Category {

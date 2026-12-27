@@ -1,11 +1,11 @@
 package com.serhat.secondhand.pricing.application;
 
 import com.serhat.secondhand.campaign.entity.Campaign;
-import com.serhat.secondhand.campaign.application.ICampaignService;
+import com.serhat.secondhand.campaign.application.CampaignService;
 import com.serhat.secondhand.cart.entity.Cart;
 import com.serhat.secondhand.core.result.Result;
+import com.serhat.secondhand.coupon.application.CouponService;
 import com.serhat.secondhand.coupon.entity.Coupon;
-import com.serhat.secondhand.coupon.repository.CouponRepository;
 import com.serhat.secondhand.coupon.util.CouponErrorCodes;
 import com.serhat.secondhand.coupon.validator.CouponValidator;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
@@ -24,10 +24,10 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class PricingService implements IPricingService {
+public class PricingService {
 
-    private final ICampaignService campaignService;
-    private final CouponRepository couponRepository;
+    private final CampaignService campaignService;
+    private final CouponService couponService;
     private final CouponValidator couponValidator;
     private final PriceCalculationEngine priceCalculationEngine;
     private final PricingMapper pricingMapper;
@@ -45,12 +45,11 @@ public class PricingService implements IPricingService {
      * rejected coupon and returns the price without it (preview), this returns the coupon's error code,
      * so an order is never created at a price the buyer did not see.
      */
-    @Override
     public Result<PricingResultDto> priceCartForCheckout(User buyer, List<Cart> cartItems, String couponCode,
                                                          UUID offerListingId, Integer offerQuantity, BigDecimal offerTotalPrice) {
         PricingOutcome outcome = price(buyer, cartItems, couponCode, toOfferOverride(offerListingId, offerQuantity, offerTotalPrice));
         if (outcome.couponRejection() != null) {
-            return Result.error(outcome.couponRejection().getMessage(), outcome.couponRejection().getErrorCode());
+            return outcome.couponRejection().propagateError();
         }
         return Result.success(outcome.pricing());
     }
@@ -95,7 +94,7 @@ public class PricingService implements IPricingService {
             return new PricingOutcome(campaignPricing, null);
         }
 
-        Coupon coupon = couponRepository.findByCodeIgnoreCase(normalizedCouponCode).orElse(null);
+        Coupon coupon = couponService.findByCodeIgnoreCase(normalizedCouponCode).orElse(null);
         if (coupon == null) {
             return new PricingOutcome(campaignPricing, Result.error(CouponErrorCodes.COUPON_NOT_FOUND));
         }

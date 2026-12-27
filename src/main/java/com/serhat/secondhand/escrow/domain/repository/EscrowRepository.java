@@ -16,9 +16,6 @@ import java.util.Optional;
 
 @Repository
 public interface EscrowRepository extends JpaRepository<Escrow, Long> {
-
-    List<Escrow> findBySellerId(Long sellerId);
-
     Optional<Escrow> findByOrderItemId(Long orderItemId);
 
     List<Escrow> findByOrderItemIdIn(List<Long> orderItemIds);

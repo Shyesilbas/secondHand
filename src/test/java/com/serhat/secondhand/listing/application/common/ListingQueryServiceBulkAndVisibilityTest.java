@@ -1,5 +1,7 @@
 package com.serhat.secondhand.listing.application.common;
 
+import com.serhat.secondhand.core.dto.CachedPage;
+import java.util.Collection;
 import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
@@ -12,7 +14,7 @@ import com.serhat.secondhand.listing.domain.mapper.ListingMapper;
 import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
 import com.serhat.secondhand.listing.util.ListingBusinessConstants;
 import com.serhat.secondhand.listing.util.ListingErrorCodes;
-import com.serhat.secondhand.review.application.IReviewService;
+import com.serhat.secondhand.review.application.ReviewService;
 import com.serhat.secondhand.user.application.UserBlockService;
 import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +23,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.PageImpl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,11 +54,14 @@ class ListingQueryServiceBulkAndVisibilityTest {
     @Mock
     private ListingViewService listingViewService;
     @Mock
-    private IReviewService reviewService;
+    private ReviewService reviewService;
     @Mock
-    private ListingQueryService self;
+    private SellerListingsPageCache sellerListingsPageCache;
     @Mock
     private UserBlockService userBlockService;
+
+    @Mock
+    private SellerListingsCacheVersion sellerListingsCacheVersion;
 
     private ListingQueryService service;
 
@@ -66,10 +73,25 @@ class ListingQueryServiceBulkAndVisibilityTest {
                 enrichmentService,
                 listingViewService,
                 reviewService,
-                self,
-                userBlockService);
+                sellerListingsPageCache,
+                new ListingVisibilityPolicy(userBlockService),
+                sellerListingsCacheVersion);
         lenient().when(enrichmentService.enrich(anyList(), any())).thenAnswer(inv -> inv.getArgument(0));
+        lenient().when(listingMapper.toDynamicDtos(any())).thenAnswer(inv -> inv.<Collection<Listing>>getArgument(0).stream()
+                .map(listingMapper::toDynamicDto).toList());
         lenient().when(reviewService.getReviewsForListing(any(), any())).thenReturn(Result.success(Page.empty()));
+    }
+
+    /** The version is part of the page key: a new one makes every cached page of that seller unreachable. */
+    @Test
+    void unfilteredMyListings_readTheCacheUnderTheSellersCurrentVersion() {
+        when(sellerListingsCacheVersion.current(10L)).thenReturn("v-1");
+        when(sellerListingsPageCache.getOrCompute(eq(10L), eq("v-1"), eq(0), eq(20), any()))
+                .thenReturn(CachedPage.from(new PageImpl<>(List.<ListingDto>of(), PageRequest.of(0, 20), 0)));
+
+        service.getMyListings(10L, 0, 20, null, null, null);
+
+        verify(sellerListingsPageCache).getOrCompute(eq(10L), eq("v-1"), eq(0), eq(20), any());
     }
 
     @Test

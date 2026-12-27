@@ -1,10 +1,9 @@
 package com.serhat.secondhand.core.config;
 
-import com.serhat.secondhand.auth.application.TokenService;
+import com.serhat.secondhand.auth.application.SessionIssuer;
 import com.serhat.secondhand.core.audit.service.AuditLogService;
-import com.serhat.secondhand.auth.domain.entity.enums.TokenType;
 import com.serhat.secondhand.core.jwt.JwtUtils;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.core.security.CookieUtils;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
@@ -21,14 +20,16 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
-    private final IUserService userService;
-    private final TokenService tokenService;
+    private final UserService userService;
+    private final SessionIssuer sessionIssuer;
     private final JwtUtils jwtUtils;
     private final CookieUtils cookieUtils;
     private final AuditLogService auditLogService;
@@ -47,7 +48,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
             String surname = oAuth2User.getAttribute("family_name");
             String picture = oAuth2User.getAttribute("picture");
 
-            log.info("OAuth2 login attempt for email: {}", email);
+            log.info("OAuth2 login attempt received");
 
             // Google must vouch for the address before it is matched against an account.
             if (email == null || !isEmailVerified(oAuth2User)) {
@@ -71,14 +72,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
                 user.setLastLoginDate(LocalDateTime.now());
                 userService.update(user);
 
-                String accessToken = jwtUtils.generateAccessToken(user);
-                String refreshToken = jwtUtils.generateRefreshToken(user, false);
-
-                // New session with its own token family; sessions on other devices stay signed in,
-                // the same as a password login.
-                tokenService.saveToken(refreshToken, TokenType.REFRESH_TOKEN, user,
-                        LocalDateTime.now().plusSeconds(jwtUtils.getRefreshTokenExpiration() / 1000),
-                        null, false);
+                SessionIssuer.SessionTokens tokens = sessionIssuer.start(user, false);
 
                 auditLogService.logLoginViaGoogle(
                         user.getEmail(),
@@ -86,7 +80,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
                         auditLogService.getClientIpAddress(request),
                         auditLogService.getClientUserAgent(request));
 
-                handleSuccessResponse(request, response, accessToken, refreshToken);
+                handleSuccessResponse(request, response, tokens.accessToken(), tokens.refreshToken());
             } else {
                 // Yeni kullanıcı: kayıt henüz oluşturulmaz. Frontend'in zorunlu alanları tamamlaması için
                 // güvenilir taraftan üretilmiş imzalı kısa ömürlü registrationToken üretilir; istemci
@@ -118,7 +112,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
 
     private String urlEncode(String value) {
         try {
-            return value == null ? "" : java.net.URLEncoder.encode(value, java.nio.charset.StandardCharsets.UTF_8);
+            return value == null ? "" : URLEncoder.encode(value, StandardCharsets.UTF_8);
         } catch (Exception e) {
             return "";
         }

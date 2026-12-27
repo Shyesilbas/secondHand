@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { ROUTES } from '../../../constants/routes.js';
-import { buttonClasses } from '../../ui/Button.jsx';
+import { buttonClasses } from '../../ui/buttonStyles.js';
 import HeaderMenuGroup from './HeaderMenuGroup.jsx';
 import HeaderPreferences from './HeaderPreferences.jsx';
 import { BUYING_ITEMS, SAVED_ITEMS, SELLING_ITEMS } from './headerMenuConfig.js';

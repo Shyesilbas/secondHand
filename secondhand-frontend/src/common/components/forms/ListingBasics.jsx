@@ -110,7 +110,7 @@ const ListingBasics = ({ formData, errors = {}, onInputChange, enums, showQuanti
               label={t('allow_meetup', 'Kendi şehrimde elden teslim ederim')}
               description={t(
                 'allow_meetup_hint',
-                'Alıcıyla güvenli bir noktada buluşursun. Sipariş gelince telefon numaralarınız karşılıklı görünür.',
+                'Alıcıyla güvenli bir noktada buluşursun. Sipariş gelince iki taraf birbirinin telefon numarasını görür.',
               )}
             />
             <FieldError error={errors.allowMeetup} />

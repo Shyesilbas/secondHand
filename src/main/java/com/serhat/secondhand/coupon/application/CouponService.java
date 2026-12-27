@@ -1,8 +1,6 @@
 package com.serhat.secondhand.coupon.application;
 
-import com.serhat.secondhand.pricing.util.DiscountEligibility;
-import com.serhat.secondhand.cart.entity.Cart;
-import com.serhat.secondhand.cart.repository.CartRepository;
+import com.serhat.secondhand.listing.util.DiscountEligibility;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.coupon.dto.*;
 import com.serhat.secondhand.coupon.entity.Coupon;
@@ -14,13 +12,8 @@ import com.serhat.secondhand.coupon.repository.CouponRepository;
 import com.serhat.secondhand.coupon.util.CouponErrorCodes;
 import com.serhat.secondhand.coupon.validator.CouponValidator;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
-import com.serhat.secondhand.offer.entity.Offer;
-import com.serhat.secondhand.offer.application.IOfferService;
 import com.serhat.secondhand.order.entity.Order;
-import com.serhat.secondhand.pricing.dto.PricingResultDto;
-import com.serhat.secondhand.pricing.application.IPricingService;
-import com.serhat.secondhand.payment.entity.PaymentStatus;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +24,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.math.BigDecimal;
 
 @Service
 @Transactional
@@ -41,10 +35,7 @@ public class CouponService {
     private final CouponRedemptionRepository couponRedemptionRepository;
     private final CouponMapper couponMapper;
     private final CouponValidator couponValidator;
-    private final CartRepository cartRepository;
-    private final IOfferService offerService;
-    private final IPricingService pricingService;
-    private final IUserService userService;
+    private final UserService userService;
     private final UserRepository userRepository;
     private final CouponRedisLimiterService couponRedisLimiterService;
 
@@ -53,22 +44,21 @@ public class CouponService {
             CouponRedemptionRepository couponRedemptionRepository,
             CouponMapper couponMapper,
             CouponValidator couponValidator,
-            CartRepository cartRepository,
-            IOfferService offerService,
-            IPricingService pricingService,
-            IUserService userService,
+            UserService userService,
             UserRepository userRepository,
             CouponRedisLimiterService couponRedisLimiterService) {
         this.couponRepository = couponRepository;
         this.couponRedemptionRepository = couponRedemptionRepository;
         this.couponMapper = couponMapper;
         this.couponValidator = couponValidator;
-        this.cartRepository = cartRepository;
-        this.offerService = offerService;
-        this.pricingService = pricingService;
         this.userService = userService;
         this.userRepository = userRepository;
         this.couponRedisLimiterService = couponRedisLimiterService;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Coupon> findByCodeIgnoreCase(String code) {
+        return couponRepository.findByCodeIgnoreCase(code);
     }
 
     public Result<CouponDto> create(CreateCouponRequest request) {
@@ -78,13 +68,13 @@ public class CouponService {
 
         Result<Set<ListingType>> normalizeResult = normalizeEligibleTypes(coupon.getEligibleTypes());
         if (normalizeResult.isError()) {
-            return Result.error(normalizeResult.getMessage(), normalizeResult.getErrorCode());
+            return normalizeResult.propagateError();
         }
         coupon.setEligibleTypes(normalizeResult.getData());
 
         Result<Void> validationResult = couponValidator.validateForCreateOrUpdate(coupon);
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
 
         return Result.success(couponMapper.toDto(couponRepository.save(coupon)));
@@ -101,23 +91,23 @@ public class CouponService {
         normalizeCouponAudience(coupon);
         Result<Set<ListingType>> normalizeResult = normalizeEligibleTypes(coupon.getEligibleTypes());
         if (normalizeResult.isError()) {
-            return Result.error(normalizeResult.getMessage(), normalizeResult.getErrorCode());
+            return normalizeResult.propagateError();
         }
 
         coupon.setEligibleTypes(normalizeResult.getData());
         Result<Void> validationResult = couponValidator.validateForCreateOrUpdate(coupon);
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
 
         return Result.success(couponMapper.toDto(couponRepository.save(coupon)));
     }
 
-    public Result<Void> redeem(String code, Long userId, Order order, java.math.BigDecimal discountAmount) {
+    public Result<Void> redeem(String code, Long userId, Order order, BigDecimal discountAmount) {
         if (code == null || code.isBlank()) return Result.success();
 
         var userResult = userService.findById(userId);
-        if (userResult.isError()) return Result.error(userResult.getMessage(), userResult.getErrorCode());
+        if (userResult.isError()) return userResult.propagateError();
 
         return couponRepository.findByCodeIgnoreCaseForUpdate(normalizeCode(code))
                 .<Result<Void>>map(coupon -> {
@@ -143,14 +133,14 @@ public class CouponService {
                     // 2. Standard Domain Validation
                     Result<Void> usableResult = couponValidator.validateUsable(coupon, userResult.getData());
                     if (usableResult.isError()) {
-                        return Result.error(usableResult.getMessage(), usableResult.getErrorCode());
+                        return usableResult.propagateError();
                     }
 
                     CouponRedemption redemption = CouponRedemption.builder()
                             .coupon(coupon)
                             .user(userResult.getData())
                             .order(order)
-                            .discountAmount(discountAmount != null ? discountAmount : java.math.BigDecimal.ZERO)
+                            .discountAmount(discountAmount != null ? discountAmount : BigDecimal.ZERO)
                             .build();
                     couponRedemptionRepository.save(redemption);
                     return Result.success();
@@ -174,61 +164,6 @@ public class CouponService {
         });
     }
 
-    @Transactional
-    public PricingResultDto previewPricing(Long userId, CouponPreviewRequest request) {
-        var userResult = userService.findById(userId);
-        if (userResult.isError()) return null;
-
-        User user = userResult.getData();
-        var cartItems = cartRepository.findByUserId(userId);
-
-        Offer acceptedOffer = null;
-        List<Cart> effectiveCartItems = cartItems;
-
-        if (request != null && request.getOfferId() != null) {
-            var offerResult = offerService.getAcceptedOfferForCheckout(userId, request.getOfferId());
-            if (offerResult.isSuccess()) {
-                acceptedOffer = offerResult.getData();
-                effectiveCartItems = buildEffectiveCartItems(cartItems, acceptedOffer, user);
-            }
-        }
-
-        String couponCode = request != null ? request.getCouponCode() : null;
-
-        if (acceptedOffer != null) {
-            return pricingService.priceCart(
-                    user,
-                    effectiveCartItems,
-                    couponCode,
-                    acceptedOffer.getListing().getId(),
-                    acceptedOffer.getQuantity(),
-                    acceptedOffer.getTotalPrice()
-            );
-        } else {
-            return pricingService.priceCart(user, effectiveCartItems, couponCode);
-        }
-    }
-
-    private List<Cart> buildEffectiveCartItems(List<Cart> cartItems, Offer acceptedOffer, User user) {
-        List<Cart> effectiveCartItems = new ArrayList<>();
-        UUID offerListingId = acceptedOffer.getListing().getId();
-
-        for (var cartItem : cartItems) {
-            if (cartItem.getListing() != null && cartItem.getListing().getId().equals(offerListingId)) {
-                continue;
-            }
-            effectiveCartItems.add(cartItem);
-        }
-
-        effectiveCartItems.add(Cart.builder()
-                .user(user)
-                .listing(acceptedOffer.getListing())
-                .quantity(acceptedOffer.getQuantity())
-                .build());
-
-        return effectiveCartItems;
-    }
-
     @Transactional(readOnly = true)
     public List<ActiveCouponDto> listActiveForUser(Long userId) {
         var userResult = userService.findById(userId);
@@ -236,10 +171,12 @@ public class CouponService {
 
         User user = userResult.getData();
         // A coupon stays listed while the user still has uses left; it moves to "used" only when a limit is exhausted.
-        return couponRepository.findActiveNow(LocalDateTime.now())
+        List<Coupon> eligible = couponRepository.findActiveNow(LocalDateTime.now())
                 .stream()
                 .filter(c -> couponValidator.validateUserEligible(c, user).isSuccess())
-                .map(coupon -> couponMapper.toActiveDto(coupon, user))
+                .toList();
+        return couponMapper.toActiveDtos(eligible, user)
+                .stream()
                 .filter(d -> d.getUsageRemainingPerUser() == null || d.getUsageRemainingPerUser() > 0)
                 .filter(d -> d.getUsageRemainingGlobal() == null || d.getUsageRemainingGlobal() > 0)
                 .toList();
@@ -273,10 +210,7 @@ public class CouponService {
 
     @Transactional(readOnly = true)
     public List<CouponDto> listAll() {
-        return couponRepository.findAll()
-                .stream()
-                .map(couponMapper::toDto)
-                .toList();
+        return couponMapper.toDtos(couponRepository.findAll());
     }
 
     @Transactional(readOnly = true)
@@ -296,9 +230,9 @@ public class CouponService {
         long count = switch (audience) {
             case ALL_USERS -> userRepository.count();
             case USER_ID_LIST -> 0L;
-            case NEVER_ORDERED_FIRST_ORDER -> userRepository.countUsersNeverCompletedPaidOrder(PaymentStatus.COMPLETED);
-            case NO_ORDER_IN_LAST_DAYS -> userRepository.countUsersWithNoCompletedPaidOrderSince(PaymentStatus.COMPLETED, cutoff);
-            case RETURNING_DORMANT_BUYERS -> userRepository.countReturningDormantBuyersSince(PaymentStatus.COMPLETED, cutoff);
+            case NEVER_ORDERED_FIRST_ORDER -> userRepository.countUsersNeverCompletedPaidOrder();
+            case NO_ORDER_IN_LAST_DAYS -> userRepository.countUsersWithNoCompletedPaidOrderSince(cutoff);
+            case RETURNING_DORMANT_BUYERS -> userRepository.countReturningDormantBuyersSince(cutoff);
             case VERIFIED_USERS_ONLY -> userRepository.countByAccountVerifiedTrue();
         };
         return Result.success(CouponAudienceStatsDto.builder()

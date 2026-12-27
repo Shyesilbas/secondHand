@@ -3,18 +3,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button, Modal } from '../../common/components/ui/index.js';
 import { FieldError } from '../../common/components/forms/FormPrimitives.jsx';
 import { inputError, inputNormal } from '../../common/components/forms/inputStyles.js';
-import { offerService } from '../services/offerService.js';
+import { useCounterOffer } from '../hooks/useOfferMutations.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { formatCurrency } from '../../common/formatters.js';
 import { OFFER_DEFAULTS } from '../offerConstants.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 
-const CounterOfferModal = ({ isOpen, onClose, offer, onSuccess }) => {
+const CounterOfferModal = ({ isOpen, onClose, offer }) => {
   const { t } = useTranslation();
   const notification = useNotification();
   const [quantity, setQuantity] = useState(OFFER_DEFAULTS.MIN_QUANTITY);
   const [totalPrice, setTotalPrice] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { mutate: counterOffer, isPending: isSubmitting } = useCounterOffer();
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ const CounterOfferModal = ({ isOpen, onClose, offer, onSuccess }) => {
     return n;
   }, [totalPrice]);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     e.stopPropagation();
     setError(null);
@@ -53,22 +53,19 @@ const CounterOfferModal = ({ isOpen, onClose, offer, onSuccess }) => {
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      await offerService.counter(offer.id, {
-        quantity: q,
-        totalPrice: total,
-      });
-      notification?.showSuccess(null, t('offer_msg_counter_sent', 'Karşı teklifiniz gönderildi.'));
-      onSuccess?.();
-      onClose?.();
-    } catch (err) {
-      const msg = getErrorMessage(err, t('offer_msg_counter_failed', 'Karşı teklif gönderilemedi.'));
-      setError(msg);
-      notification?.showError(null, msg);
-    } finally {
-      setIsSubmitting(false);
-    }
+    counterOffer(
+      { offerId: offer.id, quantity: q, totalPrice: total },
+      {
+        onSuccess: () => {
+          onClose?.();
+        },
+        onError: (err) => {
+          const msg = getErrorMessage(err, t('offer_msg_counter_failed', 'Karşı teklif gönderilemedi.'));
+          setError(msg);
+          notification?.showError(null, msg);
+        },
+      },
+    );
   };
 
   return (

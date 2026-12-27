@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useCallback, useMemo, useState } from 'react';
 import { RegisterRequestDTO } from '../auth.js';
@@ -15,7 +16,6 @@ export const useRegisterForm = () => {
   const { t } = useTranslation();
   const [formData, setFormData] = useState({ ...RegisterRequestDTO, confirmPassword: '' });
   const [errors, setErrors] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
 
   const navigate = useNavigate();
 
@@ -50,11 +50,10 @@ export const useRegisterForm = () => {
     return Object.keys(newErrors).length === 0;
   }, [formData, agreementsApi.acceptedAgreements, agreementsApi.agreements]);
 
-  const submit = useCallback(async () => {
-    if (!validateForm()) return false;
-    setIsLoading(true);
-    try {
-      const registerData = {
+  const { mutate: register, isPending: isLoading } = useMutation({
+    gcTime: 0,
+    mutationFn: () =>
+      authService.register({
         name: formData.name.trim(),
         surname: formData.surname.trim(),
         email: formData.email.trim(),
@@ -64,8 +63,8 @@ export const useRegisterForm = () => {
         birthdate: formData.birthdate,
         agreementsAccepted: agreementsApi.acceptedAgreements.size === agreementsApi.agreements.length,
         acceptedAgreementIds: Array.from(agreementsApi.acceptedAgreements),
-      };
-      await authService.register(registerData);
+      }),
+    onSuccess: () =>
       navigate(ROUTES.LOGIN, {
         state: {
           message: t(
@@ -73,17 +72,16 @@ export const useRegisterForm = () => {
             'Kayıt isteğin alındı. E-posta ve şifrenle giriş yapabilirsin; bu e-postayla zaten bir hesabın varsa giriş yap ya da şifreni sıfırla.',
           ),
         },
-      });
-      return true;
-    } catch (error) {
+      }),
+    onError: (error) =>
       setErrors({
-        submit: getErrorMessage(error, t('registration_failed_retry', 'Kayıt tamamlanamadı. Lütfen tekrar dene.')),
-      });
-      return false;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [validateForm, formData, agreementsApi.acceptedAgreements, agreementsApi.agreements, navigate, t]);
+        submit: getErrorMessage(error, t('registration_failed_retry', 'Kayıt tamamlanamadı. Tekrar dene.')),
+      }),
+  });
+
+  const submit = useCallback(() => {
+    if (!isLoading && validateForm()) register();
+  }, [isLoading, validateForm, register]);
 
   return useMemo(
     () => ({

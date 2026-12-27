@@ -12,8 +12,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -126,15 +130,31 @@ public class CouponMapper {
         }
     }
 
-    private Integer computeUsageRemainingGlobal(Coupon coupon) {
-        if (coupon.getUsageLimitGlobal() == null) {
-            return null;
-        }
-        long used = couponRedemptionRepository.countByCoupon(coupon);
-        return Math.max(0, coupon.getUsageLimitGlobal() - (int) used);
+    private static Integer remaining(Integer limit, long used) {
+        return limit == null ? null : Math.max(0, limit - (int) used);
     }
 
     public CouponDto toDto(Coupon coupon) {
+        return toDtos(List.of(coupon)).get(0);
+    }
+
+    /** Reads the redemption counts of all coupons with one query. */
+    public List<CouponDto> toDtos(List<Coupon> coupons) {
+        List<UUID> limited = coupons.stream()
+                .filter(coupon -> coupon.getUsageLimitGlobal() != null)
+                .map(Coupon::getId)
+                .toList();
+        Map<UUID, Long> used = new HashMap<>();
+        if (!limited.isEmpty()) {
+            couponRedemptionRepository.countByCouponIds(limited)
+                    .forEach(row -> used.put(row.couponId(), row.totalCount()));
+        }
+        return coupons.stream()
+                .map(coupon -> toDto(coupon, used.getOrDefault(coupon.getId(), 0L)))
+                .toList();
+    }
+
+    private CouponDto toDto(Coupon coupon, long used) {
         return CouponDto.builder()
                 .id(coupon.getId())
                 .code(coupon.getCode())
@@ -154,19 +174,32 @@ public class CouponMapper {
                 .eligibleTypes(coupon.getEligibleTypes())
                 .usageLimitGlobal(coupon.getUsageLimitGlobal())
                 .usageLimitPerUser(coupon.getUsageLimitPerUser())
-                .usageRemainingGlobal(computeUsageRemainingGlobal(coupon))
+                .usageRemainingGlobal(remaining(coupon.getUsageLimitGlobal(), used))
                 .build();
     }
 
-    public ActiveCouponDto toActiveDto(Coupon coupon, User user) {
-        Integer usageRemainingGlobal = computeUsageRemainingGlobal(coupon);
-
-        Integer usageRemainingPerUser = null;
-        if (coupon.getUsageLimitPerUser() != null) {
-            long used = couponRedemptionRepository.countByCouponAndUser(coupon, user);
-            usageRemainingPerUser = Math.max(0, coupon.getUsageLimitPerUser() - (int) used);
+    /** Active coupons with what is left of their limits, for one user; the counts come from one query. */
+    public List<ActiveCouponDto> toActiveDtos(List<Coupon> coupons, User user) {
+        List<UUID> limited = coupons.stream()
+                .filter(coupon -> coupon.getUsageLimitGlobal() != null || coupon.getUsageLimitPerUser() != null)
+                .map(Coupon::getId)
+                .toList();
+        Map<UUID, Usage> usage = new HashMap<>();
+        if (!limited.isEmpty()) {
+            couponRedemptionRepository.countUsageByCouponIds(limited, user.getId())
+                    .forEach(row -> usage.put(row.couponId(),
+                            new Usage(row.totalCount(), row.userCount())));
         }
+        return coupons.stream()
+                .map(coupon -> toActiveDto(coupon, usage.getOrDefault(coupon.getId(), Usage.NONE)))
+                .toList();
+    }
 
+    private record Usage(long everyone, long user) {
+        private static final Usage NONE = new Usage(0, 0);
+    }
+
+    private ActiveCouponDto toActiveDto(Coupon coupon, Usage usage) {
         return ActiveCouponDto.builder()
                 .id(coupon.getId())
                 .code(coupon.getCode())
@@ -185,8 +218,8 @@ public class CouponMapper {
                 .eligibleTypes(coupon.getEligibleTypes())
                 .usageLimitGlobal(coupon.getUsageLimitGlobal())
                 .usageLimitPerUser(coupon.getUsageLimitPerUser())
-                .usageRemainingGlobal(usageRemainingGlobal)
-                .usageRemainingPerUser(usageRemainingPerUser)
+                .usageRemainingGlobal(remaining(coupon.getUsageLimitGlobal(), usage.everyone()))
+                .usageRemainingPerUser(remaining(coupon.getUsageLimitPerUser(), usage.user()))
                 .build();
     }
 }

@@ -10,7 +10,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import jakarta.persistence.Index;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -29,9 +28,6 @@ import java.util.UUID;
 @Table(name = "electronic_model_variants",
     uniqueConstraints = {
         @UniqueConstraint(name = "uq_electronic_model_variant_name", columnNames = {"electronic_model_id", "name"})
-    },
-    indexes = {
-        @Index(name = "idx_electronic_model_variants_model", columnList = "electronic_model_id")
     })
 @Getter
 @Setter

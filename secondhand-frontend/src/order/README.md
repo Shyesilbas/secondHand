@@ -40,7 +40,7 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 
 | Invalidated / updated key | By |
 |---|---|
-| `QUERY_KEYS.escrow.all`, `orders.all`, `payments.all`, `sellerOrders.all` | `useOrderRefresh.js` (after every order change) |
+| `QUERY_KEYS.escrow.all`, `ewallet.all`, `orders.all`, `payments.all`, `sellerOrders.all` | `useOrderRefresh.js` (after every order change and after checkout) |
 | `QUERY_KEYS.reviews.all` | `useOrderFlow.js`, `OrderDetailPage.jsx` (after a review) |
 
 ## 3. Business Invariants & Handover Rules
@@ -65,7 +65,8 @@ Keys come from `src/common/constants/queryKeys.js`; the hook files are the sourc
 - Status texts and colors come from `utils/statusPresentation.js` (`getOrderStatusLabel`); reason texts from `CANCEL_REFUND_REASON_LABELS`. Never print a raw enum.
 
 ### Backend-Driven Actions and Deadlines
-- Every button, form and countdown reads the order's backend fields: `allowedActions` via `hasOrderAction`, `shipDeadline`, `autoCompleteAt`, `meetupCodeExpiresAt` and seller `sellerTotal`. Never derive an action, deadline or amount from `status` or timestamps.
+- Every button, form and countdown reads the order's backend fields: `allowedActions` via `hasOrderAction`, `shipDeadline`, `refundDeadline`, `autoCompleteAt`, `meetupCodeExpiresAt` and seller `sellerTotal`. Never derive an action, deadline or amount from `status` or timestamps.
+- While a refund is allowed, the delivery confirmation (list band and detail page) says until when (`getRefundNote`). The band's refund button opens `OrderDetailPage` with the form (`state.openRefund`).
 - Cancellation and refund are per `OrderItem`; `CancelRefundModal` lists only lines with `remainingQuantity > 0`.
 - **Fees on order detail:** `OrderPaymentSummary` shows the shipping fee row (buyer view, included in the paid total) and, in the seller view, gross, commission, shipping deduction (`sellerShippingDeduction`) and net rows from `sellerGross`, `sellerCommission` and `sellerTotal`.
 - **Live search:** `useOrderSearch` behaves like the header search: 300 ms debounce, from 2 characters, the `q` URL param is the source of truth; `orderService.getByOrderNumber` keeps only the exact number among the partial hits.

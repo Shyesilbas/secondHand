@@ -148,10 +148,6 @@ public final class RedisKeys {
         return "v4:listing:view:dedup:" + viewer + ":" + listingId;
     }
 
-    public static String listingShowcaseActive(UUID listingId) {
-        return "v4:listing:showcase:active:" + listingId;
-    }
-
     public static String listingInCartUsers(UUID listingId) {
         return "v4:cart:in_cart_users:" + listingId;
     }

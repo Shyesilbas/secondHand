@@ -1,3 +1,4 @@
+import { listingPricing } from '../../listing/utils/listingPricing.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -35,19 +36,17 @@ import { buildAuraListingSessionContext } from '../utils/auraListingContext.js';
 import { useListingData } from '../../listing/hooks/useListingData.js';
 import { usePlan } from '../../common/hooks/usePlan.js';
 import PremiumUpgradeModal from '@/common/components/ui/PremiumUpgradeModal';
-import Button, { buttonClasses } from '@/common/components/ui/Button';
+import Button from '@/common/components/ui/Button';
 import Modal from '@/common/components/ui/Modal';
 import { cacheService } from '../../common/services/cacheService.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { fitCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
 import { formatListingPrice } from '../../common/formatters.js';
+import IconButton from '../../common/components/ui/IconButton.jsx';
 
 // Older builds persisted a greeting with this id; it is no longer part of the conversation.
 const LEGACY_WELCOME_ID = 'aura-welcome';
 const TEXTAREA_MAX_HEIGHT = 160;
-
-const ICON_BUTTON =
-  'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors duration-150 hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50';
 
 const buildGeneralPrompts = (t) => [
   {
@@ -136,18 +135,11 @@ const ListingAside = ({ listing, onDetach }) => {
     <aside aria-label={t('aura_discussing_listing', 'Konuştuğun ilan')} className="shrink-0 lg:sticky lg:top-8 lg:w-72">
       <div className="flex items-center justify-between lg:mb-1">
         <h2 className="text-sm font-semibold text-text-tertiary">{t('aura_discussing_listing', 'Konuştuğun ilan')}</h2>
-        <button
-          type="button"
-          onClick={onDetach}
-          className={ICON_BUTTON}
-          aria-label={t('aura_detach_listing', 'İlanı sohbetten çıkar')}
-        >
-          <X className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-        </button>
+        <IconButton icon={X} label={t('aura_detach_listing', 'İlanı sohbetten çıkar')} onClick={onDetach} />
       </div>
       <Link
         to={ROUTES.LISTING_DETAIL(listing.id)}
-        className="group flex items-center gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus lg:block"
+        className="group flex items-center gap-4 rounded-lg focus-ring lg:block"
       >
         <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary-200 lg:aspect-square lg:h-auto lg:w-full">
           {listing.imageUrl ? (
@@ -162,7 +154,7 @@ const ListingAside = ({ listing, onDetach }) => {
         </span>
         <span className="block min-w-0 lg:mt-4">
           <span className="block text-lg font-bold tabular-nums text-text-primary lg:text-2xl">
-            {formatListingPrice(listing.campaignPrice ?? listing.price, listing.currency)}
+            {formatListingPrice(listingPricing(listing).currentPrice, listing.currency)}
           </span>
           <span className="line-clamp-2 text-base text-text-primary group-hover:underline">{listing.title}</span>
           {location && <span className="block truncate text-sm text-text-tertiary">{location}</span>}
@@ -182,7 +174,7 @@ const PromptList = ({ title, prompts, disabled, onPick }) => (
             type="button"
             disabled={disabled}
             onClick={() => onPick(message)}
-            className="group flex min-h-14 w-full items-center gap-4 rounded text-left text-base font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50"
+            className="group flex min-h-14 w-full items-center gap-4 rounded text-left text-base font-medium text-text-primary focus-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Icon className="h-5 w-5 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
             <span className="min-w-0 flex-1 group-hover:underline">{label}</span>
@@ -221,7 +213,7 @@ const MemoryLine = ({ onEdit }) => {
       <button
         type="button"
         onClick={onEdit}
-        className="rounded font-semibold text-text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="rounded font-semibold text-text-link hover:underline focus-ring"
       >
         {known.length > 0 ? t('edit', 'Düzenle') : t('add', 'Ekle')}
       </button>
@@ -246,7 +238,7 @@ const AssistantMessage = ({ message, copied, onCopy }) => {
             <button
               type="button"
               onClick={() => onCopy(message.id, message.content)}
-              className="mt-1.5 inline-flex min-h-10 items-center gap-1.5 rounded text-sm font-medium text-text-tertiary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="mt-1.5 inline-flex min-h-10 items-center gap-1.5 rounded text-sm font-medium text-text-tertiary transition-colors hover:text-text-primary focus-ring"
             >
               {copied ? (
                 <Check className="h-4 w-4 text-status-success" strokeWidth={1.5} aria-hidden />
@@ -452,15 +444,13 @@ export const AuraChatPage = () => {
           }
           className="max-h-40 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-base text-text-primary placeholder:text-text-tertiary focus:outline-none"
         />
-        <button
-          type="button"
+        <IconButton
+          icon={ArrowUp}
+          label={t('send', 'Gönder')}
+          variant="primary"
           onClick={() => sendMessage()}
           disabled={isSending || !input.trim()}
-          aria-label={t('send', 'Gönder')}
-          className={`${buttonClasses('primary', 'md')} w-10 shrink-0 !px-0`}
-        >
-          <ArrowUp className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-        </button>
+        />
       </div>
       <div className="mt-2.5 flex flex-wrap justify-between gap-x-5 gap-y-0.5 text-sm text-text-tertiary">
         <span>{t('aura_disclaimer', 'Aura hata yapabilir. Ödemeden önce ilanı ve satıcıyı kontrol et.')}</span>
@@ -495,15 +485,12 @@ export const AuraChatPage = () => {
           {/* Clear and new chat only mean something once there is a conversation; hidden instead of greyed out. */}
           {started && (
             <>
-              <button
-                type="button"
+              <IconButton
+                icon={Trash2}
+                label={t('aura_clear_history', 'Sohbet geçmişini temizle')}
                 onClick={() => setConfirmClear(true)}
                 disabled={isSending || userId == null}
-                className={ICON_BUTTON}
-                aria-label={t('aura_clear_history', 'Sohbet geçmişini temizle')}
-              >
-                <Trash2 className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-              </button>
+              />
               <Button variant="secondary" size="md" onClick={handleNewChat} disabled={isSending || userId == null}>
                 <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                 <span>{t('aura_new_chat', 'Yeni sohbet')}</span>
@@ -585,7 +572,7 @@ export const AuraChatPage = () => {
       <PremiumUpgradeModal
         isOpen={showUpgradeModal}
         onClose={() => setShowUpgradeModal(false)}
-        featureHint={t('aura_daily_limit_exceeded', 'Günlük Aura AI limitinize ulaştınız.')}
+        featureHint={t('aura_daily_limit_exceeded', 'Günlük Aura AI limitine ulaştın.')}
       />
 
       <Modal

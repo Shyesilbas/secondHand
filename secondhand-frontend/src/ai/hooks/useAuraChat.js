@@ -156,7 +156,7 @@ export const useAuraChat = ({
           response?.answer ||
           response?.message ||
           (response?.success === false ? response?.error : null) ||
-          t('aura_default_error_response', 'Üzgünüm, şu an bu soruya yanıt verilemedi. Lütfen tekrar deneyiniz.');
+          t('aura_default_error_response', 'Üzgünüm, şu an bu soruya yanıt verilemedi. Tekrar dene.');
         const suggestedListings = Array.isArray(response?.suggestedListings) ? response.suggestedListings : undefined;
         const meta = {};
         if (suggestedListings?.length) meta.suggestedListings = suggestedListings;
@@ -173,7 +173,7 @@ export const useAuraChat = ({
         }
         const errorMessage = getApiErrorMessage(
           e,
-          t('aura_message_send_failed', 'Mesajın gönderilemedi. Lütfen biraz sonra tekrar dene.'),
+          t('aura_message_send_failed', 'Mesajın gönderilemedi. Biraz sonra tekrar dene.'),
         );
         appendAssistant(errorMessage);
       } finally {

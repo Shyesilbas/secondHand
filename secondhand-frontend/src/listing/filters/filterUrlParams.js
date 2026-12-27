@@ -1,7 +1,7 @@
 import { getListingConfig } from '../config/listingConfig.js';
 import { readListingCategory } from '../config/listingTypeMeta.js';
 import { getDefaultFiltersForType } from '../hooks/utils/filterDefaults.js';
-import { LISTING_DEFAULTS, LISTING_SORT_FIELDS, LISTING_STATUSES } from '../types/index.js';
+import { LISTING_DEFAULTS, LISTING_SORT_FIELDS, LISTING_STATUS } from '../types/index.js';
 import { getMaxKey, getMinKey } from './filterRangeKeys.js';
 
 /**
@@ -65,7 +65,7 @@ export const parseListingSearch = (search, mode = 'browse') => {
     const status = params.get('status');
     return {
       category,
-      status: LISTING_STATUSES.some(({ value }) => value === status) ? status : null,
+      status: Object.hasOwn(LISTING_STATUS, status ?? '') ? status : null,
       filters: { page, size: LISTING_DEFAULTS.FILTER_PAGE_SIZE, listingType: category, title },
     };
   }

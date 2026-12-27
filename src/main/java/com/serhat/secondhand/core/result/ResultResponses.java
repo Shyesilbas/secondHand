@@ -7,8 +7,8 @@ import org.springframework.http.ResponseEntity;
 /**
  * Utility class for converting {@link Result} objects to strongly-typed {@link ResponseEntity} instances.
  * Failed results throw {@link ResultFailureException}, which {@code GlobalExceptionHandler} renders
- * with the {@code {"error": CODE, "message": ...}} Track A contract so controllers declare concrete
- * {@code ResponseEntity<T>} return types without losing status/body fidelity.
+ * as RFC 7807 {@code ProblemDetail} (including {@code error} and {@code message} properties) so
+ * controllers declare concrete {@code ResponseEntity<T>} return types without losing status/body fidelity.
  */
 public final class ResultResponses {
 

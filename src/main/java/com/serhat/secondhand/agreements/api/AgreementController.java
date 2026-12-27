@@ -9,6 +9,7 @@ import com.serhat.secondhand.agreements.dto.request.AcceptAgreementRequest;
 import com.serhat.secondhand.agreements.entity.enums.AgreementType;
 import com.serhat.secondhand.agreements.mapper.AgreementMapper;
 import com.serhat.secondhand.core.security.PublicEndpoint;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import com.serhat.secondhand.user.domain.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,12 +17,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/agreements")
@@ -41,16 +40,6 @@ public class AgreementController {
     public ResponseEntity<List<AgreementDto>> getAllAgreements() {
         var agreements = agreementService.getAllAgreements();
         var agreementDtos = agreementMapper.toDtoList(agreements);
-        return ResponseEntity.ok(agreementDtos);
-    }
-
-    @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/initialize")
-    @Operation(summary = "Initialize agreements", description = "Creates default agreements and required agreement-group mappings")
-    public ResponseEntity<List<AgreementDto>> initializeAgreements() {
-        agreementService.createAgreements();
-        agreementRequirementService.initializeDefaultRequirements();
-        var agreementDtos = agreementMapper.toDtoList(agreementService.getAllAgreements());
         return ResponseEntity.ok(agreementDtos);
     }
 
@@ -79,35 +68,16 @@ public class AgreementController {
     @PostMapping("/accept")
     @Operation(summary = "Accept agreement", description = "User accepts an agreement")
     public ResponseEntity<UserAgreementDto> acceptAgreement(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @Valid @RequestBody AcceptAgreementRequest request) {
-        var userAgreementDto = userAgreementService.acceptAgreement(currentUser.getId(), request);
+        var userAgreementDto = userAgreementService.acceptAgreement(currentUser.id(), request);
         return ResponseEntity.ok(userAgreementDto);
     }
 
     @GetMapping("/user/agreements")
     @Operation(summary = "Get user agreements", description = "Retrieves all agreements accepted by the user")
-    public ResponseEntity<List<UserAgreementDto>> getUserAgreements(@AuthenticationPrincipal User user) {
-        var userAgreements = userAgreementService.getUserAgreements(user.getId());
+    public ResponseEntity<List<UserAgreementDto>> getUserAgreements(@AuthenticationPrincipal AuthenticatedUser user) {
+        var userAgreements = userAgreementService.getUserAgreements(user.id());
         return ResponseEntity.ok(userAgreements);
     }
-
-    @GetMapping("/user/status/{agreement-type}")
-    @Operation(summary = "Check specific agreement status", description = "Checks if user has accepted specific agreement type")
-    public ResponseEntity<Boolean> hasUserAcceptedAgreement(
-            @AuthenticationPrincipal User user,
-            @PathVariable("agreement-type") AgreementType agreementType) {
-        var hasAccepted = userAgreementService.hasUserAcceptedAgreement(user.getId(), agreementType);
-        return ResponseEntity.ok(hasAccepted);
-    }
-
-    @GetMapping("/user/acceptance-history/{agreement-id}")
-    @Operation(summary = "Get user acceptance history for an agreement", description = "Retrieves all acceptance records for a specific agreement by the current user")
-    public ResponseEntity<List<UserAgreementDto>> getUserAcceptanceHistory(
-            @PathVariable("agreement-id") UUID agreementId,
-            @AuthenticationPrincipal User user) {
-        var history = userAgreementService.getUserAcceptanceHistory(user.getId(), agreementId);
-        return ResponseEntity.ok(history);
-    }
-
 }

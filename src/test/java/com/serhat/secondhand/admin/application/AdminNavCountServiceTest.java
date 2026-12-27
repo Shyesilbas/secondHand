@@ -16,7 +16,7 @@ class AdminNavCountServiceTest {
 
     @Test
     void countsComeFromEachSourceAndAreSharedWithinTheCacheWindow() {
-        AdminTaskService tasks = mock(AdminTaskService.class);
+        AdminTaskQueryService tasks = mock(AdminTaskQueryService.class);
         ComplaintRepository complaints = mock(ComplaintRepository.class);
         UserSanctionRepository sanctions = mock(UserSanctionRepository.class);
         OutboxAdminService outbox = mock(OutboxAdminService.class);

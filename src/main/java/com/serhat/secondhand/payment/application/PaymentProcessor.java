@@ -3,47 +3,40 @@ package com.serhat.secondhand.payment.application;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.payment.dto.PaymentDto;
 import com.serhat.secondhand.payment.dto.PaymentRequest;
-import com.serhat.secondhand.payment.entity.Payment;
-import com.serhat.secondhand.payment.entity.PaymentResult;
 import com.serhat.secondhand.payment.mapper.PaymentMapper;
-import com.serhat.secondhand.payment.outbox.PaymentOutboxService;
 import com.serhat.secondhand.payment.repository.PaymentRepository;
-import com.serhat.secondhand.payment.port.out.PaymentProviderPort;
-import com.serhat.secondhand.payment.util.PaymentIdempotencyHelper;
 import com.serhat.secondhand.payment.util.PaymentErrorCodes;
+import com.serhat.secondhand.payment.util.PaymentIdempotencyHelper;
 import com.serhat.secondhand.payment.util.PaymentProcessingConstants;
 import com.serhat.secondhand.payment.util.PaymentRedisIdempotencyService;
 import jakarta.persistence.OptimisticLockException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class PaymentProcessor {
 
-    private final List<PaymentProviderPort> providers;
     private final PaymentRepository paymentRepository;
     private final PaymentMapper paymentMapper;
     private final PaymentIdempotencyHelper paymentIdempotencyHelper;
-    private final PaymentPreCheckService paymentPreCheckService;
-    private final PaymentOutboxService paymentOutboxService;
     private final PaymentRedisIdempotencyService paymentRedisIdempotencyService;
-    private final PaymentStatsCacheEvictor paymentStatsCacheEvictor;
+    private final PaymentTransactionExecutor paymentTransactionExecutor;
 
-    @Lazy
-    @Autowired
-    private PaymentProcessor self;
+    /**
+     * The payment already taken for this key. {@link #executeSinglePayment} answers a repeated key with success
+     * without charging, so a caller that grants something per payment must check this first and not grant it again.
+     */
+    public Optional<PaymentDto> findCompletedPayment(Long userId, String idempotencyKey) {
+        return paymentRepository.findSuccessfulByIdempotencyKey(idempotencyKey, userId).map(paymentMapper::toDto);
+    }
 
     public Result<PaymentDto> executeSinglePayment(Long userId, PaymentRequest paymentRequest) {
         log.info("Processing payment request for userId: {}", userId);
@@ -69,7 +62,7 @@ public class PaymentProcessor {
         }
 
         if (claimResult == PaymentRedisIdempotencyService.ClaimResult.ALREADY_COMPLETED) {
-            return paymentRepository.findByIdempotencyKeyAndFromUserId(idempotencyKey, userId)
+            return paymentRepository.findSuccessfulByIdempotencyKey(idempotencyKey, userId)
                     .map(payment -> Result.success(paymentMapper.toDto(payment)))
                     .orElseGet(() -> Result.error("Processed already.",
                             PaymentErrorCodes.IDEMPOTENCY_KEY_CONFLICT.toString()));
@@ -104,7 +97,7 @@ public class PaymentProcessor {
                 }
             }
         });
-        Result<PaymentDto> result = self.executePaymentWithTransaction(userId, request);
+        Result<PaymentDto> result = paymentTransactionExecutor.execute(userId, request);
         succeeded[0] = result.isSuccess();
         return result;
     }
@@ -117,7 +110,7 @@ public class PaymentProcessor {
             while (true) {
                 try {
                     // Commits before returning, so the marker below reflects a committed payment.
-                    Result<PaymentDto> result = self.executePaymentWithTransaction(userId, request);
+                    Result<PaymentDto> result = paymentTransactionExecutor.execute(userId, request);
                     if (result.isSuccess()) {
                         paymentRedisIdempotencyService.markCompleted(idempotencyKey, fingerprint);
                     } else {
@@ -144,72 +137,8 @@ public class PaymentProcessor {
         }
     }
 
-    @Transactional
     public Result<PaymentDto> executePaymentWithTransaction(Long userId, PaymentRequest paymentRequest) {
-        String idempotencyKey = paymentRequest.idempotencyKey();
-
-        Payment existingPayment = paymentRepository.findByIdempotencyKeyAndFromUserId(idempotencyKey, userId)
-                .orElse(null);
-
-        if (existingPayment != null) {
-            Result<Void> validationResult = validateIdempotencyKeyMatch(existingPayment, paymentRequest, userId);
-            if (validationResult.isError()) {
-                return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
-            }
-            return Result.success(paymentMapper.toDto(existingPayment));
-        }
-
-        Result<PaymentPreCheckService.PreCheckContext> preCheckResult = paymentPreCheckService.preCheck(userId,
-                paymentRequest);
-        if (preCheckResult.isError()) {
-            return Result.error(preCheckResult.getMessage(), preCheckResult.getErrorCode());
-        }
-        PaymentPreCheckService.PreCheckContext context = preCheckResult.getData();
-
-        PaymentProviderPort strategy = providers.stream()
-                .filter(p -> p.supports(paymentRequest.providerName()))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No provider for: " + paymentRequest.providerName()));
-
-        if (!strategy.canProcess(context.fromUser(), context.toUser(), paymentRequest.amount())) {
-            return Result.error("Payment Method is not eligible.", PaymentErrorCodes.PAYMENT_ERROR.toString());
-        }
-
-        PaymentResult result = strategy.process(context.fromUser(), context.toUser(), paymentRequest.amount(),
-                paymentRequest.listingId(), paymentRequest);
-
-        Payment payment = paymentMapper.fromPaymentRequest(paymentRequest, context.fromUser(), context.toUser(),
-                result);
-        payment = paymentRepository.save(payment);
-
-        paymentStatsCacheEvictor.evictUsers(context.fromUser(), context.toUser());
-
-        if (!result.success()) {
-            return Result.error(result.errorMessage() != null ? result.errorMessage() : "Payment failed.",
-                    PaymentErrorCodes.PAYMENT_ERROR.toString());
-        }
-        paymentOutboxService.enqueuePaymentCompleted(payment);
-
-        return Result.success(paymentMapper.toDto(payment));
-    }
-
-    private Result<Void> validateIdempotencyKeyMatch(Payment existingPayment, PaymentRequest paymentRequest,
-            Long userId) {
-        boolean amountMatches = existingPayment.getAmount().compareTo(paymentRequest.amount()) == 0;
-        boolean listingMatches = (existingPayment.getListingId() == null && paymentRequest.listingId() == null) ||
-                (existingPayment.getListingId() != null
-                        && existingPayment.getListingId().equals(paymentRequest.listingId()));
-        boolean orderItemMatches = (existingPayment.getOrderItemId() == null && paymentRequest.orderItemId() == null) ||
-                (existingPayment.getOrderItemId() != null
-                        && existingPayment.getOrderItemId().equals(paymentRequest.orderItemId()));
-        boolean paymentTypeMatches = existingPayment.getProviderName() != null
-                && existingPayment.getProviderName().equals(paymentRequest.providerName());
-        boolean fromUserMatches = existingPayment.getFromUser().getId().equals(userId);
-
-        if (!amountMatches || !listingMatches || !orderItemMatches || !paymentTypeMatches || !fromUserMatches) {
-            return Result.error("Processed already.", PaymentErrorCodes.IDEMPOTENCY_KEY_CONFLICT.toString());
-        }
-        return Result.success();
+        return paymentTransactionExecutor.execute(userId, paymentRequest);
     }
 
     private void sleepBeforeRetry(int attempt) throws InterruptedException {

@@ -63,7 +63,7 @@ const ExchangeRatesTab = ({ price, currency }) => {
               <p className="mt-1 text-2xl font-semibold tabular-nums text-text-primary">
                 {formatCurrency(convertedValue, selected)}
               </p>
-              <p className="mt-1 text-xs tabular-nums text-text-tertiary">
+              <p className="mt-1 text-sm tabular-nums text-text-tertiary">
                 1 {currency} = {(rate || 0).toFixed(4)} {selected}
               </p>
             </div>
@@ -71,7 +71,7 @@ const ExchangeRatesTab = ({ price, currency }) => {
         </div>
       </div>
 
-      <p className="text-xs text-text-tertiary">{t('exchange_rates_are_updated_daily_and_may')}</p>
+      <p className="text-sm text-text-tertiary">{t('exchange_rates_are_updated_daily_and_may')}</p>
     </div>
   );
 };

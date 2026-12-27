@@ -16,5 +16,6 @@ public class AcceptAgreementRequest {
     @NotNull(message = "Agreement ID is required")
     private UUID agreementId;
     
+    @Builder.Default
     private boolean isAcceptedTheLastVersion = true;
 }

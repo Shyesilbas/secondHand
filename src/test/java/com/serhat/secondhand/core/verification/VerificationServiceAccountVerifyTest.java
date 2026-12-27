@@ -2,7 +2,7 @@ package com.serhat.secondhand.core.verification;
 
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.verification.repository.VerificationRepository;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.dto.VerificationRequest;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
@@ -28,7 +28,7 @@ class VerificationServiceAccountVerifyTest {
     @Mock
     private VerificationRepository verificationRepository;
     @Mock
-    private IUserService userService;
+    private UserService userService;
     @Mock
     private Authentication authentication;
 

@@ -1,11 +1,8 @@
 package com.serhat.secondhand.user.application;
 
-import com.serhat.secondhand.listing.domain.entity.enums.base.Currency;
-import com.serhat.secondhand.order.entity.enums.OrderStatus;
-import com.serhat.secondhand.order.repository.OrderItemRepository;
-import com.serhat.secondhand.payment.entity.PaymentStatus;
-import com.serhat.secondhand.review.repository.ReviewRepository;
-import com.serhat.secondhand.review.repository.projection.GreatSellerReviewMetrics;
+import com.serhat.secondhand.user.application.port.GreatSellerReviewPort;
+import com.serhat.secondhand.user.application.port.GreatSellerReviewPort.SellerReviewSummary;
+import com.serhat.secondhand.user.application.port.GreatSellerSalesPort;
 import com.serhat.secondhand.user.domain.dto.GreatSellerPublicProfileDto;
 import com.serhat.secondhand.user.domain.dto.GreatSellerStatusDto;
 import com.serhat.secondhand.user.domain.entity.User;
@@ -13,7 +10,6 @@ import com.serhat.secondhand.user.domain.entity.enums.AccountStatus;
 import com.serhat.secondhand.user.domain.greatseller.GreatSellerPolicy;
 import com.serhat.secondhand.user.domain.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,8 +22,8 @@ import java.util.stream.Collectors;
 public class GreatSellerService {
 
     private final UserRepository userRepository;
-    private final OrderItemRepository orderItemRepository;
-    private final ReviewRepository reviewRepository;
+    private final GreatSellerSalesPort salesPort;
+    private final GreatSellerReviewPort reviewPort;
 
     private static final int MAX_SALES_ROW_SCAN = 120;
 
@@ -40,19 +36,15 @@ public class GreatSellerService {
         LocalDateTime end = LocalDateTime.now();
         LocalDateTime start = end.minusDays(GreatSellerPolicy.ROLLING_WINDOW_DAYS);
 
-        long salesCount = orderItemRepository.countGreatSellerEligibleSales(
+        long salesCount = salesPort.countQualifyingSales(
                 sellerId,
-                PaymentStatus.COMPLETED,
-                OrderStatus.CANCELLED,
-                OrderStatus.REFUNDED,
                 start,
                 end,
-                GreatSellerPolicy.MIN_UNIT_PRICE_TRY,
-                Currency.TRY);
+                GreatSellerPolicy.MIN_UNIT_PRICE_TRY);
 
-        GreatSellerReviewMetrics m = reviewRepository.getGreatSellerReviewMetrics(sellerId);
-        long reviewers = m != null && m.getDistinctReviewerCount() != null ? m.getDistinctReviewerCount() : 0;
-        double avgRating = m != null && m.getAverageRating() != null ? m.getAverageRating() : 0.0;
+        SellerReviewSummary reviewSummary = reviewPort.getReviewSummary(sellerId);
+        long reviewers = reviewSummary.distinctReviewers();
+        double avgRating = reviewSummary.averageRating();
 
         boolean salesMet = salesCount >= GreatSellerPolicy.MIN_QUALIFYING_SALES;
         boolean reviewersMet = reviewers >= GreatSellerPolicy.MIN_DISTINCT_REVIEWERS;
@@ -86,26 +78,18 @@ public class GreatSellerService {
         LocalDateTime end = LocalDateTime.now();
         LocalDateTime start = end.minusDays(GreatSellerPolicy.ROLLING_WINDOW_DAYS);
 
-        Map<Long, Long> salesBySeller = new HashMap<>();
-        List<Object[]> salesRows = orderItemRepository.countGreatSellerEligibleSalesBySellerIds(
+        Map<Long, Long> salesBySeller = salesPort.countQualifyingSalesBySellerIds(
                 unique,
-                PaymentStatus.COMPLETED,
-                OrderStatus.CANCELLED,
-                OrderStatus.REFUNDED,
                 start,
                 end,
-                GreatSellerPolicy.MIN_UNIT_PRICE_TRY,
-                Currency.TRY);
-        for (Object[] row : salesRows) {
-            salesBySeller.put((Long) row[0], ((Number) row[1]).longValue());
-        }
+                GreatSellerPolicy.MIN_UNIT_PRICE_TRY);
 
-        Map<Long, ReviewAgg> reviewBySeller = loadReviewAggregates(new ArrayList<>(unique));
+        Map<Long, SellerReviewSummary> reviewBySeller = reviewPort.getReviewSummariesBySellerIds(new ArrayList<>(unique));
 
         Map<Long, Boolean> out = new HashMap<>();
         for (Long id : unique) {
             long sales = salesBySeller.getOrDefault(id, 0L);
-            ReviewAgg agg = reviewBySeller.getOrDefault(id, ReviewAgg.ZERO);
+            SellerReviewSummary agg = reviewBySeller.getOrDefault(id, SellerReviewSummary.ZERO);
             boolean salesMet = sales >= GreatSellerPolicy.MIN_QUALIFYING_SALES;
             boolean eligible = salesMet && passesGreatSellerReviewCriteria(agg);
             out.put(id, eligible);
@@ -119,33 +103,25 @@ public class GreatSellerService {
         int safeLimit = Math.max(1, Math.min(48, limit));
         LocalDateTime end = LocalDateTime.now();
         LocalDateTime start = end.minusDays(GreatSellerPolicy.ROLLING_WINDOW_DAYS);
-        List<Object[]> rows = orderItemRepository.findSellerIdsWithGreatSellerEligibleSalesVolume(
-                PaymentStatus.COMPLETED,
-                OrderStatus.CANCELLED,
-                OrderStatus.REFUNDED,
+        List<Long> candidateSalesOrder = salesPort.findCandidateSellerIdsBySalesVolume(
                 start,
                 end,
                 GreatSellerPolicy.MIN_UNIT_PRICE_TRY,
-                Currency.TRY,
                 GreatSellerPolicy.MIN_QUALIFYING_SALES,
-                PageRequest.of(0, MAX_SALES_ROW_SCAN));
+                MAX_SALES_ROW_SCAN);
 
-        List<Long> candidateSalesOrder = new ArrayList<>();
-        for (Object[] row : rows) {
-            candidateSalesOrder.add((Long) row[0]);
-            if (candidateSalesOrder.size() >= safeLimit * 4) {
-                break;
-            }
+        if (candidateSalesOrder.size() > safeLimit * 4) {
+            candidateSalesOrder = candidateSalesOrder.subList(0, safeLimit * 4);
         }
         if (candidateSalesOrder.isEmpty()) {
             return List.of();
         }
 
-        Map<Long, ReviewAgg> reviewAggBySeller = loadReviewAggregates(candidateSalesOrder);
+        Map<Long, SellerReviewSummary> reviewAggBySeller = reviewPort.getReviewSummariesBySellerIds(candidateSalesOrder);
 
         List<Long> qualifyingOrder = new ArrayList<>();
         for (Long sid : candidateSalesOrder) {
-            ReviewAgg agg = reviewAggBySeller.getOrDefault(sid, ReviewAgg.ZERO);
+            SellerReviewSummary agg = reviewAggBySeller.getOrDefault(sid, SellerReviewSummary.ZERO);
             if (passesGreatSellerReviewCriteria(agg)) {
                 qualifyingOrder.add(sid);
                 if (qualifyingOrder.size() >= safeLimit * 4) {
@@ -164,12 +140,12 @@ public class GreatSellerService {
         for (Long id : qualifyingOrder) {
             User u = byId.get(id);
             if (u != null && u.getAccountStatus() == AccountStatus.ACTIVE) {
-                ReviewAgg agg = reviewAggBySeller.getOrDefault(id, ReviewAgg.ZERO);
+                SellerReviewSummary agg = reviewAggBySeller.getOrDefault(id, SellerReviewSummary.ZERO);
                 out.add(GreatSellerPublicProfileDto.builder()
                         .id(u.getId())
                         .name(u.getName())
                         .surname(u.getSurname())
-                        .averageRating(round2(agg.averageRating))
+                        .averageRating(round2(agg.averageRating()))
                         .createdAt(u.getAccountCreationDate().atStartOfDay())
                         .build());
                 if (out.size() >= safeLimit) {
@@ -180,24 +156,9 @@ public class GreatSellerService {
         return out;
     }
 
-    private Map<Long, ReviewAgg> loadReviewAggregates(List<Long> sellerIds) {
-        if (sellerIds.isEmpty()) {
-            return Map.of();
-        }
-        List<Object[]> aggRows = reviewRepository.aggregateGreatSellerReviewMetricsBySellerIds(sellerIds);
-        Map<Long, ReviewAgg> map = new HashMap<>();
-        for (Object[] row : aggRows) {
-            Long sid = (Long) row[0];
-            long reviewers = ((Number) row[1]).longValue();
-            double avg = ((Number) row[2]).doubleValue();
-            map.put(sid, new ReviewAgg(reviewers, avg));
-        }
-        return map;
-    }
-
-    private static boolean passesGreatSellerReviewCriteria(ReviewAgg agg) {
-        return agg.distinctReviewers >= GreatSellerPolicy.MIN_DISTINCT_REVIEWERS
-                && agg.averageRating >= GreatSellerPolicy.MIN_AVERAGE_RATING;
+    private static boolean passesGreatSellerReviewCriteria(SellerReviewSummary agg) {
+        return agg.distinctReviewers() >= GreatSellerPolicy.MIN_DISTINCT_REVIEWERS
+                && agg.averageRating() >= GreatSellerPolicy.MIN_AVERAGE_RATING;
     }
 
     private static double round2(double v) {
@@ -219,9 +180,5 @@ public class GreatSellerService {
                 .minUnitPriceThreshold(GreatSellerPolicy.MIN_UNIT_PRICE_TRY)
                 .rollingWindowDays(GreatSellerPolicy.ROLLING_WINDOW_DAYS)
                 .build();
-    }
-
-    private record ReviewAgg(long distinctReviewers, double averageRating) {
-        static final ReviewAgg ZERO = new ReviewAgg(0L, 0.0);
     }
 }

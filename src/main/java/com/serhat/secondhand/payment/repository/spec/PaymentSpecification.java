@@ -13,6 +13,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.From;
+import jakarta.persistence.criteria.JoinType;
 
 public class PaymentSpecification {
 
@@ -90,8 +93,8 @@ public class PaymentSpecification {
                 // letters folded. One LEFT JOIN per party, reused by every predicate.
                 String pattern = SearchText.containsPattern(term);
                 char escape = SearchText.ESCAPE_CHAR;
-                var toUser = root.join("toUser", jakarta.persistence.criteria.JoinType.LEFT);
-                var fromUser = root.join("fromUser", jakarta.persistence.criteria.JoinType.LEFT);
+                var toUser = root.join("toUser", JoinType.LEFT);
+                var fromUser = root.join("fromUser", JoinType.LEFT);
                 predicates.add(cb.or(
                         cb.like(((JpaExpression<?>) root.get("id")).cast(String.class), pattern, escape),
                         cb.like(cb.lower(root.get("providerTransactionId")), pattern, escape),
@@ -103,22 +106,22 @@ public class PaymentSpecification {
 
             // Optimize N+1 issues by adding fetch in count queries avoiding errors
             if (Long.class != query.getResultType()) {
-                root.fetch("fromUser", jakarta.persistence.criteria.JoinType.LEFT);
-                root.fetch("toUser", jakarta.persistence.criteria.JoinType.LEFT);
+                root.fetch("fromUser", JoinType.LEFT);
+                root.fetch("toUser", JoinType.LEFT);
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
 
-    private static jakarta.persistence.criteria.Expression<String> fullName(
-            CriteriaBuilder cb, jakarta.persistence.criteria.From<?, ?> user) {
+    private static Expression<String> fullName(
+            CriteriaBuilder cb, From<?, ?> user) {
         return cb.concat(cb.concat(cb.coalesce(user.get("name"), ""), " "), cb.coalesce(user.get("surname"), ""));
     }
 
     /** Same fold as {@link SearchText#foldSql}: {@code translate(lower(x), from, to)}. */
-    private static jakarta.persistence.criteria.Expression<String> fold(
-            CriteriaBuilder cb, jakarta.persistence.criteria.Expression<String> value) {
+    private static Expression<String> fold(
+            CriteriaBuilder cb, Expression<String> value) {
         return cb.function("translate", String.class, cb.lower(value),
                 cb.literal(SearchText.FOLD_FROM_SQL), cb.literal(SearchText.FOLD_TO_SQL));
     }

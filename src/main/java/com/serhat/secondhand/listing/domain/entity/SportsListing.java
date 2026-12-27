@@ -12,13 +12,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "sports_listings")
 @Getter @Setter
 @NoArgsConstructor
 @SuperBuilder
- @org.hibernate.annotations.BatchSize(size = 20)
+ @BatchSize(size = 20)
 public class SportsListing extends Listing {
 
     @ManyToOne(fetch = FetchType.LAZY)

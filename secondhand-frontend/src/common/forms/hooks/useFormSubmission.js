@@ -62,7 +62,7 @@ export const useFormSubmission = (config) => {
           null,
           typeof successMessage === 'function'
             ? successMessage()
-            : (successMessage ?? t('listing_created', 'İlanınız oluşturuldu.')),
+            : (successMessage ?? t('listing_created', 'İlanın oluşturuldu.')),
         );
 
         if (onSuccess) {

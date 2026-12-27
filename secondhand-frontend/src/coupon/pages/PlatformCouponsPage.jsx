@@ -10,7 +10,7 @@ import { couponService } from '../../cart/services/couponService.js';
 import { formatCouponDiscount } from '../utils/couponUiFormat.js';
 import { SkeletonList } from '../../common/components/ui/Skeleton.jsx';
 import { EmptyState, ErrorState, PageHeader, Tabs } from '../../common/components/ui/index.js';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import { getErrorMessage } from '../../common/utils/errorUtils.js';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 import { SECOND_MS } from '../../common/constants/time.js';
@@ -75,7 +75,7 @@ const RedemptionRow = ({ row }) => {
           {row.orderId != null ? (
             <Link
               to={ROUTES.MY_ORDER_DETAIL(encodeURIComponent(String(row.orderId)))}
-              className="rounded-sm font-semibold text-text-link hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="rounded-sm font-semibold text-text-link hover:text-text-linkHover focus-ring"
             >
               #{row.orderNumber || row.orderId}
             </Link>

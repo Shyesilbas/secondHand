@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Optional;
 
 
 @Service
@@ -130,7 +131,7 @@ public class StockReservationReconciliationScheduler {
             return;
         }
 
-        java.util.Optional.ofNullable(inventoryByListing.get(listingId)).ifPresent(inventory -> {
+        Optional.ofNullable(inventoryByListing.get(listingId)).ifPresent(inventory -> {
             int held = heldByListing.getOrDefault(listingIdStr, 0);
             int expected = inventory.getAvailableQuantity() - held;
             if (expected < 0) {

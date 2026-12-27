@@ -92,7 +92,7 @@ public class AsyncConfig implements AsyncConfigurer {
         executor.setThreadNamePrefix("email-");
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(60);
-        executor.setRejectedExecutionHandler(new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
         executor.initialize();
         
         log.info("Email executor initialized - Core: 5, Max: 20, Queue: 500 with CallerRunsPolicy");

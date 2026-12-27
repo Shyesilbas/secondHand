@@ -38,7 +38,7 @@ const ComplaintModal = ({
   const validateForm = () => {
     const newErrors = {};
     if (!formData.reason.trim()) {
-      newErrors.reason = t('complaint_reason_required', 'Bir neden seçmelisiniz.');
+      newErrors.reason = t('complaint_reason_required', 'Bir neden seçmelisin.');
     }
     if (!formData.description.trim()) {
       newErrors.description = t('complaint_description_required', 'Açıklama gereklidir.');
@@ -121,7 +121,7 @@ const ComplaintModal = ({
       </p>
       {reportedMessage && (
         <blockquote className="mb-5 rounded-lg bg-background-tertiary px-5 py-4 text-sm text-text-secondary">
-          <span className="mb-1 block text-xs text-text-tertiary">{t('reported_message', 'Şikayet edilen mesaj')}</span>
+          <span className="mb-1 block text-sm text-text-tertiary">{t('reported_message', 'Şikayet edilen mesaj')}</span>
           <span className="break-words">
             {reportedMessage.deletedBySender ? (
               <span className="italic">{t('message_deleted_by_sender', 'Bu mesaj gönderen tarafından silindi.')}</span>
@@ -151,7 +151,7 @@ const ComplaintModal = ({
               </option>
             ))}
           </select>
-          {errors.reason && <p className="mt-1 text-xs text-status-error-text">{errors.reason}</p>}
+          {errors.reason && <p className="mt-1 text-sm text-status-error-text">{errors.reason}</p>}
         </div>
 
         <div>
@@ -169,7 +169,7 @@ const ComplaintModal = ({
             disabled={isLoading}
             maxLength={COMPLAINT_DEFAULTS.MAX_DESCRIPTION_LENGTH}
           />
-          <div className="mt-1 flex items-start justify-between gap-3 text-xs">
+          <div className="mt-1 flex items-start justify-between gap-3 text-sm">
             {errors.description ? (
               <p className="text-status-error-text">{errors.description}</p>
             ) : (

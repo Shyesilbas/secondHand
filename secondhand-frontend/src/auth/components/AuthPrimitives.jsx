@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, Eye, EyeOff } from 'lucide-react';
 import { API_BASE_URL } from '../../common/constants/apiEndpoints.js';
 import { inputError, inputNormal } from '../../common/components/forms/inputStyles.js';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import BrandMark from '../../common/components/layout/BrandMark.jsx';
 import { PASSWORD_RULES } from '../utils/passwordRules.js';
 
@@ -43,12 +43,12 @@ export const AuthField = ({ label, name, error, hint, rightElement, className = 
         {rightElement && <div className="absolute inset-y-0 right-0 flex items-center pr-2">{rightElement}</div>}
       </div>
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-xs text-status-error-text">
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-status-error-text">
           {error}
         </p>
       ) : (
         hint && (
-          <p id={`${id}-hint`} className="mt-1.5 text-xs text-text-tertiary">
+          <p id={`${id}-hint`} className="mt-1.5 text-sm text-text-tertiary">
             {hint}
           </p>
         )
@@ -89,7 +89,7 @@ export const PasswordRules = ({ password = '' }) => {
         return (
           <li
             key={rule.id}
-            className={`flex items-center gap-1.5 text-xs ${ok ? 'text-status-success-text' : 'text-text-tertiary'}`}
+            className={`flex items-center gap-1.5 text-sm ${ok ? 'text-status-success-text' : 'text-text-tertiary'}`}
           >
             {ok ? (
               <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
@@ -109,7 +109,7 @@ export const AuthDivider = () => {
   return (
     <div className="my-6 flex items-center gap-3" role="separator">
       <span className="h-px flex-1 bg-border-light" />
-      <span className="text-xs text-text-tertiary">{t('auth_or', 'veya')}</span>
+      <span className="text-sm text-text-tertiary">{t('auth_or', 'veya')}</span>
       <span className="h-px flex-1 bg-border-light" />
     </div>
   );

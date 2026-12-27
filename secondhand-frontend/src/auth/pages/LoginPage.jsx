@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -6,7 +7,6 @@ import { useAuth } from '../AuthContext.jsx';
 import { authService } from '../services/authService.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { LoginRequestDTO } from '../auth.js';
-import logger from '../../common/utils/logger.js';
 import Button from '../../common/components/ui/Button.jsx';
 import Alert from '../../common/components/ui/Alert.jsx';
 import {
@@ -31,7 +31,6 @@ const LoginPage = () => {
   const [formData, setFormData] = useState({ ...LoginRequestDTO });
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -49,22 +48,25 @@ const LoginPage = () => {
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-    setIsLoading(true);
-    try {
+  // The password stays out of the mutation's variables, which React Query keeps for a while.
+  const signIn = useMutation({
+    gcTime: 0,
+    mutationFn: async () => {
       const response = await authService.login(formData.email.trim(), formData.password, formData.rememberMe);
       await login(response);
-      navigate(from, { replace: true });
-    } catch (error) {
-      logger.error('Login error:', error);
+    },
+    onSuccess: () => navigate(from, { replace: true }),
+    onError: (error) =>
       setSubmitError(
         getErrorMessage(error, t('auth_login_failed', 'Giriş yapılamadı. E-posta ve şifreni kontrol et.')),
-      );
-    } finally {
-      setIsLoading(false);
-    }
+      ),
+  });
+  const isLoading = signIn.isPending;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (isLoading || !validate()) return;
+    signIn.mutate();
   };
 
   return (

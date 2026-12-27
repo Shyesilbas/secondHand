@@ -5,6 +5,7 @@ import com.serhat.secondhand.listing.domain.dto.request.books.BooksUpdateRequest
 import com.serhat.secondhand.listing.domain.dto.request.clothing.ClothingCreateRequest;
 import com.serhat.secondhand.listing.domain.dto.request.clothing.ClothingUpdateRequest;
 import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingUpdateRequest;
+import com.serhat.secondhand.listing.domain.dto.request.common.ListingCreateRequest;
 import com.serhat.secondhand.listing.domain.dto.request.electronics.ElectronicCreateRequest;
 import com.serhat.secondhand.listing.domain.dto.request.electronics.ElectronicUpdateRequest;
 import com.serhat.secondhand.listing.domain.dto.request.realestate.RealEstateCreateRequest;
@@ -30,6 +31,15 @@ import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.serhat.secondhand.inventory.application.InventoryService;
 import com.serhat.secondhand.listing.application.size.SizeSystemCatalog;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 @Mapper(
     componentModel = "spring",
@@ -63,56 +73,71 @@ public abstract class ListingMapper {
     @Mapping(target = "sellerId", source = "seller.id")
     @Mapping(target = "sellerAccountCreationDate", source = "seller.accountCreationDate")
     @Mapping(target = "type", source = "listingType")
-    @Mapping(target = "model", source = "model", qualifiedByName = "vehicleModel")
-    @Mapping(target = "quantity", expression = "java(inventoryService.getAvailableQuantity(vehicleListing.getId()))")
-    public abstract VehicleListingDto toVehicleDto(VehicleListing vehicleListing);
+    @Mapping(target = "quantity", source = "id", qualifiedByName = "resolveStock")
+    protected abstract void mapBaseListingToDto(Listing listing, @MappingTarget ListingDto target, @Context Map<UUID, Integer> stock);
 
-    @Mapping(target = "sellerName", source = "seller.name")
-    @Mapping(target = "sellerSurname", source = "seller.surname")
-    @Mapping(target = "sellerId", source = "seller.id")
-    @Mapping(target = "sellerAccountCreationDate", source = "seller.accountCreationDate")
-    @Mapping(target = "type", source = "listingType")
+    @InheritConfiguration(name = "mapBaseListingToDto")
+    @Mapping(target = "model", source = "model", qualifiedByName = "vehicleModel")
+    public abstract VehicleListingDto toVehicleDto(VehicleListing vehicleListing, @Context Map<UUID, Integer> stock);
+
+    @InheritConfiguration(name = "mapBaseListingToDto")
     @Mapping(target = "model", source = "model", qualifiedByName = "electronicModel")
-    @Mapping(target = "quantity", expression = "java(inventoryService.getAvailableQuantity(electronicListing.getId()))")
     @Mapping(target = "electronicVariantId", source = "variant.id")
     @Mapping(target = "variantName", source = "variant.name")
-    public abstract ElectronicListingDto toElectronicDto(ElectronicListing electronicListing);
+    public abstract ElectronicListingDto toElectronicDto(ElectronicListing electronicListing, @Context Map<UUID, Integer> stock);
 
-    @Mapping(target = "sellerName", source = "seller.name")
-    @Mapping(target = "sellerSurname", source = "seller.surname")
-    @Mapping(target = "sellerId", source = "seller.id")
-    @Mapping(target = "sellerAccountCreationDate", source = "seller.accountCreationDate")
-    @Mapping(target = "type", source = "listingType")
-    @Mapping(target = "quantity", expression = "java(inventoryService.getAvailableQuantity(realEstateListing.getId()))")
-    public abstract RealEstateListingDto toRealEstateDto(RealEstateListing realEstateListing);
+    @InheritConfiguration(name = "mapBaseListingToDto")
+    public abstract RealEstateListingDto toRealEstateDto(RealEstateListing realEstateListing, @Context Map<UUID, Integer> stock);
 
-    @Mapping(target = "sellerName", source = "seller.name")
-    @Mapping(target = "sellerSurname", source = "seller.surname")
-    @Mapping(target = "sellerId", source = "seller.id")
-    @Mapping(target = "sellerAccountCreationDate", source = "seller.accountCreationDate")
-    @Mapping(target = "type", source = "listingType")
-    @Mapping(target = "quantity", expression = "java(inventoryService.getAvailableQuantity(clothingListing.getId()))")
+    @InheritConfiguration(name = "mapBaseListingToDto")
     @Mapping(target = "sizeLabel", expression = "java(sizeSystemCatalog.label(clothingListing.getSizeSystem(), clothingListing.getSizeKey()))")
-    public abstract ClothingListingDto toClothingDto(ClothingListing clothingListing);
+    public abstract ClothingListingDto toClothingDto(ClothingListing clothingListing, @Context Map<UUID, Integer> stock);
 
-    @Mapping(target = "sellerName", source = "seller.name")
-    @Mapping(target = "sellerSurname", source = "seller.surname")
-    @Mapping(target = "sellerId", source = "seller.id")
-    @Mapping(target = "sellerAccountCreationDate", source = "seller.accountCreationDate")
-    @Mapping(target = "type", source = "listingType")
-    @Mapping(target = "quantity", expression = "java(inventoryService.getAvailableQuantity(booksListing.getId()))")
+    @InheritConfiguration(name = "mapBaseListingToDto")
     @Mapping(target = "editionId", source = "edition.id")
     @Mapping(target = "coverUrl", source = "edition.coverUrl")
     @Mapping(target = "editionSource", source = "edition.source")
-    public abstract BooksListingDto toBooksDto(BooksListing booksListing);
+    public abstract BooksListingDto toBooksDto(BooksListing booksListing, @Context Map<UUID, Integer> stock);
 
-    @Mapping(target = "sellerName", source = "seller.name")
-    @Mapping(target = "sellerSurname", source = "seller.surname")
-    @Mapping(target = "sellerId", source = "seller.id")
-    @Mapping(target = "sellerAccountCreationDate", source = "seller.accountCreationDate")
-    @Mapping(target = "type", source = "listingType")
-    @Mapping(target = "quantity", expression = "java(inventoryService.getAvailableQuantity(sportsListing.getId()))")
-    public abstract SportsListingDto toSportsDto(SportsListing sportsListing);
+    @InheritConfiguration(name = "mapBaseListingToDto")
+    public abstract SportsListingDto toSportsDto(SportsListing sportsListing, @Context Map<UUID, Integer> stock);
+
+    @Named("resolveStock")
+    protected Integer resolveStock(UUID listingId, @Context Map<UUID, Integer> stock) {
+        return stock == null ? null : stock.get(listingId);
+    }
+
+    // ──────────────────────────────────────────────
+    //  Single-listing entry points: one stock query. Lists go through toDynamicDtos.
+    // ──────────────────────────────────────────────
+
+    public VehicleListingDto toVehicleDto(VehicleListing vehicleListing) {
+        return toVehicleDto(vehicleListing, stockOf(vehicleListing));
+    }
+
+    public ElectronicListingDto toElectronicDto(ElectronicListing electronicListing) {
+        return toElectronicDto(electronicListing, stockOf(electronicListing));
+    }
+
+    public RealEstateListingDto toRealEstateDto(RealEstateListing realEstateListing) {
+        return toRealEstateDto(realEstateListing, stockOf(realEstateListing));
+    }
+
+    public ClothingListingDto toClothingDto(ClothingListing clothingListing) {
+        return toClothingDto(clothingListing, stockOf(clothingListing));
+    }
+
+    public BooksListingDto toBooksDto(BooksListing booksListing) {
+        return toBooksDto(booksListing, stockOf(booksListing));
+    }
+
+    public SportsListingDto toSportsDto(SportsListing sportsListing) {
+        return toSportsDto(sportsListing, stockOf(sportsListing));
+    }
+
+    private Map<UUID, Integer> stockOf(Listing listing) {
+        return inventoryService.getAvailableQuantities(Collections.singletonList(listing));
+    }
 
     // ──────────────────────────────────────────────
     //  Qualified model mappers (disambiguate VehicleModel vs ElectronicModel → ModelDto)
@@ -140,6 +165,26 @@ public abstract class ListingMapper {
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "listingNo", ignore = true)
+    @Mapping(target = "title", source = "base.title")
+    @Mapping(target = "description", source = "base.description")
+    @Mapping(target = "price", source = "base.price")
+    @Mapping(target = "currency", source = "base.currency")
+    @Mapping(target = "city", source = "base.city")
+    @Mapping(target = "district", source = "base.district")
+    @Mapping(target = "cityKey", source = "base.cityKey")
+    @Mapping(target = "districtKey", source = "base.districtKey")
+    @Mapping(target = "neighborhoodKey", source = "base.neighborhoodKey")
+    @Mapping(target = "imageUrl", source = "base.imageUrl")
+    @Mapping(target = "allowMeetup", source = "base.allowMeetup")
+    @Mapping(target = "canSendMessage", source = "base.canSendMessage", qualifiedByName = "defaultTrue")
+    protected abstract void mapBaseCreate(ListingCreateRequest request, @MappingTarget Listing target);
+
+    @Named("defaultTrue")
+    protected boolean defaultTrue(Boolean value) {
+        return value == null || value;
+    }
+
+    @InheritConfiguration(name = "mapBaseCreate")
     @Mapping(target = "listingType", constant = "REAL_ESTATE")
     @Mapping(target = "adType", ignore = true)
     @Mapping(target = "realEstateType", ignore = true)
@@ -150,50 +195,16 @@ public abstract class ListingMapper {
     @Mapping(target = "floorNumber", ignore = true)
     @Mapping(target = "latitude", ignore = true)
     @Mapping(target = "longitude", ignore = true)
-    @Mapping(target = "title", source = "base.title")
-    @Mapping(target = "description", source = "base.description")
-    @Mapping(target = "price", source = "base.price")
-    @Mapping(target = "currency", source = "base.currency")
-    @Mapping(target = "city", source = "base.city")
-    @Mapping(target = "district", source = "base.district")
-    @Mapping(target = "cityKey", source = "base.cityKey")
-    @Mapping(target = "districtKey", source = "base.districtKey")
-    @Mapping(target = "neighborhoodKey", source = "base.neighborhoodKey")
-    @Mapping(target = "imageUrl", source = "base.imageUrl")
-    @Mapping(target = "allowMeetup", source = "base.allowMeetup")
-    @Mapping(target = "canSendMessage", expression = "java(request.base().canSendMessage() == null || request.base().canSendMessage())")
     public abstract RealEstateListing toRealEstateEntity(RealEstateCreateRequest request);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "seller", ignore = true)
-    @Mapping(target = "status", constant = "DRAFT")
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "listingNo", ignore = true)
+    @InheritConfiguration(name = "mapBaseCreate")
     @Mapping(target = "listingType", constant = "VEHICLE")
     @Mapping(target = "vehicleType", ignore = true)
     @Mapping(target = "brand", ignore = true)
     @Mapping(target = "model", ignore = true)
-    @Mapping(target = "title", source = "base.title")
-    @Mapping(target = "description", source = "base.description")
-    @Mapping(target = "price", source = "base.price")
-    @Mapping(target = "currency", source = "base.currency")
-    @Mapping(target = "city", source = "base.city")
-    @Mapping(target = "district", source = "base.district")
-    @Mapping(target = "cityKey", source = "base.cityKey")
-    @Mapping(target = "districtKey", source = "base.districtKey")
-    @Mapping(target = "neighborhoodKey", source = "base.neighborhoodKey")
-    @Mapping(target = "imageUrl", source = "base.imageUrl")
-    @Mapping(target = "allowMeetup", source = "base.allowMeetup")
-    @Mapping(target = "canSendMessage", expression = "java(request.base().canSendMessage() == null || request.base().canSendMessage())")
     public abstract VehicleListing toVehicleEntity(VehicleCreateRequest request);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "seller", ignore = true)
-    @Mapping(target = "status", constant = "DRAFT")
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "listingNo", ignore = true)
+    @InheritConfiguration(name = "mapBaseCreate")
     @Mapping(target = "listingType", constant = "ELECTRONICS")
     @Mapping(target = "electronicType", ignore = true)
     @Mapping(target = "electronicBrand", ignore = true)
@@ -201,51 +212,17 @@ public abstract class ListingMapper {
     @Mapping(target = "variant", ignore = true)
     @Mapping(target = "colorName", expression = "java(blankToNull(request.colorName()))")
     @Mapping(target = "chipset", expression = "java(blankToNull(request.chipset()))")
-    @Mapping(target = "title", source = "base.title")
-    @Mapping(target = "description", source = "base.description")
-    @Mapping(target = "price", source = "base.price")
-    @Mapping(target = "currency", source = "base.currency")
-    @Mapping(target = "city", source = "base.city")
-    @Mapping(target = "district", source = "base.district")
-    @Mapping(target = "cityKey", source = "base.cityKey")
-    @Mapping(target = "districtKey", source = "base.districtKey")
-    @Mapping(target = "neighborhoodKey", source = "base.neighborhoodKey")
-    @Mapping(target = "imageUrl", source = "base.imageUrl")
-    @Mapping(target = "allowMeetup", source = "base.allowMeetup")
-    @Mapping(target = "canSendMessage", expression = "java(request.base().canSendMessage() == null || request.base().canSendMessage())")
     public abstract ElectronicListing toElectronicEntity(ElectronicCreateRequest request);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "seller", ignore = true)
-    @Mapping(target = "status", constant = "DRAFT")
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "listingNo", ignore = true)
+    @InheritConfiguration(name = "mapBaseCreate")
     @Mapping(target = "listingType", constant = "CLOTHING")
     @Mapping(target = "brand", ignore = true)
     @Mapping(target = "clothingType", ignore = true)
     @Mapping(target = "sizeSystem", expression = "java(blankToNull(request.sizeSystem()))")
     @Mapping(target = "sizeKey", expression = "java(blankToNull(request.sizeKey()))")
-    @Mapping(target = "title", source = "base.title")
-    @Mapping(target = "description", source = "base.description")
-    @Mapping(target = "price", source = "base.price")
-    @Mapping(target = "currency", source = "base.currency")
-    @Mapping(target = "city", source = "base.city")
-    @Mapping(target = "district", source = "base.district")
-    @Mapping(target = "cityKey", source = "base.cityKey")
-    @Mapping(target = "districtKey", source = "base.districtKey")
-    @Mapping(target = "neighborhoodKey", source = "base.neighborhoodKey")
-    @Mapping(target = "imageUrl", source = "base.imageUrl")
-    @Mapping(target = "allowMeetup", source = "base.allowMeetup")
-    @Mapping(target = "canSendMessage", expression = "java(request.base().canSendMessage() == null || request.base().canSendMessage())")
     public abstract ClothingListing toClothingEntity(ClothingCreateRequest request);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "seller", ignore = true)
-    @Mapping(target = "status", constant = "DRAFT")
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "listingNo", ignore = true)
+    @InheritConfiguration(name = "mapBaseCreate")
     @Mapping(target = "listingType", constant = "BOOKS")
     @Mapping(target = "bookType", ignore = true)
     @Mapping(target = "genre", ignore = true)
@@ -253,42 +230,13 @@ public abstract class ListingMapper {
     @Mapping(target = "format", ignore = true)
     @Mapping(target = "condition", ignore = true)
     @Mapping(target = "edition", ignore = true)
-    @Mapping(target = "title", source = "base.title")
-    @Mapping(target = "description", source = "base.description")
-    @Mapping(target = "price", source = "base.price")
-    @Mapping(target = "currency", source = "base.currency")
-    @Mapping(target = "city", source = "base.city")
-    @Mapping(target = "district", source = "base.district")
-    @Mapping(target = "cityKey", source = "base.cityKey")
-    @Mapping(target = "districtKey", source = "base.districtKey")
-    @Mapping(target = "neighborhoodKey", source = "base.neighborhoodKey")
-    @Mapping(target = "imageUrl", source = "base.imageUrl")
-    @Mapping(target = "allowMeetup", source = "base.allowMeetup")
-    @Mapping(target = "canSendMessage", expression = "java(request.base().canSendMessage() == null || request.base().canSendMessage())")
     public abstract BooksListing toBooksEntity(BooksCreateRequest request);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "seller", ignore = true)
-    @Mapping(target = "status", constant = "DRAFT")
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "listingNo", ignore = true)
+    @InheritConfiguration(name = "mapBaseCreate")
     @Mapping(target = "listingType", constant = "SPORTS")
     @Mapping(target = "discipline", ignore = true)
     @Mapping(target = "equipmentType", ignore = true)
     @Mapping(target = "condition", ignore = true)
-    @Mapping(target = "title", source = "base.title")
-    @Mapping(target = "description", source = "base.description")
-    @Mapping(target = "price", source = "base.price")
-    @Mapping(target = "currency", source = "base.currency")
-    @Mapping(target = "city", source = "base.city")
-    @Mapping(target = "district", source = "base.district")
-    @Mapping(target = "cityKey", source = "base.cityKey")
-    @Mapping(target = "districtKey", source = "base.districtKey")
-    @Mapping(target = "neighborhoodKey", source = "base.neighborhoodKey")
-    @Mapping(target = "imageUrl", source = "base.imageUrl")
-    @Mapping(target = "allowMeetup", source = "base.allowMeetup")
-    @Mapping(target = "canSendMessage", expression = "java(request.base().canSendMessage() == null || request.base().canSendMessage())")
     public abstract SportsListing toSportsEntity(SportsCreateRequest request);
 
     // ──────────────────────────────────────────────
@@ -405,11 +353,11 @@ public abstract class ListingMapper {
         }
     }
 
-    private static <T> void set(java.util.Optional<T> value, java.util.function.Consumer<T> setter) {
+    private static <T> void set(Optional<T> value, Consumer<T> setter) {
         if (value != null) setter.accept(value.orElse(null));
     }
 
-    private void setText(java.util.Optional<String> value, java.util.function.Consumer<String> setter) {
+    private void setText(Optional<String> value, Consumer<String> setter) {
         if (value != null) setter.accept(blankToNull(value.orElse(null)));
     }
 
@@ -467,6 +415,19 @@ public abstract class ListingMapper {
     // ──────────────────────────────────────────────
 
     public ListingDto toDynamicDto(Listing listing) {
+        return listing == null ? null : toDynamicDto(listing, stockOf(listing));
+    }
+
+    /** Maps a list with one stock query for all of it; mapping each listing on its own would query per listing. */
+    public List<ListingDto> toDynamicDtos(Collection<? extends Listing> listings) {
+        Map<UUID, Integer> stock = inventoryService.getAvailableQuantities(listings);
+        List<ListingDto> dtos = new ArrayList<>(listings.size());
+        listings.forEach(listing -> dtos.add(toDynamicDto(listing, stock)));
+        return dtos;
+    }
+
+    /** For callers that map listings inside other DTOs (cart, favorites, orders) and read the stock once. */
+    public ListingDto toDynamicDto(Listing listing, @Context Map<UUID, Integer> stock) {
         if (listing == null) {
             return null;
         }
@@ -479,12 +440,12 @@ public abstract class ListingMapper {
         }
 
         return switch (unproxied.getListingType()) {
-            case VEHICLE -> toVehicleDto((VehicleListing) unproxied);
-            case ELECTRONICS -> toElectronicDto((ElectronicListing) unproxied);
-            case REAL_ESTATE -> toRealEstateDto((RealEstateListing) unproxied);
-            case CLOTHING -> toClothingDto((ClothingListing) unproxied);
-            case BOOKS -> toBooksDto((BooksListing) unproxied);
-            case SPORTS -> toSportsDto((SportsListing) unproxied);
+            case VEHICLE -> toVehicleDto((VehicleListing) unproxied, stock);
+            case ELECTRONICS -> toElectronicDto((ElectronicListing) unproxied, stock);
+            case REAL_ESTATE -> toRealEstateDto((RealEstateListing) unproxied, stock);
+            case CLOTHING -> toClothingDto((ClothingListing) unproxied, stock);
+            case BOOKS -> toBooksDto((BooksListing) unproxied, stock);
+            case SPORTS -> toSportsDto((SportsListing) unproxied, stock);
             default -> throw new IllegalArgumentException("Unknown listing type: " + unproxied.getListingType());
         };
     }

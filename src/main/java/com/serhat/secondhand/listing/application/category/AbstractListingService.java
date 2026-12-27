@@ -5,25 +5,27 @@ import com.serhat.secondhand.user.domain.entity.enums.RestrictedAction;
 import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.application.common.ListingValidationService;
+import com.serhat.secondhand.listing.application.common.ListingVisibilityPolicy;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
 import com.serhat.secondhand.listing.domain.mapper.ListingMapper;
 import com.serhat.secondhand.listing.util.ListingErrorCodes;
 import com.serhat.secondhand.listing.validation.common.ListingValidationEngine;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.inventory.application.InventoryService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.cache.annotation.CacheEvict;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Slf4j
 public abstract class AbstractListingService<T extends Listing, C> {
 
-    protected final IUserService userService;
+    protected final UserService userService;
     protected final ListingValidationService listingValidationService;
     protected final ListingMapper listingMapper;
     protected final ListingValidationEngine listingValidationEngine;
@@ -32,13 +34,20 @@ public abstract class AbstractListingService<T extends Listing, C> {
     // Setter injection so the six vertical services keep their constructors.
     protected UserRestrictionService userRestrictionService;
 
-    @org.springframework.beans.factory.annotation.Autowired
+    @Autowired
     public void setUserRestrictionService(UserRestrictionService userRestrictionService) {
         this.userRestrictionService = userRestrictionService;
     }
 
+    protected ListingVisibilityPolicy visibilityPolicy;
+
+    @Autowired
+    public void setVisibilityPolicy(ListingVisibilityPolicy visibilityPolicy) {
+        this.visibilityPolicy = visibilityPolicy;
+    }
+
     protected AbstractListingService(
-            IUserService userService,
+            UserService userService,
             ListingValidationService listingValidationService,
             ListingMapper listingMapper,
             ListingValidationEngine listingValidationEngine,
@@ -50,19 +59,21 @@ public abstract class AbstractListingService<T extends Listing, C> {
         this.inventoryService = inventoryService;
     }
 
-    @Transactional
-    @CacheEvict(value = "listing:userListings", allEntries = true)
+    /**
+     * Shared creation pipeline of the six verticals. Must run inside the calling {@code createXxxListing}
+     * method's {@code @Transactional} and {@code @CacheEvict} (a self-call bypasses Spring AOP proxies).
+     */
     public Result<UUID> createListing(C request, Long sellerId) {
         log.info("Creating {} listing for sellerId: {}", getListingType(), sellerId);
 
         Result<Void> restriction = userRestrictionService.check(sellerId, RestrictedAction.CREATE_LISTING);
         if (restriction.isError()) {
-            return Result.error(restriction.getMessage(), restriction.getErrorCode());
+            return restriction.propagateError();
         }
 
         Result<User> sellerResult = userService.findById(sellerId);
         if (sellerResult.isError()) {
-            return Result.error(sellerResult.getMessage(), sellerResult.getErrorCode());
+            return sellerResult.propagateError();
         }
         User seller = sellerResult.getData();
 
@@ -72,13 +83,13 @@ public abstract class AbstractListingService<T extends Listing, C> {
             Integer q = extractQuantity(request);
             Result<Void> quantityResult = validateQuantity(q);
             if (quantityResult.isError()) {
-                return Result.error(quantityResult.getMessage(), quantityResult.getErrorCode());
+                return quantityResult.propagateError();
             }
         }
 
         Result<?> resolutionResult = resolveEntities(request);
         if (resolutionResult.isError()) {
-            return Result.error(resolutionResult.getMessage(), resolutionResult.getErrorCode());
+            return resolutionResult.propagateError();
         }
 
         applyResolution(entity, resolutionResult.getData());
@@ -86,12 +97,12 @@ public abstract class AbstractListingService<T extends Listing, C> {
 
         Result<Void> preprocessResult = preProcess(entity, request);
         if (preprocessResult.isError()) {
-            return Result.error(preprocessResult.getMessage(), preprocessResult.getErrorCode());
+            return preprocessResult.propagateError();
         }
 
         Result<Void> validationResult = validate(entity);
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
 
         T saved = save(entity);
@@ -101,7 +112,7 @@ public abstract class AbstractListingService<T extends Listing, C> {
         return Result.success(saved.getId());
     }
 
-    // ── Convenience delegates used in *ListingService.performUpdate ──
+    // ── Convenience delegates used by the update pipeline ──
 
     public Result<Void> validateOwnership(UUID listingId, Long userId) {
         return listingValidationService.validateOwnership(listingId, userId);
@@ -150,82 +161,29 @@ public abstract class AbstractListingService<T extends Listing, C> {
     protected Result<Void> preProcess(T entity, C request) {
         return Result.success();
     }
-    
-    @Transactional
-    @CacheEvict(value = "listing:userListings", allEntries = true)
-    protected <U, R> Result<Void> performUpdate(
-            UUID id,
-            U request,
-            Long currentUserId,
-            java.util.function.Function<UUID, Optional<T>> finder,
-            java.util.function.BiConsumer<T, U> updater,
-            java.util.function.Function<T, Result<Void>> resolver,
-            java.util.function.Function<T, Result<Void>> validator) {
-        
-        log.info("Updating {} listing: {} by user: {}", getListingType(), id, currentUserId);
-        
-        Result<Void> ownershipResult = validateOwnership(id, currentUserId);
-        if (ownershipResult.isError()) {
-            return ownershipResult;
-        }
-        
-        Optional<T> existingOpt = finder.apply(id);
-        if (existingOpt.isEmpty()) {
-            return Result.error(getListingType() + " listing not found", ListingErrorCodes.LISTING_NOT_FOUND.toString());
-        }
-        
-        T existing = existingOpt.get();
-        
-        if (!existing.isEditable()) {
-            return Result.error(ListingErrorCodes.INVALID_LISTING_STATUS);
-        }
-        
-        if (resolver != null) {
-            Result<Void> resolveResult = resolver.apply(existing);
-            if (resolveResult.isError()) {
-                return resolveResult;
-            }
-        }
-        
-        updater.accept(existing, request);
-        
-        Result<Void> validationResult = validator.apply(existing);
-        if (validationResult.isError()) {
-            return validationResult;
-        }
-        
-        save(existing);
-        log.info("{} listing updated: {}", getListingType(), existing.getId());
-        return Result.success();
-    }
 
     /**
-     * Full update pipeline including optional quantity validation.
-     * <p>
-     * Covers: ownership → find → editable check → quantity → resolver → mapper → validator → save.
-     * Category services with a quantity field can delegate their {@code updateXxx} method here
-     * instead of duplicating the pipeline locally.
+     * The one update pipeline of the six verticals:
+     * ownership -> find -> editable check -> quantity -> resolver -> mapper -> validator -> save.
      *
-     * @param id            the listing UUID
-     * @param request       the update request DTO
-     * @param currentUserId the authenticated user's ID
-     * @param quantity      optional quantity from the request (pass {@code Optional.empty()} if not applicable)
-     * @param finder        repository lookup by UUID
-     * @param resolverApply updates the entity's FK references (brand, type, etc.) — may be null
-     * @param mapperUpdate  applies scalar field changes from request to entity
-     * @param validator     runs spec validators and returns a Result
+     * <p>The entity is managed, so everything the resolver and the mapper write is flushed on commit even
+     * without a save. Must run inside the transaction of the calling {@code updateXxx} method (a self-call
+     * opens none of its own): that method returns the error, so {@code ResultRollbackAspect} rolls back.
+     *
+     * @param quantity      new stock, or {@code Optional.empty()} when the vertical has none
+     * @param resolverApply updates the entity's catalog references (brand, type, ...)
+     * @param mapperUpdate  applies the scalar fields of the request
+     * @param validator     runs the vertical's spec validators
      */
-    @Transactional
-    @CacheEvict(value = "listing:userListings", allEntries = true)
     protected <U> Result<Void> standardUpdate(
             UUID id,
             U request,
             Long currentUserId,
             Optional<Integer> quantity,
-            java.util.function.Function<UUID, Optional<T>> finder,
-            java.util.function.Function<T, Result<Void>> resolverApply,
-            java.util.function.BiConsumer<T, U> mapperUpdate,
-            java.util.function.Function<T, Result<Void>> validator) {
+            Function<UUID, Optional<T>> finder,
+            Function<T, Result<Void>> resolverApply,
+            BiConsumer<T, U> mapperUpdate,
+            Function<T, Result<Void>> validator) {
 
         log.info("Updating {} listing: {} by user: {}", getListingType(), id, currentUserId);
 
@@ -234,8 +192,7 @@ public abstract class AbstractListingService<T extends Listing, C> {
 
         Optional<T> existingOpt = finder.apply(id);
         if (existingOpt.isEmpty()) {
-            return Result.error(getListingType() + " listing not found",
-                    ListingErrorCodes.LISTING_NOT_FOUND.toString());
+            return Result.error(ListingErrorCodes.LISTING_NOT_FOUND);
         }
 
         T existing = existingOpt.get();
@@ -247,10 +204,8 @@ public abstract class AbstractListingService<T extends Listing, C> {
         Result<Void> quantityResult = applyQuantityUpdate(existing, quantity);
         if (quantityResult.isError()) return quantityResult;
 
-        if (resolverApply != null) {
-            Result<Void> resolveResult = resolverApply.apply(existing);
-            if (resolveResult.isError()) return resolveResult;
-        }
+        Result<Void> resolveResult = resolverApply.apply(existing);
+        if (resolveResult.isError()) return resolveResult;
 
         mapperUpdate.accept(existing, request);
 
@@ -260,5 +215,12 @@ public abstract class AbstractListingService<T extends Listing, C> {
         save(existing);
         log.info("{} listing updated: {}", getListingType(), existing.getId());
         return Result.success();
+    }
+
+    /** Category detail for a viewer (null = guest); same visibility rule as {@code GET /listings/{id}}. */
+    protected T requireVisible(Optional<T> listing, Long viewerId) {
+        T found = listing.orElseThrow(() -> new BusinessException(ListingErrorCodes.LISTING_NOT_FOUND));
+        visibilityPolicy.requireVisible(found, viewerId);
+        return found;
     }
 }

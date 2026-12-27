@@ -19,13 +19,12 @@ public interface SellerFollowRepository extends JpaRepository<SellerFollow, Long
 
     Optional<SellerFollow> findByFollowerAndFollowed(User follower, User followed);
 
+    Optional<SellerFollow> findByFollowerIdAndFollowedId(Long followerId, Long followedId);
+
     boolean existsByFollowerAndFollowed(User follower, User followed);
 
-    Page<SellerFollow> findByFollowerOrderByCreatedAtDesc(User follower, Pageable pageable);
-
-    Page<SellerFollow> findByFollowedOrderByCreatedAtDesc(User followed, Pageable pageable);
-
-    List<SellerFollow> findByFollowedAndNotifyOnNewListingTrue(User followed);
+    @Query("SELECT sf FROM SellerFollow sf JOIN FETCH sf.follower WHERE sf.followed.id = :followedId AND sf.notifyOnNewListing = true")
+    List<SellerFollow> findNewListingSubscribers(@Param("followedId") Long followedId);
 
     @Query("SELECT sf FROM SellerFollow sf WHERE sf.follower.id = :followerId")
     Page<SellerFollow> findByFollowerId(@Param("followerId") Long followerId, Pageable pageable);

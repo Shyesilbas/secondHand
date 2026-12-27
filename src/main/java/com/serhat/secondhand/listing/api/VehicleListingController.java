@@ -6,17 +6,13 @@ import com.serhat.secondhand.listing.api.support.CategoryListingControllerSuppor
 import com.serhat.secondhand.listing.application.vehicle.VehicleListingService;
 import com.serhat.secondhand.listing.domain.dto.request.vehicle.VehicleCreateRequest;
 import com.serhat.secondhand.listing.domain.dto.request.vehicle.VehicleUpdateRequest;
-import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
-import com.serhat.secondhand.listing.domain.dto.response.listing.VehicleListingFilterDto;
 import com.serhat.secondhand.listing.domain.dto.response.vehicle.VehicleListingDto;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -37,10 +33,10 @@ public class VehicleListingController {
     @Operation(summary = "Create a new vehicle listing")
     public ResponseEntity<Map<String, UUID>> createVehicleListing(
             @Valid @RequestBody VehicleCreateRequest request,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.info("Creating vehicle listing for user: {}", currentUser.getId());
-        var result = vehicleListingService.createVehicleListing(request, currentUser.getId());
+        log.info("Creating vehicle listing for user: {}", currentUser.id());
+        var result = vehicleListingService.createVehicleListing(request, currentUser.id());
         return CategoryListingControllerSupport.buildCreateResponse(result, "/api/v1/vehicles");
     }
 
@@ -49,35 +45,20 @@ public class VehicleListingController {
     public ResponseEntity<Void> updateVehicleListing(
             @PathVariable UUID id,
             @Valid @RequestBody VehicleUpdateRequest request,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.info("Updating vehicle listing: {} by user: {}", id, currentUser.getId());
+        log.info("Updating vehicle listing: {} by user: {}", id, currentUser.id());
 
-        return ResultResponses.ok(vehicleListingService.updateVehicleListing(id, request, currentUser.getId()));
+        return ResultResponses.ok(vehicleListingService.updateVehicleListing(id, request, currentUser.id()));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get vehicle listing details")
-    public ResponseEntity<VehicleListingDto> getVehicleDetails(@PathVariable UUID id) {
-        VehicleListingDto vehicle = vehicleListingService.getVehicleDetails(id);
+    public ResponseEntity<VehicleListingDto> getVehicleDetails(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        Long viewerId = currentUser != null ? currentUser.id() : null;
+        VehicleListingDto vehicle = vehicleListingService.getVehicleDetails(id, viewerId);
         return ResultResponses.ok(Result.success(vehicle));
-    }
-
-    @GetMapping("/brand/{brand-id}/model/{model-id}")
-    @Operation(summary = "Find vehicles by brand and model")
-    public ResponseEntity<Page<VehicleListingDto>> findByBrandAndModel(
-            @PathVariable("brand-id") UUID brandId,
-            @PathVariable("model-id") UUID modelId,
-            Pageable pageable) {
-        Page<VehicleListingDto> vehicles = vehicleListingService.findByBrandAndModel(brandId, modelId, pageable);
-        return ResultResponses.ok(Result.success(vehicles));
-    }
-
-    @PostMapping("/filter")
-    @Operation(summary = "Filter vehicle listings with advanced criteria")
-    public ResponseEntity<Page<ListingDto>> filterVehicles(@RequestBody VehicleListingFilterDto filters) {
-        log.info("Filtering vehicles with criteria: {}", filters);
-        Page<ListingDto> result = vehicleListingService.filterVehicles(filters);
-        return ResultResponses.ok(Result.success(result));
     }
 }

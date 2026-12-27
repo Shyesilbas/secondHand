@@ -5,12 +5,13 @@ import { ROUTES } from '../../common/constants/routes.js';
 import FavoriteButton from '../../favorites/components/FavoriteButton.jsx';
 import ListingCardActions from './ListingCardActions.jsx';
 import { formatListingPrice } from '../../common/formatters.js';
-import { LISTING_STATUS, LISTING_TYPES, NON_PURCHASABLE_TYPES } from '../types/index.js';
+import { LISTING_STATUS, listingStatusLabel, LISTING_TYPES, NON_PURCHASABLE_TYPES } from '../types/index.js';
 import { MapPin, Image as ImageIcon, Star, ShoppingBag, Zap, Award, Check } from 'lucide-react';
 import { useCart } from '../../cart/hooks/useCart.js';
 import { useLoginPrompt } from '../../auth/hooks/useLoginPrompt.js';
 import { useComparison } from '../../comparison/hooks/useComparison.js';
-import Button from '../../common/components/ui/Button.jsx';
+import { listingPricing } from '../utils/listingPricing.js';
+import IconButton from '../../common/components/ui/IconButton.jsx';
 import ListingCardMenu from './ListingCardMenu.jsx';
 import { fitCloudinaryUrl } from '../../common/utils/imageOptimizer.js';
 import { getListingFavoriteCount } from '../../favorites/favorites.js';
@@ -22,12 +23,12 @@ const LOCATION_TYPES = [LISTING_TYPES.VEHICLE, LISTING_TYPES.REAL_ESTATE];
 const IMAGE_BADGE =
   'inline-flex items-center gap-1 rounded-full bg-background-primary px-2.5 py-1 text-xs font-semibold shadow-sm';
 const IMAGE_BUTTON =
-  'flex h-10 w-10 items-center justify-center rounded-full bg-background-primary text-text-primary shadow-sm transition-colors duration-150 hover:bg-background-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+  'flex h-10 w-10 items-center justify-center rounded-full bg-background-primary text-text-primary shadow-sm transition-colors duration-150 hover:bg-background-tertiary focus-ring';
 const SHOW_ON_HOVER =
   'opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none';
 
 // Browse card: a square photo, then price, title and one line of metadata directly on the page, without a box.
-// The favorite stays visible, "add to cart" shows on hover (a round button on touch), and rarer actions sit in the menu.
+// The favorite stays visible, "add to cart" is an icon in the bottom right corner, and rarer actions sit in the menu.
 const ListingCard = ({
   listing,
   onDeleted,
@@ -61,21 +62,9 @@ const ListingCard = ({
   const reviewCount =
     Number(listing.reviewStats?.totalReviews ?? listing.reviewStats?.reviewCount ?? listing.reviewCount ?? 0) || 0;
   const averageRating = Number(listing.reviewStats?.averageRating ?? listing.averageRating ?? 0) || 0;
-  const hasCampaign =
-    listing.campaignId &&
-    listing.campaignPrice != null &&
-    parseFloat(listing.campaignPrice) < parseFloat(listing.price);
-  const displayPrice = hasCampaign ? listing.campaignPrice : listing.price;
-  const discountPct = hasCampaign
-    ? Math.round((1 - parseFloat(listing.campaignPrice) / parseFloat(listing.price)) * 100)
-    : 0;
+  const { currentPrice, isDiscounted, discountPercent } = listingPricing(listing);
   // A single remaining item is the norm for second-hand goods; only multi-unit listings running low are worth flagging.
   const isLowStock = stockCount != null && stockCount > 1 && stockCount < LOW_STOCK_LIMIT;
-  const statusLabel =
-    {
-      [LISTING_STATUS.SOLD]: t('status_sold', 'Satıldı'),
-      [LISTING_STATUS.PENDING]: t('listing_status_pending', 'Beklemede'),
-    }[listing.status] ?? listing.status;
   const showImage = listing.imageUrl && !imageFailed;
   const showLocation = Boolean(listing.city) && LOCATION_TYPES.includes(listing.type);
   const showRating = reviewCount > 0;
@@ -85,7 +74,6 @@ const ListingCard = ({
     if (!currentUserId) promptLogin();
     else if (!itemIsInCart) addToCart(listing.id);
   };
-  const CartIcon = itemIsInCart ? Check : ShoppingBag;
 
   return (
     <article className="group relative flex min-w-0 flex-col gap-2.5">
@@ -95,7 +83,7 @@ const ListingCard = ({
           type="button"
           aria-pressed={isSelected}
           aria-label={listing.title || listing.listingNo}
-          className="absolute inset-0 z-40 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="absolute inset-0 z-40 cursor-pointer rounded-lg focus-ring"
           onClick={() => onSelectToggle?.(listing.id)}
         >
           <span
@@ -134,7 +122,7 @@ const ListingCard = ({
           {isOutOfStock ? (
             <span className={`${IMAGE_BADGE} text-status-error-text`}>{t('out_of_stock', 'Tükendi')}</span>
           ) : listing.status !== LISTING_STATUS.ACTIVE ? (
-            <span className={`${IMAGE_BADGE} text-text-secondary`}>{statusLabel}</span>
+            <span className={`${IMAGE_BADGE} text-text-secondary`}>{listingStatusLabel(t, listing.status)}</span>
           ) : null}
           {isInShowcase && (
             <span className={`${IMAGE_BADGE} text-text-primary`}>
@@ -148,110 +136,91 @@ const ListingCard = ({
           {isOwner ? (
             showActions && <ListingCardActions listing={listing} onChanged={onDeleted} className={IMAGE_BUTTON} />
           ) : (
-            <FavoriteButton
-              listingId={listing.id}
-              listing={listing}
-              initialIsFavorited={listing.favoriteStats?.isFavorited ?? listing.favoriteStats?.favorited ?? false}
-              initialCount={getListingFavoriteCount(listing)}
-              showCount={false}
-              className={IMAGE_BUTTON}
-            />
+            <FavoriteButton listingId={listing.id} listing={listing} className={IMAGE_BUTTON} />
           )}
           {/* Touch has no hover; these actions are on the listing page there. */}
           <ListingCardMenu
             listing={listing}
-            displayPrice={displayPrice}
+            displayPrice={currentPrice}
             isOwner={isOwner}
             canMakeOffer={isPurchasable}
             className={`${IMAGE_BUTTON} ${SHOW_ON_HOVER} data-[state=open]:opacity-100 [@media(hover:none)]:hidden`}
           />
         </div>
-
-        {canAddToCart && (
-          <>
-            <div className={`absolute inset-x-2 bottom-2 z-10 ${SHOW_ON_HOVER} [@media(hover:none)]:hidden`}>
-              <Button onClick={handleAddToCart} disabled={isAddingToCart || itemIsInCart} className="w-full">
-                {itemIsInCart && <Check className="h-4 w-4" strokeWidth={2} aria-hidden />}
-                {isAddingToCart ? t('adding_to_cart', 'Ekleniyor...') : cartLabel}
-              </Button>
-            </div>
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              disabled={isAddingToCart || itemIsInCart}
-              aria-label={cartLabel}
-              className={`absolute bottom-2 right-2 z-10 ${IMAGE_BUTTON} [@media(hover:hover)]:hidden ${isAddingToCart ? 'animate-pulse' : ''}`}
-            >
-              <CartIcon
-                className={`h-5 w-5 ${itemIsInCart ? 'text-status-success' : ''}`}
-                strokeWidth={1.5}
-                aria-hidden
-              />
-            </button>
-          </>
-        )}
       </div>
 
-      <Link
-        to={detailPath}
-        className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-      >
-        <p className="flex flex-wrap items-baseline gap-x-2">
-          <span
-            className={`text-base font-bold tabular-nums tracking-tight sm:text-lg ${isOutOfStock ? 'text-text-tertiary' : 'text-text-price'}`}
-          >
-            {formatListingPrice(displayPrice, listing.currency)}
-          </span>
-          {hasCampaign && (
-            <span className="text-sm tabular-nums text-text-tertiary line-through">
-              {formatListingPrice(listing.price, listing.currency)}
+      <div className="flex flex-1 items-end gap-1">
+        <Link to={detailPath} className="block min-w-0 flex-1 self-start rounded-sm focus-ring">
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span
+              className={`text-base font-bold tabular-nums tracking-tight sm:text-lg ${isOutOfStock ? 'text-text-tertiary' : 'text-text-price'}`}
+            >
+              {formatListingPrice(currentPrice, listing.currency)}
             </span>
-          )}
-          {hasCampaign && discountPct > 0 && (
-            <span className="text-sm font-bold tabular-nums text-status-error-text">
-              {t('card_discount', { defaultValue: '%{{percent}} indirim', percent: discountPct })}
-            </span>
-          )}
-        </p>
-
-        <h3 className="mt-0.5 line-clamp-2 text-sm font-medium text-text-primary">{listing.title}</h3>
-
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm tabular-nums text-text-tertiary empty:hidden">
-          {showLocation && (
-            <span className="inline-flex min-w-0 items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
-              <span className="truncate">{listing.city}</span>
-            </span>
-          )}
-          {showRating && (
-            <span className="inline-flex shrink-0 items-center gap-1">
-              <Star className="h-3.5 w-3.5 fill-current text-status-warning" strokeWidth={1.5} aria-hidden />
-              <span aria-hidden>
-                {averageRating.toFixed(1)} ({reviewCount})
+            {isDiscounted && (
+              <span className="text-sm tabular-nums text-text-tertiary line-through">
+                {formatListingPrice(listing.price, listing.currency)}
               </span>
-              <span className="sr-only">
-                {t('listing_rating_aria', {
-                  defaultValue: '{{rating}} puan, {{count}} değerlendirme',
-                  rating: averageRating.toFixed(1),
-                  count: reviewCount,
-                })}
+            )}
+            {discountPercent > 0 && (
+              <span className="text-sm font-bold tabular-nums text-status-error-text">
+                {t('card_discount', { defaultValue: '%{{percent}} indirim', percent: discountPercent })}
               </span>
-            </span>
-          )}
-          {listing.sellerGreatSellerEligible && (
-            <Award
-              className="h-3.5 w-3.5 shrink-0 text-status-warning"
-              strokeWidth={1.5}
-              aria-label={t('great_seller')}
-            />
-          )}
-          {isLowStock && !isOwner && (
-            <span className="shrink-0 text-status-warning-text">
-              {t('only_x_left', { count: stockCount, defaultValue: `Son ${stockCount} adet` })}
-            </span>
-          )}
-        </p>
-      </Link>
+            )}
+          </p>
+
+          <h3 className="mt-0.5 line-clamp-2 text-sm font-medium text-text-primary">{listing.title}</h3>
+
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm tabular-nums text-text-tertiary empty:hidden">
+            {showLocation && (
+              <span className="inline-flex min-w-0 items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                <span className="truncate">{listing.city}</span>
+              </span>
+            )}
+            {showRating && (
+              <span className="inline-flex shrink-0 items-center gap-1">
+                <Star className="h-3.5 w-3.5 fill-current text-status-warning" strokeWidth={1.5} aria-hidden />
+                <span aria-hidden>
+                  {averageRating.toFixed(1)} ({reviewCount})
+                </span>
+                <span className="sr-only">
+                  {t('listing_rating_aria', {
+                    defaultValue: '{{rating}} puan, {{count}} değerlendirme',
+                    rating: averageRating.toFixed(1),
+                    count: reviewCount,
+                  })}
+                </span>
+              </span>
+            )}
+            {listing.sellerGreatSellerEligible && (
+              <Award
+                className="h-3.5 w-3.5 shrink-0 text-status-warning"
+                strokeWidth={1.5}
+                aria-label={t('great_seller')}
+              />
+            )}
+            {isLowStock && !isOwner && (
+              <span className="shrink-0 text-status-warning-text">
+                {t('only_x_left', { count: stockCount, defaultValue: `Son ${stockCount} adet` })}
+              </span>
+            )}
+          </p>
+        </Link>
+        {canAddToCart && (
+          <IconButton
+            icon={itemIsInCart ? Check : ShoppingBag}
+            label={cartLabel}
+            title={cartLabel}
+            onClick={handleAddToCart}
+            disabled={isAddingToCart || itemIsInCart}
+            className="-mb-2 -mr-2 disabled:opacity-100"
+            iconClassName={
+              itemIsInCart ? 'text-status-success' : isAddingToCart ? 'animate-pulse motion-reduce:animate-none' : ''
+            }
+          />
+        )}
+      </div>
     </article>
   );
 };

@@ -3,12 +3,12 @@ package com.serhat.secondhand.order.api;
 import com.serhat.secondhand.checkout.application.CheckoutOrchestrator;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.core.result.ResultResponses;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import com.serhat.secondhand.order.application.*;
 import com.serhat.secondhand.order.dto.*;
 import com.serhat.secondhand.order.entity.enums.DeliveryMethod;
 import com.serhat.secondhand.order.entity.enums.OrderStatus;
-import com.serhat.secondhand.review.application.IReviewService;
-import com.serhat.secondhand.review.dto.ReviewDto;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -29,6 +29,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 
 @RestController
 @RequestMapping("/api/v1/orders")
@@ -41,10 +43,11 @@ public class OrderController {
     private final OrderCancellationService orderCancellationService;
     private final OrderRefundService orderRefundService;
     private final OrderCompletionService orderCompletionService;
+    private final OrderMeetupService orderMeetupService;
     private final OrderModificationService orderModificationService;
     private final OrderShippingService orderShippingService;
     private final OrderEscrowQueryService orderEscrowQueryService;
-    private final IReviewService reviewService;
+    private final UserService userService;
 
     @PostMapping("/checkout")
     @Operation(summary = "Checkout cart items", description = "Create order from cart items and process payment")
@@ -57,8 +60,8 @@ public class OrderController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<CheckoutResultDto> checkout(
             @Valid @RequestBody CheckoutRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(checkoutOrchestrator.executeCheckout(currentUser.getId(), request));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(checkoutOrchestrator.executeCheckout(currentUser.id(), request));
     }
 
     @GetMapping
@@ -70,13 +73,13 @@ public class OrderController {
     })
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Page<OrderDto>> getUserOrders(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @RequestParam(required = false) String deliveryMethod,
             @RequestParam(required = false) Set<OrderStatus> statuses,
             @RequestParam(required = false) String orderNumber,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResultResponses.ok(orderQueryService.getUserOrders(
-                currentUser.getId(), new OrderListFilter(parseDeliveryMethod(deliveryMethod), statuses, orderNumber), pageable));
+                currentUser.id(), new OrderListFilter(parseDeliveryMethod(deliveryMethod), statuses, orderNumber), pageable));
     }
 
     @GetMapping("/status-counts")
@@ -87,10 +90,10 @@ public class OrderController {
     })
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<OrderStatusCountDto>> getUserOrderStatusCounts(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @RequestParam(required = false) String deliveryMethod) {
         return ResultResponses.ok(orderQueryService.getUserOrderStatusCounts(
-                currentUser.getId(), parseDeliveryMethod(deliveryMethod)));
+                currentUser.id(), parseDeliveryMethod(deliveryMethod)));
     }
 
     @GetMapping("/seller")
@@ -101,13 +104,13 @@ public class OrderController {
     })
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Page<OrderDto>> getSellerOrders(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @RequestParam(required = false) String deliveryMethod,
             @RequestParam(required = false) Set<OrderStatus> statuses,
             @RequestParam(required = false) String orderNumber,
             @PageableDefault(size = 10) Pageable pageable) {
         return ResultResponses.ok(orderQueryService.getSellerOrders(
-                currentUser.getId(), new OrderListFilter(parseDeliveryMethod(deliveryMethod), statuses, orderNumber), pageable));
+                currentUser.id(), new OrderListFilter(parseDeliveryMethod(deliveryMethod), statuses, orderNumber), pageable));
     }
 
     @GetMapping("/seller/status-counts")
@@ -118,10 +121,10 @@ public class OrderController {
     })
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<OrderStatusCountDto>> getSellerOrderStatusCounts(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @RequestParam(required = false) String deliveryMethod) {
         return ResultResponses.ok(orderQueryService.getSellerOrderStatusCounts(
-                currentUser.getId(), parseDeliveryMethod(deliveryMethod)));
+                currentUser.id(), parseDeliveryMethod(deliveryMethod)));
     }
 
     @GetMapping("/seller/{order-id}")
@@ -129,8 +132,8 @@ public class OrderController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<OrderDto> getSellerOrderById(
             @PathVariable("order-id") Long orderId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(orderQueryService.getSellerOrderById(orderId, currentUser.getId()));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(orderQueryService.getSellerOrderById(orderId, currentUser.id()));
     }
 
     @GetMapping("/seller/pending-escrow-amount")
@@ -141,8 +144,8 @@ public class OrderController {
     })
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Map<String, BigDecimal>> getPendingEscrowAmount(
-            @AuthenticationPrincipal User currentUser) {
-        BigDecimal amount = orderEscrowQueryService.getPendingEscrowAmount(currentUser.getId());
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        BigDecimal amount = orderEscrowQueryService.getPendingEscrowAmount(currentUser.id());
         return ResultResponses.ok(Result.success(Map.of("amount", amount)));
     }
 
@@ -156,28 +159,8 @@ public class OrderController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<OrderDto> getOrderById(
             @PathVariable("order-id") Long orderId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(orderQueryService.getOrderById(orderId, currentUser.getId()));
-    }
-
-    @GetMapping("/pending-completion")
-    @Operation(summary = "Check pending completion orders", description = "Check if user has any orders waiting for completion (DELIVERED status)")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Status retrieved successfully"),
-        @ApiResponse(responseCode = "401", description = "Unauthorized")
-    })
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<Map<String, Object>> getPendingCompletionStatus(
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(Result.success(orderQueryService.getPendingCompletionStatus(currentUser.getId())));
-    }
-
-    @GetMapping("/items/{order-item-id}/review")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<ReviewDto> getReviewByOrderItem(
-            @PathVariable("order-item-id") Long orderItemId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(reviewService.getReviewByOrderItem(orderItemId, currentUser.getId()));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(orderQueryService.getOrderById(orderId, currentUser.id()));
     }
 
     @PutMapping("/{order-id}/cancel")
@@ -192,8 +175,8 @@ public class OrderController {
     public ResponseEntity<OrderDto> cancelOrder(
             @PathVariable("order-id") Long orderId,
             @Valid @RequestBody OrderCancelRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(orderCancellationService.cancelOrder(orderId, request, currentUser));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(orderCancellationService.cancelOrder(orderId, request, resolveUser(currentUser)));
     }
 
     @PostMapping("/{order-id}/refund")
@@ -208,8 +191,8 @@ public class OrderController {
     public ResponseEntity<OrderDto> refundOrder(
             @PathVariable("order-id") Long orderId,
             @Valid @RequestBody OrderRefundRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(orderRefundService.refundOrder(orderId, request, currentUser));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(orderRefundService.refundOrder(orderId, request, resolveUser(currentUser)));
     }
 
     @PutMapping("/{order-id}/complete")
@@ -223,8 +206,8 @@ public class OrderController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<OrderDto> completeOrder(
             @PathVariable("order-id") Long orderId,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(orderCompletionService.completeOrder(orderId, currentUser));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(orderCompletionService.completeOrder(orderId, resolveUser(currentUser)));
     }
 
     @PutMapping("/{order-id}/name")
@@ -239,8 +222,8 @@ public class OrderController {
     public ResponseEntity<OrderDto> updateOrderName(
             @PathVariable("order-id") Long orderId,
             @Valid @RequestBody UpdateOrderNameRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(orderModificationService.updateOrderName(orderId, request.getName(), currentUser));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(orderModificationService.updateOrderName(orderId, request.getName(), resolveUser(currentUser)));
     }
 
     @PutMapping("/{order-id}/address")
@@ -255,9 +238,9 @@ public class OrderController {
     public ResponseEntity<OrderDto> updateOrderAddress(
             @PathVariable("order-id") Long orderId,
             @Valid @RequestBody UpdateOrderAddressRequest request,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
         return ResultResponses.ok(orderModificationService.updateOrderAddress(
-                orderId, request.getShippingAddressId(), request.getBillingAddressId(), currentUser));
+                orderId, request.getShippingAddressId(), request.getBillingAddressId(), resolveUser(currentUser)));
     }
 
     @PutMapping("/{order-id}/notes")
@@ -272,8 +255,8 @@ public class OrderController {
     public ResponseEntity<OrderDto> updateOrderNotes(
             @PathVariable("order-id") Long orderId,
             @Valid @RequestBody UpdateOrderNotesRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(orderModificationService.updateOrderNotes(orderId, request.getNotes(), currentUser));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(orderModificationService.updateOrderNotes(orderId, request.getNotes(), resolveUser(currentUser)));
     }
 
     @PutMapping("/{order-id}/ship")
@@ -288,8 +271,8 @@ public class OrderController {
     public ResponseEntity<OrderDto> shipOrder(
             @PathVariable("order-id") Long orderId,
             @Valid @RequestBody OrderShipRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(orderShippingService.shipOrder(orderId, request, currentUser));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(orderShippingService.shipOrder(orderId, request, resolveUser(currentUser)));
     }
 
     @PostMapping("/{order-number}/verify-meetup")
@@ -298,8 +281,8 @@ public class OrderController {
     public ResponseEntity<Void> verifyMeetup(
             @PathVariable("order-number") String orderNumber,
             @RequestParam String code,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(orderCompletionService.verifyMeetupCode(orderNumber, code, currentUser));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(orderMeetupService.verifyMeetupCode(orderNumber, code, resolveUser(currentUser)));
     }
 
     @PostMapping("/{order-number}/confirm-handover-completion")
@@ -307,21 +290,21 @@ public class OrderController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<OrderDto> confirmHandoverCompletion(
             @PathVariable("order-number") String orderNumber,
-            @RequestBody Map<String, Boolean> payload,
-            @AuthenticationPrincipal User currentUser) {
-        boolean confirmed = payload != null && payload.getOrDefault("confirmed", false);
-        return ResultResponses.ok(orderCompletionService.confirmHandoverCompletion(orderNumber, confirmed, currentUser));
+            @Valid @RequestBody(required = false) HandoverConfirmationRequest payload,
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        boolean confirmed = payload != null && payload.isConfirmed();
+        return ResultResponses.ok(orderCompletionService.confirmHandoverCompletion(orderNumber, confirmed, resolveUser(currentUser)));
     }
 
-    @GetMapping(value = "/{order-number}/qr-code", produces = org.springframework.http.MediaType.IMAGE_PNG_VALUE)
+    @GetMapping(value = "/{order-number}/qr-code", produces = MediaType.IMAGE_PNG_VALUE)
     @Operation(summary = "Get order meetup QR code", description = "Generates and returns order's meetup verification QR code as an image (PNG) locally using ZXing")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<byte[]> getOrderQrCode(
             @PathVariable("order-number") String orderNumber,
-            @AuthenticationPrincipal User currentUser) {
-        byte[] qrBytes = orderCompletionService.generateMeetupQrCode(orderNumber, currentUser);
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        byte[] qrBytes = orderMeetupService.generateMeetupQrCode(orderNumber, resolveUser(currentUser));
         return ResponseEntity.ok()
-                .header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "no-cache")
+                .header(HttpHeaders.CACHE_CONTROL, "no-cache")
                 .body(qrBytes);
     }
 
@@ -330,8 +313,12 @@ public class OrderController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<OrderDto> regenerateMeetupCode(
             @PathVariable("order-number") String orderNumber,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(orderCompletionService.regenerateMeetupCode(orderNumber, currentUser));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(orderMeetupService.regenerateMeetupCode(orderNumber, resolveUser(currentUser)));
+    }
+
+    private User resolveUser(AuthenticatedUser currentUser) {
+        return ResultResponses.unwrap(userService.findById(currentUser.id()));
     }
 
     // Unknown or "ALL" delivery methods mean no delivery filter (existing list behaviour).

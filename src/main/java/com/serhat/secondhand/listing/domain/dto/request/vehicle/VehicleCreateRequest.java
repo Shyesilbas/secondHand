@@ -3,9 +3,12 @@ package com.serhat.secondhand.listing.domain.dto.request.vehicle;
 import com.serhat.secondhand.listing.domain.entity.enums.common.Color;
 import com.serhat.secondhand.listing.domain.entity.enums.vehicle.*;
 import com.serhat.secondhand.listing.domain.dto.request.common.BaseListingCreateRequest;
+import com.serhat.secondhand.listing.domain.dto.request.common.ListingCreateRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
+import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 
 public record VehicleCreateRequest(
@@ -31,8 +34,8 @@ public record VehicleCreateRequest(
     FuelType fuelType,
     Boolean accidentHistory,
     String accidentDetails,
-    java.time.LocalDate inspectionValidUntil,
+    LocalDate inspectionValidUntil,
     Drivetrain drivetrain,
     BodyType bodyType,
-    java.util.Map<String, Object> attributes
-) {} 
+    Map<String, Object> attributes
+) implements ListingCreateRequest {} 

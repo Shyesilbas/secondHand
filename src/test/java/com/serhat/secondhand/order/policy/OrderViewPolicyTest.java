@@ -22,7 +22,7 @@ class OrderViewPolicyTest {
     private static final long SELLER_ID = 10L;
 
     private final OrderViewPolicy policy = new OrderViewPolicy(new OrderCancellationPolicy(), new OrderRefundPolicy(),
-            new OrderCompletionPolicy(), new OrderShippingPolicy());
+            new OrderCompletionPolicy(), new OrderShippingPolicy(), new OrderReviewPolicy());
 
     @Test
     void buyer_deliveredInsideRefundWindow_canRefundCompleteAndReview_withDeadlinesFromDeliveredAt() {

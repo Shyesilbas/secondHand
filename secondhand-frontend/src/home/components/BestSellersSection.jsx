@@ -6,7 +6,8 @@ import { useAuthState } from '../../auth/AuthContext.jsx';
 import ListingCard from '../../listing/components/ListingCard.jsx';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import HomeSection from './HomeSection.jsx';
-import { HOME_GRID_COLUMNS, HOME_GRID_GAP, HOME_GRID_SIZE } from './homeLayout.js';
+import { LISTING_GRID_GAP, LISTING_ROW_COLUMNS } from '../../listing/components/listingGridLayout.js';
+import { HOME_GRID_SIZE } from './homeLayout.js';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 import { MINUTE_MS } from '../../common/constants/time.js';
 
@@ -42,7 +43,7 @@ const BestSellersSection = () => {
     );
   } else {
     content = (
-      <div className={`grid ${HOME_GRID_GAP} ${HOME_GRID_COLUMNS}`}>
+      <div className={`grid ${LISTING_GRID_GAP} ${LISTING_ROW_COLUMNS}`}>
         {listings.map((listing) => (
           <ListingCard
             key={listing.id}

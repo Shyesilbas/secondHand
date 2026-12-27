@@ -1,58 +1,48 @@
-# Operasyon Runbook'u
+# Operasyon Rehberi
 
-Bu doküman çalışan sistemde sık görülen arıza durumları için adım adım müdahale prosedürlerini içerir. Mimari gerekçeler [redis-and-kafka-architecture.md](redis-and-kafka-architecture.md) ve [ADR'lerde](adr/README.md); ortam ve altyapı ayarları [ci-cd-and-deployment-guide.md](ci-cd-and-deployment-guide.md) içindedir. Buradaki SQL ve komutlar yerel Docker altyapısı (`secondhand_postgres_dev`, `secondhand_kafka_dev`) için yazılmıştır; prod'da kendi erişim yönteminizi kullanın.
+Çalışan sistemde bir şey ters gittiğinde izlenecek adımlar. Komutlar yerel Docker içindir; prod'da kendi erişiminizi kullanın.
 
 > [!WARNING]
-> Para akışındaki tablolara (`payment_outbox_events`, `order_outbox_events`, `escrow_outbox_events`, `escrows`, `ewallet`) elle `UPDATE` atmadan önce etkilenecek satırları `SELECT` ile görün ve bir yedek alın.
+> Outbox, `escrows` ve `ewallet` tabloları para tutar. Elle `UPDATE` atmadan önce satırları `SELECT` ile görün ve yedek alın.
 
----
+| Belirti | Bölüm |
+| :--- | :--- |
+| Ödeme alındı ama stok düşmedi ya da satıcıya para geçmedi | 1 |
+| Aynı mesaj için tekrar tekrar hata logu | 2 |
+| Ürün "stokta yok" görünüyor ama kimse almamış | 3 |
+| Uygulama açılmıyor | 4 |
+| Zamanlanmış bir iş çalışmıyor | 5 |
 
-## 1. Hızlı Teşhis
+**İzleme:** `/actuator/health` ve `/actuator/prometheus` ayrı porttadır: yerelde 8081, prod'da 9090 (`MANAGEMENT_SERVER_PORT`). Grafana ve Prometheus `./scripts/start_all.sh --monitoring` ile açılır. Alarm kuralları `monitoring/prometheus/alerts.yml` içindedir.
 
-| Belirti | Önce bakılacak | Bölüm |
-| :--- | :--- | :--- |
-| Ödeme tamamlandı ama stok düşmedi, satıcıya para gelmedi | Outbox tablosunda `PENDING` birikmesi veya `FAILED` kayıt | 2 |
-| Mesaj tüketilmiyor, tekrar tekrar hata logu | `*.DLT` topic'inde mesaj | 3 |
-| Ürün "stokta yok" ama kimse almamış, ya da aşırı satış | Redis ile PostgreSQL stok farkı | 4 |
-| Uygulama açılışta Flyway checksum hatası verip duruyor | Eski veritabanı, catch-up migration | 5 |
-| Prod'da uygulama başlamıyor, `IllegalStateException` | `ProdSecurityGuard` ihlali | 6 |
-| Zamanlanmış iş (kampanya, sipariş tamamlama) çalışmıyor | Scheduler ve kilit | 7 |
+## 1. Gönderilmemiş event (outbox)
 
-Health ve metrikler: ayrı yönetim portu `MANAGEMENT_SERVER_PORT` (`local` profilinde varsayılan `8081`, `prod` profilinde varsayılan `9090`) üzerinden `/actuator/health` ve `/actuator/prometheus` sunulur; `8080` üzerinde Prometheus ucu açılmaz. `docker-compose.yml` içinde Prometheus (`:9090`), Grafana (`:3000`, hazır `secondhand-overview` panosu) ve `redis-exporter` bulunur; bunlar varsayılan olarak kapalıdır, `./scripts/start_all.sh --monitoring` ya da `docker compose --profile monitoring up -d` ile açılır. Alarm kuralları `monitoring/prometheus/alerts.yml` altındadır.
+Ödeme ve sipariş event'leri önce bir tabloya yazılır, 5 saniyede bir Kafka'ya gönderilir. 10 başarısız denemeden sonra satır `FAILED` olur ve siz müdahale edene kadar kalır.
 
----
+| Tablo | Gecikirse ne olur |
+| :--- | :--- |
+| `payment_outbox_events` | Stok düşmez, ödeme bildirimi gitmez |
+| `escrow_outbox_events` | Satıcıya para geçmez |
+| `order_outbox_events` | Uygulama içinde etkisi yoktur, dış sistemler içindir |
 
-## 2. Outbox: Birikmiş veya `FAILED` Event
-
-Üç worker vardır: `PaymentOutboxWorker` (`payment.completed.v1`), `EscrowOutboxWorker` (`escrow.released.v1`), `OrderOutboxWorker` (`order.cancelled.v1`, `order.refunded.v1`). Her biri 5 sn aralıkla `PENDING` ve zamanı gelmiş (`next_attempt_at`) kayıtları işler. Başarısız denemede `attempt_count` artar, `last_error` yazılır ve gecikme uzar; `max_attempts` (varsayılan 10) dolunca kayıt `FAILED` olur. Geri çekilme (*backoff*) formülleri [redis-and-kafka-architecture.md](redis-and-kafka-architecture.md) içindedir.
-
-`FAILED` kayıtlar otomatik yeniden denenmez ve Housekeeping yalnızca `PROCESSED` kayıtları sildiği için `FAILED` satırlar sonsuza kadar kalır. Bunun için iki araç vardır:
-
-- **Metrik:** `OutboxMetrics` her outbox için `PENDING` ve `FAILED` satır sayısını `secondhand_outbox_events{outbox="payment|order|escrow", status="PENDING|FAILED"}` gauge'u olarak yayınlar. Önerilen alarm: `secondhand_outbox_events{status="FAILED"} > 0`. `PENDING` değerinin uzun süre yüksek kalması worker'ın ya da Kafka'nın takıldığını gösterir.
-- **Requeue endpoint'i:** `POST /api/v1/admin/outbox/{type}/{eventId}/requeue` (`type`: `payment`, `order`, `escrow`; yalnızca `ADMIN`). Yalnızca `FAILED` bir kaydı `PENDING` yapar, `attempt_count` sıfırlanır ve worker bir sonraki turda alır. Kayıt yoksa ya da `FAILED` değilse `409` ve `OUTBOX_EVENT_NOT_REQUEUEABLE` döner.
-
-### 2.1 Durumu gör
+**1. Nedenini bulun.** Diğer iki tablo için de aynıdır:
 ```sql
-SELECT status, count(*) FROM payment_outbox_events GROUP BY status;
-SELECT status, count(*) FROM escrow_outbox_events  GROUP BY status;
-SELECT status, count(*) FROM order_outbox_events   GROUP BY status;
-```
-
-### 2.2 `FAILED` kayıtların nedenini oku
-```sql
-SELECT id, event_type, attempt_count, last_error, created_at
+SELECT id, status, attempt_count, last_error, created_at
 FROM payment_outbox_events
-WHERE status = 'FAILED'
+WHERE status IN ('PENDING', 'FAILED')
 ORDER BY created_at;
 ```
 
-### 2.3 Nedeni gider, sonra yeniden kuyruğa al
-Önce `last_error` altındaki kök nedeni çözün (Kafka erişilemez, payload bozuk, ilişkili kayıt silinmiş). Neden giderilmeden kuyruğa almak aynı hatayı üretir. Sonra admin oturumuyla:
+Hepsi `PENDING` ise büyük olasılıkla Kafka kapalıdır: `docker logs --tail 100 secondhand_kafka_dev`. Uygulama logunda `Outbox event not sent` arayın.
+
+**2. Nedeni giderin**, yoksa aynı hata tekrar eder.
+
+**3. Yeniden gönderin.** Admin panelindeki outbox sayfasından ya da API ile (`PAYMENT`, `ORDER` veya `ESCROW`, büyük harfle):
 ```bash
 curl -X POST -b cookies.txt -H "X-XSRF-TOKEN: <csrf>" \
-  http://localhost:8080/api/v1/admin/outbox/payment/<event-id>/requeue
+  http://localhost:8080/api/v1/admin/outbox/PAYMENT/<event-id>/requeue
 ```
-Endpoint kullanılamıyorsa eşdeğer SQL (`escrow_outbox_events` ve `order_outbox_events` için de aynıdır; `payment_outbox_events` ek olarak `updated_at` yazar):
+Yalnızca `FAILED` satırlar gönderilebilir, diğerleri `409` döner. API kullanılamıyorsa:
 ```sql
 UPDATE payment_outbox_events
 SET status = 'PENDING', attempt_count = 0, next_attempt_at = now(), last_error = NULL
@@ -60,91 +50,74 @@ WHERE status = 'FAILED' AND id = '<event-id>';
 ```
 
 > [!IMPORTANT]
-> Yeniden gönderim güvenlidir çünkü consumer'lar `processed_kafka_events` ile mükerrer mesajı atlar. İstisna: ilgili anahtarın kaydı 3 günlük retention ile silinmişse ([ADR-0001](adr/0001-transactional-outbox-with-polling.md)) eski bir event ikinci kez işlenebilir. Çok eski bir `FAILED` kaydı kuyruğa almadan önce ilgili ödemenin/escrow'un güncel durumunu kontrol edin.
+> Aynı event iki kez giderse ikincisi atlanır, ama bu kayıt 3 gün tutulur. 3 günden eski bir event'i göndermeden önce ödemenin veya escrow'un işlenmediğinden emin olun.
 
-### 2.4 Hepsi `PENDING` ama hiçbiri işlenmiyor
-Kafka erişimini kontrol edin; worker, broker ack'ini `app.outbox.publish-timeout` (varsayılan 15 sn) kadar bekler ve zaman aşımı başarısız deneme sayılır. Loglarda `outbox processing failed` satırlarına bakın.
-```bash
-docker logs --tail 100 secondhand_kafka_dev
-```
+**Alarm önerisi:** `secondhand_outbox_events{status="FAILED"} > 0`. Ayrıntı: [Redis ve Kafka](redis-and-kafka-architecture.md).
 
----
+## 2. İşlenemeyen Kafka mesajı (DLT)
 
-## 3. Kafka: Dead Letter Topic'leri
+Bir mesaj 1 saniye arayla 2 kez daha denenir, sonra `<topic>.DLT` topic'ine taşınır. Bu, `payment.completed.v1`, `escrow.released.v1` ve `mail.dispatch.v1` için geçerlidir. Mesajın header'ında asıl hata yazar:
 
-Consumer hata verirse `DefaultErrorHandler` mesajı 1 sn arayla 2 kez daha dener, sonra `<topic>.DLT` topic'ine yollar. DLT yalnızca tüketilen üç topic için tanımlıdır: `payment.completed.v1`, `escrow.released.v1`, `mail.dispatch.v1`. Tüketici grupları: `payment-completed-consumers`, `inventory-sync-consumers`, `escrow-released-consumers`, `mail-dispatch-consumers`.
-
-`order.cancelled.v1` ve `order.refunded.v1` outbox worker'ı tarafından dış tüketiciler için yayınlanır, kodda listener'ları yoktur. `payment.failed.v1` ve `payment.refunded.v1` için `KafkaConfig` içinde yalnızca topic tanımı vardır; kodda ne publish eden ne listener olan vardır.
-
-### 3.1 DLT'de mesaj var mı
 ```bash
 docker exec secondhand_kafka_dev /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic escrow.released.v1.DLT \
-  --from-beginning --timeout-ms 5000
+  --from-beginning --timeout-ms 5000 --property print.headers=true
 ```
-Mesajın başlıkları (header) özgün hatayı taşır. Kök nedeni (örneğin `PaymentErrorCodes.ESCROW_RELEASE_EVENT_INVALID` ile bozuk event) bulun.
 
-### 3.2 Yeniden işleme
-DLT'den otomatik geri okuma yoktur. Kaynak kaydı hâlâ outbox'ta ise 2.3'teki gibi `PENDING` yapıp yeniden yayınlatın; consumer yalnızca nedeni giderildiyse başarılı olur. Kaynak kayıt temizlenmişse mesajı DLT'den alıp aslî topic'e elle yayınlamanız gerekir ve bu işlem öncesinde idempotency anahtarını (`escrow:release:{escrowId}` gibi) `processed_kafka_events` içinde kontrol etmelisiniz.
+Mesajlar kendiliğinden geri dönmez. Nedeni giderdikten sonra:
 
----
+- **Outbox satırı duruyorsa** satırı yukarıdaki SQL ile `PENDING` yapın. Bu satırlar `PROCESSED` olduğu için API kabul etmez; koşuldaki durumu `PROCESSED` yazın.
+- **Satır silinmişse** (3 günden eski) mesajı asıl topic'e elle gönderin. Önce `processed_kafka_events` tablosunda anahtarına bakın (ör. `escrow:release:{escrowId}`); kayıt varsa zaten işlenmiştir.
 
-## 4. Stok: Redis ve PostgreSQL Farkı
+`order.cancelled.v1` ve `order.refunded.v1` uygulama içinde dinlenmez. `payment.failed.v1` ve `payment.refunded.v1` ise tanımlıdır ama kullanılmaz.
 
-Satılabilir stok Redis'te, kalıcı stok PostgreSQL'dedir ([ADR-0002](adr/0002-redis-lua-stock-reservation.md)). Kısa süreli fark normaldir; `StockReservationReconciliationScheduler` açıklanamayan farkı varsayılan 5 dakikada bir (`app.inventory.reconciliation.interval`) düzeltir ve loglarda `[STOCK RECONCILIATION]` önekiyle yazar.
+## 3. Redis ile PostgreSQL stoğu farklı
 
-1. Önce loglarda `[STOCK RECONCILIATION]` satırlarına bakın; scheduler çalışıyor mu ve ilgili ilanı atlıyor mu (ör. "non-numeric hold; skipped").
-2. Bir ilan için anahtarları görün (`{listingId}` yerine gerçek UUID):
-```bash
-docker exec secondhand_redis_dev redis-cli GET "v4:inventory:stock:{listingId}"
-docker exec secondhand_redis_dev redis-cli KEYS "v4:inventory:*:{listingId}*"
-```
-3. PostgreSQL tarafı:
-```sql
-SELECT listing_id, available_quantity FROM inventory WHERE listing_id = '<listing-id>';
-```
-4. Anahtar semantiği ve düzeltme mantığı [stock-reservation-and-reconciliation.md](stock-reservation-and-reconciliation.md) içindedir. Scheduler farkı kapatmıyorsa Redis anahtarını elle yazmak yerine önce neden açıklanamadığını inceleyin ve bulguyu bir bug olarak kaydedin.
+Kısa süreli fark normaldir; bir görev 5 dakikada bir düzeltir. Sürüyorsa:
 
-> [!NOTE]
-> `KEYS` komutu yerel ortam içindir. Prod'da büyük keyspace'te `SCAN` kullanın.
+1. Logda `[STOCK RECONCILIATION]` arayın: görev çalışıyor mu, ilanı atlıyor mu?
+2. İki tarafı karşılaştırın:
+   ```bash
+   docker exec secondhand_redis_dev redis-cli KEYS "v4:inventory:*:<listing-id>*"
+   docker exec secondhand_redis_dev redis-cli GET "v4:inventory:stock:<listing-id>"
+   ```
+   ```sql
+   SELECT listing_id, available_quantity FROM inventory WHERE listing_id = '<listing-id>';
+   ```
+3. Redis değerini elle değiştirmeyin; nedenini bulup hata olarak kaydedin ([stok nasıl çalışır](stock-reservation-and-reconciliation.md)).
 
----
+Prod'da `KEYS` yerine `SCAN` kullanın.
 
-## 5. Flyway Checksum Hatası
+## 4. Uygulama açılmıyor
 
-Belirti: eski bir veritabanında ilk açılış checksum hatasıyla durur. Neden ve tek seferlik onarım komutu [database-migration-and-seeding-guide.md](database-migration-and-seeding-guide.md) içindedir ([ADR-0006](adr/0006-immutable-flyway-migrations.md)). Yeni kurulumda bu hata beklenmez; alıyorsanız uygulanmış bir migration dosyasının düzenlenmiş olup olmadığını `git log -- src/main/resources/db/migration` ile kontrol edin.
+- **Flyway checksum hatası:** eski veritabanında [tek seferlik onarım](database-migration-and-seeding-guide.md#eski-veritabanında-checksum-hatası) gerekir. Yeni veritabanında çıkıyorsa biri eski bir migration'ı değiştirmiştir: `git log -- src/main/resources/db/migration`.
+- **Prod'da `IllegalStateException`:** `ProdSecurityGuard` eksik güvenlik ayarlarını mesajda sayar. Liste: [ci-cd-and-deployment-guide.md](ci-cd-and-deployment-guide.md), bölüm 3.
+- **Açılıyor ama admin paneline girilemiyor:** prod'da hazır admin hesabı yoktur. `ADMIN_BOOTSTRAP_EMAIL` ve `ADMIN_BOOTSTRAP_PASSWORD` tanımlayıp yeniden başlatın. Hesap yalnızca `admins` tablosu boşken açılır.
 
----
+## 5. Zamanlanmış işler
 
-## 6. Prod Başlangıç Hatası
+Bir iş aynı anda tek sunucuda çalışır. Çalışmıyor görünüyorsa kilidi başka bir sunucu tutuyor olabilir; süre dolunca devam eder.
 
-`ProdSecurityGuard` tüm ihlalleri toplayıp tek `IllegalStateException` ile uygulamayı durdurur. Mesajdaki maddeleri gidermek için [ci-cd-and-deployment-guide.md](ci-cd-and-deployment-guide.md) 3. bölümündeki listeye bakın (JWT anahtarı, `RATE_LIMIT_ENABLED`, Actuator exposure, `COOKIE_SECURE`, CORS origin'leri, `REDIS_PASSWORD`).
-
-Uygulama açılıyor ama admin paneline girilemiyorsa: prod'da ilk admin için varsayılan parola yoktur. `ADMIN_BOOTSTRAP_EMAIL` ve `ADMIN_BOOTSTRAP_PASSWORD` verilmediyse `AdminBootstrapRunner` uyarı loglar ve hesap açmaz. İkisini tanımlayıp yeniden başlatın; `admins` tablosu boşsa hesap oluşturulur.
-
----
-
-## 7. Zamanlanmış İşler
-
-Dağıtık çalışmada çift tetiklenmeyi ShedLock engeller (`@SchedulerLock`). Outbox worker'ları ShedLock kullanmaz; satırları `SKIP LOCKED` ile aldıkları için instance'lar aynı event'i paylaşmaz. Başlıca işler:
-
-| Scheduler | Görev | Aralık |
+| Sınıf | Ne yapar | Ne zaman |
 | :--- | :--- | :--- |
-| `OutboxHousekeepingScheduler` | `PROCESSED` outbox ve `processed_kafka_events` temizliği | Her gece 03:00 (`app.outbox.cleanup.cron`), retention 3 gün |
-| `StockReservationReconciliationScheduler` | Redis/PostgreSQL stok farkı | 5 dk (`app.inventory.reconciliation.interval`) |
-| `OrderCompletionScheduler` | Sipariş otomatik durum ve tamamlama | `OrderBusinessConstants.STATUS_UPDATE_INTERVAL_MINUTES` |
-| Outbox worker'ları | Kafka'ya yayın | 5 sn (`app.outbox.poll-delay`) |
-| `TokenCleanupScheduler` | Süresi dolan token'lar | 5 dk (`app.auth.token-cleanup-interval`) |
-| `UserSanctionExpiryScheduler` | Biten yaptırımlar | 1 dk (`app.moderation.sanction-expiry-interval`) |
-| `ComplaintReviewWorker` | Aura şikayet incelemesi (kendi Redis kilidi) | Saat başı (`app.moderation.worker.cron`) |
-| `EmailPurgeScheduler` | Eski uygulama içi mailler | Günlük (`app.email.history.purge-cron`) |
-| `MembershipScheduler` | Premium yenileme veya FREE'ye düşürme | `app.membership.renewal-cron` |
+| `OrderCompletionScheduler` | Siparişleri ilerletir, tamamlar, süresi geçenleri iptal eder | 5 dk |
+| `StockReservationReconciliationScheduler` | Stok farkını düzeltir | 5 dk (`app.inventory.reconciliation.interval`) |
+| `OutboxWorker` (3 tablo) | Event'leri Kafka'ya gönderir | 5 sn (`app.outbox.poll-delay`) |
+| `OutboxHousekeepingScheduler` | 3 günden eski gönderilmiş event'leri siler | Her gece 03:00 (`app.outbox.cleanup.cron`) |
+| `TokenCleanupScheduler` | Süresi dolan oturumları temizler | 5 dk (`app.auth.token-cleanup-interval`) |
+| `UserSanctionExpiryScheduler` | Süresi biten yaptırımları kaldırır | 1 dk (`app.moderation.sanction-expiry-interval`) |
+| `ComplaintReviewWorker` | Şikayetleri Aura'ya inceletir | Saat başı (`app.moderation.worker.cron`) |
+| `EmailPurgeScheduler` | Eski uygulama içi e-postaları siler | Günlük (`app.email.history.purge-cron`) |
+| `MembershipScheduler` | Premium üyeliği yeniler ya da bitirir | Günlük (`app.membership.renewal-cron`) |
 
-Bir iş çalışmıyorsa: loglarda başlangıç satırını arayın, uygulamanın birden fazla instance'ta çalışıp kilidi başka instance'ın tutup tutmadığını kontrol edin ve `lockAtMostFor` süresi dolana kadar bekleyin.
+## 6. Ücretler ve komisyon duyurusu
 
-## 8. Komisyon Duyurusu ve Platform Ücretleri
+| Ayar | Varsayılan | Anlamı |
+| :--- | :--- | :--- |
+| `COMMISSION_EFFECTIVE_FROM` | 2026-11-22 | Komisyonun başladığı tarih |
+| `SHIPPING_FEE` | 49,90 | Kargo ücreti |
+| `FREE_SHIPPING_THRESHOLD` | 1000 | Bu tutardan itibaren kargoyu satıcı öder; 0 kapatır |
+| `SYSTEM_ACCOUNT_EMAIL` | system@secondhand.internal | Platform hesabı |
 
-- **Ayarlar** (`PlatformFeeConfig`, `app.platform`): `COMMISSION_EFFECTIVE_FROM` (komisyonun geçerli olduğu tarih, varsayılan 2026-11-22), `SHIPPING_FEE` (varsayılan 49,90), `FREE_SHIPPING_THRESHOLD` (varsayılan 1000; bu tutarın üzerindeki satıcı siparişlerinde kargoyu satıcı öder, 0 özelliği kapatır), `SYSTEM_ACCOUNT_EMAIL`.
-- **Duyuru:** ADMIN oturumuyla `POST /api/v1/admin/announcements/commission` bir kez çağrılır, yanıt `{queued}` kuyruğa alınan kullanıcı sayısıdır. Aynı konuyu almış kullanıcılar atlanır; mail kaydı asenkron yazıldığı için art arda hızlı çağrı çift gönderebilir, tekrar çağırmadan önce kuyruğun işlenmesini bekleyin.
-- **Sistem hesabı:** bakiyesi negatife düşebilir (platform kupon payı komisyondan önce çıkar); bakiyeyi `e_wallets` üzerinden sistem kullanıcısı için izleyin.
-- **V62:** sistem kullanıcısı, komisyon kolonları ve kargo kolonlarını ekler; eski bir veritabanında uygulama yeniden başlatılınca uygulanır.
+- **Komisyon duyurusu:** admin oturumuyla `POST /api/v1/admin/announcements/commission` bir kez çağrılır ve kaç kişiye gideceğini döner. Daha önce alanlar atlanır. Tekrar çağıracaksanız öncekinin bitmesini bekleyin, yoksa çift gidebilir.
+- **Platform hesabı eksiye düşebilir.** Kupon payı komisyondan önce ödenir. Bakiyeyi `ewallet` tablosundan izleyin.

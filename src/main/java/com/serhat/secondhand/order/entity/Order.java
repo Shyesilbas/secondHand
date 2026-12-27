@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.hibernate.annotations.BatchSize;
 
 
 @Getter @Setter
@@ -31,7 +32,6 @@ import java.util.UUID;
 @Builder
 @Table(name = "orders",
     indexes = {
-        @Index(name = "idx_orders_status", columnList = "status"),
         @Index(name = "idx_orders_status_created", columnList = "status, created_at"),
         @Index(name = "idx_orders_status_updated", columnList = "status, updated_at"),
         @Index(name = "idx_orders_user_created", columnList = "user_id, created_at"),
@@ -39,7 +39,6 @@ import java.util.UUID;
     })
 @EntityListeners(AuditingEntityListener.class)
 public class Order {
-    private static final java.security.SecureRandom VERIFICATION_CODE_RANDOM = new java.security.SecureRandom();
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -177,27 +176,11 @@ public class Order {
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
-    @org.hibernate.annotations.BatchSize(size = 20)
+    @BatchSize(size = 20)
     private List<OrderItem> orderItems = new ArrayList<>();
 
     @OneToOne(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private Shipping shipping;
-
-    public Order(String orderNumber, User user, Address shippingAddress, Address billingAddress, 
-                 BigDecimal totalAmount, Currency currency, String notes, String name) {
-        this.orderNumber = orderNumber;
-        this.user = user;
-        this.shippingAddress = shippingAddress;
-        this.billingAddress = billingAddress;
-        this.totalAmount = totalAmount;
-        this.currency = currency != null ? currency : Currency.TRY;
-        this.notes = notes;
-        this.name = name;
-        this.status = OrderStatus.PENDING;
-        this.paymentStatus = PaymentStatus.PENDING;
-        this.externalId = UUID.randomUUID();
-        this.orderItems = new ArrayList<>();
-    }
 
     public void addItem(OrderItem item) {
         if (this.orderItems == null) {
@@ -208,7 +191,7 @@ public class Order {
         calculateTotals();
     }
 
-    public void calculateTotals() {
+    private void calculateTotals() {
         BigDecimal subtotalBeforeCoupon = orderItems.stream()
                 .map(OrderItem::getTotalPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -220,20 +203,6 @@ public class Order {
         BigDecimal totalDisc = couponAmt;
         if (campaignDiscount != null) totalDisc = totalDisc.add(campaignDiscount);
         this.discountTotal = totalDisc;
-    }
-
-    public void confirm() {
-        if (this.status != OrderStatus.PENDING) {
-            throw new IllegalStateException("Only pending orders can be confirmed");
-        }
-        this.status = OrderStatus.CONFIRMED;
-    }
-
-    public void cancel() {
-        if (!this.status.isCancellable()) {
-            throw new IllegalStateException("Order in status " + this.status + " cannot be cancelled");
-        }
-        this.status = OrderStatus.CANCELLED;
     }
 
     public void updateAddress(Address shippingAddress, Address billingAddress) {
@@ -249,19 +218,6 @@ public class Order {
             throw new IllegalStateException("Order is not modifiable in status " + this.status);
         }
         this.notes = notes;
-    }
-
-    /**
-     * True once the buyer holds the goods. Review creation ({@code ReviewValidator}) and the
-     * {@code REVIEW} order action both read this rule.
-     */
-    public boolean isFulfilledForReview() {
-        if (this.deliveryMethod == DeliveryMethod.SAFE_MEETUP) {
-            return this.status == OrderStatus.HANDOVER_CONFIRMED || this.status == OrderStatus.COMPLETED;
-        }
-        ShippingStatus shippingStatus = this.shipping != null ? this.shipping.getStatus() : null;
-        return shippingStatus != null
-                && (shippingStatus == ShippingStatus.DELIVERED || this.status == OrderStatus.COMPLETED);
     }
 
     public void markAsProcessing() {
@@ -320,32 +276,6 @@ public class Order {
             this.paymentStatus = PaymentStatus.REFUNDED;
         } else {
             this.paymentStatus = PaymentStatus.PARTIALLY_REFUNDED;
-        }
-    }
-
-    public void generateVerificationCode() {
-        String raw = String.format("%06d", VERIFICATION_CODE_RANDOM.nextInt(1000000));
-        this.meetupVerificationCode = raw;
-        this.meetupVerificationCodeHash = hashSha256(raw);
-        this.verificationAttempts = 0;
-        this.verificationLockedUntil = null;
-        this.meetupVerificationCodeGeneratedAt = LocalDateTime.now();
-    }
-
-    public static String hashSha256(String raw) {
-        if (raw == null) return null;
-        try {
-            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(raw.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder hexString = new StringBuilder();
-            for (byte b : hash) {
-                String hex = Integer.toHexString(0xff & b);
-                if (hex.length() == 1) hexString.append('0');
-                hexString.append(hex);
-            }
-            return hexString.toString();
-        } catch (java.security.NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 algorithm not available", e);
         }
     }
 }

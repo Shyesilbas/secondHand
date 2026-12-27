@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
@@ -36,10 +37,6 @@ public class NotificationTemplateCatalog {
                 )));
     }
 
-    public NotificationRequest orderCreated(Long userId, Long orderId, String orderNumber) {
-        return orderCreated(userId, orderId, orderNumber, null, null, null, null, null);
-    }
-
     public NotificationRequest orderCreated(Long userId, Long orderId, String orderNumber,
                                             UUID listingId, String listingTitle, Integer itemCount,
                                             String totalAmount, String currency) {
@@ -58,10 +55,6 @@ public class NotificationTemplateCatalog {
                 "Your order #" + safe(orderNumber) + " was placed successfully.",
                 "/profile/orders",
                 toJson(payload));
-    }
-
-    public NotificationRequest orderReceived(Long sellerId, Long orderId, String orderNumber, UUID listingId, String listingTitle) {
-        return orderReceived(sellerId, orderId, orderNumber, listingId, listingTitle, null, null, null);
     }
 
     public NotificationRequest orderReceived(Long sellerId, Long orderId, String orderNumber,
@@ -86,10 +79,6 @@ public class NotificationTemplateCatalog {
                 toJson(payload));
     }
 
-    public NotificationRequest orderCancelled(Long userId, Long orderId, String orderNumber) {
-        return orderCancelled(userId, orderId, orderNumber, null, null, null);
-    }
-
     public NotificationRequest orderCancelled(Long userId, Long orderId, String orderNumber,
                                               UUID listingId, String listingTitle, Integer itemCount) {
         Map<String, String> payload = new LinkedHashMap<>();
@@ -105,10 +94,6 @@ public class NotificationTemplateCatalog {
                 "Order #" + safe(orderNumber) + " was cancelled.",
                 "/profile/orders",
                 toJson(payload));
-    }
-
-    public NotificationRequest orderStatusChanged(Long userId, Long orderId, String orderNumber, String oldStatus, String newStatus) {
-        return orderStatusChanged(userId, orderId, orderNumber, oldStatus, newStatus, null, null, null);
     }
 
     public NotificationRequest orderStatusChanged(Long userId, Long orderId, String orderNumber,
@@ -132,10 +117,6 @@ public class NotificationTemplateCatalog {
                 toJson(payload));
     }
 
-    public NotificationRequest offerReceived(Long userId, UUID offerId, UUID listingId, String listingTitle) {
-        return offerReceived(userId, offerId, listingId, listingTitle, null, null);
-    }
-
     public NotificationRequest offerReceived(Long userId, UUID offerId, UUID listingId, String listingTitle, String offerAmount, Integer quantity) {
         String listingText = listingTitle == null || listingTitle.isBlank() ? "a listing" : ("“" + listingTitle + "”");
         return NotificationRequest.of(
@@ -145,10 +126,6 @@ public class NotificationTemplateCatalog {
                 "You received a new offer for " + listingText + ".",
                 "/offers",
                 toJson(offerPayload(offerId, listingId, listingTitle, offerAmount, quantity)));
-    }
-
-    public NotificationRequest offerCountered(Long userId, UUID offerId, UUID listingId, String listingTitle) {
-        return offerCountered(userId, offerId, listingId, listingTitle, null, null);
     }
 
     public NotificationRequest offerCountered(Long userId, UUID offerId, UUID listingId, String listingTitle, String offerAmount, Integer quantity) {
@@ -162,10 +139,6 @@ public class NotificationTemplateCatalog {
                 toJson(offerPayload(offerId, listingId, listingTitle, offerAmount, quantity)));
     }
 
-    public NotificationRequest offerAccepted(Long userId, UUID offerId, UUID listingId, String listingTitle) {
-        return offerAccepted(userId, offerId, listingId, listingTitle, null, null);
-    }
-
     public NotificationRequest offerAccepted(Long userId, UUID offerId, UUID listingId, String listingTitle, String offerAmount, Integer quantity) {
         String listingText = listingTitle == null || listingTitle.isBlank() ? "a listing" : ("“" + listingTitle + "”");
         return NotificationRequest.of(
@@ -177,10 +150,6 @@ public class NotificationTemplateCatalog {
                 toJson(offerPayload(offerId, listingId, listingTitle, offerAmount, quantity)));
     }
 
-    public NotificationRequest offerRejected(Long userId, UUID offerId, UUID listingId, String listingTitle) {
-        return offerRejected(userId, offerId, listingId, listingTitle, null, null);
-    }
-
     public NotificationRequest offerRejected(Long userId, UUID offerId, UUID listingId, String listingTitle, String offerAmount, Integer quantity) {
         String listingText = listingTitle == null || listingTitle.isBlank() ? "a listing" : ("“" + listingTitle + "”");
         return NotificationRequest.of(
@@ -190,10 +159,6 @@ public class NotificationTemplateCatalog {
                 "Your offer for " + listingText + " was rejected.",
                 "/offers",
                 toJson(offerPayload(offerId, listingId, listingTitle, offerAmount, quantity)));
-    }
-
-    public NotificationRequest offerExpired(Long userId, UUID offerId, UUID listingId, String listingTitle, boolean buyerSide) {
-        return offerExpired(userId, offerId, listingId, listingTitle, buyerSide, null, null);
     }
 
     public NotificationRequest offerExpired(Long userId, UUID offerId, UUID listingId, String listingTitle, boolean buyerSide, String offerAmount, Integer quantity) {
@@ -239,10 +204,6 @@ public class NotificationTemplateCatalog {
                 "The price dropped for " + listingText + priceText + ".",
                 "/listings/" + safeUuid(listingId),
                 toJson(payload));
-    }
-
-    public NotificationRequest listingNewFromFollowed(Long userId, UUID listingId, Long sellerId, String listingTitle) {
-        return listingNewFromFollowed(userId, listingId, sellerId, listingTitle, null, null, null);
     }
 
     public NotificationRequest listingNewFromFollowed(Long userId, UUID listingId, Long sellerId, String listingTitle,
@@ -322,10 +283,6 @@ public class NotificationTemplateCatalog {
                 )));
     }
 
-    public NotificationRequest paymentSucceeded(Long userId, String amountText, String currency, String listingTitle, String transactionTypeLabel) {
-        return paymentSucceeded(userId, amountText, currency, listingTitle, transactionTypeLabel, null, null);
-    }
-
     public NotificationRequest paymentSucceeded(Long userId, String amountText, String currency, String listingTitle,
                                                 String transactionTypeLabel, String transactionTypeCode, UUID listingId) {
         String title = "Payment received";
@@ -351,14 +308,10 @@ public class NotificationTemplateCatalog {
                 userId,
                 NotificationType.PAYMENT_SUCCESS,
                 "Premium Üyelik Aktif",
-                "Tebrikler! Premium üyeliğiniz başarıyla aktif edildi. Premium avantajlarınızın tadını çıkarın.",
+                "Premium üyeliğin başladı. Avantajlarını hemen kullanabilirsin.",
                 "/profile",
                 paymentSucceeded(userId, amountText, currency, null, transactionTypeLabel,
                         PaymentTransactionType.MEMBERSHIP_PAYMENT.name(), null).getMetadata());
-    }
-
-    public NotificationRequest orderCompleted(Long buyerId, Long orderId, String orderNumber) {
-        return orderCompleted(buyerId, orderId, orderNumber, null, null, null, null, null);
     }
 
     public NotificationRequest orderCompleted(Long buyerId, Long orderId, String orderNumber,
@@ -381,10 +334,6 @@ public class NotificationTemplateCatalog {
                 toJson(payload));
     }
 
-    public NotificationRequest orderRefunded(Long buyerId, Long orderId, String orderNumber) {
-        return orderRefunded(buyerId, orderId, orderNumber, null, null, null, null, null);
-    }
-
     public NotificationRequest orderRefunded(Long buyerId, Long orderId, String orderNumber,
                                              UUID listingId, String listingTitle, Integer itemCount,
                                              String totalAmount, String currency) {
@@ -403,11 +352,6 @@ public class NotificationTemplateCatalog {
                 "Order #" + safe(orderNumber) + " has been refunded.",
                 "/profile/orders",
                 toJson(payload));
-    }
-
-    /** The system cancelled an order its seller did not ship in time; the buyer is refunded. */
-    public NotificationRequest orderCancelledShipDeadline(Long userId, Long orderId, String orderNumber, int deadlineHours, boolean sellerSide) {
-        return orderCancelledShipDeadline(userId, orderId, orderNumber, deadlineHours, sellerSide, null, null, null);
     }
 
     public NotificationRequest orderCancelledShipDeadline(Long userId, Long orderId, String orderNumber,
@@ -481,10 +425,6 @@ public class NotificationTemplateCatalog {
                 toJson(payload));
     }
 
-    public NotificationRequest orderCancelledCounterparty(Long userId, Long orderId, String orderNumber) {
-        return orderCancelledCounterparty(userId, orderId, orderNumber, null, null, null);
-    }
-
     public NotificationRequest orderCancelledCounterparty(Long userId, Long orderId, String orderNumber,
                                                           UUID listingId, String listingTitle, Integer itemCount) {
         Map<String, String> payload = new LinkedHashMap<>();
@@ -527,7 +467,7 @@ public class NotificationTemplateCatalog {
 
     /** A moderation penalty applied to {@code userId}; {@code bannedUntil} only for a temporary ban. */
     public NotificationRequest moderationSanction(Long userId, String complaintId, String penaltyAction,
-                                                  java.time.LocalDateTime bannedUntil, boolean badFaithReport) {
+                                                  LocalDateTime bannedUntil, boolean badFaithReport) {
         Map<String, String> payload = new LinkedHashMap<>();
         payload.put(NotificationMetadataKeys.COMPLAINT_ID, safe(complaintId));
         payload.put(NotificationMetadataKeys.PENALTY_ACTION, safe(penaltyAction));
@@ -562,7 +502,7 @@ public class NotificationTemplateCatalog {
 
     /** {@code change} is a {@code UserSanctionChangedEvent.Change} name: APPLIED, UPDATED, LIFTED or EXPIRED. */
     public NotificationRequest accountSanction(Long userId, UUID sanctionId, String sanctionNo, String change,
-                                               java.time.LocalDateTime endsAt) {
+                                               LocalDateTime endsAt) {
         Map<String, String> payload = new LinkedHashMap<>();
         payload.put(NotificationMetadataKeys.SANCTION_ID, safeUuid(sanctionId));
         payload.put(NotificationMetadataKeys.SANCTION_NO, safe(sanctionNo));

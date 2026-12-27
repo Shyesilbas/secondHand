@@ -20,5 +20,11 @@ public class BusinessException extends RuntimeException {
         this.httpStatus = errorCodeEnum.getHttpStatus();
         this.errorCode = errorCodeEnum.getCode();
     }
+
+    public BusinessException(ErrorCode errorCodeEnum, Throwable cause) {
+        super(errorCodeEnum.getMessage(), cause);
+        this.httpStatus = errorCodeEnum.getHttpStatus();
+        this.errorCode = errorCodeEnum.getCode();
+    }
 }
 

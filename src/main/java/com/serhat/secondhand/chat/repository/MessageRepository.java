@@ -1,43 +1,47 @@
 package com.serhat.secondhand.chat.repository;
 
 import com.serhat.secondhand.chat.entity.Message;
+import com.serhat.secondhand.chat.repository.projection.RoomUnreadCount;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Repository
 public interface MessageRepository extends JpaRepository<Message, Long> {
     
-    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"sender", "recipient"})
+    @EntityGraph(attributePaths = {"sender", "recipient"})
     Page<Message> findByChatRoomIdOrderByCreatedAtDesc(Long chatRoomId, Pageable pageable);
 
-    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"sender", "recipient"})
-    Page<Message> findByChatRoomIdAndCreatedAtAfterOrderByCreatedAtDesc(Long chatRoomId, java.time.LocalDateTime after,
+    @EntityGraph(attributePaths = {"sender", "recipient"})
+    Page<Message> findByChatRoomIdAndCreatedAtAfterOrderByCreatedAtDesc(Long chatRoomId, LocalDateTime after,
                                                                        Pageable pageable);
         @Modifying
     @Query("UPDATE Message m SET m.isRead = true WHERE m.chatRoomId = :chatRoomId AND m.recipient.id = :userId AND m.isRead = false")
     void markMessagesAsRead(@Param("chatRoomId") Long chatRoomId, @Param("userId") Long userId);
     
     /** Room preview source: the newest message the sender has not deleted (LIMIT 1, no full room load). */
-    java.util.Optional<Message> findFirstByChatRoomIdAndDeletedBySenderAtIsNullOrderByCreatedAtDesc(Long chatRoomId);
+    Optional<Message> findFirstByChatRoomIdAndDeletedBySenderAtIsNullOrderByCreatedAtDesc(Long chatRoomId);
 
     @Query("""
-select m.chatRoomId, count(m)
+select new com.serhat.secondhand.chat.repository.projection.RoomUnreadCount(m.chatRoomId, count(m))
 from Message m
 where m.chatRoomId in :roomIds
 and m.recipient.id = :userId
 and m.isRead = false
 group by m.chatRoomId
 """)
-    List<Object[]> countUnreadMessagesByRoomIdsAndUserIdRaw(
+    List<RoomUnreadCount> countUnreadMessagesByRoomIdsAndUserIdRaw(
             @Param("roomIds") List<Long> roomIds,
             @Param("userId") Long userId
     );
@@ -49,16 +53,10 @@ group by m.chatRoomId
         return countUnreadMessagesByRoomIdsAndUserIdRaw(roomIds, userId)
                 .stream()
                 .collect(Collectors.toMap(
-                        r -> (Long) r[0],
-                        r -> (Long) r[1]
+                        RoomUnreadCount::chatRoomId,
+                        RoomUnreadCount::unreadCount
                 ));
     }
-
-    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"sender", "recipient"})
-    Page<Message> findByChatRoomIdInOrderByCreatedAtDesc(
-            List<Long> chatRoomIds,
-            Pageable pageable
-    );
 
     @Query("""
 select count(m)

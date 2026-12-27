@@ -1,7 +1,7 @@
 package com.serhat.secondhand.order.application;
 
-import com.serhat.secondhand.escrow.application.EscrowService;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.order.application.port.OrderEscrowPort;
+import com.serhat.secondhand.user.application.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,8 +12,8 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class OrderEscrowQueryService {
 
-    private final EscrowService escrowService;
-    private final IUserService userService;
+    private final OrderEscrowPort orderEscrowPort;
+    private final UserService userService;
 
     @Transactional(readOnly = true)
     public BigDecimal getPendingEscrowAmount(Long sellerId) {
@@ -21,6 +21,6 @@ public class OrderEscrowQueryService {
         if (sellerResult.isError()) {
             return BigDecimal.ZERO;
         }
-        return escrowService.getPendingEscrowAmount(sellerResult.getData());
+        return orderEscrowPort.getPendingEscrowAmount(sellerResult.getData());
     }
 }

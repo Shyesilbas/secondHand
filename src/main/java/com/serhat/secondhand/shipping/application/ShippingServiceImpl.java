@@ -17,6 +17,7 @@ import com.serhat.secondhand.user.domain.entity.User;
 
 import java.util.List;
 import java.util.Optional;
+import com.serhat.secondhand.user.domain.entity.Address;
 
 @Slf4j
 @Service
@@ -45,7 +46,7 @@ public class ShippingServiceImpl implements ShippingService {
                     String senderName = seller.getName() + " " + seller.getSurname();
                     String senderPhone = seller.getPhoneNumber();
                     String senderAddressLine = seller.getAddresses().stream()
-                            .filter(com.serhat.secondhand.user.domain.entity.Address::isMainAddress)
+                            .filter(Address::isMainAddress)
                             .findFirst()
                             .map(a -> a.getAddressLine() + ", " + a.getCity())
                             .orElse("Adres Belirtilmemiş");

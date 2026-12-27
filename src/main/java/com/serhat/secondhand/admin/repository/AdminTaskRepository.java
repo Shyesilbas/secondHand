@@ -2,7 +2,10 @@ package com.serhat.secondhand.admin.repository;
 
 import com.serhat.secondhand.admin.entity.AdminAccount;
 import com.serhat.secondhand.admin.entity.AdminTask;
+import com.serhat.secondhand.admin.entity.AdminTaskPriority;
 import com.serhat.secondhand.admin.entity.AdminTaskStatus;
+import com.serhat.secondhand.admin.repository.projection.AdminActiveLoad;
+import com.serhat.secondhand.admin.repository.projection.AdminTaskMetricsProjection;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -29,7 +32,7 @@ public interface AdminTaskRepository extends JpaRepository<AdminTask, Long> {
     List<AdminTask> findOverdueNotEscalated(@Param("referenceType") String referenceType,
                                             @Param("statuses") Collection<AdminTaskStatus> statuses,
                                             @Param("now") LocalDateTime now,
-                                            @Param("escalated") com.serhat.secondhand.admin.entity.AdminTaskPriority escalated,
+                                            @Param("escalated") AdminTaskPriority escalated,
                                             Pageable pageable);
 
     @Query(value = "SELECT nextval('admin_task_no_seq')", nativeQuery = true)
@@ -62,22 +65,23 @@ public interface AdminTaskRepository extends JpaRepository<AdminTask, Long> {
      * Per admin, in one pass: routed OPEN, IN_PROGRESS, CLOSED since {@code monthStart}, CLOSED in total and the
      * average claim-to-close minutes of closed tasks (negative spans count as 0). Replaces loading every closed task.
      */
-    @Query(value = "SELECT assigned_admin_id, "
-            + "COUNT(*) FILTER (WHERE status = 'OPEN'), "
-            + "COUNT(*) FILTER (WHERE status = 'IN_PROGRESS'), "
-            + "COUNT(*) FILTER (WHERE status = 'CLOSED' AND closed_at >= :monthStart), "
-            + "COUNT(*) FILTER (WHERE status = 'CLOSED'), "
+    @Query(value = "SELECT assigned_admin_id AS adminId, "
+            + "COUNT(*) FILTER (WHERE status = 'OPEN') AS assignedOpen, "
+            + "COUNT(*) FILTER (WHERE status = 'IN_PROGRESS') AS activeTasks, "
+            + "COUNT(*) FILTER (WHERE status = 'CLOSED' AND closed_at >= :monthStart) AS monthlyClosed, "
+            + "COUNT(*) FILTER (WHERE status = 'CLOSED') AS totalClosed, "
             + "AVG(GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (closed_at - claimed_at)) / 60))) "
-            + "FILTER (WHERE status = 'CLOSED' AND closed_at IS NOT NULL AND claimed_at IS NOT NULL) "
+            + "FILTER (WHERE status = 'CLOSED' AND closed_at IS NOT NULL AND claimed_at IS NOT NULL) AS avgMinutes "
             + "FROM admin_tasks WHERE assigned_admin_id IN (:adminIds) GROUP BY assigned_admin_id",
             nativeQuery = true)
-    List<Object[]> metricsByAdmin(@Param("adminIds") Collection<Long> adminIds,
-                                  @Param("monthStart") LocalDateTime monthStart);
+    List<AdminTaskMetricsProjection> metricsByAdmin(@Param("adminIds") Collection<Long> adminIds,
+                                                    @Param("monthStart") LocalDateTime monthStart);
 
-    @Query("SELECT t.assignedAdmin.id, COUNT(t) FROM AdminTask t WHERE t.assignedAdmin.id IN :adminIds "
+    @Query("SELECT new com.serhat.secondhand.admin.repository.projection.AdminActiveLoad(t.assignedAdmin.id, COUNT(t)) "
+            + "FROM AdminTask t WHERE t.assignedAdmin.id IN :adminIds "
             + "AND t.status IN (com.serhat.secondhand.admin.entity.AdminTaskStatus.OPEN, "
             + "com.serhat.secondhand.admin.entity.AdminTaskStatus.IN_PROGRESS) GROUP BY t.assignedAdmin.id")
-    List<Object[]> countActiveLoadByAdmin(@Param("adminIds") Collection<Long> adminIds);
+    List<AdminActiveLoad> countActiveLoadByAdmin(@Param("adminIds") Collection<Long> adminIds);
 
     @Query("SELECT t FROM AdminTask t WHERE t.status = com.serhat.secondhand.admin.entity.AdminTaskStatus.OPEN "
             + "AND t.assignedAdmin IS NULL ORDER BY t.createdAt ASC")

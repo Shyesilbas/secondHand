@@ -17,8 +17,8 @@ export const useLoginPrompt = ({ onCancel } = {}) => {
     openRef.current = true;
     addNotification({
       type: 'info',
-      title: t('login_prompt_title', 'Giriş yapmanız gerekiyor'),
-      message: t('login_prompt_body', 'Devam etmek için giriş yapın.'),
+      title: t('login_prompt_title', 'Giriş yapman gerekiyor'),
+      message: t('login_prompt_body', 'Devam etmek için giriş yap.'),
       autoClose: false,
       showCloseButton: false,
       actions: [

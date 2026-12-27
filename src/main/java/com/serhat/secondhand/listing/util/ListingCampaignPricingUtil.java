@@ -1,9 +1,9 @@
 package com.serhat.secondhand.listing.util;
 
-import com.serhat.secondhand.pricing.util.DiscountEligibility;
+import com.serhat.secondhand.listing.util.DiscountEligibility;
 import com.serhat.secondhand.campaign.entity.Campaign;
 import com.serhat.secondhand.campaign.entity.CampaignDiscountKind;
-import com.serhat.secondhand.campaign.application.ICampaignService;
+import com.serhat.secondhand.campaign.application.CampaignService;
 import com.serhat.secondhand.listing.domain.dto.response.listing.ListingDto;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
@@ -22,7 +23,7 @@ public class ListingCampaignPricingUtil {
     private static final int SCALE = 2;
     private static final int PRECISION = 6;
 
-    private final ICampaignService campaignService;
+    private final CampaignService campaignService;
 
     public List<ListingDto> enrichWithCampaignPricing(List<ListingDto> dtos) {
         if (dtos == null || dtos.isEmpty()) {
@@ -141,7 +142,7 @@ public class ListingCampaignPricingUtil {
             return false;
         }
 
-        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
         if (campaign.getStartsAt() != null && now.isBefore(campaign.getStartsAt())) {
             return false;
         }

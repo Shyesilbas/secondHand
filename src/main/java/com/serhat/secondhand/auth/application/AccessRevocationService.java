@@ -57,14 +57,14 @@ public class AccessRevocationService {
                 return false;
             }
             String revokedAtStr = redisTemplate.opsForValue().get(RedisKeys.adminAccessRevoked(adminId));
-            if (revokedAtStr == null || issuedAt == null) {
+            if (revokedAtStr == null) {
                 return false;
             }
-            long revokedAt = Long.parseLong(revokedAtStr);
-            return issuedAt.getTime() <= revokedAt;
+            long revokedAtSeconds = Long.parseLong(revokedAtStr) / 1000;
+            return issuedAt == null || issuedAt.getTime() / 1000 <= revokedAtSeconds;
         } catch (Exception e) {
-            log.warn("Redis admin revocation check failed: {}", e.getMessage());
-            return false;
+            log.error("Redis admin revocation check failed; denying access (fail-closed): {}", e.getMessage());
+            return true;
         }
     }
 

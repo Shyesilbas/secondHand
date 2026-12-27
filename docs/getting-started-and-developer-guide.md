@@ -1,68 +1,66 @@
-# Başlangıç ve Geliştirici Rehberi
+# Geliştirici Rehberi
 
-Bu rehber projeyi ilk kez açan bir geliştirici içindir: kurulum, günlük çalışma akışı, test ve doğrulama komutları, sık karşılaşılan sorunlar. Mimari "neden" soruları için [README.md](README.md) içindeki deep dive'lara bakın.
+Kurulum adımları [ana README](../README.md#run-it-locally) içindedir. Bu rehber sonrasını anlatır: günlük çalışma, komutlar ve sık görülen sorunlar.
 
-## 1. Gereksinimler
-- JDK 17, Maven 3.9+, Node.js 18+ ve npm, Docker ile Docker Compose.
-- Python 3 (`scripts/` altındaki doğrulama script'leri için).
+## Başlatma seçenekleri
 
-## 2. İlk Kurulum
-1. `.env.template` dosyasını `.env` olarak kopyalayın. Yerel geliştirme için zorunlu olanlar `JWT_SECRET_KEY` ve veritabanı/Redis değerleridir. `GEMINI_API_KEY`, `CLOUDINARY_*` ve `GOOGLE_*` yoksa Aura, görsel yükleme ve Google ile giriş çalışmaz, geri kalan her şey çalışır.
-2. `./scripts/start_all.sh --seed` Docker servislerini (PostgreSQL 5433, Redis 6379, Kafka 9092) kaldırır, backend'i ve frontend'i başlatır, katalog verisini yükler. Seed'siz başlatmak için `--seed` bayrağını çıkarın; belirli bir vertical için `--seed=vehicle,books` gibi key verin (key listesi: [database-migration-and-seeding-guide.md](database-migration-and-seeding-guide.md)). Prometheus ve Grafana için `--monitoring` ekleyin.
-3. Frontend `http://localhost:5173`, backend `http://localhost:8080/api/v1`, Swagger UI `http://localhost:8080/swagger-ui.html` adresindedir (Swagger `prod` profilinde kapalıdır).
-
-Geliştirme ortamında SMTP yoktur: e-postalar `emails` tablosuna yazılır ve uygulamadaki gelen kutusunda (`/inbox`) görünür. Doğrulama kodları ve bildirim e-postaları buradan okunur.
-
-## 3. Depo Düzeni
-| Yol | İçerik |
-| :--- | :--- |
-| `src/main/java/com/serhat/secondhand/<modül>/` | Backend modülleri; her birinin `README.md` hub'ı iş kurallarını ve giriş noktalarını verir |
-| `src/main/resources/db/migration/` | Flyway migration'ları (değiştirilmez, yeni numara eklenir) |
-| `src/main/resources/data/` | Katalog seed JSON'ları |
-| `secondhand-frontend/src/<modül>/` | React modülleri (`pages`, `components`, `hooks`, `services`) |
-| `docs/` | Mimari deep dive'lar, runbook, ADR'ler |
-| `scripts/` | `start_all.sh`, `verify.sh`, `dev_seller_autopilot.py`, `check_docs.py`, `check_api_endpoints.py`, `check_i18n.py`, `check_no_emoji.py`, `project_report/` |
-
-Backend akışı her zaman `controller -> service -> validator/policy -> repository -> mapper` sırasındadır. Controller'da iş mantığı, response'ta ham JPA entity olmaz.
-
-## 4. Günlük Çalışma Akışı
-1. Değiştireceğiniz modülün hub `README.md` dosyasını okuyun (Key Entry Points, iş kuralları, API listesi).
-2. Para, stok, kimlik gibi yüksek riskli modüllerde değişiklikle birlikte, düzeltmeyi olmadan başarısız olan bir unit test ekleyin.
-3. Yeni veya değişen iş kuralı, kolon ya da API şekli, hub README'yi ve adı geçen `docs/*.md` dosyalarını aynı değişiklikte günceller.
-4. Veritabanı şeması yalnızca yeni bir `V<N>__açıklama.sql` migration'ı ile değişir; çalışmış bir migration'a dokunulmaz ([adr/0006-immutable-flyway-migrations.md](adr/0006-immutable-flyway-migrations.md)).
-5. Commit'lerde ve arayüzde emoji kullanılmaz; ikonlar `lucide-react`'tendir.
-
-## 5. Test ve Doğrulama
 | Komut | Ne yapar |
 | :--- | :--- |
-| `mvn test` | Spring context açmayan Mockito unit testleri (varsayılan) |
-| `mvn test -Dtest=<Sınıf>` | Tek test sınıfı |
-| `mvn -B verify` | Testler + JaCoCo kapsama raporu (CI'ın çalıştırdığı komut) |
-| `mvn test -Pintegration-tests -Dtest=ConcurrentStockAndPaymentIntegrationTest` | Docker gerektiren entegrasyon testi; dev veritabanı stoğunu değiştirir, önce haber verin |
-| `cd secondhand-frontend && npm run lint && npm run build` | Frontend lint ve build |
-| `python3 scripts/check_docs.py --changed` | Değişen sınıfları adıyla anan ama güncellenmemiş dokümanları hatırlatır (uyarı) |
-| `python3 scripts/project_report/build_project_report.py` | Proje raporu PDF'ini koddaki gerçek değerlerden üretir; `pip install -r scripts/project_report/requirements.txt` gerekir, CI'da da çalışır |
-| `python3 scripts/dev_seller_autopilot.py [--watch 300]` | Claude test hesabı (`dev_claude_test_user.sql`) adına bekleyen kargo siparişlerini gerçek API üzerinden kargolar; yalnızca localhost. `./scripts/start_all.sh --seller-autopilot` bunu 5 dakikada bir arka planda çalıştırır |
-| `./scripts/verify.sh` | Doküman tutarlılığı, API route eşleşmesi, çeviri sözlükleri, emoji taraması ve frontend lint |
+| `./scripts/start_all.sh` | Docker servislerini, backend'i ve frontend'i başlatır |
+| `... --seed` | Ayrıca tüm katalog verisini yükler |
+| `... --seed=vehicle,books` | Yalnızca verilen katalogları yükler ([key listesi](database-migration-and-seeding-guide.md#katalog-verisi-yükleme)) |
+| `... --monitoring` | Prometheus (`:9090`) ve Grafana'yı (`:3000`) da başlatır |
+| `... --seller-autopilot` | Claude test hesabının bekleyen kargolarını 5 dakikada bir gönderir |
 
-CI (`.github/workflows/ci.yml`) backend `mvn -B verify` ile frontend build ve `verify.sh` işlerini her push ve pull request'te çalıştırır.
+Parçaları ayrı başlatmak için: `docker compose up -d`, `mvn spring-boot:run` ve `secondhand-frontend/` içinde `npm install && npm run dev`.
 
-## 5.1 Hata Ayıklama İpuçları
-- **Outbox ve Kafka:** takılan event'ler ve DLT için [operations-runbook.md](operations-runbook.md).
-- **Stok farkı** Redis ile PostgreSQL arasında: [stock-reservation-and-reconciliation.md](stock-reservation-and-reconciliation.md).
-- **Hata kodları:** her domain'in `ErrorCode` enum'u ve HTTP eşlemesi [error-handling-and-contract-architecture.md](error-handling-and-contract-architecture.md) içindedir.
-
-## 6. Sık Karşılaşılan Sorunlar
-| Belirti | Sebep ve çözüm |
+| Servis | Yerel port |
 | :--- | :--- |
-| Başlangıçta Flyway checksum hatası | Eski bir veritabanında V1 ve V18 sonradan düzenlenmişti; tek seferlik `flyway repair` komutu [database-migration-and-seeding-guide.md](database-migration-and-seeding-guide.md) içinde. Dev veritabanına çalıştırmadan önce sorun. |
-| Yeni migration (ör. V60, V61) uygulanmadı | Backend'i yeniden başlatın; Flyway başlangıçta uygular. |
-| `connection refused` 5433, 6379 veya 9092 | Docker servisleri kalkmamış: `docker compose up -d`. |
-| Cache'ten eski veri geliyor | Cache anahtarı `v4:` önekli; seed ve yazma işlemleri evict eder, gerekirse [multi-tier-redis-caching-and-invalidation.md](multi-tier-redis-caching-and-invalidation.md). |
-| Aura veya görsel yükleme çalışmıyor | `GEMINI_API_KEY` veya `CLOUDINARY_*` değerleri `.env` içinde boş. |
-| 429 yanıtı | Rate limit; sınırlar `.env` içindeki `RATE_LIMIT_*` değerleriyle ayarlanır ([rate-limiting-and-throttling-architecture.md](rate-limiting-and-throttling-architecture.md)). |
+| Frontend / Backend | 5173 / 8080 |
+| Backend sağlık kontrolü | 8081 (`/actuator/health`) |
+| PostgreSQL / Redis / Kafka | 5433 / 6379 / 9092 |
 
-## 7. Sonraki Okumalar
-- Ürünün kullanıcı gözünden akışı: [product-overview-and-user-journeys.md](product-overview-and-user-journeys.md).
-- Para akışı: [checkout-pipeline-and-distributed-transaction-flow.md](checkout-pipeline-and-distributed-transaction-flow.md), ardından escrow ve sipariş yaşam döngüsü.
-- Neden bu kararlar alındı: [adr/README.md](adr/README.md).
+## Bir değişiklik yaparken
+
+1. Önce modülün `README.md` dosyasını okuyun: kurallar, giriş noktaları ve API listesi oradadır.
+2. Backend'de sırayı koruyun: `controller -> service -> validator/policy -> repository -> mapper`. Controller iş kuralı içermez, cevapta JPA entity dönmez.
+3. Para, stok ve kimlik kodunda her düzeltmeye, düzeltme olmadan kalan bir unit test ekleyin.
+4. Veritabanını yalnızca yeni bir migration ile değiştirin ([nasıl](database-migration-and-seeding-guide.md)).
+5. İş kuralı, kolon ya da API değiştiyse modül README'sini ve ilgili `docs/` dosyasını aynı değişiklikte güncelleyin.
+6. Kodda, arayüzde ve commit'lerde emoji kullanmayın; ikonlar `lucide-react`'tendir.
+
+## Test ve kontrol
+
+| Komut | Ne yapar |
+| :--- | :--- |
+| `mvn test` | Backend unit testleri; Docker gerekmez |
+| `mvn test -Dtest=<Sınıf>` | Tek test sınıfı |
+| `mvn -B verify` | Testler ve kapsama raporu; CI bunu çalıştırır |
+| `cd secondhand-frontend && npm test` | Frontend testleri |
+| `cd secondhand-frontend && npm run lint && npm run build` | Frontend lint ve build |
+| `./scripts/verify.sh` | Dokümanlar, API adresleri, çeviriler, emoji taraması, frontend testleri ve lint |
+| `python3 scripts/check_docs.py --changed` | Değişen sınıfları anan ama güncellenmemiş dokümanları listeler |
+| `python3 scripts/project_report/build_project_report.py` | Koddaki değerlerden proje raporu PDF'i üretir; önce `pip install -r scripts/project_report/requirements.txt` |
+
+Docker isteyen entegrasyon testleri:
+
+- `mvn test -Pintegration-tests -Dtest=ConcurrentStockAndPaymentIntegrationTest`: geliştirme veritabanındaki stoğu değiştirir, çalıştırmadan önce sorun.
+- `mvn test -Pintegration-tests -Dtest=FavoriteListSummaryIntegrationTest`: yazdığını geri alır; veritabanı `TEST_DB_URL` ile seçilir.
+
+CI (`.github/workflows/ci.yml`) her push ve pull request'te backend testlerini, frontend build'ini ve `verify.sh`'i çalıştırır.
+
+## Sık görülen sorunlar
+
+| Belirti | Çözüm |
+| :--- | :--- |
+| 5433, 6379 veya 9092'ye bağlanamıyor | `docker compose up -d`. Backend yine bağlanamıyorsa `.env` içinde `DB_URL` ve `REDIS_HOST` `localhost` olmalı |
+| Girişte JWT anahtarı hatası | `JWT_SECRET_KEY` geçerli base64 değil; `openssl rand -base64 48` ile üretin |
+| Açılışta Flyway checksum hatası | [Tek seferlik onarım](database-migration-and-seeding-guide.md#eski-veritabanında-checksum-hatası); önce sorun |
+| Yeni migration uygulanmadı | Backend'i yeniden başlatın |
+| Aura, görsel yükleme veya Google girişi çalışmıyor | `.env` içindeki `GEMINI_*`, `CLOUDINARY_*` veya `GOOGLE_*` değerini doldurun |
+| Eski veri görünüyor | [Cache dokümanı](multi-tier-redis-caching-and-invalidation.md) |
+| 429 yanıtı | İstek sınırı doldu; `.env` içindeki `RATE_LIMIT_*` ile ayarlanır |
+| Kafka mesajı takıldı, stok tutmuyor | [Operasyon rehberi](operations-runbook.md) |
+| Bir hata kodunun anlamı | [Hata kodları](error-handling-and-contract-architecture.md) |
+
+Yerelde e-posta gönderilmez. Doğrulama kodları dahil tüm mesajlar uygulamadaki `/inbox` sayfasında görünür.

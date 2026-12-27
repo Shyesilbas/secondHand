@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class UserSettingsService {
 
-    private final IUserService userService;
+    private final UserService userService;
 
     @Transactional(readOnly = true)
     public UserSettingsDto getSettings(Long userId) {

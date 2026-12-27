@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Check, Globe, List, Lock } from 'lucide-react';
-import { Button, EmptyState, Modal, SkeletonList } from '../../common/components/ui/index.js';
+import { Button, EmptyState, Modal, SkeletonList, RowButton } from '../../common/components/ui/index.js';
 import {
   useAddItemToList,
   useListsContainingListing,
@@ -9,7 +9,6 @@ import {
   useRemoveItemFromList,
 } from '../hooks/useFavoriteLists.js';
 import FavoriteListModal from './FavoriteListModal.jsx';
-import logger from '../../common/utils/logger.js';
 
 const AddToListModal = ({ isOpen, onClose, listingId, listingTitle }) => {
   const { t } = useTranslation();
@@ -29,24 +28,8 @@ const AddToListModal = ({ isOpen, onClose, listingId, listingTitle }) => {
     setShowCreateModal(false);
     onClose();
   };
-  const handleToggleList = async (listId) => {
-    const isInList = containingListIds.includes(listId);
-    try {
-      if (isInList) {
-        await removeMutation.mutateAsync({
-          listId,
-          listingId,
-        });
-      } else {
-        await addMutation.mutateAsync({
-          listId,
-          listingId,
-        });
-      }
-    } catch (error) {
-      logger.error('Error toggling list:', error);
-    }
-  };
+  const handleToggleList = (listId) =>
+    (containingListIds.includes(listId) ? removeMutation : addMutation).mutate({ listId, listingId });
   const handleCreateListSuccess = () => {
     refetch();
     refetchContaining();
@@ -92,13 +75,7 @@ const AddToListModal = ({ isOpen, onClose, listingId, listingTitle }) => {
               (addMutation.variables?.listId === list.id || removeMutation.variables?.listId === list.id);
             return (
               <li key={list.id}>
-                <button
-                  type="button"
-                  onClick={() => handleToggleList(list.id)}
-                  disabled={isProcessing}
-                  aria-pressed={isInList}
-                  className="flex w-full items-center gap-3 rounded-md px-3 py-3 text-left transition-colors hover:bg-background-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-wait disabled:opacity-50"
-                >
+                <RowButton onClick={() => handleToggleList(list.id)} disabled={isProcessing} aria-pressed={isInList}>
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${isInList ? 'border-primary bg-primary text-text-inverse' : 'border-border'}`}
                   >
@@ -125,7 +102,7 @@ const AddToListModal = ({ isOpen, onClose, listingId, listingTitle }) => {
                       {t('favorite_list_item_total', '{{total}} ilan', { total: list.itemCount || 0 })}
                     </span>
                   </span>
-                </button>
+                </RowButton>
               </li>
             );
           })}

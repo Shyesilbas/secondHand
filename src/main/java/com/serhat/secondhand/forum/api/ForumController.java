@@ -8,7 +8,7 @@ import com.serhat.secondhand.forum.dto.ForumThreadDto;
 import com.serhat.secondhand.forum.dto.request.*;
 import com.serhat.secondhand.forum.entity.enums.ForumCategory;
 import com.serhat.secondhand.forum.entity.enums.ForumThreadStatus;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -37,10 +37,10 @@ public class ForumController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false, defaultValue = "NEW") ForumThreadSort sort,
             @PageableDefault(size = 20) Pageable pageable,
-            @AuthenticationPrincipal User currentUser
+            @AuthenticationPrincipal AuthenticatedUser currentUser
     ) {
         Pageable p = applySort(pageable, sort);
-        Long viewerId = currentUser != null ? currentUser.getId() : null;
+        Long viewerId = currentUser != null ? currentUser.id() : null;
         return forumService.listThreads(category, status, q, p, viewerId);
     }
 
@@ -48,53 +48,53 @@ public class ForumController {
     @GetMapping("/threads/{thread-id}")
     public ResponseEntity<ForumThreadDto> getThread(
             @PathVariable("thread-id") Long threadId,
-            @AuthenticationPrincipal User currentUser
+            @AuthenticationPrincipal AuthenticatedUser currentUser
     ) {
-        Long viewerId = currentUser != null ? currentUser.getId() : null;
+        Long viewerId = currentUser != null ? currentUser.id() : null;
         return ResultResponses.ok(forumService.getThread(threadId, viewerId));
     }
 
     @PostMapping("/threads")
     public ResponseEntity<ForumThreadDto> publishThread(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @RequestBody @Valid CreateForumThreadRequest req
     ) {
-        return ResultResponses.ok(forumService.publishThread(currentUser.getId(), req));
+        return ResultResponses.ok(forumService.publishThread(currentUser.id(), req));
     }
 
     @PatchMapping("/threads/{thread-id}")
     public ResponseEntity<ForumThreadDto> modifyThreadContent(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @PathVariable("thread-id") Long threadId,
             @RequestBody @Valid UpdateForumThreadRequest req
     ) {
-        return ResultResponses.ok(forumService.modifyThreadContent(currentUser.getId(), threadId, req));
+        return ResultResponses.ok(forumService.modifyThreadContent(currentUser.id(), threadId, req));
     }
 
     @PatchMapping("/threads/{thread-id}/status")
     public ResponseEntity<ForumThreadDto> changeThreadStatus(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @PathVariable("thread-id") Long threadId,
             @RequestBody @Valid ChangeForumThreadStatusRequest req
     ) {
-        return ResultResponses.ok(forumService.changeThreadStatus(currentUser.getId(), threadId, req));
+        return ResultResponses.ok(forumService.changeThreadStatus(currentUser.id(), threadId, req));
     }
 
     @DeleteMapping("/threads/{thread-id}")
     public ResponseEntity<Void> deleteThread(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @PathVariable("thread-id") Long threadId
     ) {
-        return ResultResponses.noContent(forumService.deleteThread(currentUser.getId(), threadId));
+        return ResultResponses.noContent(forumService.deleteThread(currentUser.id(), threadId));
     }
 
     @PostMapping("/threads/{thread-id}/reaction")
     public ResponseEntity<ForumThreadDto> reactToThread(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @PathVariable("thread-id") Long threadId,
             @RequestBody @Valid ForumReactionRequest req
     ) {
-        return ResultResponses.ok(forumService.reactToThread(currentUser.getId(), threadId, req));
+        return ResultResponses.ok(forumService.reactToThread(currentUser.id(), threadId, req));
     }
 
     @PublicEndpoint
@@ -102,30 +102,30 @@ public class ForumController {
     public Page<ForumCommentDto> listComments(
             @PathVariable("thread-id") Long threadId,
             @PageableDefault(size = 20) Pageable pageable,
-            @AuthenticationPrincipal User currentUser
+            @AuthenticationPrincipal AuthenticatedUser currentUser
     ) {
         Pageable p = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(Sort.Direction.DESC, "createdAt"));
-        Long viewerId = currentUser != null ? currentUser.getId() : null;
+        Long viewerId = currentUser != null ? currentUser.id() : null;
         return forumService.listComments(threadId, p, viewerId);
     }
 
     @PostMapping("/threads/{thread-id}/comments")
     public ResponseEntity<ForumCommentDto> addComment(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @PathVariable("thread-id") Long threadId,
             @RequestBody @Valid CreateForumCommentRequest req
     ) {
-        return ResultResponses.ok(forumService.addCommentToThread(currentUser.getId(), threadId, req));
+        return ResultResponses.ok(forumService.addCommentToThread(currentUser.id(), threadId, req));
     }
 
     @PostMapping("/threads/{thread-id}/comments/{comment-id}/reaction")
     public ResponseEntity<ForumCommentDto> reactToComment(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @PathVariable("thread-id") Long threadId,
             @PathVariable("comment-id") Long commentId,
             @RequestBody @Valid ForumReactionRequest req
     ) {
-        return ResultResponses.ok(forumService.reactToComment(currentUser.getId(), threadId, commentId, req));
+        return ResultResponses.ok(forumService.reactToComment(currentUser.id(), threadId, commentId, req));
     }
 
     private Pageable applySort(Pageable pageable, ForumThreadSort sort) {

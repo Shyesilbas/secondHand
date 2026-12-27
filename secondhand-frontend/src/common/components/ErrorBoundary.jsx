@@ -1,7 +1,7 @@
 import React from 'react';
 import i18n from '../../i18n.js';
 import logger from '../utils/logger.js';
-import { buttonClasses } from './ui/Button.jsx';
+import { buttonClasses } from './ui/buttonStyles.js';
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);

@@ -1,17 +1,18 @@
 package com.serhat.secondhand.review;
 
 import com.serhat.secondhand.review.application.event.ReviewCreatedEvent;
+import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.domain.entity.SportsListing;
-import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
 import com.serhat.secondhand.listing.util.ListingErrorCodes;
-import com.serhat.secondhand.notification.application.INotificationService;
+import com.serhat.secondhand.notification.application.NotificationService;
 import com.serhat.secondhand.notification.dto.NotificationRequest;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
 import com.serhat.secondhand.order.entity.Order;
 import com.serhat.secondhand.order.entity.OrderItem;
 import com.serhat.secondhand.order.entity.enums.DeliveryMethod;
 import com.serhat.secondhand.order.entity.enums.OrderStatus;
+import com.serhat.secondhand.order.policy.OrderReviewPolicy;
 import com.serhat.secondhand.order.repository.OrderItemRepository;
 import com.serhat.secondhand.review.application.ReviewService;
 import com.serhat.secondhand.review.dto.CreateReviewRequest;
@@ -24,9 +25,10 @@ import com.serhat.secondhand.review.util.ReviewErrorCodes;
 import com.serhat.secondhand.review.validator.ReviewValidator;
 import com.serhat.secondhand.shipping.entity.Shipping;
 import com.serhat.secondhand.shipping.entity.enums.ShippingStatus;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.application.event.SellerEligibilityRecheckEvent;
 import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.testsupport.RecordingTransactions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,6 +44,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -51,10 +54,9 @@ class ReviewServiceTest {
 
     @Mock private ReviewRepository reviewRepository;
     @Mock private OrderItemRepository orderItemRepository;
-    @Mock private IUserService userService;
+    @Mock private UserService userService;
     @Mock private ReviewMapper reviewMapper;
-    @Mock private ListingRepository listingRepository;
-    @Mock private INotificationService notificationService;
+    @Mock private NotificationService notificationService;
     @Mock private NotificationTemplateCatalog notificationTemplateCatalog;
     @Mock private ApplicationEventPublisher eventPublisher;
 
@@ -72,8 +74,7 @@ class ReviewServiceTest {
                 orderItemRepository,
                 userService,
                 reviewMapper,
-                listingRepository,
-                new ReviewValidator(),
+                new ReviewValidator(new OrderReviewPolicy()),
                 notificationService,
                 notificationTemplateCatalog,
                 eventPublisher
@@ -116,10 +117,14 @@ class ReviewServiceTest {
         when(reviewMapper.fromCreateRequest(any(), any(), any(), any())).thenReturn(mapped);
         when(reviewRepository.save(mapped)).thenThrow(new DataIntegrityViolationException("duplicate"));
 
-        Result<ReviewDto> result = reviewService.createReview(1L, CreateReviewRequest.builder().orderItemId(55L).rating(4).build());
+        RecordingTransactions transactions = new RecordingTransactions();
+        ReviewService transactional = transactions.proxy(reviewService);
 
-        assertThat(result.isError()).isTrue();
-        assertThat(result.getErrorCode()).isEqualTo(ReviewErrorCodes.REVIEW_ALREADY_EXISTS.getCode());
+        assertThatThrownBy(() -> transactional.createReview(1L, CreateReviewRequest.builder().orderItemId(55L).rating(4).build()))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(ReviewErrorCodes.REVIEW_ALREADY_EXISTS.getCode()));
+        assertThat(transactions.commits()).isZero();
+        assertThat(transactions.rollbacks()).isEqualTo(1);
     }
 
     @Test

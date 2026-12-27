@@ -1,6 +1,6 @@
 package com.serhat.secondhand.pricing;
 
-import com.serhat.secondhand.campaign.application.ICampaignService;
+import com.serhat.secondhand.campaign.application.CampaignService;
 import com.serhat.secondhand.campaign.entity.Campaign;
 import com.serhat.secondhand.campaign.entity.CampaignDiscountKind;
 import com.serhat.secondhand.campaign.mapper.CampaignMapper;
@@ -31,7 +31,7 @@ import static org.mockito.Mockito.mock;
 class PriceCalculationEngineTest {
 
     private final PriceCalculationEngine engine = new PriceCalculationEngine(
-            new ListingCampaignPricingUtil(mock(ICampaignService.class)),
+            new ListingCampaignPricingUtil(mock(CampaignService.class)),
             new CampaignMapper(),
             new PricingMapper());
 

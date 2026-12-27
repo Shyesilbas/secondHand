@@ -19,6 +19,8 @@ import org.springframework.web.client.RestTemplate;
 import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.Base64;
 
 @Component
 @Slf4j
@@ -88,11 +90,11 @@ public class GeminiClient {
                                      Map<String, Object> responseSchema) {
         enforceGlobalDailyBudget();
         String url = buildGenerateContentUrl(model);
-        List<GeminiRequest.Part> parts = new java.util.ArrayList<>();
+        List<GeminiRequest.Part> parts = new ArrayList<>();
         parts.add(new GeminiRequest.Part(prompt));
         for (InlineImage image : images) {
             parts.add(GeminiRequest.Part.image(image.mimeType(),
-                    java.util.Base64.getEncoder().encodeToString(image.bytes())));
+                    Base64.getEncoder().encodeToString(image.bytes())));
         }
         var request = new GeminiRequest(
                 List.of(new GeminiRequest.Content(parts)),
@@ -209,7 +211,7 @@ public class GeminiClient {
                 return responseText;
             }
             log.warn("Empty or safety-filtered Gemini response from model {}", modelName);
-            return "Empty response from AI.";
+            throw new BusinessException(AiErrorCodes.AI_EMPTY_RESPONSE);
         } catch (HttpClientErrorException.TooManyRequests e) {
             if (swallowRateLimit) {
                 log.warn("Upstream Gemini rate limit hit for memory call on model {}", modelName);

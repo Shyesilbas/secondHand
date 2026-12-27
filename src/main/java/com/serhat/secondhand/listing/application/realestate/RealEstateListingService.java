@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.realestate;
 
+import com.serhat.secondhand.listing.application.common.SellerListingsCacheVersion;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.application.category.AbstractListingService;
 import com.serhat.secondhand.listing.application.filter.GenericListingFilterService;
@@ -15,7 +16,7 @@ import com.serhat.secondhand.listing.domain.mapper.ListingMapper;
 import com.serhat.secondhand.listing.domain.repository.realestate.RealEstateRepository;
 import com.serhat.secondhand.listing.validation.common.ListingValidationEngine;
 import com.serhat.secondhand.listing.validation.realestate.RealEstateSpecValidator;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.inventory.application.InventoryService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -23,8 +24,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
-import com.serhat.secondhand.listing.util.ListingErrorCodes;
+import java.util.Objects;
+import org.springframework.cache.annotation.CacheEvict;
 
 @Service
 @Slf4j
@@ -43,7 +46,7 @@ public class RealEstateListingService extends AbstractListingService<RealEstateL
             ListingMapper listingMapper,
             GenericListingFilterService<RealEstateListing, RealEstateFilterDto> genericFilterService,
             RealEstateFilterPredicateBuilder predicateBuilder,
-            IUserService userService,
+            UserService userService,
             ListingValidationEngine listingValidationEngine,
             List<RealEstateSpecValidator> realEstateSpecValidators,
             RealEstateListingResolver realEstateListingResolver,
@@ -58,7 +61,8 @@ public class RealEstateListingService extends AbstractListingService<RealEstateL
         this.realEstateLocationService = realEstateLocationService;
     }
 
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @Transactional
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#sellerId")
     public Result<UUID> createRealEstateListing(RealEstateCreateRequest request, Long sellerId) {
         return createListing(request, sellerId);
     }
@@ -112,46 +116,32 @@ public class RealEstateListingService extends AbstractListingService<RealEstateL
 
     @Transactional
     @TrackPriceChange(reason = "Price updated via listing edit")
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#currentUserId")
     public Result<Void> updateRealEstateListing(UUID id, RealEstateUpdateRequest request, Long currentUserId) {
-        log.info("Updating real estate listing: {} by user: {}", id, currentUserId);
-        Result<Void> ownershipResult = validateOwnership(id, currentUserId);
-        if (ownershipResult.isError()) return ownershipResult;
-
-        return realEstateRepository.findById(id)
-                .map(existing -> performUpdate(existing, request))
-                .orElseGet(() -> Result.error(ListingErrorCodes.LISTING_NOT_FOUND));
+        return standardUpdate(
+                id, request, currentUserId,
+                Optional.empty(),
+                realEstateRepository::findById,
+                existing -> realEstateListingResolver.apply(
+                        existing,
+                        request.adTypeId(),
+                        request.realEstateTypeId(),
+                        request.heatingTypeId(),
+                        request.ownerTypeId(),
+                        request.buildingCondition()),
+                this::applyRequest,
+                existing -> listingValidationEngine.cleanupAndValidate(existing, realEstateSpecValidators)
+        );
     }
 
-    private Result<Void> performUpdate(RealEstateListing existing, RealEstateUpdateRequest request) {
-        if (!existing.isEditable()) {
-            return Result.error(ListingErrorCodes.INVALID_LISTING_STATUS);
-        }
-
-        Result<Void> applyResult = realEstateListingResolver.apply(
-                existing,
-                request.adTypeId(),
-                request.realEstateTypeId(),
-                request.heatingTypeId(),
-                request.ownerTypeId(),
-                request.buildingCondition()
-        );
-        if (applyResult.isError()) return Result.error(applyResult.getMessage(), applyResult.getErrorCode());
-
+    /** A moved listing loses its old map point; {@link #save} places it again from the new neighborhood. */
+    private void applyRequest(RealEstateListing existing, RealEstateUpdateRequest request) {
         String previousNeighborhood = existing.getNeighborhoodKey();
         listingMapper.updateRealEstate(existing, request);
-        if (!java.util.Objects.equals(previousNeighborhood, existing.getNeighborhoodKey())) {
+        if (!Objects.equals(previousNeighborhood, existing.getNeighborhoodKey())) {
             existing.setLatitude(null);
             existing.setLongitude(null);
         }
-
-        Result<Void> validationResult = listingValidationEngine.cleanupAndValidate(existing, realEstateSpecValidators);
-        if (validationResult.isError()) return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
-
-        realEstateLocationService.placeIfMissing(existing);
-        realEstateRepository.save(existing);
-        log.info("Real estate listing updated: {}", existing.getId());
-        return Result.success();
     }
 
     public Page<ListingDto> filterRealEstate(RealEstateFilterDto filters) {
@@ -159,9 +149,7 @@ public class RealEstateListingService extends AbstractListingService<RealEstateL
     }
 
     @Transactional(readOnly = true)
-    public RealEstateListingDto getRealEstateDetails(UUID id) {
-        RealEstateListing realEstateListing = realEstateRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Real Estate listing not found"));
-        return listingMapper.toRealEstateDto(realEstateListing);
+    public RealEstateListingDto getRealEstateDetails(UUID id, Long viewerId) {
+        return listingMapper.toRealEstateDto(requireVisible(realEstateRepository.findById(id), viewerId));
     }
 }

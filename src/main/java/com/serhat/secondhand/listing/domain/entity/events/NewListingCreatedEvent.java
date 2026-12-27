@@ -1,17 +1,10 @@
 package com.serhat.secondhand.listing.domain.entity.events;
 
-import com.serhat.secondhand.listing.domain.entity.Listing;
-import lombok.Getter;
-import org.springframework.context.ApplicationEvent;
+import java.util.UUID;
 
-@Getter
-public class NewListingCreatedEvent extends ApplicationEvent {
-    
-    private final Listing listing;
-    
-    public NewListingCreatedEvent(Object source, Listing listing) {
-        super(source);
-        this.listing = listing;
-    }
+/**
+ * A listing went live. Carries the id only: listeners run after commit on another thread,
+ * where a lazy field of the published entity could no longer be read.
+ */
+public record NewListingCreatedEvent(UUID listingId) {
 }
-

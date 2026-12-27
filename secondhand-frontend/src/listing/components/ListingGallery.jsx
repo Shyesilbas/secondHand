@@ -7,7 +7,7 @@ import { fitCloudinaryUrl, optimizeCloudinaryUrl } from '../../common/utils/imag
 const SWIPE_THRESHOLD_PX = 40;
 
 const NAV_BUTTON =
-  'absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-background-primary text-text-primary shadow-md transition-opacity duration-150 hover:bg-background-secondary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+  'absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-background-primary text-text-primary shadow-md transition-opacity duration-150 hover:bg-background-secondary focus-visible:opacity-100 focus-ring';
 
 // Listing photo gallery: main image with swipe/arrow navigation, thumbnail strip and a full-size viewer.
 // Render it with `key={listing.id}` so the selected photo resets when the listing changes.
@@ -65,7 +65,7 @@ const ListingGallery = ({ images, title }) => {
           <button
             type="button"
             onClick={() => setIsViewerOpen(true)}
-            className="block h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus"
+            className="block h-full w-full cursor-zoom-in focus-ring focus-visible:ring-inset"
             aria-label={t('open_full_size_photo', 'Fotoğrafı büyüt')}
           >
             <img
@@ -125,7 +125,7 @@ const ListingGallery = ({ images, title }) => {
               type="button"
               key={url}
               onClick={() => setIndex(idx)}
-              className={`h-16 w-16 shrink-0 overflow-hidden rounded-md bg-background-tertiary transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus sm:h-20 sm:w-20 ${idx === index ? 'ring-2 ring-accent-teal ring-offset-2 ring-offset-background-page' : 'opacity-80 hover:opacity-100'}`}
+              className={`h-16 w-16 shrink-0 overflow-hidden rounded-md bg-background-tertiary transition duration-150 focus-ring sm:h-20 sm:w-20 ${idx === index ? 'ring-2 ring-accent-teal ring-offset-2 ring-offset-background-page' : 'opacity-80 hover:opacity-100'}`}
               aria-label={t('photo_n', { defaultValue: 'Fotoğraf {{n}}', n: idx + 1 })}
               aria-current={idx === index ? 'true' : undefined}
             >

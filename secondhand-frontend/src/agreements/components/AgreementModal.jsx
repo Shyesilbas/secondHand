@@ -110,8 +110,8 @@ const AgreementModal = ({
               {isAccepted && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-status-success" aria-hidden />}
               <span>
                 {isAccepted
-                  ? t('agreement_already_accepted', 'Bu sözleşmeyi onayladınız.')
-                  : t('please_read_carefully_before_accepting', 'Lütfen kabul etmeden önce dikkatlice okuyun')}
+                  ? t('agreement_already_accepted', 'Bu sözleşmeyi onayladın.')
+                  : t('please_read_carefully_before_accepting', 'Kabul etmeden önce dikkatlice oku')}
               </span>
             </p>
           )}

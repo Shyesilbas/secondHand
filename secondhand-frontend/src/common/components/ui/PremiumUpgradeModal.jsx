@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import Alert from './Alert.jsx';
@@ -64,7 +64,6 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
   );
 
   const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [verificationCode, setVerificationCode] = useState('');
   const [otpExpiresAtMs, setOtpExpiresAtMs] = useState(null);
@@ -137,74 +136,72 @@ const PremiumUpgradeModal = ({ isOpen, onClose, featureHint }) => {
 
   const canAfford = quote?.sufficientBalance === true;
 
-  const sendVerificationCode = async () => {
-    setLoading(true);
-    setError(null);
-    const startTime = Date.now() - 3000;
-    try {
-      const verification = await orderService.initiatePaymentVerification({
-        transactionType: 'MEMBERSHIP_PAYMENT',
-      });
-      const res = await fetchEmails(startTime);
-      setLocalEmails(res);
+  const sendCode = useMutation({
+    mutationFn: async () => {
+      const startTime = Date.now() - 3000;
+      const verification = await orderService.initiatePaymentVerification({ transactionType: 'MEMBERSHIP_PAYMENT' });
+      return { verification, fetchedEmails: await fetchEmails(startTime) };
+    },
+    onSuccess: ({ verification, fetchedEmails }) => {
+      setLocalEmails(fetchedEmails);
       setOtpExpiresAtMs(new Date(verification.expiresAt).getTime());
       setStep(2);
-    } catch (err) {
-      setError(
-        getErrorMessage(
-          err,
-          t('verification_code_send_failed', 'Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin.'),
-        ),
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    onError: (err) =>
+      setError(getErrorMessage(err, t('verification_code_send_failed', 'Doğrulama kodu gönderilemedi. Tekrar dene.'))),
+  });
 
-  const handleUpgrade = async () => {
-    const code = sanitizeOtpInput(verificationCode, OTP_CODE_LENGTH);
-    if (otpTtlExpired) {
-      setError(t('code_expired_request_new', 'Kod süresi doldu — geri dönüp yeni kod isteyin.'));
-      return;
-    }
-    if (code.length !== OTP_CODE_LENGTH) {
-      setError(t('enter_6_digit_code', 'Lütfen 6 haneli kodu eksiksiz girin.'));
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      await membershipService.upgradeToPremium({
+  const upgrade = useMutation({
+    mutationFn: (code) =>
+      membershipService.upgradeToPremium({
         agreementsAccepted: agreements?.length > 0 ? areAllAgreementsAccepted() : fallbackAccepted,
         acceptedAgreementIds: getAcceptedAgreementIds(),
         verificationCode: code,
-      });
+      }),
+    onSuccess: async () => {
+      [QUERY_KEYS.membership.all, QUERY_KEYS.ewallet.all, QUERY_KEYS.payments.all].forEach((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      );
       try {
         const updatedProfile = await authService.getCurrentUser();
-        if (updatedProfile) {
-          updateUser(updatedProfile);
-        }
+        if (updatedProfile) updateUser(updatedProfile);
       } catch {
         updateUser({ plan: 'PREMIUM' });
       }
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.membership.all });
       showSuccess(
         t('premium_membership', 'Premium Üyelik'),
-        t('premium_membership_success', 'Premium planına başarıyla geçiş yaptınız!'),
+        t('premium_membership_success', 'Premium planına başarıyla geçtin!'),
       );
       onClose?.();
-    } catch (err) {
-      setError(getErrorMessage(err, t('an_error_occurred', 'Bir hata oluştu.')));
-    } finally {
-      setLoading(false);
+    },
+    onError: (err) => setError(getErrorMessage(err, t('an_error_occurred', 'Bir hata oluştu.'))),
+  });
+
+  const loading = sendCode.isPending || upgrade.isPending;
+
+  const sendVerificationCode = () => {
+    setError(null);
+    sendCode.mutate();
+  };
+
+  const handleUpgrade = () => {
+    const code = sanitizeOtpInput(verificationCode, OTP_CODE_LENGTH);
+    if (otpTtlExpired) {
+      setError(t('code_expired_request_new', 'Kodun süresi doldu — geri dönüp yeni kod iste.'));
+      return;
     }
+    if (code.length !== OTP_CODE_LENGTH) {
+      setError(t('enter_6_digit_code', '6 haneli kodu eksiksiz gir.'));
+      return;
+    }
+    setError(null);
+    upgrade.mutate(code);
   };
 
   const handleNext = useCallback(() => {
     if (step === 1) {
       if (!canAfford) {
-        setError(t('insufficient_balance_please_topup', 'Yetersiz bakiye. Lütfen cüzdanınızı yükleyin.'));
+        setError(t('insufficient_balance_please_topup', 'Yetersiz bakiye. Cüzdanına bakiye yükle.'));
         return;
       }
       sendVerificationCode();

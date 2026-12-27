@@ -70,12 +70,12 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
   // Order requests on several lines must name them; a payment request may be about the payment as a whole.
   const itemsMissing = isOrder && items.length > 1 && selected.length === 0;
   const errors = {
-    category: !category ? t('support_err_category', 'Bir kategori seçin.') : null,
+    category: !category ? t('support_err_category', 'Bir kategori seç.') : null,
     message:
       trimmed.length < SUPPORT_MESSAGE_MIN
-        ? t('support_err_message', 'Sorunu en az {{n}} karakterle anlatın.', { n: SUPPORT_MESSAGE_MIN })
+        ? t('support_err_message', 'Sorunu en az {{n}} karakterle anlat.', { n: SUPPORT_MESSAGE_MIN })
         : null,
-    items: itemsMissing ? t('support_err_items', 'Talebin ilgili olduğu en az bir ürünü seçin.') : null,
+    items: itemsMissing ? t('support_err_items', 'Talebin ilgili olduğu en az bir ürünü seç.') : null,
   };
   const invalid = Object.values(errors).some(Boolean);
 
@@ -98,12 +98,10 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
       {
         onSuccess: (created) => {
           showSuccess(
-            t('support_sent_title', 'Talebiniz alındı'),
-            t(
-              'support_sent_desc',
-              '{{no}} numaralı talebiniz bir yöneticiye iletildi. Yanıt bildirim olarak gelecek.',
-              { no: created?.requestNo },
-            ),
+            t('support_sent_title', 'Talebin alındı'),
+            t('support_sent_desc', '{{no}} numaralı talebin bir yöneticiye iletildi. Yanıt bildirim olarak gelecek.', {
+              no: created?.requestNo,
+            }),
           );
           onClose();
         },
@@ -149,7 +147,7 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
           <p className="text-text-secondary">
             {t(
               'support_already_open',
-              'Bu kayıt için açık bir talebiniz var. Yönetici yanıtladığında bildirim alacaksınız.',
+              'Bu kayıt için açık bir talebin var. Yönetici yanıtladığında bildirim alacaksın.',
             )}
           </p>
           <div className="rounded-lg bg-background-tertiary px-5 py-4">
@@ -217,7 +215,7 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
               onChange={(e) => setCategory(e.target.value)}
               className={touched && errors.category ? inputError : inputNormal}
             >
-              <option value="">{t('support_category_ph', 'Konu seçin')}</option>
+              <option value="">{t('support_category_ph', 'Konu seç')}</option>
               {categories.map(([value, key, fallback]) => (
                 <option key={value} value={value}>
                   {t(key, fallback)}
@@ -229,7 +227,7 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
 
           <div>
             <label htmlFor="support-message" className="mb-1.5 block text-sm font-semibold text-text-primary">
-              {t('support_message', 'Sorununuzu anlatın')}
+              {t('support_message', 'Sorununu anlat')}
             </label>
             <textarea
               id="support-message"
@@ -240,12 +238,12 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
               className={`${touched && errors.message ? inputError : inputNormal} resize-none`}
               placeholder={t(
                 'support_message_ph',
-                'Ne oldu, ne bekliyorsunuz? Ekibimiz siparişinizin tüm kayıtlarını görerek yanıt verecek.',
+                'Ne oldu, ne bekliyorsun? Ekibimiz siparişinin tüm kayıtlarını görerek yanıt verecek.',
               )}
             />
             <div className="mt-1 flex items-start justify-between gap-3">
               {touched ? <FieldError error={errors.message} /> : <span />}
-              <span className="text-xs tabular-nums text-text-tertiary">
+              <span className="text-sm tabular-nums text-text-tertiary">
                 {trimmed.length} / {SUPPORT_MESSAGE_MAX}
               </span>
             </div>
@@ -257,7 +255,7 @@ const SupportRequestModal = ({ isOpen, onClose, subject }) => {
 
           {pastRequests.length > 0 && (
             <p className="text-sm text-text-tertiary">
-              {t('support_past', 'Bu kayıt için daha önce {{n}} talebiniz yanıtlandı.', { n: pastRequests.length })}{' '}
+              {t('support_past', 'Bu kayıt için daha önce {{n}} talebin yanıtlandı.', { n: pastRequests.length })}{' '}
               <Link
                 to={ROUTES.SUPPORT_REQUESTS}
                 onClick={onClose}

@@ -23,12 +23,12 @@ export const useOrderReceipt = () => {
         else
           notification.showError(
             t('receipt', 'Makbuz'),
-            t('order_msg_receipt_not_found', 'Bu ödemenin makbuzu son ödemeleriniz arasında bulunamadı.'),
+            t('order_msg_receipt_not_found', 'Bu ödemenin makbuzu son ödemelerin arasında bulunamadı.'),
           );
       } catch (err) {
         notification.showError(
           t('receipt', 'Makbuz'),
-          getErrorMessage(err, t('order_msg_receipt_load_failed', 'Makbuz yüklenemedi. Lütfen tekrar deneyin.')),
+          getErrorMessage(err, t('order_msg_receipt_load_failed', 'Makbuz yüklenemedi. Tekrar dene.')),
         );
       }
     },

@@ -12,6 +12,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import org.hibernate.annotations.BatchSize;
 
 @Getter @Setter
 @EqualsAndHashCode(of = "id")
@@ -20,7 +21,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @Entity
-@org.hibernate.annotations.BatchSize(size = 20)
+@BatchSize(size = 20)
 // Flyway-only (partial/GIN, not expressible in JPA): idx_order_item_campaign (partial)
 @Table(name = "order_items",
     indexes = {

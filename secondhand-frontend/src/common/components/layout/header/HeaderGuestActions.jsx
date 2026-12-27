@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../constants/routes.js';
-import { buttonClasses } from '../../ui/Button.jsx';
+import { buttonClasses } from '../../ui/buttonStyles.js';
 
 const HeaderGuestActions = () => {
   const { t } = useTranslation();

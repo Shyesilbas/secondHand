@@ -58,13 +58,9 @@ app:
       tax: 18.00
   favorite:
     user-favorites-default-size: ${FAVORITE_USER_DEFAULT_SIZE:20}
-    top-default-size: ${FAVORITE_TOP_DEFAULT_SIZE:10}
-    top-listings-default-size: ${FAVORITE_TOP_LISTINGS_DEFAULT_SIZE:10}
-    top-listings-max-size: ${FAVORITE_TOP_LISTINGS_MAX_SIZE:100}
   favorite-list:
     my-lists-default-size: ${FAVORITE_LIST_MY_DEFAULT_SIZE:5}
     user-public-lists-default-size: ${FAVORITE_LIST_USER_PUBLIC_DEFAULT_SIZE:5}
-    popular-default-size: ${FAVORITE_LIST_POPULAR_DEFAULT_SIZE:10}
     max-lists-per-user: ${FAVORITE_LIST_MAX_PER_USER:20}
     max-items-per-list: ${FAVORITE_LIST_MAX_ITEMS_PER_LIST:100}
   campaign:

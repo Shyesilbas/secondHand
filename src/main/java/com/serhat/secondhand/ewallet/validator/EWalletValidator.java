@@ -1,5 +1,6 @@
 package com.serhat.secondhand.ewallet.validator;
 
+import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.ewallet.entity.EWallet;
 import com.serhat.secondhand.ewallet.repository.EWalletRepository;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.Optional;
+import com.serhat.secondhand.ewallet.dto.BalanceCheckDto;
 
 @Component
 @RequiredArgsConstructor
@@ -100,16 +102,16 @@ public class EWalletValidator {
         return eWallet.get().getBalance().compareTo(amount) >= 0;
     }
 
-    public com.serhat.secondhand.ewallet.dto.BalanceCheckDto checkBalance(Long userId, BigDecimal amount) {
+    public BalanceCheckDto checkBalance(Long userId, BigDecimal amount) {
         if (userId == null || amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("userId and a positive amount are required");
+            throw new BusinessException(PaymentErrorCodes.INVALID_AMOUNT);
         }
         BigDecimal balance = eWalletRepository.findByUserId(userId)
                 .map(EWallet::getBalance)
                 .orElse(BigDecimal.ZERO);
         BigDecimal difference = balance.subtract(amount);
         boolean sufficient = difference.signum() >= 0;
-        return new com.serhat.secondhand.ewallet.dto.BalanceCheckDto(
+        return new BalanceCheckDto(
                 sufficient,
                 sufficient ? difference : BigDecimal.ZERO,
                 sufficient ? BigDecimal.ZERO : difference.negate());

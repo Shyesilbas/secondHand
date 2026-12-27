@@ -3,7 +3,7 @@ package com.serhat.secondhand.ewallet.adapter.in;
 import com.serhat.secondhand.payment.dto.PaymentRequest;
 import com.serhat.secondhand.payment.entity.PaymentResult;
 import com.serhat.secondhand.payment.port.out.PaymentProviderPort;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.ewallet.validator.EWalletValidator;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class EWalletPaymentProviderAdapter implements PaymentProviderPort {
 
-    private final IEWalletService eWalletService;
+    private final EWalletService eWalletService;
     private final EWalletValidator eWalletValidator;
 
     @Override

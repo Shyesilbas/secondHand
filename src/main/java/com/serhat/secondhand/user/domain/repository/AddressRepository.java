@@ -1,7 +1,6 @@
 package com.serhat.secondhand.user.domain.repository;
 
 import com.serhat.secondhand.user.domain.entity.Address;
-import com.serhat.secondhand.user.domain.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -12,9 +11,6 @@ import java.util.List;
 
 @Repository
 public interface AddressRepository extends JpaRepository<Address, Long> {
-
-    List<Address> findByUser(User user);
-
     List<Address> findByUserId(Long userId);
 
     long countByUserId(Long userId);

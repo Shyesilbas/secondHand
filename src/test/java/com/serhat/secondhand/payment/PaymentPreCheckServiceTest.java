@@ -1,14 +1,14 @@
 package com.serhat.secondhand.payment;
 
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.payment.application.IPaymentVerificationService;
+import com.serhat.secondhand.payment.application.PaymentVerificationService;
 import com.serhat.secondhand.payment.application.PaymentPreCheckService;
 import com.serhat.secondhand.payment.dto.PaymentRequest;
 import com.serhat.secondhand.payment.entity.PaymentTransactionType;
 import com.serhat.secondhand.payment.util.PaymentErrorCodes;
 import com.serhat.secondhand.payment.util.PaymentValidationHelper;
 import com.serhat.secondhand.payment.validator.PaymentValidator;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.Test;
 
@@ -24,10 +24,10 @@ import static org.mockito.Mockito.when;
 
 class PaymentPreCheckServiceTest {
 
-    private final IUserService userService = mock(IUserService.class);
+    private final UserService userService = mock(UserService.class);
     private final PaymentValidator paymentValidator = mock(PaymentValidator.class);
     private final PaymentValidationHelper validationHelper = mock(PaymentValidationHelper.class);
-    private final IPaymentVerificationService verificationService = mock(IPaymentVerificationService.class);
+    private final PaymentVerificationService verificationService = mock(PaymentVerificationService.class);
     private final PaymentPreCheckService service =
             new PaymentPreCheckService(userService, paymentValidator, validationHelper, verificationService);
 

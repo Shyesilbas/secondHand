@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
-import { Badge, Button } from '../../common/components/ui/index.js';
+import { Badge, IconButton } from '../../common/components/ui/index.js';
 import { formatDateTime, formatSmartEmailDate } from '../../common/formatters.js';
 import { CHAT_ROOM_TYPES } from '../chatConstants.js';
 import { sameChatId } from '../chatIdUtils.js';
@@ -27,11 +27,8 @@ const ChatRoomListItem = ({ room, isSelected, onClick, userId, onDeleteConversat
         ? t('chat_direct_subtitle', 'Direkt mesaj')
         : '';
 
-  const lastMessageSender = room.lastMessageSenderId
-    ? sameChatId(room.lastMessageSenderId, userId)
-      ? t('you', 'Siz')
-      : room.lastMessageSenderName || `${t('user', 'Kullanıcı')} #${room.lastMessageSenderId}`
-    : '';
+  // The other side is already named in the title.
+  const isOwnLastMessage = Boolean(room.lastMessageSenderId) && sameChatId(room.lastMessageSenderId, userId);
 
   return (
     <li className="group relative">
@@ -39,16 +36,14 @@ const ChatRoomListItem = ({ room, isSelected, onClick, userId, onDeleteConversat
         type="button"
         onClick={onClick}
         aria-current={isSelected ? 'true' : undefined}
-        className={`flex w-full items-start gap-3 border-l-2 px-4 py-3.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus ${
-          isSelected
-            ? 'border-l-accent-teal bg-accent-teal-50'
-            : 'border-l-transparent bg-background-primary hover:bg-background-secondary'
+        className={`flex w-full items-start gap-3 rounded-md px-3 py-3 text-left transition-colors duration-150 focus-ring focus-visible:ring-inset ${
+          isSelected ? 'bg-background-tertiary' : 'hover:bg-background-secondary'
         }`}
       >
         <div
           aria-hidden
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-            isSelected ? 'bg-accent-teal-100 text-accent-teal-800' : 'bg-background-tertiary text-text-secondary'
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-text-secondary ${
+            isSelected ? 'bg-secondary-200' : 'bg-background-tertiary'
           }`}
         >
           {getInitials(title)}
@@ -58,7 +53,7 @@ const ChatRoomListItem = ({ room, isSelected, onClick, userId, onDeleteConversat
           <div className="flex items-center justify-between gap-2">
             <span
               className={`truncate text-sm ${
-                hasUnread || isSelected ? 'font-semibold text-text-primary' : 'font-medium text-text-primary'
+                hasUnread ? 'font-bold text-text-primary' : 'font-semibold text-text-primary'
               }`}
             >
               {title}
@@ -73,7 +68,7 @@ const ChatRoomListItem = ({ room, isSelected, onClick, userId, onDeleteConversat
               {room.lastMessageTime && (
                 <time
                   dateTime={room.lastMessageTime}
-                  className={`whitespace-nowrap text-xs tabular-nums ${
+                  className={`whitespace-nowrap text-sm tabular-nums ${
                     hasUnread ? 'font-medium text-text-primary' : 'text-text-tertiary'
                   }`}
                 >
@@ -83,26 +78,18 @@ const ChatRoomListItem = ({ room, isSelected, onClick, userId, onDeleteConversat
             </div>
           </div>
 
-          {room.listingTitle && (
-            <p
-              className={`mt-0.5 truncate text-xs font-medium ${
-                isSelected ? 'text-accent-teal-800' : 'text-text-secondary'
-              }`}
-            >
-              {room.listingTitle}
-            </p>
-          )}
+          {room.listingTitle && <p className="mt-0.5 truncate text-sm text-text-secondary">{room.listingTitle}</p>}
 
-          <p className="mt-0.5 line-clamp-1 text-sm text-text-tertiary">
+          <p
+            className={`mt-0.5 line-clamp-1 text-sm ${hasUnread ? 'font-medium text-text-primary' : 'text-text-tertiary'}`}
+          >
             {room.lastMessageRemoved ? (
               <span className="italic">
                 {t('last_message_removed_by_moderation', 'Bu mesaj sistem tarafından silindi.')}
               </span>
             ) : room.lastMessage ? (
               <>
-                {lastMessageSender ? (
-                  <span className="font-medium text-text-secondary">{lastMessageSender}: </span>
-                ) : null}
+                {isOwnLastMessage && `${t('you', 'Sen')}: `}
                 {room.lastMessage}
               </>
             ) : (
@@ -113,16 +100,15 @@ const ChatRoomListItem = ({ room, isSelected, onClick, userId, onDeleteConversat
       </button>
 
       {onDeleteConversation && (
-        <div className="pointer-events-none absolute right-2.5 top-3 hidden opacity-0 transition-opacity duration-150 md:block group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
-          <Button
+        <div className="pointer-events-none absolute right-3 top-2 hidden opacity-0 transition-opacity duration-150 md:block group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+          <IconButton
+            icon={Trash2}
+            label={`${t('delete_chat', 'Sohbeti Sil')}: ${title}`}
             variant="danger"
-            size="icon"
+            size="sm"
             onClick={() => onDeleteConversation(room.id)}
             title={t('delete_chat', 'Sohbeti Sil')}
-            aria-label={`${t('delete_chat', 'Sohbeti Sil')}: ${title}`}
-          >
-            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-          </Button>
+          />
         </div>
       )}
     </li>

@@ -75,7 +75,7 @@ export const AddressSection = React.memo(
                 value={selectedShippingAddressId}
                 onChange={(e) => setSelectedShippingAddressId(Number(e.target.value))}
                 addresses={addresses}
-                emptyLabel={t('select_address', 'Adres seçin...')}
+                emptyLabel={t('select_address', 'Adres seç...')}
               />
               <AddressSelect
                 label={t('billing_address_optional', 'Fatura Adresi (isteğe bağlı)')}
@@ -159,10 +159,10 @@ export const NotesSection = React.memo(
             maxLength={ORDER_LIMITS.ORDER_NOTES_MAX_LENGTH}
             rows={3}
             className={`${inputNormal} resize-none`}
-            placeholder={t('add_a_note_to_your_order', 'Siparişinize bir not ekleyin...')}
+            placeholder={t('add_a_note_to_your_order', 'Siparişine bir not ekle...')}
           />
           <div className="mt-3 flex items-center justify-between gap-2">
-            <p className="text-xs tabular-nums text-text-tertiary">
+            <p className="text-sm tabular-nums text-text-tertiary">
               {orderNotes.length}/{ORDER_LIMITS.ORDER_NOTES_MAX_LENGTH}
             </p>
             <div className="flex items-center gap-2">

@@ -1,14 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { useEnums } from '../../common/hooks/useEnums.js';
 import { useEffect, useMemo, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Button, Modal } from '../../common/components/ui/index.js';
-import { campaignService } from '../../listing/services/campaignService.js';
 import { listingService } from '../../listing/services/listingService.js';
-import { useNotification } from '../../notification/NotificationContext.jsx';
-import { getErrorMessage } from '../../common/utils/errorUtils.js';
+import { useSaveCampaign } from '../hooks/useSaveCampaign.js';
 import { formatCurrency } from '../../common/formatters.js';
-import { refreshCampaignAffectedQueries } from '../campaignQueries.js';
 import { QUERY_KEYS } from '../../common/constants/queryKeys.js';
 import { MINUTE_MS } from '../../common/constants/time.js';
 import { inputNormal } from '../../common/components/forms/inputStyles.js';
@@ -62,11 +59,9 @@ const normalizeCampaign = (campaign) => {
 };
 const CreateCampaignModal = ({ isOpen, onClose, onSuccess, initialListingId, editingCampaign }) => {
   const { t } = useTranslation();
-  const { showError, showSuccess } = useNotification();
-  const queryClient = useQueryClient();
   const { discountableListingTypes, getListingTypeLabel } = useEnums();
   const [form, setForm] = useState(defaultForm);
-  const [isSaving, setIsSaving] = useState(false);
+  const { mutate: saveCampaign, isPending: isSaving } = useSaveCampaign();
   const { data: myListings = [] } = useQuery({
     queryKey: QUERY_KEYS.listings.campaignCandidates,
     queryFn: async () => {
@@ -104,44 +99,28 @@ const CreateCampaignModal = ({ isOpen, onClose, onSuccess, initialListingId, edi
     setForm(defaultForm);
   }, [isOpen, initialListingId, editingCampaign]);
   if (!isOpen) return null;
-  const save = async () => {
-    setIsSaving(true);
-    try {
-      const payload = {
-        name: form.name?.trim(),
-        active: Boolean(form.active),
-        startsAt: toLocalDateTime(form.startsAt),
-        endsAt: toLocalDateTime(form.endsAt),
-        discountKind: form.discountKind,
-        value: form.value !== '' ? Number(form.value) : null,
-        eligibleListingIds:
-          form.campaignType === 'STANDARD' && form.mode === 'LISTING' ? form.eligibleListingIds : null,
-        eligibleTypes: form.campaignType === 'STANDARD' && form.mode === 'TYPE' ? form.eligibleTypes : null,
-        minQuantity: form.campaignType === 'BUNDLE' ? form.minQuantity || 2 : 1,
-        applyToFutureListings: form.campaignType === 'BUNDLE' || Boolean(form.applyToFutureListings),
-      };
-      if (editingCampaign?.id) {
-        await campaignService.update(editingCampaign.id, payload);
-        showSuccess(
-          t('campaign_updated_title', 'Kampanya güncellendi'),
-          t('campaign_updated_body', 'Kampanyanız güncellendi.'),
-        );
-      } else {
-        await campaignService.create(payload);
-        showSuccess(
-          t('campaign_created_title', 'Kampanya oluşturuldu'),
-          t('campaign_created_body', 'Kampanyanız oluşturuldu.'),
-        );
-      }
-      // Listing prices change with the campaign wherever the modal was opened from.
-      refreshCampaignAffectedQueries(queryClient);
-      onSuccess?.();
-      onClose?.();
-    } catch (e) {
-      showError(null, getErrorMessage(e, t('campaign_save_failed', 'Kampanya kaydedilemedi.')));
-    } finally {
-      setIsSaving(false);
-    }
+  const save = () => {
+    const payload = {
+      name: form.name?.trim(),
+      active: Boolean(form.active),
+      startsAt: toLocalDateTime(form.startsAt),
+      endsAt: toLocalDateTime(form.endsAt),
+      discountKind: form.discountKind,
+      value: form.value !== '' ? Number(form.value) : null,
+      eligibleListingIds: form.campaignType === 'STANDARD' && form.mode === 'LISTING' ? form.eligibleListingIds : null,
+      eligibleTypes: form.campaignType === 'STANDARD' && form.mode === 'TYPE' ? form.eligibleTypes : null,
+      minQuantity: form.campaignType === 'BUNDLE' ? form.minQuantity || 2 : 1,
+      applyToFutureListings: form.campaignType === 'BUNDLE' || Boolean(form.applyToFutureListings),
+    };
+    saveCampaign(
+      { id: editingCampaign?.id, payload },
+      {
+        onSuccess: () => {
+          onSuccess?.();
+          onClose?.();
+        },
+      },
+    );
   };
   const set = (patch) => setForm((prev) => ({ ...prev, ...patch }));
   const toggleIn = (key, value) =>

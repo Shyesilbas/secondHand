@@ -1,7 +1,7 @@
 package com.serhat.secondhand.core.outbox;
 
 import com.serhat.secondhand.core.result.ResultResponses;
-import com.serhat.secondhand.payment.outbox.OutboxStatus;
+import com.serhat.secondhand.core.outbox.OutboxStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -49,7 +49,7 @@ public class OutboxAdminController {
 
     @PostMapping("/{type}/{eventId}/requeue")
     @Operation(summary = "Requeue a FAILED outbox event",
-            description = "Resets one FAILED event of the given outbox (payment, order, escrow) to PENDING with a fresh attempt counter")
+            description = "Resets one FAILED event of the given outbox (PAYMENT, ORDER, ESCROW) to PENDING with a fresh attempt counter")
     public ResponseEntity<Void> requeueFailed(@PathVariable OutboxType type, @PathVariable UUID eventId) {
         return ResultResponses.noContent(outboxAdminService.requeueFailed(type, eventId));
     }

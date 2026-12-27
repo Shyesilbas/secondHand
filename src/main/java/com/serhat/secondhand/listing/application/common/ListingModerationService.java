@@ -15,9 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
 /**
- * System-initiated listing takedowns for complaint moderation. No owner check: the caller is the
- * moderation engine, never a user request. Only ACTIVE listings move to INACTIVE; sellers re-publish
- * them themselves after a ban (trust and safety doc, section 5.5). Joins the caller's transaction.
+ * Listing takedowns by complaint moderation or an admin. No owner check: the caller is the moderation
+ * engine or an admin service, never a user request. Only ACTIVE listings move to INACTIVE; sellers re-publish
+ * them themselves after a ban (trust and safety doc). Joins the caller's transaction.
  */
 @Service
 @RequiredArgsConstructor
@@ -29,10 +29,10 @@ public class ListingModerationService {
     static final int MAX_PASSES = 50;
 
     private final ListingRepository listingRepository;
+    private final SellerListingsCacheVersion sellerListingsCacheVersion;
 
     /** Returns true when the listing was ACTIVE and is now INACTIVE. */
     @Transactional(propagation = Propagation.MANDATORY)
-    @CacheEvict(cacheNames = {"user:profile", "listing:userListings"}, allEntries = true)
     public boolean suspend(UUID listingId) {
         Listing listing = listingRepository.findById(listingId).orElse(null);
         if (listing == null || listing.getStatus() != ListingStatus.ACTIVE) {
@@ -40,13 +40,14 @@ public class ListingModerationService {
         }
         listing.deactivate();
         listingRepository.save(listing);
+        sellerListingsCacheVersion.invalidate(listing.getSeller().getId());
         log.warn("Listing {} suspended by moderation", listingId);
         return true;
     }
 
     /** Deactivates every ACTIVE listing of the seller; returns how many changed. */
     @Transactional(propagation = Propagation.MANDATORY)
-    @CacheEvict(cacheNames = {"user:profile", "listing:userListings"}, allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#sellerId")
     public int suspendAllActive(Long sellerId) {
         int total = 0;
         for (int pass = 0; ; pass++) {

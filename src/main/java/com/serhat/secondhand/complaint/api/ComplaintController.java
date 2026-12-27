@@ -7,7 +7,7 @@ import com.serhat.secondhand.complaint.ReceivedComplaintDto;
 import com.serhat.secondhand.complaint.ComplaintRequest;
 import com.serhat.secondhand.complaint.application.ComplaintService;
 import com.serhat.secondhand.core.result.ResultResponses;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -28,14 +28,14 @@ public class ComplaintController {
 
     @PostMapping
     public ResponseEntity<ComplaintDto> createComplaint(@RequestBody @Valid ComplaintRequest complaintRequest,
-                                             @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(complaintService.createComplaint(currentUser.getId(),complaintRequest));
+                                             @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(complaintService.createComplaint(currentUser.id(),complaintRequest));
     }
 
     @PostMapping("/{complaintId}/appeal")
     public ResponseEntity<ReceivedComplaintDto> appeal(@PathVariable String complaintId,
                                     @RequestBody @Valid AppealRequest appealRequest,
-                                    @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.ok(complaintService.submitAppeal(currentUser.getId(), complaintId, appealRequest));
+                                    @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.ok(complaintService.submitAppeal(currentUser.id(), complaintId, appealRequest));
     }
 }

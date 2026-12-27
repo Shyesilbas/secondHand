@@ -31,8 +31,8 @@ class CatalogSeedStartupRunnerTest {
 
     @BeforeEach
     void setUp() {
-        when(cacheManager.getCacheNames()).thenReturn(List.of("catalog:vehicle", "listing:userListings"));
-        when(cacheManager.getCache("catalog:vehicle")).thenReturn(catalogCache);
+        when(cacheManager.getCacheNames()).thenReturn(List.of("catalog:enums", "listing:userListings"));
+        when(cacheManager.getCache("catalog:enums")).thenReturn(catalogCache);
         when(cacheManager.getCache("listing:userListings")).thenReturn(otherCache);
         when(transactionManager.getTransaction(any())).thenAnswer(inv -> new SimpleTransactionStatus());
     }

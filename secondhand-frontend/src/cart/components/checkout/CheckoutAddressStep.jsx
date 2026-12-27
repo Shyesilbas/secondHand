@@ -322,7 +322,7 @@ const CheckoutAddressStep = ({
                       type="checkbox"
                       checked={billingSameAsShipping}
                       onChange={handleBillingToggle}
-                      className="h-4 w-4 rounded-sm border-border accent-accent-teal focus-visible:ring-2 focus-visible:ring-border-focus"
+                      className="h-4 w-4 rounded-sm border-border accent-accent-teal focus-ring"
                     />
                     {t('billing_same_as_shipping', 'Fatura adresi teslimat adresiyle aynı')}
                   </label>
@@ -333,7 +333,7 @@ const CheckoutAddressStep = ({
                       className={`${inputNormal} sm:max-w-sm`}
                       aria-label={t('billing_address', 'Fatura adresi')}
                     >
-                      <option value="">{t('choose_billing_address', 'Fatura adresi seçin')}</option>
+                      <option value="">{t('choose_billing_address', 'Fatura adresi seç')}</option>
                       {addresses.map((a) => (
                         <option key={a.id} value={a.id}>
                           {a.title ? `${a.title}: ` : ''}

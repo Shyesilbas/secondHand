@@ -16,7 +16,7 @@ import com.serhat.secondhand.payment.entity.*;
 import com.serhat.secondhand.payment.repository.PaymentRepository;
 import com.serhat.secondhand.payment.util.PaymentErrorCodes;
 import com.serhat.secondhand.payment.entity.PaymentTransactionType;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,26 +31,29 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.UUID;
+import com.serhat.secondhand.payment.entity.events.PaymentCompletedEvent;
+import java.util.Objects;
+import org.springframework.context.ApplicationEventPublisher;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class EWalletService implements IEWalletService {
+public class EWalletService {
 
     private final EWalletRepository eWalletRepository;
     private final PaymentRepository paymentRepository;
     private final EWalletMapper eWalletMapper;
     private final EWalletValidator eWalletValidator;
-    private final IUserService userService;
+    private final UserService userService;
     private final AppConfigProperties appConfigProperties;
     private final EWalletPaymentFactory eWalletPaymentFactory;
-    private final org.springframework.context.ApplicationEventPublisher eventPublisher;
+    private final ApplicationEventPublisher eventPublisher;
     private final PaymentStatsCacheEvictor paymentStatsCacheEvictor;
 
     @Transactional
     public EWalletDto createEWallet(EwalletRequest ewalletRequest) {
         User user = getAuthenticatedUser();
-        log.info("Creating eWallet for user: {}", user.getEmail());
+        log.info("Creating eWallet for userId: {}", user.getId());
 
         ensureValid(eWalletValidator.validateEWalletNotExists(user));
         ensureValid(eWalletValidator.validateWalletLimit(ewalletRequest.limit()));
@@ -59,7 +62,7 @@ public class EWalletService implements IEWalletService {
         EWallet eWallet = eWalletMapper.fromCreateRequest(ewalletRequest, user);
         eWallet = eWalletRepository.save(eWallet);
 
-        log.info("eWallet created for user: {} with ID: {}", user.getEmail(), eWallet.getId());
+        log.info("eWallet created for userId: {} with ID: {}", user.getId(), eWallet.getId());
         return eWalletMapper.toDto(eWallet);
     }
 
@@ -80,7 +83,7 @@ public class EWalletService implements IEWalletService {
         eWallet.setSpendingWarningLimit(EWalletBalanceUtil.scale(spendingWarningLimit));
         eWalletRepository.save(eWallet);
 
-        log.info("eWallet spending warning limit updated for user: {} new limit: {}", user.getEmail(), spendingWarningLimit);
+        log.info("eWallet spending warning limit updated for userId: {} new limit: {}", user.getId(), spendingWarningLimit);
     }
 
     @Transactional
@@ -89,7 +92,7 @@ public class EWalletService implements IEWalletService {
         EWallet eWallet = getEWalletOrThrow(user);
         eWallet.setSpendingWarningLimit(null);
         eWalletRepository.save(eWallet);
-        log.info("eWallet spending warning limit removed for user: {}", user.getEmail());
+        log.info("eWallet spending warning limit removed for userId: {}", user.getId());
     }
 
     @Transactional
@@ -110,9 +113,9 @@ public class EWalletService implements IEWalletService {
         Payment payment = eWalletPaymentFactory.buildDepositPayment(user, request.getAmount());
         payment.setIdempotencyKey(idempotencyKey);
         paymentRepository.save(payment);
-        eventPublisher.publishEvent(new com.serhat.secondhand.payment.entity.events.PaymentCompletedEvent(this, payment));
+        eventPublisher.publishEvent(new PaymentCompletedEvent(this, payment));
         paymentStatsCacheEvictor.evictUsers(user);
-        log.info("Mock eWallet top-up successful for user: {} amount: {}", user.getEmail(), request.getAmount());
+        log.info("Mock eWallet top-up successful for userId: {} amount: {}", user.getId(), request.getAmount());
     }
 
     @Transactional
@@ -133,9 +136,9 @@ public class EWalletService implements IEWalletService {
         Payment payment = eWalletPaymentFactory.buildWithdrawalPayment(user, request.getAmount());
         payment.setIdempotencyKey(idempotencyKey);
         paymentRepository.save(payment);
-        eventPublisher.publishEvent(new com.serhat.secondhand.payment.entity.events.PaymentCompletedEvent(this, payment));
+        eventPublisher.publishEvent(new PaymentCompletedEvent(this, payment));
         paymentStatsCacheEvictor.evictUsers(user);
-        log.info("eWallet withdrawal successful for user: {} amount: {}", user.getEmail(), request.getAmount());
+        log.info("eWallet withdrawal successful for userId: {} amount: {}", user.getId(), request.getAmount());
     }
 
     @Transactional
@@ -148,7 +151,7 @@ public class EWalletService implements IEWalletService {
         eWallet.setWalletLimit(EWalletBalanceUtil.scale(request.getNewLimit()));
         eWallet = eWalletRepository.save(eWallet);
 
-        log.info("eWallet limit updated for user: {} new limit: {}", user.getEmail(), request.getNewLimit());
+        log.info("eWallet limit updated for userId: {} new limit: {}", user.getId(), request.getNewLimit());
         return eWalletMapper.toDto(eWallet);
     }
 
@@ -206,7 +209,6 @@ public class EWalletService implements IEWalletService {
         return eWalletValidator.hasSufficientBalance(userId, amount);
     }
 
-    @Override
     @Transactional(readOnly = true)
     public BalanceCheckDto checkBalance(Long userId, BigDecimal amount) {
         return eWalletValidator.checkBalance(userId, amount);
@@ -220,8 +222,8 @@ public class EWalletService implements IEWalletService {
         }
 
         try {
-            log.info("Starting eWallet payment: {} -> {} amount: {} listing: {}",
-                    fromUser.getEmail(), toUser != null ? toUser.getEmail() : "SYSTEM", amount, listingId);
+            log.info("Starting eWallet payment: userId={} -> {} amount: {} listing: {}",
+                    fromUser.getId(), toUser != null ? toUser.getId() : "SYSTEM", amount, listingId);
 
             EWallet fromWallet = getEWalletOrThrowWithLock(fromUser);
             log.info("Payer wallet balance: {}", fromWallet.getBalance());
@@ -241,7 +243,7 @@ public class EWalletService implements IEWalletService {
                     fromUser.getId(),
                     toUser != null ? toUser.getId() : null);
         } catch (BusinessException e) {
-            log.warn("Business rejection processing eWallet payment for user: {}: {}", fromUser.getEmail(), e.getMessage());
+            log.warn("Business rejection processing eWallet payment for userId: {}: {}", fromUser.getId(), e.getMessage());
             return PaymentResult.failure(
                     e.getMessage(),
                     amount,
@@ -259,12 +261,12 @@ public class EWalletService implements IEWalletService {
 
     @Transactional
     public void creditToUser(User user, BigDecimal amount, WalletTransactionReference reference, PaymentTransactionKind transactionKind, User counterpartUser) {
-        java.util.Objects.requireNonNull(reference, "reference must not be null; use WalletTransactionReference.none()");
-        log.info("Crediting {} to user's e-wallet: {}", amount, user.getEmail());
+        Objects.requireNonNull(reference, "reference must not be null; use WalletTransactionReference.none()");
+        log.info("Crediting {} to userId: {} e-wallet", amount, user.getId());
 
         EWallet eWallet = eWalletRepository.findByUserWithLock(user)
                 .orElseGet(() -> {
-                    log.info("Creating new e-wallet for user: {}", user.getEmail());
+                    log.info("Creating new e-wallet for userId: {}", user.getId());
                     EWallet newWallet = eWalletMapper.createDefaultEWallet(user, appConfigProperties.getEWallet().getDefaultBalance());
                     return eWalletRepository.save(newWallet);
                 });
@@ -277,15 +279,15 @@ public class EWalletService implements IEWalletService {
             User fromUser = counterpartUser != null ? counterpartUser : user;
             Payment payment = eWalletPaymentFactory.buildRefundPayment(fromUser, user, amount, reference);
             paymentRepository.save(payment);
-            eventPublisher.publishEvent(new com.serhat.secondhand.payment.entity.events.PaymentCompletedEvent(this, payment));
-            log.info("Refund payment record created for user: {} amount: {}", user.getEmail(), amount);
+            eventPublisher.publishEvent(new PaymentCompletedEvent(this, payment));
+            log.info("Refund payment record created for userId: {} amount: {}", user.getId(), amount);
         } else if (transactionKind == PaymentTransactionKind.ITEM_SALE) {
             // Item sale: counterpartUser = buyer (from), user = seller (to)
             User fromUser = counterpartUser != null ? counterpartUser : user;
             Payment payment = eWalletPaymentFactory.buildItemSalePayment(fromUser, user, amount, reference);
             paymentRepository.save(payment);
-            eventPublisher.publishEvent(new com.serhat.secondhand.payment.entity.events.PaymentCompletedEvent(this, payment));
-            log.info("Item sale payment record created for seller: {} amount: {}", user.getEmail(), amount);
+            eventPublisher.publishEvent(new PaymentCompletedEvent(this, payment));
+            log.info("Item sale payment record created for sellerId: {} amount: {}", user.getId(), amount);
         }
 
         paymentStatsCacheEvictor.evictUsers(user, counterpartUser);
@@ -294,7 +296,7 @@ public class EWalletService implements IEWalletService {
 
     @Transactional
     public void creditWalletQuietly(User user, BigDecimal amount) {
-        log.info("Quietly crediting {} to user's e-wallet (Escrow Release): {}", amount, user.getEmail());
+        log.info("Quietly crediting {} to userId: {} e-wallet (Escrow Release)", amount, user.getId());
 
         EWallet eWallet = eWalletRepository.findByUserWithLock(user)
                 .orElseGet(() -> {
@@ -304,29 +306,6 @@ public class EWalletService implements IEWalletService {
 
         eWallet.setBalance(EWalletBalanceUtil.add(eWallet.getBalance(), amount));
         eWalletRepository.save(eWallet);
-    }
-
-    @Transactional
-    public void debitFromUser(User user, BigDecimal amount, WalletTransactionReference reference, PaymentTransactionKind transactionKind, User counterpartUser) {
-        java.util.Objects.requireNonNull(reference, "reference must not be null; use WalletTransactionReference.none()");
-        log.info("Debiting {} from user's e-wallet: {}", amount, user.getEmail());
-
-        EWallet eWallet = getEWalletOrThrowWithLock(user);
-        ensureValid(eWalletValidator.validateSufficientBalance(eWallet, amount));
-
-        eWallet.setBalance(EWalletBalanceUtil.subtract(eWallet.getBalance(), amount));
-        eWalletRepository.save(eWallet);
-
-        if (transactionKind == PaymentTransactionKind.REFUND) {
-            // Refund debit: user = seller (from), counterpartUser = buyer (to)
-            Payment payment = eWalletPaymentFactory.buildRefundDebitPayment(user, counterpartUser, amount, reference);
-            paymentRepository.save(payment);
-            eventPublisher.publishEvent(new com.serhat.secondhand.payment.entity.events.PaymentCompletedEvent(this, payment));
-            log.info("Refund debit payment record created for seller: {} amount: {}", user.getEmail(), amount);
-        }
-
-        paymentStatsCacheEvictor.evictUsers(user, counterpartUser);
-        log.info("Successfully debited {} from user's e-wallet. New balance: {}", amount, eWallet.getBalance());
     }
 
     // --- Helpers ---
@@ -349,7 +328,7 @@ public class EWalletService implements IEWalletService {
 
     // A repeated key returns without changing the balance; the same key with another amount or operation is rejected.
     private boolean alreadyApplied(User user, String idempotencyKey, PaymentTransactionType type, BigDecimal amount) {
-        return paymentRepository.findByIdempotencyKeyAndFromUserId(idempotencyKey, user.getId())
+        return paymentRepository.findSuccessfulByIdempotencyKey(idempotencyKey, user.getId())
                 .map(existing -> {
                     boolean same = existing.getTransactionType() == type
                             && amount != null && existing.getAmount() != null

@@ -15,7 +15,7 @@ const InboxPage = () => {
       <PageContainer className="flex w-full min-h-0 flex-1 flex-col py-3">
         {activeTab === INBOX_TABS.EMAILS && <EmailsPage embedded />}
         {activeTab === INBOX_TABS.NOTIFICATIONS && <InboxNotificationsPanel />}
-        {activeTab === INBOX_TABS.CHAT && <ChatPage embedded />}
+        {activeTab === INBOX_TABS.CHAT && <ChatPage />}
       </PageContainer>
     </div>
   );

@@ -5,7 +5,7 @@ import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.application.port.ListingFeePaymentPort;
 import com.serhat.secondhand.listing.domain.dto.request.listing.ListingFeePaymentRequest;
 import com.serhat.secondhand.listing.validation.common.ListingFeePaymentValidation;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.payment.dto.ListingFeeConfigDto;
 import com.serhat.secondhand.payment.dto.ListingFeeQuoteDto;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
 
 @Service
 @RequiredArgsConstructor
@@ -25,7 +26,7 @@ public class ListingFeePaymentService {
     private final ListingFeePaymentValidation listingFeePaymentValidation;
     private final ListingCommandService listingCommandService;
     private final ListingFeePaymentPort listingFeePaymentPort;
-    private final IEWalletService eWalletService;
+    private final EWalletService eWalletService;
 
     @Transactional
     public Result<UUID> payListingCreationFee(Long userId, ListingFeePaymentRequest request) {
@@ -33,7 +34,7 @@ public class ListingFeePaymentService {
 
         Result<Void> validationResult = listingFeePaymentValidation.validate(request, userId);
         if (validationResult.isError()) {
-            return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+            return validationResult.propagateError();
         }
 
         BigDecimal totalFee = listingCommandService.calculateTotalListingFee();
@@ -50,7 +51,7 @@ public class ListingFeePaymentService {
                 .taxPercentage(listingConfig.getFee().getTax())
                 .taxAmount(listingCommandService.calculateListingFeeTax())
                 .totalCreationFee(totalFee)
-                .feeBearingTypes(com.serhat.secondhand.listing.domain.entity.enums.base.ListingType.creationFeeTypes())
+                .feeBearingTypes(ListingType.creationFeeTypes())
                 .build();
     }
 

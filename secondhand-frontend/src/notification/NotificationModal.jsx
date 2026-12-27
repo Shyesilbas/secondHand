@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
-import { Button, Modal } from '../common/components/ui/index.js';
+import { Button, Modal, IconButton } from '../common/components/ui/index.js';
 
 const TYPE_ICON = {
   success: [CheckCircle2, 'bg-status-success-bg text-status-success-text'],
@@ -50,14 +50,13 @@ const NotificationModal = ({
         {title}
       </h2>
       {showCloseButton && (
-        <button
-          type="button"
+        <IconButton
+          icon={X}
+          label={t('close')}
+          variant="soft"
           onClick={close}
-          aria-label={t('close')}
-          className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-background-tertiary text-text-secondary transition-colors hover:bg-secondary-200 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus sm:right-7 sm:top-6"
-        >
-          <X className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-        </button>
+          className="absolute right-5 top-5 sm:right-7 sm:top-6"
+        />
       )}
     </header>
   );
@@ -91,7 +90,7 @@ const NotificationModal = ({
     >
       {message && <p className="whitespace-pre-line break-words text-base text-text-secondary">{message}</p>}
       {errorCode && (
-        <p className="mt-2 break-words text-xs text-text-tertiary">
+        <p className="mt-2 break-words text-sm text-text-tertiary">
           {t('error_code_label', 'Hata kodu')}: {errorCode}
         </p>
       )}

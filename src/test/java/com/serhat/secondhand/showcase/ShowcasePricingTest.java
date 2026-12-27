@@ -2,18 +2,17 @@ package com.serhat.secondhand.showcase;
 
 import com.serhat.secondhand.core.config.ShowcaseConfig;
 import com.serhat.secondhand.core.result.Result;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.ewallet.dto.BalanceCheckDto;
 import com.serhat.secondhand.listing.application.common.ListingQueryService;
 import com.serhat.secondhand.payment.application.PaymentProcessor;
 import com.serhat.secondhand.payment.application.PaymentRequestFactory;
 import com.serhat.secondhand.showcase.application.ShowcasePricingCalculator;
-import com.serhat.secondhand.showcase.application.ShowcaseRedisManagerService;
 import com.serhat.secondhand.showcase.application.ShowcaseService;
 import com.serhat.secondhand.showcase.dto.ShowcaseQuoteDto;
 import com.serhat.secondhand.showcase.repository.ShowcaseRepository;
 import com.serhat.secondhand.showcase.validator.ShowcaseValidator;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.application.PlanValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +29,7 @@ class ShowcasePricingTest {
 
     private ShowcaseConfig config;
     private ShowcasePricingCalculator calculator;
-    private IEWalletService eWalletService;
+    private EWalletService eWalletService;
     private ShowcaseService service;
 
     @BeforeEach
@@ -43,11 +42,11 @@ class ShowcasePricingTest {
         config.setDaily(daily);
         config.setFee(fee);
         calculator = new ShowcasePricingCalculator(config);
-        eWalletService = mock(IEWalletService.class);
+        eWalletService = mock(EWalletService.class);
         service = new ShowcaseService(config, mock(ShowcaseRepository.class), mock(ShowcaseMapper.class),
-                mock(ListingQueryService.class), mock(PaymentProcessor.class), mock(IUserService.class),
+                mock(ListingQueryService.class), mock(PaymentProcessor.class), mock(UserService.class),
                 new ShowcaseValidator(config), mock(PaymentRequestFactory.class), mock(PlanValidator.class),
-                mock(ShowcaseRedisManagerService.class), calculator, eWalletService,
+                calculator, eWalletService,
                 mock(com.serhat.secondhand.user.application.UserBlockService.class));
     }
 

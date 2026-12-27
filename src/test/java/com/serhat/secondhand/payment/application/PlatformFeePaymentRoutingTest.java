@@ -1,7 +1,8 @@
 package com.serhat.secondhand.payment.application;
 
+import com.serhat.secondhand.checkout.application.OrderPaymentRequestFactory;
 import com.serhat.secondhand.ewallet.adapter.in.EWalletPaymentProviderAdapter;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.ewallet.validator.EWalletValidator;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.order.dto.CheckoutRequest;
@@ -30,7 +31,7 @@ class PlatformFeePaymentRoutingTest {
 
     private final User system = User.builder().id(99L).build();
     private final SystemAccountService systemAccountService = mock(SystemAccountService.class);
-    private final PaymentRequestFactory factory = new PaymentRequestFactory(systemAccountService);
+    private final OrderPaymentRequestFactory factory = new OrderPaymentRequestFactory(systemAccountService);
 
     private Order cargoOrder() {
         User buyer = User.builder().id(1L).build();
@@ -75,7 +76,7 @@ class PlatformFeePaymentRoutingTest {
 
     @Test
     void walletAdapterCreditsTheSystemWalletForPlatformFeesOnly() {
-        IEWalletService wallet = mock(IEWalletService.class);
+        EWalletService wallet = mock(EWalletService.class);
         EWalletPaymentProviderAdapter adapter = new EWalletPaymentProviderAdapter(wallet, mock(EWalletValidator.class));
         User buyer = User.builder().id(1L).build();
         BigDecimal amount = new BigDecimal("49.90");

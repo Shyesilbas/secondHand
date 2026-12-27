@@ -20,7 +20,7 @@ import com.serhat.secondhand.payment.entity.PaymentResult;
 import com.serhat.secondhand.payment.entity.events.PaymentCompletedEvent;
 import com.serhat.secondhand.payment.repository.PaymentRepository;
 import com.serhat.secondhand.payment.util.PaymentErrorCodes;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,7 +38,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -47,7 +46,7 @@ class EWalletServiceOperationsTest {
     @Mock private EWalletRepository eWalletRepository;
     @Mock private PaymentRepository paymentRepository;
     @Mock private EWalletMapper eWalletMapper;
-    @Mock private IUserService userService;
+    @Mock private UserService userService;
     @Mock private EWalletPaymentFactory paymentFactory;
     @Mock private ApplicationEventPublisher eventPublisher;
     @Mock private PaymentStatsCacheEvictor statsCacheEvictor;
@@ -169,27 +168,5 @@ class EWalletServiceOperationsTest {
         verify(paymentRepository).save(refundPayment);
         verify(eventPublisher).publishEvent(any(PaymentCompletedEvent.class));
         verify(statsCacheEvictor).evictUsers(user, seller);
-    }
-
-    @Test
-    void debitFromUser_evictsOnlyBothPartiesStatistics() {
-        WalletTransactionReference ref = new WalletTransactionReference(UUID.randomUUID(), "Item", "LST-3", UUID.randomUUID(), 12L);
-        when(eWalletRepository.findByUserWithLock(seller)).thenReturn(Optional.of(wallet));
-        when(paymentFactory.buildRefundDebitPayment(seller, user, new BigDecimal("50.00"), ref)).thenReturn(new Payment());
-
-        service.debitFromUser(seller, new BigDecimal("50.00"), ref, PaymentTransactionKind.REFUND, user);
-
-        verify(statsCacheEvictor).evictUsers(seller, user);
-    }
-
-    @Test
-    void debitFromUser_throwsWhenBalanceInsufficient() {
-        WalletTransactionReference ref = new WalletTransactionReference(UUID.randomUUID(), "Item", "LST-2", UUID.randomUUID(), 11L);
-        when(eWalletRepository.findByUserWithLock(seller)).thenReturn(Optional.of(wallet));
-
-        assertThatThrownBy(() -> service.debitFromUser(seller, new BigDecimal("999.00"), ref, PaymentTransactionKind.REFUND, user))
-                .isInstanceOf(BusinessException.class)
-                .extracting("errorCode").isEqualTo(PaymentErrorCodes.INSUFFICIENT_EWALLET_BALANCE.getCode());
-        verifyNoInteractions(statsCacheEvictor);
     }
 }

@@ -1,9 +1,8 @@
 package com.serhat.secondhand.review.application;
 
+import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.util.ListingErrorCodes;
-import com.serhat.secondhand.listing.domain.entity.Listing;
-import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository;
 import com.serhat.secondhand.order.entity.OrderItem;
 import com.serhat.secondhand.order.repository.OrderItemRepository;
 import com.serhat.secondhand.review.dto.CreateReviewRequest;
@@ -17,9 +16,9 @@ import com.serhat.secondhand.review.repository.ReviewRepository;
 import com.serhat.secondhand.review.repository.projection.ListingReviewStatsProjection;
 import com.serhat.secondhand.review.util.ReviewErrorCodes;
 import com.serhat.secondhand.review.validator.ReviewValidator;
-import com.serhat.secondhand.notification.application.INotificationService;
+import com.serhat.secondhand.notification.application.NotificationService;
 import com.serhat.secondhand.notification.template.NotificationTemplateCatalog;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.review.application.event.ReviewCreatedEvent;
 import com.serhat.secondhand.user.application.event.SellerEligibilityRecheckEvent;
 import com.serhat.secondhand.user.domain.entity.User;
@@ -41,15 +40,14 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 @Transactional
-public class ReviewService implements IReviewService {
+public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final OrderItemRepository orderItemRepository;
-    private final IUserService userService;
+    private final UserService userService;
     private final ReviewMapper reviewMapper;
-    private final ListingRepository listingRepository;
     private final ReviewValidator reviewValidator;
-    private final INotificationService notificationService;
+    private final NotificationService notificationService;
     private final NotificationTemplateCatalog notificationTemplateCatalog;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -59,14 +57,14 @@ public class ReviewService implements IReviewService {
         log.info("Creating review for order item {} by user {}", request.getOrderItemId(), reviewerId);
 
         var userResult = userService.findById(reviewerId);
-        if (userResult.isError()) return Result.error(userResult.getMessage(), userResult.getErrorCode());
+        if (userResult.isError()) return userResult.propagateError();
         User reviewer = userResult.getData();
 
         OrderItem orderItem = orderItemRepository.findById(request.getOrderItemId()).orElse(null);
         if (orderItem == null) return Result.error(ReviewErrorCodes.ORDER_ITEM_NOT_FOUND);
 
         Result<Void> validationResult = reviewValidator.validateForCreate(reviewer, orderItem);
-        if (validationResult.isError()) return Result.error(validationResult.getMessage(), validationResult.getErrorCode());
+        if (validationResult.isError()) return validationResult.propagateError();
 
         User reviewedUser = orderItem.getListing().getSeller();
         Review review = reviewMapper.fromCreateRequest(request, reviewer, reviewedUser, orderItem);
@@ -75,7 +73,8 @@ public class ReviewService implements IReviewService {
         try {
             savedReview = reviewRepository.save(review);
         } catch (DataIntegrityViolationException e) {
-            return Result.error(ReviewErrorCodes.REVIEW_ALREADY_EXISTS);
+            // A parallel request won the unique key. The transaction can no longer commit, so throw.
+            throw new BusinessException(ReviewErrorCodes.REVIEW_ALREADY_EXISTS);
         }
         try {
             var listing = orderItem.getListing();
@@ -122,21 +121,12 @@ public class ReviewService implements IReviewService {
         log.info("Getting review statistics for user: {}", userId);
 
         var userResult = userService.findById(userId);
-        if (userResult.isError()) return Result.error(userResult.getMessage(), userResult.getErrorCode());
+        if (userResult.isError()) return userResult.propagateError();
         User user = userResult.getData();
 
         ReviewStatsDto stats = reviewMapper.mapToReviewStatsDto(reviewRepository.getUserReviewStats(userId));
 
         return Result.success(reviewMapper.mapToUserReviewStatsDto(userId, user.getName(), user.getSurname(), stats));
-    }
-
-    @Transactional(readOnly = true)
-    public Result<ReviewDto> getReviewByOrderItem(Long orderItemId, Long reviewerId) {
-        log.info("Getting review for order item {} by reviewer {}", orderItemId, reviewerId);
-
-        return reviewRepository.findByReviewerIdAndOrderItemId(reviewerId, orderItemId)
-                .map(review -> Result.success(reviewMapper.toDto(review)))
-                .orElse(Result.success(null));
     }
 
     @Transactional(readOnly = true)
@@ -194,32 +184,5 @@ public class ReviewService implements IReviewService {
                 .distinct()
                 .collect(Collectors.joining(","));
         return stableKey.isEmpty() ? "empty" : stableKey;
-    }
-
-    @Transactional(readOnly = true)
-    public Result<UserReviewStatsDto> getListingReviewStats(String listingId) {
-        log.info("Getting review stats for listing: {}", listingId);
-
-        UUID uuid;
-        try {
-            uuid = UUID.fromString(listingId);
-        } catch (IllegalArgumentException e) {
-            return Result.error(ListingErrorCodes.INVALID_LISTING_ID);
-        }
-
-        Optional<Listing> listingOpt = listingRepository.findById(uuid);
-        if (listingOpt.isEmpty()) {
-            return Result.error(ListingErrorCodes.LISTING_NOT_FOUND);
-        }
-        Listing listing = listingOpt.get();
-
-        Map<UUID, ReviewStatsDto> statsMap = getListingReviewStatsDto(List.of(uuid));
-        ReviewStatsDto stats = statsMap.getOrDefault(uuid, ReviewStatsDto.empty());
-
-        return Result.success(reviewMapper.mapToUserReviewStatsDto(
-                listing.getSeller().getId(),
-                listing.getTitle(),
-                "",
-                stats));
     }
 }

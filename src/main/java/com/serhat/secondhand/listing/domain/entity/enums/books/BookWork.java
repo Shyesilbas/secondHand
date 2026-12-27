@@ -17,6 +17,7 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import jakarta.persistence.Index;
 
 /** A book independent of its editions (e.g. "Masumiyet Müzesi"): authors in order, type, genre, original language. */
 @Entity
@@ -52,7 +53,7 @@ public class BookWork {
     @JoinTable(name = "book_work_authors",
             joinColumns = @JoinColumn(name = "work_id"),
             inverseJoinColumns = @JoinColumn(name = "author_id"),
-            indexes = @jakarta.persistence.Index(name = "idx_book_work_authors_author", columnList = "author_id"))
+            indexes = @Index(name = "idx_book_work_authors_author", columnList = "author_id"))
     @OrderColumn(name = "sort_order")
     private List<BookAuthor> authors = new ArrayList<>();
 

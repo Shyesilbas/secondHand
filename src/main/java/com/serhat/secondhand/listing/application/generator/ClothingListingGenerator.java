@@ -34,6 +34,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 /**
  * Generated clothing listings (no photos): a type by popularity, an audience the type is offered for (women most),
@@ -491,7 +492,7 @@ class ClothingListingGenerator {
     private <T> T read(String json, TypeReference<T> type) {
         try {
             return objectMapper.readValue(json, type);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (JsonProcessingException e) {
             throw new IllegalStateException("Cannot read clothing type rules " + json, e);
         }
     }

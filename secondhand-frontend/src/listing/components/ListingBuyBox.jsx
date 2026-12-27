@@ -15,12 +15,12 @@ import { activeLocale } from '../../common/utils/locale.js';
 
 // Secondary actions are one row of round buttons under the main ones.
 const ICON_BUTTON =
-  'flex h-11 w-11 items-center justify-center rounded-full bg-background-tertiary text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+  'flex h-11 w-11 items-center justify-center rounded-full bg-background-tertiary text-text-primary transition-colors duration-150 hover:bg-secondary-200 focus-ring';
 
 const OwnerStat = ({ label, value }) => (
   <div className="px-3 py-2 text-center">
     <p className="text-lg font-semibold tabular-nums text-text-primary">{value}</p>
-    <p className="text-xs text-text-tertiary">{label}</p>
+    <p className="text-sm text-text-tertiary">{label}</p>
   </div>
 );
 
@@ -117,7 +117,7 @@ const ListingBuyBox = ({
           <button
             type="button"
             onClick={onShowInsights}
-            className="rounded font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="rounded font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-ring"
           >
             {t('price_history_and_currency', 'Fiyat geçmişi ve döviz karşılığı')}
           </button>
@@ -179,7 +179,7 @@ const ListingBuyBox = ({
             <button
               type="button"
               onClick={() => setIsSafetyOpen(true)}
-              className="rounded font-semibold text-text-link hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="rounded font-semibold text-text-link hover:text-text-linkHover focus-ring"
             >
               {t('how_it_works', 'Nasıl çalışır')}
             </button>
@@ -190,8 +190,8 @@ const ListingBuyBox = ({
       <div className="flex flex-wrap items-center gap-2.5">
         {!isOwner && (
           <>
-            <FavoriteButton listingId={listing.id} listing={listing} showCount={false} className={ICON_BUTTON} />
-            <AddToListButton listingId={listing.id} listingTitle={listing.title} size="lg" className={ICON_BUTTON} />
+            <FavoriteButton listingId={listing.id} listing={listing} className={ICON_BUTTON} />
+            <AddToListButton listingId={listing.id} listingTitle={listing.title} className={ICON_BUTTON} />
             <CompareButton listing={listing} variant="soft" />
           </>
         )}

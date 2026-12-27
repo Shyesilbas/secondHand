@@ -20,7 +20,7 @@ const ShowcaseSuccessModal = ({ isOpen, onClose, listingTitle, days, pricePaid, 
         title={
           isExtension
             ? t('showcase_extended_title', 'Vitrin Süresi Uzatıldı')
-            : t('showcase_success_title', 'İlanınız Vitrine Taşındı!')
+            : t('showcase_success_title', 'İlanın Vitrine Taşındı!')
         }
         size="sm"
         footer={
@@ -39,8 +39,8 @@ const ShowcaseSuccessModal = ({ isOpen, onClose, listingTitle, days, pricePaid, 
                 </>
               ) : null}
               {isExtension
-                ? t('showcase_extended_desc', 'ilanınızın vitrin süresi başarıyla uzatıldı.')
-                : t('showcase_success_desc', 'ilanınız öne çıkarıldı.')}
+                ? t('showcase_extended_desc', 'ilanının vitrin süresi başarıyla uzatıldı.')
+                : t('showcase_success_desc', 'ilanın öne çıkarıldı.')}
             </p>
           </div>
 
@@ -82,7 +82,7 @@ const ShowcaseSuccessModal = ({ isOpen, onClose, listingTitle, days, pricePaid, 
                     <button
                       type="button"
                       onClick={() => setSelectedAgreement(agreement)}
-                      className="shrink-0 rounded-sm font-semibold text-text-link hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                      className="shrink-0 rounded-sm font-semibold text-text-link hover:text-text-linkHover focus-ring"
                     >
                       {t('read', 'Oku')}
                     </button>

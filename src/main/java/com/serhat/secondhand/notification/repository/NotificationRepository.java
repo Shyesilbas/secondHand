@@ -1,30 +1,25 @@
 package com.serhat.secondhand.notification.repository;
 
 import com.serhat.secondhand.notification.entity.Notification;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
+import java.time.LocalDateTime;
 import java.util.UUID;
+import com.serhat.secondhand.notification.entity.enums.NotificationType;
 
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, UUID> {
-    
-    @Query("SELECT DISTINCT n FROM Notification n " +
-           "LEFT JOIN FETCH n.user " +
-           "WHERE n.user.id = :userId " +
-           "ORDER BY n.createdAt DESC")
-    Page<Notification> findByUserIdOrderByCreatedAtDesc(@Param("userId") Long userId, Pageable pageable);
-
     Long countByUser_IdAndIsReadFalseAndTypeNot(
             Long userId,
-            com.serhat.secondhand.notification.entity.enums.NotificationType excludedType);
+            NotificationType excludedType);
     
-    List<Notification> findByUserIdAndIsReadFalseOrderByCreatedAtDesc(Long userId);
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE Notification n SET n.isRead = true, n.readAt = :now WHERE n.user.id = :userId AND n.isRead = false")
+    int markAllAsRead(@Param("userId") Long userId, @Param("now") LocalDateTime now);
     
     boolean existsByIdAndUserId(UUID id, Long userId);
 }

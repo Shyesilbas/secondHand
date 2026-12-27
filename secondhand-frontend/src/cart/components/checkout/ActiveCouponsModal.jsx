@@ -49,10 +49,7 @@ const ActiveCouponsModal = ({ isOpen, onClose, onApply }) => {
         <EmptyState
           icon={Ticket}
           title={t('no_active_coupons', 'Aktif kupon yok.')}
-          description={t(
-            'no_active_coupons_desc',
-            'Şu anda sepetinize uygulanabilecek aktif kampanya kuponu bulunmuyor.',
-          )}
+          description={t('no_active_coupons_desc', 'Şu anda sepetine uygulanabilecek aktif kampanya kuponu yok.')}
         />
       ) : (
         <ul className="divide-y divide-border-light">

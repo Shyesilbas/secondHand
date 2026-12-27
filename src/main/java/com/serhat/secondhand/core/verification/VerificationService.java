@@ -4,7 +4,7 @@ import com.serhat.secondhand.core.verification.repository.VerificationRepository
 import com.serhat.secondhand.core.config.VerificationConfig;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.user.application.UserNotificationService;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.user.domain.dto.VerificationRequest;
 import com.serhat.secondhand.user.domain.entity.User;
 import com.serhat.secondhand.user.util.UserErrorCodes;
@@ -23,17 +23,16 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class VerificationService implements IVerificationService {
+public class VerificationService {
 
     private final VerificationConfig verificationConfig;
     private final VerificationRepository verificationRepository;
     private final UserNotificationService userNotificationService;
-    private final IUserService userService;
+    private final UserService userService;
 
     private static final SecureRandom secureRandom = new SecureRandom();
     private static final int CODE_LENGTH = 6;
 
-    @Override
     public String generateCode() {
         int min = (int) Math.pow(10, CODE_LENGTH - 1);
         int max = (int) Math.pow(10, CODE_LENGTH) - 1;
@@ -41,7 +40,6 @@ public class VerificationService implements IVerificationService {
         return String.valueOf(code);
     }
 
-    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Verification generateVerification(User user, String code, CodeType codeType) {
         var oldVerifications = verificationRepository.findByUserAndCodeTypeAndIsVerifiedFalseAndCodeExpiresAtAfter(user,
@@ -66,21 +64,18 @@ public class VerificationService implements IVerificationService {
         return verification;
     }
 
-    @Override
     public Optional<Verification> findLatestActiveVerification(User user, CodeType codeType) {
         return verificationRepository
                 .findTopByUserAndCodeTypeAndIsVerifiedFalseAndCodeExpiresAtAfterOrderByCreatedAtDesc(user, codeType,
                         LocalDateTime.now());
     }
 
-    @Override
     public List<Verification> findAllActiveVerifications(User user, CodeType codeType) {
         return verificationRepository.findByUserAndCodeTypeAndIsVerifiedFalseAndCodeExpiresAtAfter(user, codeType,
                 LocalDateTime.now());
     }
 
-    @Override
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public boolean consumeVerificationCode(User user, String code, CodeType codeType) {
         // Verification codes (2FA / password reset / payment) must never be logged at any level.
         log.debug("Consuming verification code for user id: {}, codeType: {}", user.getId(), codeType);
@@ -110,7 +105,7 @@ public class VerificationService implements IVerificationService {
         generateVerification(user, code, CodeType.ACCOUNT_VERIFICATION);
         userNotificationService.sendVerificationCodeNotification(user, code);
 
-        log.info("Verification code sent to user with email: {}", user.getEmail());
+        log.info("Verification code sent to userId: {}", user.getId());
         return Result.success();
     }
 
@@ -147,17 +142,15 @@ public class VerificationService implements IVerificationService {
         user.setAccountVerified(true);
         userService.update(user);
 
-        log.info("User verified successfully: {}", user.getEmail());
+        log.info("User verified successfully: userId={}", user.getId());
         return Result.success();
     }
 
-    @Override
     public void markVerificationAsUsed(Verification verification) {
         verification.setVerified(true);
         verificationRepository.save(verification);
     }
 
-    @Override
     public void decrementVerificationAttempts(Verification verification) {
         int attemptsLeft = verification.getVerificationAttemptLeft() - 1;
         verification.setVerificationAttemptLeft(attemptsLeft);

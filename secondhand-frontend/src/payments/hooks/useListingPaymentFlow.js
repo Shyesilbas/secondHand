@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { paymentService } from '../services/paymentService.js';
 import { orderService } from '../../order/services/orderService.js';
@@ -109,11 +109,9 @@ export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeC
   const [selectedListing, setSelectedListing] = useState(initialSelectedListing);
   const listingFeeIdempotencyKeyRef = useRef(null);
   const [paymentType, setPaymentType] = useState(PAYMENT_TYPES.EWALLET);
-  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [codeExpiryTime, setCodeExpiryTime] = useState(null);
-  const [isResendingCode, setIsResendingCode] = useState(false);
   const { showSuccess, showError, showInfo } = useNotification();
   const queryClient = useQueryClient();
 
@@ -131,132 +129,100 @@ export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeC
 
   const handlePayment = async () => {
     if (!selectedListing) {
-      showError(null, t('listing_fee_select_listing', 'Ücretini ödeyeceğiniz ilanı seçin.'));
+      showError(null, t('listing_fee_select_listing', 'Ücretini ödeyeceğin ilanı seç.'));
       return;
     }
 
     if (!feeConfig) {
-      showError(
-        null,
-        t('listing_fee_missing', 'İlan veya ücret bilgisi yüklenemedi. Sayfayı yenileyip tekrar deneyin.'),
-      );
+      showError(null, t('listing_fee_missing', 'İlan veya ücret bilgisi yüklenemedi. Sayfayı yenileyip tekrar dene.'));
       return;
     }
     setShowConfirmModal(true);
   };
 
-  const startVerification = useCallback(async () => {
-    if (!selectedListing || !feeConfig) {
-      showError(
-        null,
-        t('listing_fee_missing', 'İlan veya ücret bilgisi yüklenemedi. Sayfayı yenileyip tekrar deneyin.'),
-      );
-      return false;
-    }
+  const canPay = () => {
+    if (selectedListing && feeConfig) return true;
+    showError(null, t('listing_fee_missing', 'İlan veya ücret bilgisi yüklenemedi. Sayfayı yenileyip tekrar dene.'));
+    return false;
+  };
 
-    setIsProcessingPayment(true);
+  const requestCode = () =>
+    orderService.initiatePaymentVerification({
+      transactionType: PAYMENT_TRANSACTION_TYPES.LISTING_CREATION,
+      listingId: selectedListing.id,
+    });
 
-    try {
-      const verification = await orderService.initiatePaymentVerification({
-        transactionType: PAYMENT_TRANSACTION_TYPES.LISTING_CREATION,
-        listingId: selectedListing.id,
-      });
+  const sendCode = useMutation({
+    mutationFn: requestCode,
+    onSuccess: (verification) => {
       showInfo(
         t('verification_required_title', 'Doğrulama gerekli'),
-        t('verification_code_enter', 'E-postanıza gönderilen doğrulama kodunu girin.'),
+        t('verification_code_enter', 'E-postana gönderilen doğrulama kodunu gir.'),
       );
       setCodeExpiryTime(new Date(verification.expiresAt));
-      return true;
-    } catch (err) {
-      handleError(err, showError);
-      return false;
-    } finally {
-      setIsProcessingPayment(false);
-    }
-  }, [selectedListing, feeConfig, showError, showInfo, t]);
+    },
+    onError: (err) => handleError(err, showError),
+  });
 
-  const verifyAndPay = useCallback(async () => {
-    if (!selectedListing || !feeConfig) {
-      showError(
-        null,
-        t('listing_fee_missing', 'İlan veya ücret bilgisi yüklenemedi. Sayfayı yenileyip tekrar deneyin.'),
-      );
-      return false;
-    }
+  const resendCode = useMutation({
+    mutationFn: requestCode,
+    onSuccess: (verification) => {
+      showSuccess(null, t('verification_code_resent', 'E-postana yeni bir doğrulama kodu gönderildi.'));
+      setVerificationCode('');
+      setCodeExpiryTime(new Date(verification.expiresAt));
+    },
+    onError: (err) => handleError(err, showError),
+  });
 
-    setIsProcessingPayment(true);
-
-    try {
+  const payFee = useMutation({
+    mutationFn: () => {
+      // Kept until the payment succeeds, so a retry after a lost answer cannot charge twice.
       if (!listingFeeIdempotencyKeyRef.current) {
         listingFeeIdempotencyKeyRef.current = `listing-fee-${globalThis.crypto.randomUUID()}`;
       }
-      const paymentData = createListingFeePaymentRequest({
-        listingId: selectedListing.id,
-        providerName: paymentType,
-        verificationCode: verificationCode,
-        agreementsAccepted: true,
-        acceptedAgreementIds: getAcceptedAgreementIds(),
-        idempotencyKey: listingFeeIdempotencyKeyRef.current,
-      });
-      await paymentService.createListingFeePayment(paymentData);
-
-      showSuccess(null, t('listing_fee_paid', 'İlan ücreti ödendi. İlanınız yayınlanacak.'));
-
+      return paymentService.createListingFeePayment(
+        createListingFeePaymentRequest({
+          listingId: selectedListing.id,
+          providerName: paymentType,
+          verificationCode,
+          agreementsAccepted: true,
+          acceptedAgreementIds: getAcceptedAgreementIds(),
+          idempotencyKey: listingFeeIdempotencyKeyRef.current,
+        }),
+      );
+    },
+    onSuccess: async () => {
+      showSuccess(null, t('listing_fee_paid', 'İlan ücreti ödendi. İlanın yayınlanacak.'));
       listingFeeIdempotencyKeyRef.current = null;
       setSelectedListing(null);
       setVerificationCode('');
       setCodeExpiryTime(null);
       setShowConfirmModal(false);
+      await Promise.all(
+        [QUERY_KEYS.listings.all, QUERY_KEYS.ewallet.all, QUERY_KEYS.payments.all].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      );
+      await onSuccess?.();
+    },
+    onError: (err) => handleError(err, showError),
+  });
 
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.listings.all }),
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ewallet.all }),
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.payments.all }),
-      ]);
+  const settle = (promise) =>
+    promise.then(
+      () => true,
+      () => false,
+    );
+  /** Both resolve true on success. */
+  const startVerification = async () => canPay() && settle(sendCode.mutateAsync());
+  const verifyAndPay = async () => canPay() && settle(payFee.mutateAsync());
 
-      if (onSuccess) {
-        await onSuccess();
-      }
-      return true;
-    } catch (err) {
-      handleError(err, showError);
-      return false;
-    } finally {
-      setIsProcessingPayment(false);
-    }
-  }, [
-    selectedListing,
-    feeConfig,
-    paymentType,
-    verificationCode,
-    getAcceptedAgreementIds,
-    onSuccess,
-    showError,
-    showSuccess,
-    queryClient,
-    t,
-  ]);
-
-  const resendVerificationCode = async () => {
+  const resendVerificationCode = () => {
     if (!selectedListing) {
-      showError(null, t('listing_fee_select_listing', 'Ücretini ödeyeceğiniz ilanı seçin.'));
+      showError(null, t('listing_fee_select_listing', 'Ücretini ödeyeceğin ilanı seç.'));
       return;
     }
-
-    setIsResendingCode(true);
-    try {
-      const verification = await orderService.initiatePaymentVerification({
-        transactionType: PAYMENT_TRANSACTION_TYPES.LISTING_CREATION,
-        listingId: selectedListing.id,
-      });
-      showSuccess(null, t('verification_code_resent', 'E-postanıza yeni bir doğrulama kodu gönderildi.'));
-      setVerificationCode('');
-      setCodeExpiryTime(new Date(verification.expiresAt));
-    } catch (err) {
-      handleError(err, showError);
-    } finally {
-      setIsResendingCode(false);
-    }
+    resendCode.mutate();
   };
 
   return {
@@ -264,11 +230,11 @@ export const usePayListingFee = ({ selectedListing: initialSelectedListing, feeC
     setSelectedListing,
     paymentType,
     setPaymentType,
-    isProcessingPayment,
+    isProcessingPayment: sendCode.isPending || payFee.isPending,
     verificationCode,
     setVerificationCode,
     codeExpiryTime,
-    isResendingCode,
+    isResendingCode: resendCode.isPending,
     showConfirmModal,
     setShowConfirmModal,
     handlePayment,

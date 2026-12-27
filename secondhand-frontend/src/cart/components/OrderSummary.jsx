@@ -11,7 +11,7 @@ import { useFeeSchedule } from '../../fees/hooks/useFeeSchedule.js';
 import { countShippingOrders } from '../utils/shipping.js';
 
 const LINK =
-  'shrink-0 rounded-sm text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+  'shrink-0 rounded-sm text-sm font-semibold text-text-link transition-colors duration-150 hover:text-text-linkHover focus-ring';
 
 const OrderSummary = ({
   cartItems,
@@ -145,7 +145,7 @@ const OrderSummary = ({
                 autoFocus
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value)}
-                placeholder={t('enter_code', 'Kodu girin')}
+                placeholder={t('enter_code', 'Kodu gir')}
                 aria-invalid={Boolean(couponError)}
                 aria-describedby={couponError ? couponErrorId : undefined}
                 className={`${couponError ? inputError : inputNormal} h-10 min-w-0 flex-1`}
@@ -176,13 +176,13 @@ const OrderSummary = ({
         {isPremium ? (
           <p className="flex items-start gap-3">
             <Crown className="mt-0.5 h-5 w-5 shrink-0 text-status-warning" strokeWidth={1.5} aria-hidden />
-            <span>{t('order_processed_with_priority', 'Siparişiniz öncelikli olarak işlenecek.')}</span>
+            <span>{t('order_processed_with_priority', 'Siparişin öncelikli olarak işlenecek.')}</span>
           </p>
         ) : onOpenPremiumModal ? (
           <p className="flex items-start gap-3">
             <Crown className="mt-0.5 h-5 w-5 shrink-0 text-text-tertiary" strokeWidth={1.5} aria-hidden />
             <span>
-              {t('priority_shipping_question', 'Kargonuz öncelikli hazırlansın mı?')}{' '}
+              {t('priority_shipping_question', 'Kargon öncelikli hazırlansın mı?')}{' '}
               <button type="button" onClick={onOpenPremiumModal} className={LINK}>
                 Premium
               </button>

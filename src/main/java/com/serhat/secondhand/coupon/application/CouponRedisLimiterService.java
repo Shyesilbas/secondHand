@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 
 import jakarta.annotation.PostConstruct;
 import java.util.List;
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.redis.serializer.SerializationException;
 
 @Service
 @RequiredArgsConstructor
@@ -57,7 +59,7 @@ public class CouponRedisLimiterService {
 
             if (result == null) return -1;
             return result.intValue();
-        } catch (org.springframework.dao.DataAccessException | org.springframework.data.redis.serializer.SerializationException e) {
+        } catch (DataAccessException | SerializationException e) {
             log.error("Redis coupon limit evaluation failed for coupon: {}, fallback to DB validation", couponCode, e);
             return NOT_COUNTED;
         }
@@ -68,7 +70,7 @@ public class CouponRedisLimiterService {
         try {
             redisTemplate.execute(releaseCouponScript, List.of(
                     RedisKeys.couponGlobalUsage(couponCode), RedisKeys.couponUserUsage(couponCode, userId)));
-        } catch (org.springframework.dao.DataAccessException | org.springframework.data.redis.serializer.SerializationException e) {
+        } catch (DataAccessException | SerializationException e) {
             // The counters are only a pre-check; the database limits still apply.
             log.error("Failed to release Redis coupon usage for coupon: {}, user: {}", couponCode, userId, e);
         }

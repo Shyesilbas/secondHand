@@ -42,6 +42,7 @@ public enum AdminErrorCodes implements ErrorCode {
             "You requested this decision; another admin has to take the task", HttpStatus.FORBIDDEN),
     ADMIN_LISTING_NOT_FOUND("LISTING_NOT_FOUND", "Listing not found", HttpStatus.NOT_FOUND),
     ADMIN_LISTING_ALREADY_INACTIVE("LISTING_ALREADY_INACTIVE", "Listing is already inactive", HttpStatus.CONFLICT),
+    ADMIN_LISTING_NOT_ACTIVE("ADMIN_LISTING_NOT_ACTIVE", "Only an active listing can be deactivated", HttpStatus.CONFLICT),
     ADMIN_ORDER_NOT_FOUND("ORDER_NOT_FOUND", "Order not found", HttpStatus.NOT_FOUND),
 
     ADMIN_COMPLAINT_NOT_FOUND("COMPLAINT_NOT_FOUND", "Complaint not found", HttpStatus.NOT_FOUND),

@@ -1,13 +1,14 @@
 import PageContainer from '@/common/components/layout/PageContainer';
 import { useTranslation } from 'react-i18next';
-import { useMemo, useCallback, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Heart, List, Plus, RefreshCw } from 'lucide-react';
+import { Heart, List, Plus } from 'lucide-react';
 import { useFavorites } from '../hooks/useFavorites.js';
 import { useMyFavoriteLists, FavoriteListModal, FavoriteListCard } from '../../favoritelist/index.js';
+import { LISTING_GRID_GAP, LISTING_ROW_COLUMNS } from '../../listing/components/listingGridLayout.js';
 import ListingGrid from '../../listing/components/ListingGrid.jsx';
 import Pagination from '../../common/components/ui/Pagination.jsx';
-import { Button, Card, EmptyState, ErrorState, SkeletonGrid, Tabs } from '../../common/components/ui/index.js';
+import { Button, EmptyState, ErrorState, PageHeader, SkeletonGrid, Tabs } from '../../common/components/ui/index.js';
 import { formatDate } from '../../common/formatters.js';
 import { FAVORITE_DEFAULTS, FAVORITES_PAGE_TABS } from '../favoriteConstants.js';
 import { ROUTES } from '../../common/constants/routes.js';
@@ -43,13 +44,6 @@ const FavoritesPage = () => {
     refetch: refetchLists,
   } = useMyFavoriteLists();
 
-  const handlePageChange = useCallback(
-    (nextPage) => {
-      loadPage(nextPage);
-    },
-    [loadPage],
-  );
-
   const favoritedListings = useMemo(() => {
     return favorites
       .map((fav) => {
@@ -74,52 +68,41 @@ const FavoritesPage = () => {
       .filter(Boolean);
   }, [favorites]);
 
-  const handleRefresh = useCallback(() => {
-    fetchFavorites();
-  }, [fetchFavorites]);
-
   return (
     <div className="min-h-screen bg-background-page">
-      <PageContainer className="py-5">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-4">
-            <h1 className="text-2xl font-semibold tracking-tight text-text-primary">{t('favorites', 'Favoriler')}</h1>
-
-            <Tabs
-              variant="segmented"
-              ariaLabel={t('favorites', 'Favoriler')}
-              activeKey={activeTab}
-              onChange={setActiveTab}
-              items={[
-                {
-                  key: FAVORITES_PAGE_TABS.FAVORITES,
-                  label: t('saved', 'Kaydedilenler'),
-                  icon: Heart,
-                  count: pagination.totalElements,
-                },
-                { key: FAVORITES_PAGE_TABS.LISTS, label: t('lists', 'Listeler'), icon: List, count: myLists.length },
-              ]}
-            />
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            {activeTab === FAVORITES_PAGE_TABS.LISTS ? (
-              <Button size="sm" onClick={() => setShowCreateListModal(true)}>
+      <PageContainer className="py-8">
+        <PageHeader
+          title={t('favorites', 'Favoriler')}
+          actions={
+            activeTab === FAVORITES_PAGE_TABS.LISTS && (
+              <Button onClick={() => setShowCreateListModal(true)}>
                 <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-                <span>{t('new_list', 'Yeni Liste')}</span>
+                {t('new_list', 'Yeni Liste')}
               </Button>
-            ) : (
-              <Button variant="secondary" size="sm" onClick={handleRefresh} disabled={isLoading}>
-                <RefreshCw
-                  className={`h-4 w-4 ${isLoading ? 'animate-spin motion-reduce:animate-none' : ''}`}
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-                <span>{t('refresh', 'Yenile')}</span>
-              </Button>
-            )}
-          </div>
-        </div>
+            )
+          }
+        />
+        <Tabs
+          variant="segmented"
+          className="mb-8 mt-6"
+          ariaLabel={t('favorites', 'Favoriler')}
+          activeKey={activeTab}
+          onChange={setActiveTab}
+          items={[
+            {
+              key: FAVORITES_PAGE_TABS.FAVORITES,
+              label: t('saved', 'Kaydedilenler'),
+              count: pagination.totalElements,
+              hideZeroCount: true,
+            },
+            {
+              key: FAVORITES_PAGE_TABS.LISTS,
+              label: t('lists', 'Listeler'),
+              count: myLists.length,
+              hideZeroCount: true,
+            },
+          ]}
+        />
 
         {activeTab === FAVORITES_PAGE_TABS.FAVORITES &&
           (isLoading ? (
@@ -128,7 +111,7 @@ const FavoritesPage = () => {
             <ErrorState
               title={t('favorites_load_failed', 'Favoriler yüklenemedi')}
               description={String(error)}
-              onRetry={handleRefresh}
+              onRetry={fetchFavorites}
             />
           ) : favoritedListings.length === 0 ? (
             <EmptyState
@@ -137,32 +120,28 @@ const FavoritesPage = () => {
               title={t('no_saved_listings_yet', 'Henüz kaydedilmiş ilan yok')}
               description={t(
                 'tap_the_heart_on_a_listing_to_save_it_he',
-                'Hızlı erişim için bir ilandaki kalp simgesine dokunarak onu buraya kaydedin.',
+                'Hızlı erişim için bir ilandaki kalp simgesine dokunarak onu buraya kaydet.',
               )}
               primaryAction={{
                 label: t('browse_listings', 'İlanlara Gözat'),
                 onClick: () => navigate(ROUTES.LISTINGS),
               }}
-              className="shadow-sm"
             />
           ) : (
             <>
               <ListingGrid listings={favoritedListings} isLoading={false} />
-              {pagination.totalPages > 1 && (
-                <Card padding="none" className="mt-6 overflow-hidden">
-                  <Pagination
-                    page={pagination.number}
-                    totalPages={pagination.totalPages}
-                    onPageChange={handlePageChange}
-                  />
-                </Card>
-              )}
+              <Pagination
+                page={pagination.number}
+                totalPages={pagination.totalPages}
+                onPageChange={loadPage}
+                className="mt-10"
+              />
             </>
           ))}
 
         {activeTab === FAVORITES_PAGE_TABS.LISTS &&
           (listsLoading ? (
-            <SkeletonGrid count={4} columns="grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" />
+            <SkeletonGrid count={5} columns={LISTING_ROW_COLUMNS} gap={LISTING_GRID_GAP} />
           ) : listsError ? (
             <ErrorState title={t('lists_load_failed', 'Listeler yüklenemedi')} onRetry={refetchLists} />
           ) : myLists.length === 0 ? (
@@ -172,30 +151,22 @@ const FavoritesPage = () => {
               title={t('no_lists_yet', 'Henüz liste yok')}
               description={t(
                 'create_a_list_to_group_favorites_by_them',
-                'Favorilerinizi temaya, bütçeye veya istediğiniz başka bir şeye göre gruplandırmak için liste oluşturun.',
+                'Favorilerini temaya, bütçeye veya istediğin başka bir şeye göre gruplandırmak için liste oluştur.',
               )}
               primaryAction={{
-                label: t('create_your_first_list', 'İlk listenizi oluşturun'),
+                label: t('create_your_first_list', 'İlk listeni oluştur'),
                 onClick: () => setShowCreateListModal(true),
               }}
-              className="shadow-sm"
             />
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className={`grid ${LISTING_ROW_COLUMNS} ${LISTING_GRID_GAP}`}>
               {myLists.map((list) => (
                 <FavoriteListCard key={list.id} list={list} />
               ))}
             </div>
           ))}
 
-        <FavoriteListModal
-          isOpen={showCreateListModal}
-          onClose={() => setShowCreateListModal(false)}
-          onSuccess={() => {
-            refetchLists();
-            setShowCreateListModal(false);
-          }}
-        />
+        <FavoriteListModal isOpen={showCreateListModal} onClose={() => setShowCreateListModal(false)} />
       </PageContainer>
     </div>
   );

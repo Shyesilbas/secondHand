@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import PageContainer from '../../common/components/layout/PageContainer.jsx';
-import { GreatSellersSection, MarketplaceStatsSection, TrustExperienceSection } from '../components/index.js';
+import GreatSellersSection from '../components/GreatSellersSection.jsx';
+import MarketplaceStatsSection from '../components/MarketplaceStatsSection.jsx';
+import TrustExperienceSection from '../components/TrustExperienceSection.jsx';
 
 // Same shell as the home page: one canvas, sections separated by space (gap-16), not by bands and borders.
 const AboutPage = () => {

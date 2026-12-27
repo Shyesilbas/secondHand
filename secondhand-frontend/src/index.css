@@ -214,6 +214,11 @@
  * bullets and paragraph spacing, and there is no typography plugin, so the rhythm is set here.
  */
 @layer components {
+  /* The keyboard focus ring of every button, link and field. */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus;
+  }
+
   .legal-prose > * + * {
     @apply mt-4;
   }

@@ -9,7 +9,7 @@ import com.serhat.secondhand.escrow.domain.repository.EscrowRepository;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxEvent;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxRepository;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxService;
-import com.serhat.secondhand.ewallet.application.IEWalletService;
+import com.serhat.secondhand.ewallet.application.EWalletService;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.order.entity.Order;
 import com.serhat.secondhand.order.entity.OrderItem;
@@ -44,7 +44,7 @@ class EscrowCommissionTest {
     private static final LocalDateTime EFFECTIVE = LocalDateTime.of(2026, 12, 1, 0, 0);
 
     private final EscrowRepository escrowRepository = mock(EscrowRepository.class);
-    private final IEWalletService walletService = mock(IEWalletService.class);
+    private final EWalletService walletService = mock(EWalletService.class);
     private final EscrowOutboxRepository outboxRepository = mock(EscrowOutboxRepository.class);
     private final SystemAccountService systemAccountService = mock(SystemAccountService.class);
     private final User system = User.builder().id(99L).build();

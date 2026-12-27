@@ -20,13 +20,13 @@ const ImageUpload = ({ onImageUpload, onImageRemove, imageUrl, disabled = false 
     if (problem) {
       setError(
         problem === 'type'
-          ? t('image_upload_not_image', 'Lütfen bir görsel dosyası seçin.')
+          ? t('image_upload_not_image', 'Bir görsel dosyası seç.')
           : t('image_upload_too_large', { defaultValue: 'Görsel en fazla {{max}} MB olabilir.', max: MAX_IMAGE_MB }),
       );
       return;
     }
     if (!isAuthenticated) {
-      setError(t('image_upload_login', 'Görsel yüklemek için giriş yapın.'));
+      setError(t('image_upload_login', 'Görsel yüklemek için giriş yap.'));
       return;
     }
     setIsUploading(true);
@@ -36,7 +36,7 @@ const ImageUpload = ({ onImageUpload, onImageRemove, imageUrl, disabled = false 
       logger.error('Image upload error:', uploadError);
       setError(
         uploadError.code === 'ECONNABORTED'
-          ? t('image_upload_timeout', 'Yükleme zaman aşımına uğradı. Lütfen tekrar deneyin.')
+          ? t('image_upload_timeout', 'Yükleme zaman aşımına uğradı. Tekrar dene.')
           : getErrorMessage(uploadError, t('image_upload_failed', 'Görsel yüklenemedi.')),
       );
     } finally {
@@ -122,7 +122,7 @@ const ImageUpload = ({ onImageUpload, onImageRemove, imageUrl, disabled = false 
         <button
           type="button"
           disabled={disabled || isUploading}
-          className={`flex min-h-72 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed bg-background-tertiary p-6 text-center transition-colors duration-150 hover:bg-secondary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed ${
+          className={`flex min-h-72 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed bg-background-tertiary p-6 text-center transition-colors duration-150 hover:bg-secondary-200 focus-ring disabled:cursor-not-allowed ${
             dragActive ? 'border-accent-teal' : error ? 'border-status-error' : 'border-border'
           }`}
           onDrop={handleDrop}
@@ -144,7 +144,7 @@ const ImageUpload = ({ onImageUpload, onImageRemove, imageUrl, disabled = false 
             {isUploading
               ? t('uploading', 'Yükleniyor…')
               : dragActive
-                ? t('drop_to_upload', 'Yüklemek için bırakın')
+                ? t('drop_to_upload', 'Yüklemek için bırak')
                 : t('drag_drop_click', 'Fotoğraf seç ya da buraya bırak')}
           </span>
           <span className="mt-1 text-sm text-text-tertiary">

@@ -7,7 +7,7 @@ Manages internal user virtual balances (`e_wallets` table), deposits, withdrawal
 > - **Architecture Deep Dive:** [`docs/payment-strategy-and-provider-extension-guide.md`](/docs/payment-strategy-and-provider-extension-guide.md) (adapter contract & lock-under-idempotency flow)
 > - **Architecture Deep Dive:** [`docs/checkout-pipeline-and-distributed-transaction-flow.md`](/docs/checkout-pipeline-and-distributed-transaction-flow.md)
 > - **Frontend Module:** [`secondhand-frontend/src/ewallet/README.md`](/secondhand-frontend/src/ewallet/README.md)
-> - **Key Entry Points:** [`EWalletController`](api/EWalletController.java) · [`EWalletService`](application/EWalletService.java) · [`IEWalletService`](application/IEWalletService.java) · [`EWalletValidator`](validator/EWalletValidator.java) · [`EWalletPaymentProviderAdapter`](adapter/in/EWalletPaymentProviderAdapter.java)
+> - **Key Entry Points:** [`EWalletController`](api/EWalletController.java) · [`EWalletService`](application/EWalletService.java) · [`EWalletService`](application/EWalletService.java) · [`EWalletValidator`](validator/EWalletValidator.java) · [`EWalletPaymentProviderAdapter`](adapter/in/EWalletPaymentProviderAdapter.java)
 
 ## Business Rules & Invariants
 - **Pessimistic Row Lock First (`EWalletRepository.findByUserWithLock`):** Every balance mutation (deposit, withdraw, checkout debit, escrow credit) acquires a PostgreSQL `FOR UPDATE` row lock on `e_wallets` before checking balances or mutating state.

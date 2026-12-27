@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * Prompt for Aura's second look at an appealed decision (trust and safety doc, section 5.6): the original evidence,
+ * Prompt for Aura's second look at an appealed decision (trust and safety doc): the original evidence,
  * the original decision and the appeal text, all user-written parts inside {@code <untrusted_evidence>}.
  */
 @Component

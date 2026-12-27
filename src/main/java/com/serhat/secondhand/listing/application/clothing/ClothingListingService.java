@@ -1,5 +1,6 @@
 package com.serhat.secondhand.listing.application.clothing;
 
+import com.serhat.secondhand.listing.application.common.SellerListingsCacheVersion;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.listing.application.category.AbstractListingService;
 import com.serhat.secondhand.listing.application.filter.GenericListingFilterService;
@@ -15,16 +16,16 @@ import com.serhat.secondhand.listing.domain.mapper.ListingMapper;
 import com.serhat.secondhand.listing.domain.repository.clothing.ClothingListingRepository;
 import com.serhat.secondhand.listing.validation.common.ListingValidationEngine;
 import com.serhat.secondhand.listing.validation.clothing.ClothingSpecValidator;
-import com.serhat.secondhand.user.application.IUserService;
+import com.serhat.secondhand.user.application.UserService;
 import com.serhat.secondhand.inventory.application.InventoryService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
+import org.springframework.cache.annotation.CacheEvict;
 
 @Service
 @Slf4j
@@ -42,7 +43,7 @@ public class ClothingListingService extends AbstractListingService<ClothingListi
             ListingMapper listingMapper,
             GenericListingFilterService<ClothingListing, ClothingListingFilterDto> genericFilterService,
             ClothingFilterPredicateBuilder predicateBuilder,
-            IUserService userService,
+            UserService userService,
             ListingValidationEngine listingValidationEngine,
             List<ClothingSpecValidator> clothingSpecValidators,
             ClothingListingResolver clothingListingResolver,
@@ -55,7 +56,8 @@ public class ClothingListingService extends AbstractListingService<ClothingListi
         this.clothingListingResolver = clothingListingResolver;
     }
 
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @Transactional
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#sellerId")
     public Result<UUID> createClothingListing(ClothingCreateRequest request, Long sellerId) {
         return createListing(request, sellerId);
     }
@@ -104,7 +106,7 @@ public class ClothingListingService extends AbstractListingService<ClothingListi
 
     @Transactional
     @TrackPriceChange(reason = "Price updated via listing edit")
-    @org.springframework.cache.annotation.CacheEvict(value = "user:profile", allEntries = true)
+    @CacheEvict(cacheNames = SellerListingsCacheVersion.CACHE, key = "#currentUserId")
     public Result<Void> updateClothingListing(UUID id, ClothingUpdateRequest request, Long currentUserId) {
         return standardUpdate(
                 id, request, currentUserId,
@@ -117,16 +119,8 @@ public class ClothingListingService extends AbstractListingService<ClothingListi
     }
 
     @Transactional(readOnly = true)
-    public Page<ClothingListingDto> findByBrandAndClothingType(UUID brandId, UUID clothingTypeId, Pageable pageable) {
-        return clothingRepository.findByBrand_IdAndClothingType_Id(brandId, clothingTypeId, pageable)
-                .map(listingMapper::toClothingDto);
-    }
-
-    @Transactional(readOnly = true)
-    public ClothingListingDto getClothingDetails(UUID id) {
-        ClothingListing clothing = clothingRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Clothing listing not found"));
-        return listingMapper.toClothingDto(clothing);
+    public ClothingListingDto getClothingDetails(UUID id, Long viewerId) {
+        return listingMapper.toClothingDto(requireVisible(clothingRepository.findById(id), viewerId));
     }
 
     public Page<ListingDto> filterClothing(ClothingListingFilterDto filters) {

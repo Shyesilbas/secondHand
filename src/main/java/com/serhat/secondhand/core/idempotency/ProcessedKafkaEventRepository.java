@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import java.time.LocalDateTime;
 
 @Repository
 public interface ProcessedKafkaEventRepository extends JpaRepository<ProcessedKafkaEvent, String> {
@@ -15,5 +16,5 @@ public interface ProcessedKafkaEventRepository extends JpaRepository<ProcessedKa
 
     @Modifying
     @Query("DELETE FROM ProcessedKafkaEvent e WHERE e.processedAt < :cutoff")
-    int deleteByProcessedAtBefore(@Param("cutoff") java.time.LocalDateTime cutoff);
+    int deleteByProcessedAtBefore(@Param("cutoff") LocalDateTime cutoff);
 }

@@ -2,7 +2,7 @@ import i18n from '../../i18n.js';
 
 export const getErrorMessage = (
   error,
-  fallback = i18n.t('unexpected_error', 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.'),
+  fallback = i18n.t('unexpected_error', 'Beklenmeyen bir hata oluştu. Tekrar dene.'),
 ) => {
   if (!error) return fallback;
   if (typeof error === 'string') return error;

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../common/constants/routes.js';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import Alert from '../../common/components/ui/Alert.jsx';
 import { AuthBrand, AuthHeader } from '../components/AuthPrimitives.jsx';
 

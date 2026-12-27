@@ -27,7 +27,7 @@ const ListingReview = ({ steps, ctx, showQuantity, onEdit }) => {
     <button
       type="button"
       onClick={() => onEdit(stepId)}
-      className="min-h-10 shrink-0 rounded text-sm font-semibold text-text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="min-h-10 shrink-0 rounded text-sm font-semibold text-text-link hover:underline focus-ring"
     >
       {t('edit', 'Düzenle')}
     </button>
@@ -74,7 +74,7 @@ const ListingReview = ({ steps, ctx, showQuantity, onEdit }) => {
               <button
                 type="button"
                 onClick={() => onEdit(stepOf('mediaLocation'))}
-                className="min-h-10 rounded text-sm font-semibold text-text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="min-h-10 rounded text-sm font-semibold text-text-link hover:underline focus-ring"
               >
                 {t('review_edit_photo_place', 'Fotoğraf ve konumu düzenle')}
               </button>

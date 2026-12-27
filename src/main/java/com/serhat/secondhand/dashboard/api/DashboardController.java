@@ -1,10 +1,11 @@
 package com.serhat.secondhand.dashboard.api;
 
-import com.serhat.secondhand.dashboard.application.IDashboardService;
+import com.serhat.secondhand.dashboard.application.BuyerDashboardService;
+import com.serhat.secondhand.dashboard.application.SellerDashboardService;
 import com.serhat.secondhand.dashboard.dto.BuyerDashboardDto;
 import com.serhat.secondhand.dashboard.dto.SellerDashboardDto;
 import com.serhat.secondhand.dashboard.util.DateRangeHelper;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -28,7 +29,8 @@ import java.time.LocalDateTime;
 @Tag(name = "Dashboard", description = "Analytics dashboard operations")
 public class DashboardController {
 
-    private final IDashboardService dashboardService;
+    private final SellerDashboardService sellerDashboardService;
+    private final BuyerDashboardService buyerDashboardService;
     private final DateRangeHelper dateRangeHelper;
 
     @GetMapping("/seller")
@@ -38,15 +40,15 @@ public class DashboardController {
         @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
     public ResponseEntity<SellerDashboardDto> getSellerDashboard(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
         
         endDate = dateRangeHelper.normalizeEndDate(endDate);
         startDate = dateRangeHelper.normalizeStartDate(startDate, endDate);
         
-        log.info("API request for seller dashboard from {} to {} for user: {}", startDate, endDate, currentUser.getEmail());
-        SellerDashboardDto dashboard = dashboardService.getSellerDashboard(currentUser.getId(), startDate, endDate);
+        log.info("API request for seller dashboard from {} to {} for userId: {}", startDate, endDate, currentUser.id());
+        SellerDashboardDto dashboard = sellerDashboardService.getSellerDashboard(currentUser.id(), startDate, endDate);
         return ResponseEntity.ok(dashboard);
     }
 
@@ -57,15 +59,15 @@ public class DashboardController {
         @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
     public ResponseEntity<BuyerDashboardDto> getBuyerDashboard(
-            @AuthenticationPrincipal User currentUser,
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
         
         endDate = dateRangeHelper.normalizeEndDate(endDate);
         startDate = dateRangeHelper.normalizeStartDate(startDate, endDate);
         
-        log.info("API request for buyer dashboard from {} to {} for user: {}", startDate, endDate, currentUser.getEmail());
-        BuyerDashboardDto dashboard = dashboardService.getBuyerDashboard(currentUser.getId(), startDate, endDate);
+        log.info("API request for buyer dashboard from {} to {} for userId: {}", startDate, endDate, currentUser.id());
+        BuyerDashboardDto dashboard = buyerDashboardService.getBuyerDashboard(currentUser.id(), startDate, endDate);
         return ResponseEntity.ok(dashboard);
     }
 }

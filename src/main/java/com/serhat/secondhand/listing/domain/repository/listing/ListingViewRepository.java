@@ -1,6 +1,8 @@
 package com.serhat.secondhand.listing.domain.repository.listing;
 
 import com.serhat.secondhand.listing.domain.entity.ListingView;
+import com.serhat.secondhand.listing.domain.repository.projection.AggregatedViewStatsProjection;
+import com.serhat.secondhand.listing.domain.repository.projection.DailyViewStatsProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,28 +20,29 @@ public interface ListingViewRepository extends JpaRepository<ListingView, UUID> 
 
 
 
-    @Query(value = "SELECT COUNT(v.id), COUNT(DISTINCT COALESCE(v.user_id::text, NULLIF(v.ip_hash, ''), v.session_id)) " +
+    @Query(value = "SELECT COUNT(v.id) AS totalViews, " +
+            "COUNT(DISTINCT COALESCE(v.user_id::text, NULLIF(v.ip_hash, ''), v.session_id)) AS uniqueViews " +
             "FROM listing_views v " +
             "JOIN listings l ON v.listing_id = l.id " +
             "WHERE l.seller_id = :sellerId " +
             "AND v.viewed_at BETWEEN :startDate AND :endDate", nativeQuery = true)
-    List<Object[]> getAggregatedStats(@Param("sellerId") Long sellerId,
-                                      @Param("startDate") LocalDateTime startDate,
-                                      @Param("endDate") LocalDateTime endDate);
+    List<AggregatedViewStatsProjection> getAggregatedStats(@Param("sellerId") Long sellerId,
+                                                           @Param("startDate") LocalDateTime startDate,
+                                                           @Param("endDate") LocalDateTime endDate);
 
     @Query(value = """
             SELECT 
-                COUNT(*) as total_views,
-                COUNT(DISTINCT COALESCE(CAST(lv.user_id AS VARCHAR), NULLIF(lv.ip_hash, ''), lv.session_id)) as unique_views,
-                CAST(lv.viewed_at AS DATE) as view_date,
-                COUNT(*) as daily_count
+                COUNT(*) AS totalViews,
+                COUNT(DISTINCT COALESCE(CAST(lv.user_id AS VARCHAR), NULLIF(lv.ip_hash, ''), lv.session_id)) AS uniqueViews,
+                CAST(lv.viewed_at AS DATE) AS viewDate,
+                COUNT(*) AS dailyCount
             FROM listing_views lv
             WHERE lv.listing_id = :listingId
             AND lv.viewed_at BETWEEN :startDate AND :endDate
             GROUP BY CAST(lv.viewed_at AS DATE)
-            ORDER BY view_date
+            ORDER BY viewDate
             """, nativeQuery = true)
-    List<Object[]> getViewStatisticsWithDailyBreakdown(
+    List<DailyViewStatsProjection> getViewStatisticsWithDailyBreakdown(
             @Param("listingId") UUID listingId,
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);

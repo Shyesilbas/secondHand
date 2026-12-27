@@ -29,10 +29,14 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 @Slf4j
 @ControllerAdvice
 public class GlobalExceptionHandler {
+
+    /** A stack frame such as {@code at com.foo.Bar.baz(Bar.java:12)}, not the word "at" in a sentence. */
+    private static final Pattern STACK_FRAME = Pattern.compile("\\bat\\s+[\\w$]+(?:\\.[\\w$<>]+)+\\(");
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemDetail> handleValidationExceptions(
@@ -41,7 +45,8 @@ public class GlobalExceptionHandler {
 
         Map<String, String> validationErrors = new HashMap<>();
         ex.getBindingResult().getAllErrors().forEach((error) -> {
-            String fieldName = ((FieldError) error).getField();
+            // A class-level rule reports an ObjectError, which has no field.
+            String fieldName = error instanceof FieldError fieldError ? fieldError.getField() : error.getObjectName();
             String errorMessage = error.getDefaultMessage();
             validationErrors.put(fieldName, errorMessage);
         });
@@ -263,7 +268,7 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException.class,
             MissingServletRequestParameterException.class,
             MethodArgumentTypeMismatchException.class,
-            org.springframework.web.method.annotation.HandlerMethodValidationException.class
+            HandlerMethodValidationException.class
     })
     public ResponseEntity<ProblemDetail> handleMalformedRequest(
             Exception ex,
@@ -274,7 +279,7 @@ public class GlobalExceptionHandler {
             detail = "Required parameter '" + missing.getParameterName() + "' is missing";
         } else if (ex instanceof MethodArgumentTypeMismatchException mismatch) {
             detail = "Invalid value for parameter '" + mismatch.getName() + "'";
-        } else if (ex instanceof org.springframework.web.method.annotation.HandlerMethodValidationException validation) {
+        } else if (ex instanceof HandlerMethodValidationException validation) {
             detail = validation.getParameterValidationResults().stream()
                     .findFirst()
                     .map(r -> "Invalid value for parameter '" + r.getMethodParameter().getParameterName() + "'")
@@ -333,9 +338,17 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ResultFailureException.class)
-    public ResponseEntity<Map<String, String>> handleResultFailure(ResultFailureException ex) {
-        return ResponseEntity.status(ex.getStatus())
-                .body(Map.of("error", ex.getErrorCode(), "message", ex.getMessage()));
+    public ResponseEntity<ProblemDetail> handleResultFailure(
+            ResultFailureException ex,
+            HttpServletRequest request) {
+        ProblemDetail problem = createProblem(
+                ex.getStatus(),
+                ex.getErrorCode(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        log.warn("Result failure [{}]: {}", ex.getErrorCode(), ex.getMessage());
+        return ResponseEntity.status(ex.getStatus()).body(problem);
     }
 
     private ProblemDetail createProblem(HttpStatus status, String title, String detail, String path) {
@@ -361,7 +374,7 @@ public class GlobalExceptionHandler {
             message.contains("org.") || 
             message.contains("com.serhat") ||
             message.contains("SQLException") ||
-            message.contains("at ") ||
+            STACK_FRAME.matcher(message).find() ||
             message.contains("Caused by")) {
             return "Invalid request. Please check your input.";
         }

@@ -7,8 +7,10 @@ import com.serhat.secondhand.escrow.application.EscrowKafkaProducer;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxEvent;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxRepository;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxWorker;
-import com.serhat.secondhand.payment.outbox.OutboxStatus;
+import com.serhat.secondhand.core.outbox.OutboxStatus;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.SimpleTransactionStatus;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -23,7 +25,14 @@ class EscrowOutboxWorkerTest {
     private final EscrowOutboxRepository repo = mock(EscrowOutboxRepository.class);
     private final EscrowKafkaProducer producer = mock(EscrowKafkaProducer.class);
     private final EscrowOutboxWorker worker = new EscrowOutboxWorker(repo, producer, new ObjectMapper().findAndRegisterModules(),
-            new OutboxProperties(50, Duration.ofSeconds(1), new OutboxProperties.Cleanup(3)));
+            new OutboxProperties(50, Duration.ofSeconds(1), new OutboxProperties.Cleanup(3)),
+            stubTransactionManager());
+
+    private static PlatformTransactionManager stubTransactionManager() {
+        PlatformTransactionManager tm = mock(PlatformTransactionManager.class);
+        when(tm.getTransaction(any())).thenAnswer(inv -> new SimpleTransactionStatus());
+        return tm;
+    }
 
     private EscrowOutboxEvent pending() {
         UUID id = UUID.randomUUID();

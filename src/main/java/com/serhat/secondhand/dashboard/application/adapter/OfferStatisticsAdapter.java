@@ -1,6 +1,7 @@
 package com.serhat.secondhand.dashboard.application.adapter;
 
 import com.serhat.secondhand.dashboard.application.port.OfferStatisticsPort;
+import com.serhat.secondhand.dashboard.application.port.StatusCount;
 import com.serhat.secondhand.offer.repository.OfferRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -15,22 +16,16 @@ public class OfferStatisticsAdapter implements OfferStatisticsPort {
     private final OfferRepository offerRepository;
 
     @Override
-    public long countOffersBySellerAndDateRange(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return offerRepository.countBySellerIdAndCreatedAtBetween(sellerId, startDate, endDate);
+    public List<StatusCount> countOffersBySellerAndStatusGrouped(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
+        return offerRepository.countOffersBySellerAndStatusGrouped(sellerId, startDate, endDate).stream()
+                .map(row -> new StatusCount(row.status().name(), row.count()))
+                .toList();
     }
 
     @Override
-    public List<Object[]> countOffersBySellerAndStatusGrouped(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return offerRepository.countOffersBySellerAndStatusGrouped(sellerId, startDate, endDate);
-    }
-
-    @Override
-    public long countOffersByBuyerAndDateRange(Long buyerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return offerRepository.countByBuyerIdAndCreatedAtBetween(buyerId, startDate, endDate);
-    }
-
-    @Override
-    public List<Object[]> countOffersByBuyerAndStatusGrouped(Long buyerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return offerRepository.countOffersByBuyerAndStatusGrouped(buyerId, startDate, endDate);
+    public List<StatusCount> countOffersByBuyerAndStatusGrouped(Long buyerId, LocalDateTime startDate, LocalDateTime endDate) {
+        return offerRepository.countOffersByBuyerAndStatusGrouped(buyerId, startDate, endDate).stream()
+                .map(row -> new StatusCount(row.status().name(), row.count()))
+                .toList();
     }
 }

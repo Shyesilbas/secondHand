@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
+import java.util.List;
 
 @Data
 @Builder
@@ -24,5 +26,5 @@ public class ListingFeeConfigDto {
     private BigDecimal totalCreationFee;
 
     /** Listing types that pay the creation fee; all other types pay commission on the sale. */
-    private java.util.List<com.serhat.secondhand.listing.domain.entity.enums.base.ListingType> feeBearingTypes;
+    private List<ListingType> feeBearingTypes;
 }

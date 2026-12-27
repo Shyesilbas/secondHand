@@ -28,19 +28,4 @@ public class PriceHistoryController {
         List<PriceHistoryDto> priceHistory = priceHistoryService.getPriceHistoryByListingId(listingId);
         return ResultResponses.ok(Result.success(priceHistory));
     }
-
-    @GetMapping("/listing/{listing-id}/latest")
-    public ResponseEntity<PriceHistoryDto> getLatestPriceChange(@PathVariable("listing-id") UUID listingId) {
-        PriceHistoryDto latestChange = priceHistoryService.getLatestPriceChange(listingId);
-        if (latestChange == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResultResponses.ok(Result.success(latestChange));
-    }
-
-    @GetMapping("/listing/{listing-id}/exists")
-    public ResponseEntity<Boolean> hasPriceHistory(@PathVariable("listing-id") UUID listingId) {
-        boolean hasHistory = priceHistoryService.hasPriceHistory(listingId);
-        return ResultResponses.ok(Result.success(hasHistory));
-    }
 }

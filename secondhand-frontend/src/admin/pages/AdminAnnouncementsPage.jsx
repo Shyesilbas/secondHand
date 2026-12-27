@@ -198,7 +198,7 @@ const AdminAnnouncementsPage = () => {
                     key={tpl.id}
                     type="button"
                     onClick={() => applyTemplate(tpl)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors duration-150 ${
+                    className={`px-3 py-1.5 rounded-md text-sm font-medium border transition-colors duration-150 ${
                       active
                         ? 'border-accent-teal bg-background-secondary text-text-primary ring-1 ring-accent-teal'
                         : 'border-border-light bg-background-primary text-text-secondary hover:bg-background-secondary hover:text-text-primary'
@@ -286,7 +286,7 @@ const AdminAnnouncementsPage = () => {
                     key={preset}
                     type="button"
                     onClick={() => setReason(preset)}
-                    className="px-2.5 py-1 rounded text-xs border border-border-light bg-background-secondary text-text-secondary hover:text-text-primary transition-colors duration-150"
+                    className="px-2.5 py-1 rounded text-sm border border-border-light bg-background-secondary text-text-secondary hover:text-text-primary transition-colors duration-150"
                   >
                     {preset}
                   </button>

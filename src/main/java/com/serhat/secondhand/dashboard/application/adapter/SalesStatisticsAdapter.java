@@ -1,13 +1,22 @@
 package com.serhat.secondhand.dashboard.application.adapter;
 
+import com.serhat.secondhand.dashboard.application.port.ActiveDeliveryOrder;
+import com.serhat.secondhand.dashboard.application.port.BuyerOrderStatusSummary;
+import com.serhat.secondhand.dashboard.application.port.CategorySalesRow;
+import com.serhat.secondhand.dashboard.application.port.DailyRevenueRow;
+import com.serhat.secondhand.dashboard.application.port.DailySpendingRow;
 import com.serhat.secondhand.dashboard.application.port.SalesStatisticsPort;
+import com.serhat.secondhand.dashboard.application.port.StatusCount;
+import com.serhat.secondhand.dashboard.application.port.TopListingRow;
+import com.serhat.secondhand.order.entity.Order;
+import com.serhat.secondhand.order.entity.enums.OrderStatus;
 import com.serhat.secondhand.order.repository.OrderItemRepository;
 import com.serhat.secondhand.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -18,78 +27,87 @@ public class SalesStatisticsAdapter implements SalesStatisticsPort {
     private final OrderItemRepository orderItemRepository;
 
     @Override
-    public BigDecimal sumRevenueBySellerAndDateRange(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderItemRepository.sumRevenueBySellerAndDateRange(sellerId, startDate, endDate);
+    public List<DailyRevenueRow> getDailyRevenue(Long sellerId, LocalDateTime previousStart, LocalDateTime startDate, LocalDateTime endDate) {
+        return orderItemRepository.getDailyRevenue(sellerId, previousStart, startDate, endDate).stream()
+                .map(row -> new DailyRevenueRow(row.getOrderDate(), row.getCurrentRevenue(), row.getPreviousRevenue()))
+                .toList();
     }
 
     @Override
-    public List<Object[]> countOrdersBySellerAndCategory(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderItemRepository.countOrdersBySellerAndCategory(sellerId, startDate, endDate);
+    public List<StatusCount> countDistinctOrdersBySellerAndStatusGrouped(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
+        return orderItemRepository.countDistinctOrdersBySellerAndStatusGrouped(sellerId, startDate, endDate).stream()
+                .map(row -> new StatusCount(row.status().name(), row.count()))
+                .toList();
     }
 
     @Override
-    public List<Object[]> getDailyRevenueTrend(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderItemRepository.getDailyRevenueTrend(sellerId, startDate, endDate);
+    public List<CategorySalesRow> summarizeSellerSalesByCategory(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
+        return orderItemRepository.summarizeSellerSalesByCategory(sellerId, startDate, endDate).stream()
+                .map(row -> new CategorySalesRow(row.listingType().name(), row.amount(), row.orderCount()))
+                .toList();
     }
 
     @Override
-    public List<Object[]> countDistinctOrdersBySellerAndStatusGrouped(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderItemRepository.countDistinctOrdersBySellerAndStatusGrouped(sellerId, startDate, endDate);
+    public List<TopListingRow> findTopListingsByRevenue(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
+        return orderItemRepository.findTopListingsByRevenue(sellerId, startDate, endDate).stream()
+                .map(row -> new TopListingRow(row.listingId(), row.revenue(), row.orderCount()))
+                .toList();
     }
 
     @Override
-    public long countDistinctListingsSoldBySellerAndDateRange(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderItemRepository.countDistinctListingsSoldBySellerAndDateRange(sellerId, startDate, endDate);
+    public List<BuyerOrderStatusSummary> summarizeBuyerOrdersByStatus(Long buyerId, LocalDateTime previousStart, LocalDateTime startDate, LocalDateTime endDate) {
+        return orderRepository.summarizeBuyerOrdersByStatus(buyerId, previousStart, startDate, endDate).stream()
+                .map(row -> new BuyerOrderStatusSummary(
+                        row.status().name(),
+                        row.currentCount(),
+                        row.currentAmount(),
+                        row.previousAmount()))
+                .toList();
     }
 
     @Override
-    public BigDecimal sumTotalAmountByUserIdAndDateRange(Long userId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderRepository.sumTotalAmountByUserIdAndDateRange(userId, startDate, endDate);
+    public List<DailySpendingRow> getDailySpendingTrend(Long buyerId, LocalDateTime startDate, LocalDateTime endDate) {
+        return orderItemRepository.getDailySpendingTrend(buyerId, startDate, endDate).stream()
+                .map(row -> new DailySpendingRow(row.getOrderDate(), row.getTotalSpending()))
+                .toList();
     }
 
     @Override
-    public long countOrdersByUserIdAndCreatedAtBetween(Long userId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderRepository.countByUserIdAndCreatedAtBetween(userId, startDate, endDate);
+    public List<CategorySalesRow> summarizeBuyerSpendingByCategory(Long buyerId, LocalDateTime startDate, LocalDateTime endDate) {
+        return orderItemRepository.summarizeBuyerSpendingByCategory(buyerId, startDate, endDate).stream()
+                .map(row -> new CategorySalesRow(row.listingType().name(), row.amount(), row.orderCount()))
+                .toList();
     }
 
     @Override
-    public List<Object[]> countOrdersByUserIdAndStatusGrouped(Long userId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderRepository.countByUserIdAndStatusGrouped(userId, startDate, endDate);
-    }
-
-    @Override
-    public List<Object[]> getDailySpendingTrend(Long buyerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderItemRepository.getDailySpendingTrend(buyerId, startDate, endDate);
-    }
-
-    @Override
-    public List<Object[]> sumRevenueBySellerAndCategory(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderItemRepository.sumRevenueBySellerAndCategory(sellerId, startDate, endDate);
-    }
-
-    @Override
-    public List<Object[]> sumSpendingByBuyerAndCategory(Long buyerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderItemRepository.sumSpendingByBuyerAndCategory(buyerId, startDate, endDate);
-    }
-
-    @Override
-    public List<Object[]> countOrdersByBuyerAndCategory(Long buyerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderItemRepository.countOrdersByBuyerAndCategory(buyerId, startDate, endDate);
-    }
-
-    @Override
-    public List<Object[]> findTopListingsByRevenue(Long sellerId, LocalDateTime startDate, LocalDateTime endDate) {
-        return orderItemRepository.findTopListingsByRevenue(sellerId, startDate, endDate);
-    }
-
-    @Override
-    public List<com.serhat.secondhand.order.entity.Order> findActiveOrdersForBuyer(Long buyerId) {
-        return orderRepository.findActiveOrdersForBuyer(buyerId, List.of(
-                com.serhat.secondhand.order.entity.enums.OrderStatus.PENDING,
-                com.serhat.secondhand.order.entity.enums.OrderStatus.CONFIRMED,
-                com.serhat.secondhand.order.entity.enums.OrderStatus.PROCESSING,
-                com.serhat.secondhand.order.entity.enums.OrderStatus.SHIPPED
+    public List<ActiveDeliveryOrder> findActiveOrdersForBuyer(Long buyerId) {
+        List<Order> orders = orderRepository.findActiveOrdersForBuyer(buyerId, List.of(
+                OrderStatus.PENDING,
+                OrderStatus.CONFIRMED,
+                OrderStatus.PROCESSING,
+                OrderStatus.SHIPPED
         ));
+        List<ActiveDeliveryOrder> result = new ArrayList<>();
+        for (Order o : orders) {
+            if (o.getOrderItems() == null || o.getOrderItems().isEmpty()) {
+                continue;
+            }
+            var item = o.getOrderItems().get(0);
+            result.add(new ActiveDeliveryOrder(
+                    o.getId(),
+                    o.getOrderNumber(),
+                    o.getStatus() != null ? o.getStatus().name() : "PROCESSING",
+                    item.getListing() != null ? item.getListing().getId() : null,
+                    item.getListing() != null ? item.getListing().getTitle() : "Ürün",
+                    item.getListing() != null ? item.getListing().getImageUrl() : null,
+                    o.getTotalAmount(),
+                    item.getSeller() != null ? item.getSeller().getId() : null,
+                    item.getSeller() != null ? item.getSeller().getName() + " " + item.getSeller().getSurname() : "Satıcı",
+                    o.getCreatedAt(),
+                    o.getShipping() != null ? o.getShipping().getTrackingNumber() : null,
+                    o.getShipping() != null ? o.getShipping().getProviderName() : null
+            ));
+        }
+        return result;
     }
 }
-

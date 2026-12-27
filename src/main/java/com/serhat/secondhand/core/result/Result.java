@@ -12,12 +12,19 @@ public class Result<T> {
     private final String message;
     private final T data;
     private final String errorCode;
+    /** Read by {@link ResultRollbackAspect} only; see {@link #errorKeepingChanges(ErrorCode)}. */
+    private final boolean keepChanges;
 
     private Result(boolean success, String message, T data, String errorCode) {
+        this(success, message, data, errorCode, false);
+    }
+
+    private Result(boolean success, String message, T data, String errorCode, boolean keepChanges) {
         this.success = success;
         this.message = message;
         this.data = data;
         this.errorCode = errorCode;
+        this.keepChanges = keepChanges;
     }
 
 
@@ -43,6 +50,21 @@ public class Result<T> {
 
     public static <T> Result<T> error(ErrorCode errorCode) {
         return new Result<>(false, errorCode.getMessage(), null, errorCode.getCode());
+    }
+
+    /**
+     * An error whose transaction still commits, for writes that record the failure itself (a counted wrong
+     * code, an offer found expired). Every other error rolls back, see {@link ResultRollbackAspect}.
+     * {@link #propagateError()}, {@link #map} and {@link #flatMap} return a plain error: an outer
+     * transaction has to decide for itself.
+     */
+    public static <T> Result<T> errorKeepingChanges(ErrorCode errorCode) {
+        return errorKeepingChanges(errorCode.getMessage(), errorCode.getCode());
+    }
+
+    /** @see #errorKeepingChanges(ErrorCode) */
+    public static <T> Result<T> errorKeepingChanges(String message, String errorCode) {
+        return new Result<>(false, message, null, errorCode, true);
     }
 
 

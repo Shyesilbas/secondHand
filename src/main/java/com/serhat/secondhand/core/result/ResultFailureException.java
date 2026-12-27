@@ -10,8 +10,8 @@ import java.util.Objects;
  * Unchecked signal thrown by {@link ResultResponses} when converting a failed {@link Result}
  * into an HTTP error response via {@code GlobalExceptionHandler}.
  * Throwing on failure keeps controller signatures strictly typed ({@code ResponseEntity<T>})
- * for OpenAPI schema generation while preserving the Track A {@code {"error": CODE, "message": ...}}
- * JSON contract.
+ * for OpenAPI schema generation while rendering RFC 7807 {@code ProblemDetail} (with {@code error}
+ * and {@code message} properties).
  */
 @Getter
 public class ResultFailureException extends RuntimeException {

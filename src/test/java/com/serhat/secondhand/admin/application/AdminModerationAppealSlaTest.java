@@ -20,7 +20,6 @@ import com.serhat.secondhand.user.domain.entity.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import com.serhat.secondhand.admin.repository.AdminTaskRepository;
 import com.serhat.secondhand.complaint.application.event.ComplaintReviewedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -41,7 +40,8 @@ class AdminModerationAppealSlaTest {
     private ApplicationEventPublisher eventPublisher;
     private AuditLogService auditLogService;
     private AdminTaskService adminTaskService;
-    private AdminModerationService moderationService;
+    private AdminComplaintService complaintService;
+    private AdminAppealService appealService;
 
     @BeforeEach
     void setUp() {
@@ -52,10 +52,14 @@ class AdminModerationAppealSlaTest {
         eventPublisher = mock(ApplicationEventPublisher.class);
         auditLogService = mock(AuditLogService.class);
         adminTaskService = mock(AdminTaskService.class);
-        moderationService = new AdminModerationService(
-                complaintRepository, sanctionExecutor, new SanctionPolicy(properties),
-                complaintReviewQueue, properties, eventPublisher, auditLogService, adminTaskService,
-                mock(AdminTaskRepository.class), mock(AdminAuditTrailService.class), mock(AdminSanctionService.class));
+        SanctionPolicy policy = new SanctionPolicy(properties);
+        AdminTaskQueryService taskQueries = mock(AdminTaskQueryService.class);
+        complaintService = new AdminComplaintService(complaintRepository, sanctionExecutor, policy, complaintReviewQueue,
+                properties, eventPublisher, auditLogService, adminTaskService, taskQueries,
+                mock(AdminAuditTrailService.class), mock(AdminSanctionService.class),
+                new AdminSanctionLadderAssembler(complaintRepository, policy, properties));
+        appealService = new AdminAppealService(complaintRepository, sanctionExecutor, complaintReviewQueue, properties,
+                eventPublisher, auditLogService, adminTaskService, taskQueries);
     }
 
     @Test
@@ -82,7 +86,7 @@ class AdminModerationAppealSlaTest {
         when(complaintRepository.findByIdWithDetails("cmp-99")).thenReturn(Optional.of(complaint));
         when(sanctionExecutor.reverse(eq(complaint), any(LocalDateTime.class))).thenReturn(true);
 
-        var result = moderationService.decideAppeal(
+        var result = appealService.decideAppeal(
                 "cmp-99",
                 new AdminAppealDecisionRequest(AppealStatus.APPROVED, "Verified false positive in chat transcript"),
                 admin);
@@ -117,11 +121,11 @@ class AdminModerationAppealSlaTest {
         when(complaintRepository.countUpheldAgainst(77L)).thenReturn(3L);
         when(complaintRepository.findHistoryByComplainedUserId(eq(77L), any())).thenReturn(java.util.List.of(complaint));
 
-        var preview = moderationService.getComplaintCase("cmp-escalate").ladder();
+        var preview = complaintService.getComplaintCase("cmp-escalate").ladder();
         assertThat(preview.recommendedAction()).isEqualTo(PenaltyAction.TEMP_BAN_7_DAYS);
         assertThat(preview.effectiveWarnings()).isEqualTo(3);
 
-        var applied = moderationService.applyNextStep(
+        var applied = complaintService.applyNextStep(
                 "cmp-escalate",
                 new AdminComplaintActionRequest("Tekrarlayan ihlal nedeniyle otomatik katman uygulandı", false),
                 admin);
@@ -130,7 +134,7 @@ class AdminModerationAppealSlaTest {
         assertThat(applied.penaltyAction()).isEqualTo(PenaltyAction.TEMP_BAN_7_DAYS);
         verify(sanctionExecutor).apply(eq(complaint), eq(PenaltyAction.TEMP_BAN_7_DAYS), eq(3), any(), any());
         verify(adminTaskService).closeComplaintTaskByAdmin(eq("cmp-escalate"), eq(admin), any());
-        verify(adminTaskService).ensureNotHeldByOther(AdminTaskService.REF_COMPLAINT, "cmp-escalate", admin);
+        verify(adminTaskService).ensureNotHeldByOther(AdminTaskReferences.REF_COMPLAINT, "cmp-escalate", admin);
         verify(complaintReviewQueue).remove("cmp-escalate");
         // Admin decisions notify the parties exactly like Aura decisions.
         ArgumentCaptor<Object> events = ArgumentCaptor.forClass(Object.class);

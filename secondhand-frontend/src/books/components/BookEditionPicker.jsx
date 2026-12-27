@@ -41,7 +41,7 @@ const EditionRow = ({ edition, onPick, t }) => (
       <div className="min-w-0">
         <p className="truncate text-sm font-medium text-text-primary">{edition.title}</p>
         <p className="truncate text-sm text-text-secondary">{edition.authors}</p>
-        <p className="truncate text-xs text-text-tertiary tabular-nums">
+        <p className="truncate text-sm text-text-tertiary tabular-nums">
           {editionMeta(edition, t)}
           {edition.isbn ? ` · ISBN ${edition.isbn}` : ''}
         </p>

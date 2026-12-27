@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public interface VehicleTypeRepository extends JpaRepository<VehicleType, UUID> {
 
-    // Not cached: these are JPA entities (lazy proxies, mutable seed rows). EnumReadService caches its DTO output.
+    // Not cached: these are JPA entities (lazy proxies, mutable seed rows). CatalogBundleService caches the output.
     List<VehicleType> findAll();
 }
 

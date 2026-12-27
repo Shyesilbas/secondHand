@@ -4,7 +4,7 @@ import com.serhat.secondhand.core.result.ResultResponses;
 import com.serhat.secondhand.support.application.SupportRequestService;
 import com.serhat.secondhand.support.dto.CreateSupportRequestRequest;
 import com.serhat.secondhand.support.dto.SupportRequestDto;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -28,8 +28,8 @@ public class SupportRequestController {
     @Operation(summary = "Ask the admin team for help on an order or payment record, with the affected order lines")
     public ResponseEntity<SupportRequestDto> create(
             @Valid @RequestBody CreateSupportRequestRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        return ResultResponses.created(supportRequestService.create(currentUser.getId(), request));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResultResponses.created(supportRequestService.create(currentUser.id(), request));
     }
 
     @GetMapping("/me")
@@ -40,7 +40,7 @@ public class SupportRequestController {
             @RequestParam(required = false) UUID sanctionId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(supportRequestService.listMine(currentUser.getId(), orderId, paymentId, sanctionId, page, size));
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
+        return ResponseEntity.ok(supportRequestService.listMine(currentUser.id(), orderId, paymentId, sanctionId, page, size));
     }
 }

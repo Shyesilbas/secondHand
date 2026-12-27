@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import IconButton from './IconButton.jsx';
 
 const SIZES = {
   sm: 'max-w-md',
@@ -94,14 +95,13 @@ const Modal = ({
                   <p className="mt-1 line-clamp-2 break-words text-sm text-text-tertiary">{description}</p>
                 ) : null}
               </div>
-              <button
-                type="button"
+              <IconButton
+                icon={X}
+                label={t('close', 'Kapat')}
+                variant="soft"
                 onClick={onClose}
-                aria-label={t('close', 'Kapat')}
-                className="-mr-1 -mt-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background-tertiary text-text-secondary transition-colors hover:bg-secondary-200 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-              >
-                <X className="h-5 w-5" strokeWidth={1.5} />
-              </button>
+                className="-mr-1 -mt-1.5"
+              />
             </header>
           ) : null)}
         {/* With a footer the last lines fade out, so scrolled content does not end in a hard cut. */}

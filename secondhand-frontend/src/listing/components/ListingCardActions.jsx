@@ -1,3 +1,4 @@
+import { isActiveShowcase } from '../../showcase/showcaseConstants.js';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuthState } from '../../auth/AuthContext.jsx';
@@ -6,7 +7,7 @@ import { useMyShowcases } from '../../showcase/hooks/useMyShowcases.js';
 import { useNotification } from '../../notification/NotificationContext.jsx';
 import { useListingActions } from '../hooks/useListingActions.js';
 import { Settings } from 'lucide-react';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 
 const ListingQuickActionsModal = lazy(() => import('./ListingQuickActionsModal.jsx'));
 
@@ -15,7 +16,7 @@ const ListingCardActions = ({
   onChanged,
   variant = 'icon',
   // Replaces the look of the icon button (e.g. the round button on a card photo).
-  className = 'inline-flex h-8 w-8 items-center justify-center rounded border border-border bg-background-primary text-text-secondary transition-colors duration-150 ease-out hover:border-card-border-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
+  className = 'inline-flex h-8 w-8 items-center justify-center rounded border border-border bg-background-primary text-text-secondary transition-colors duration-150 ease-out hover:border-card-border-hover hover:text-text-primary focus-ring',
 }) => {
   const { t } = useTranslation();
   const { user } = useAuthState();
@@ -35,7 +36,7 @@ const ListingCardActions = ({
 
   const activeShowcase =
     isModalOpen && Array.isArray(myShowcases)
-      ? myShowcases.find((s) => s?.status === 'ACTIVE' && (s?.listing?.id || s?.listingId) === listing?.id)
+      ? myShowcases.find((s) => isActiveShowcase(s) && (s?.listing?.id || s?.listingId) === listing?.id)
       : null;
   const listingInShowcase = isModalOpen ? Boolean(isInShowcase(listing?.id) || activeShowcase) : false;
 

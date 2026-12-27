@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import java.time.LocalDate;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -39,7 +40,7 @@ public class VehicleListingDto extends ListingDto {
     private Boolean swap;
     private Boolean accidentHistory;
     private String accidentDetails;
-    private java.time.LocalDate inspectionValidUntil;
+    private LocalDate inspectionValidUntil;
     private Drivetrain drivetrain;
     private BodyType bodyType;
 }

@@ -4,9 +4,9 @@ import com.serhat.secondhand.core.exception.BusinessException;
 import com.serhat.secondhand.core.result.ResultResponses;
 import com.serhat.secondhand.review.dto.CreateReviewRequest;
 import com.serhat.secondhand.review.dto.ReviewDto;
-import com.serhat.secondhand.review.application.IReviewService;
+import com.serhat.secondhand.review.application.ReviewService;
 import com.serhat.secondhand.review.util.ReviewErrorCodes;
-import com.serhat.secondhand.user.domain.entity.User;
+import com.serhat.secondhand.core.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,21 +26,21 @@ import java.util.List;
 public class ReviewController {
     private static final int MAX_ORDER_ITEM_IDS = 100;
 
-    private final IReviewService reviewService;
+    private final ReviewService reviewService;
 
     @PostMapping
     public ResponseEntity<ReviewDto> createReview(
             @Valid @RequestBody CreateReviewRequest request,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
 
-        log.info("API request to create review by user: {}", currentUser.getId());
-        return ResultResponses.ok(reviewService.createReview(currentUser.getId(), request));
+        log.info("API request to create review by user: {}", currentUser.id());
+        return ResultResponses.ok(reviewService.createReview(currentUser.id(), request));
     }
 
     @GetMapping
     public ResponseEntity<List<ReviewDto>> getReviewsByOrderItems(
             @RequestParam("orderItemIds") String orderItemIdsParam,
-            @AuthenticationPrincipal User currentUser) {
+            @AuthenticationPrincipal AuthenticatedUser currentUser) {
         if (orderItemIdsParam == null || orderItemIdsParam.isBlank()) {
             throw new BusinessException(ReviewErrorCodes.INVALID_ORDER_ITEM_IDS);
         }
@@ -63,6 +63,6 @@ public class ReviewController {
             throw new BusinessException(ReviewErrorCodes.TOO_MANY_ORDER_ITEM_IDS);
         }
 
-        return ResultResponses.ok(reviewService.getReviewsByOrderItems(ids, currentUser.getId()));
+        return ResultResponses.ok(reviewService.getReviewsByOrderItems(ids, currentUser.id()));
     }
 }

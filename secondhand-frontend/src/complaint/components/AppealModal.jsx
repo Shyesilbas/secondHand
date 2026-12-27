@@ -23,7 +23,7 @@ const AppealModal = ({ complaint, isOpen, onClose }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (reason.trim().length < COMPLAINT_DEFAULTS.MIN_APPEAL_LENGTH) {
-      setError(t('complaint_appeal_too_short', 'Lütfen itirazınızı en az 10 karakter ile açıklayın.'));
+      setError(t('complaint_appeal_too_short', 'İtirazını en az 10 karakterle açıkla.'));
       return;
     }
     try {
@@ -80,12 +80,12 @@ const AppealModal = ({ complaint, isOpen, onClose }) => {
           aria-invalid={Boolean(error)}
           className={`${error ? inputError : inputNormal} resize-none`}
         />
-        <div className="mt-1 flex items-start justify-between gap-3 text-xs">
+        <div className="mt-1 flex items-start justify-between gap-3 text-sm">
           {error ? (
             <p className="text-status-error-text">{error}</p>
           ) : (
             <p className="text-text-tertiary">
-              {t('appeal_once_hint', 'Bir karara yalnızca bir kez itiraz edebilirsiniz.')}
+              {t('appeal_once_hint', 'Bir karara yalnızca bir kez itiraz edebilirsin.')}
             </p>
           )}
           <p className="shrink-0 tabular-nums text-text-tertiary">

@@ -1,5 +1,6 @@
 package com.serhat.secondhand.admin.application;
 
+import com.serhat.secondhand.core.util.AfterCommit;
 import com.serhat.secondhand.email.application.event.EmailEvent;
 import com.serhat.secondhand.email.application.EmailTemplate;
 import com.serhat.secondhand.email.application.EmailFormats;
@@ -19,6 +20,7 @@ import com.serhat.secondhand.admin.util.AdminErrorCodes;
 import com.serhat.secondhand.admin.mapper.AdminViewMapper;
 import com.serhat.secondhand.email.application.event.EmailEventPublisher;
 import com.serhat.secondhand.email.application.event.model.ModerationSanctionEmailData;
+import com.serhat.secondhand.listing.application.common.ListingModerationService;
 import com.serhat.secondhand.listing.domain.entity.Listing;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingStatus;
 import com.serhat.secondhand.listing.domain.entity.enums.base.ListingType;
@@ -26,20 +28,15 @@ import com.serhat.secondhand.listing.domain.repository.listing.ListingRepository
 import com.serhat.secondhand.user.domain.entity.User;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
 import com.serhat.secondhand.core.util.SearchText;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -57,6 +54,7 @@ public class AdminListingService {
     private final EmailEventPublisher emailEventPublisher;
     private final ComplaintModerationProperties moderationProperties;
     private final AuditLogService auditLogService;
+    private final ListingModerationService listingModerationService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -65,51 +63,27 @@ public class AdminListingService {
     public Page<AdminListingSummaryDto> listListings(String query, ListingStatus status, ListingType type, Long sellerId,
                                                      int page, int size) {
         Pageable pageable = PageRequests.of(page, size);
-        StringBuilder where = new StringBuilder(" WHERE 1=1");
-        Map<String, Object> params = new HashMap<>();
+        AdminPageQuery filter = new AdminPageQuery();
 
         String q = SearchText.fold(query);
         if (q != null) {
             // Title (Turkish letters folded), listing no, listing id prefix, seller email or name.
             String like = " LIKE :q" + SearchText.ESCAPE;
-            where.append(" AND (" + SearchText.foldSql("l.title") + like + " OR LOWER(l.listingNo)" + like
+            filter.and("(" + SearchText.foldSql("l.title") + like + " OR LOWER(l.listingNo)" + like
                     + " OR LOWER(CAST(l.id AS String))" + like + " OR LOWER(s.email)" + like
                     + " OR " + SearchText.fullNameSql("s") + like + ")");
-            params.put("q", SearchText.containsPattern(q));
+            filter.param("q", SearchText.containsPattern(q));
         }
-        if (status != null) {
-            where.append(" AND l.status = :status");
-            params.put("status", status);
-        }
-        if (type != null) {
-            where.append(" AND l.listingType = :type");
-            params.put("type", type);
-        }
-        if (sellerId != null) {
-            where.append(" AND l.seller.id = :sellerId");
-            params.put("sellerId", sellerId);
-        }
+        filter.andEquals("l.status", "status", status);
+        filter.andEquals("l.listingType", "type", type);
+        filter.andEquals("l.seller.id", "sellerId", sellerId);
 
-        TypedQuery<Listing> dataQuery = entityManager.createQuery(
-                "SELECT l FROM Listing l LEFT JOIN FETCH l.seller s" + where + " ORDER BY l.createdAt DESC", Listing.class);
-        TypedQuery<Long> countQuery = entityManager.createQuery(
-                "SELECT COUNT(l) FROM Listing l LEFT JOIN l.seller s" + where, Long.class);
-        params.forEach((k, v) -> {
-            dataQuery.setParameter(k, v);
-            countQuery.setParameter(k, v);
-        });
-
-        dataQuery.setFirstResult((int) pageable.getOffset());
-        dataQuery.setMaxResults(pageable.getPageSize());
-
-        List<Listing> listings = dataQuery.getResultList();
-        Map<UUID, Long> complaintCounts = complaintCounts(listings.stream().map(Listing::getId).toList());
-        List<AdminListingSummaryDto> content = new ArrayList<>();
-        for (Listing l : listings) {
-            content.add(toDto(l, complaintCounts.getOrDefault(l.getId(), 0L)));
-        }
-        long total = countQuery.getSingleResult();
-        return new PageImpl<>(content, pageable, total);
+        return filter.fetch(entityManager, Listing.class,
+                "SELECT l FROM Listing l LEFT JOIN FETCH l.seller s", "SELECT COUNT(l) FROM Listing l LEFT JOIN l.seller s",
+                "ORDER BY l.createdAt DESC", pageable, listings -> {
+                    Map<UUID, Long> complaintCounts = complaintCounts(listings.stream().map(Listing::getId).toList());
+                    return listings.stream().map(l -> toDto(l, complaintCounts.getOrDefault(l.getId(), 0L))).toList();
+                });
     }
 
     @Transactional
@@ -122,8 +96,11 @@ public class AdminListingService {
         String trimmedReason = reason.trim();
         LocalDateTime now = LocalDateTime.now();
 
-        listing.setStatus(ListingStatus.INACTIVE);
-        listingRepository.save(listing);
+        // A draft, sold or deleted listing keeps its status: turning it INACTIVE would let the seller
+        // publish it again, which revives deleted listings and skips the draft's publish checks.
+        if (!listingModerationService.suspend(listingId)) {
+            throw new BusinessException(AdminErrorCodes.ADMIN_LISTING_NOT_ACTIVE);
+        }
 
         User seller = listing.getSeller();
         if (seller != null) {
@@ -172,25 +149,12 @@ public class AdminListingService {
         }
         Map<UUID, Long> counts = new HashMap<>();
         complaintRepository.countByListingIds(listingIds)
-                .forEach(row -> counts.put((UUID) row[0], (Long) row[1]));
+                .forEach(row -> counts.put(row.listingId(), row.count()));
         return counts;
     }
 
     private void publishEmailAfterCommit(EmailEvent emailEvent) {
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    try {
-                        emailEventPublisher.publish(emailEvent);
-                    } catch (Exception e) {
-                        log.warn("Failed to publish listing deactivation email: {}", e.getMessage());
-                    }
-                }
-            });
-        } else {
-            emailEventPublisher.publish(emailEvent);
-        }
+        AfterCommit.runOrLog("publish listing deactivation email", () -> emailEventPublisher.publish(emailEvent));
     }
 
     private static AdminListingSummaryDto toDto(Listing l, long complaintCount) {

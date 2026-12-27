@@ -3,7 +3,7 @@ package com.serhat.secondhand.core.outbox;
 import com.serhat.secondhand.core.result.Result;
 import com.serhat.secondhand.escrow.outbox.EscrowOutboxRepository;
 import com.serhat.secondhand.order.outbox.OrderOutboxRepository;
-import com.serhat.secondhand.payment.outbox.OutboxStatus;
+import com.serhat.secondhand.core.outbox.OutboxStatus;
 import com.serhat.secondhand.payment.outbox.PaymentOutboxRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

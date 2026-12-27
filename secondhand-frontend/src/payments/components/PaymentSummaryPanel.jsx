@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Wallet } from 'lucide-react';
 import ErrorState from '../../common/components/ui/ErrorState.jsx';
 import Skeleton from '../../common/components/ui/Skeleton.jsx';
-import { buttonClasses } from '../../common/components/ui/Button.jsx';
+import { buttonClasses } from '../../common/components/ui/buttonStyles.js';
 import { formatCurrency } from '../../common/formatters.js';
 import { ROUTES } from '../../common/constants/routes.js';
 import { usePaymentStatisticsQuery } from '../hooks/queries.js';
